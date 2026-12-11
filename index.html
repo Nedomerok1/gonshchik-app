@@ -8779,7 +8779,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v316:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v317:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10418,7 +10418,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v316';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v317';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice'] }));
@@ -10990,7 +10990,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
       r: ['Места по времени финиша. Награда за места: 400 / 200 / 100 монет и алмазы.', 'Places by finishing time. Rewards: 400 / 200 / 100 coins and gems.'] },
     ice: { ico: '❄️', ru: 'ЛЕДОВАЯ АРЕНА', en: 'ICE ARENA', min: 1, bots: true, max: 8, def: 8, noDiff: true, feat: 'ice', isNew: true, c: ['#78faff','#5081ff'],
       d: ['Скользи по льду, подбери нож и врезайся в соперников. Побеждает последняя машина на катке!', 'Drift on ice, collect a knife and ram rivals. Last car on the rink wins!'],
-      r: ['Можно играть одному с ботами или с друзьями. Нож действует до первого тарана или 20 секунд после подбора. Затем он появляется в случайном месте на льду. При столкновении двух машин с ножами выбывают обе. Если никто не остался — ничья. Авто: 2–4 игрока — 1 нож, 5–6 — 2, 7–8 — 3.', 'Play solo with bots or with friends. The knife respawns at a random spot after one hit or 20 seconds, whichever comes first. Two knife holders collide and both go out. No survivors means a draw. Auto: 2–4 players get 1 knife, 5–6 get 2, 7–8 get 3.'] },
+      r: ['Можно играть одному с ботами или с друзьями. Нож действует до первого тарана или 10 секунд после подбора. Затем он появляется в случайном месте на льду. При столкновении двух машин с ножами выбывают обе. Если никто не остался — ничья. Авто: 2–4 игрока — 1 нож, 5–6 — 2, 7–8 — 3.', 'Play solo with bots or with friends. The knife respawns at a random spot after one hit or 10 seconds, whichever comes first. Two knife holders collide and both go out. No survivors means a draw. Auto: 2–4 players get 1 knife, 5–6 get 2, 7–8 get 3.'] },
     free: { ico: '🌄', ru: 'СВОБОДНЫЙ ЗАЕЗД', en: 'FREE RIDE', road: true, min: 1, max: 8, def: 8, c: ['#ffd45e', '#3ee08c'],
       d: ['Свободно ездите по выбранной карте: вместе, исследуя дорогу, устраивая свои соревнования и проверяя машины. Соревноваться не обязательно.', 'Drive freely on the map: together, exploring, staging your own contests and testing cars. No competition required.'],
       r: ['Быстрые сообщения — кнопка 💬. Кнопка 🏁 запускает общий заезд на 90 секунд. Хост завершает заезд, остальные могут выйти в любой момент.', 'Quick messages — the 💬 button. The 🏁 button starts a shared 90 s dash. The host ends the ride, everyone may leave any time.'] },
@@ -11240,7 +11240,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v316</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v317</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -12172,9 +12172,13 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     $('kKing').className='kKing';
     const knives=K.st?.knives || K.rules.knives;
     const held=knives.find(k=>k.owner===K.me.id);
-    const seconds=held?.expiresAt ? clamp(Math.ceil((held.expiresAt-NET.net.serverNow())/1000),0,20) : 0;
+    const seconds=held?.expiresAt ? clamp(Math.ceil((held.expiresAt-NET.net.serverNow())/1000),0,10) : 0;
+    const danger=knives.some(k=>k.owner!=null && k.owner!==K.me.id);
+    const timer=seconds ? ' · '+seconds+T(' с',' s') : '';
+    $('kKing').classList.toggle('war',danger && !K.me.outAt);
     $('kKing').textContent=K.me.outAt ? T('Ты выбыл · наблюдение','Out · spectating')
-      : held && seconds ? T('🔪 Тарань соперника · ','🔪 Ram a rival · ')+seconds+T(' с',' s')
+      : danger ? T('⚠ Увернись от ножа!','⚠ Dodge the knife!')+timer
+      : held ? T('🔪 Тарань соперника','🔪 Ram a rival')+timer
       : T('Подбери нож на льду','Collect a knife on the ice');
     $('kBoardT').textContent=T('НА ЛЬДУ','ON ICE');
     $('kCount').textContent=T('Ножей','Knives')+' · '+K.rules.knives.length;
