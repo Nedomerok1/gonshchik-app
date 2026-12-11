@@ -8,6 +8,7 @@ app.setPath('userData', path.join(app.getPath('appData'), 'Gonshchik'));
 app.commandLine.appendSwitch('autoplay-policy', 'no-user-gesture-required');
 app.commandLine.appendSwitch('disable-background-timer-throttling');
 app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('force_high_performance_gpu'); // ноутбуки: играть на мощной видеокарте
 
 // Своя «стабильная» адресная схема app://gonshchik/ — сохранения не зависят от имени файла и версии.
 protocol.registerSchemesAsPrivileged([{
