@@ -303,7 +303,7 @@ ML.busy=false;window.__mapLoad=ML})();
  <button class="secondary" id="resetKeys" style="width:100%;margin-top:8px">СБРОСИТЬ КЛАВИШИ</button></div></div>
  <button class="back secondary" id="settingsBack">НАЗАД</button></section>
  <section id="tunePage" class="page"><h1 style="font-size:34px">ТЮНИНГ</h1><p class="desc">Прокачка работает на любой машине и мотоцикле. Копи монеты: каждый уровень заметно меняет заезд.</p><div style="text-align:center"><div class="tuneBal">💰 <span id="tuneCoins">0</span> МОНЕТ</div></div><div id="tuneList"></div><button class="back secondary" id="tuneBack">НАЗАД</button></section>
- <section id="eventPage" class="page"><h1 style="font-size:32px">🎄 НОВЫЙ ГОД</h1><p class="desc" id="evDesc">Зимний ивент: гирлянды, ёлки и снеговики вдоль дороги, подарки с бонусами, Дед Мороз на санях и снегопад. А ещё — новогодний кейс с лимитированными машинами, окрасами и номерами.</p><div class="evCard"><div class="evInfo"><b id="evTimerTitle">До Нового года</b><small id="evTimerSub"></small></div><div class="evClock" id="evClock">--</div></div><div class="evCard" id="evMapCard"><div class="evInfo"><b>🗺️ НОВОГОДНЯЯ КАРТА</b><small>Метели, замёрзшие озёра, костры и северное сияние · БЕСПЛАТНО</small></div><button id="evMapPlay" style="flex:none;width:auto;min-width:110px;margin:0">ИГРАТЬ</button></div><div class="nyCase" id="nyCase"><div class="nyBadge" id="nyBadge"></div><div class="nyTop"><div class="nyIcon">🎄</div><div class="nyHead"><b id="nyTitle"></b><small id="nySub"></small></div></div><div class="nyBal" id="nyBal"></div><div class="nyGrid" id="nyGrid"></div><div class="nyPrice" id="nyPrice"></div><button id="nyOpen" class="nyBtn"></button><div class="nyRes" id="nyRes"></div></div><div class="evCard"><div class="evInfo"><b id="evTitle">Новогоднее оформление</b><small id="evSub">Украшения в игре и снег в меню</small></div><button class="rocker" id="nyToggle" role="switch" aria-checked="true" aria-label="Новогоднее оформление"></button></div><button class="back secondary" id="eventBack">НАЗАД</button></section>
+ <section id="eventPage" class="page"><h1 style="font-size:32px">🎄 НОВЫЙ ГОД</h1><p class="desc" id="evDesc">Зимний ивент: гирлянды, ёлки и снеговики вдоль дороги, подарки с бонусами, Дед Мороз на санях и снегопад. А ещё — кейс 2027 с лимитированными машинами, окрасами и номерами.</p><div class="evCard"><div class="evInfo"><b id="evTimerTitle">До Нового года</b><small id="evTimerSub"></small></div><div class="evClock" id="evClock">--</div></div><div class="evCard" id="evMapCard"><div class="evInfo"><b>🗺️ НОВОГОДНЯЯ КАРТА</b><small>Метели, замёрзшие озёра, костры и северное сияние · БЕСПЛАТНО</small></div><button id="evMapPlay" style="flex:none;width:auto;min-width:110px;margin:0">ИГРАТЬ</button></div><div class="nyCase" id="nyCase"><div class="nyBadge" id="nyBadge"></div><div class="nyTop"><div class="nyIcon">🎄</div><div class="nyHead"><b id="nyTitle"></b><small id="nySub"></small></div></div><div class="nyBal" id="nyBal"></div><div class="nyGrid" id="nyGrid"></div><div class="nyPrice" id="nyPrice"></div><button id="nyOpen" class="nyBtn"></button><div class="nyRes" id="nyRes"></div></div><div class="evCard"><div class="evInfo"><b id="evTitle">Новогоднее оформление</b><small id="evSub">Украшения в игре и снег в меню</small></div><button class="rocker" id="nyToggle" role="switch" aria-checked="true" aria-label="Новогоднее оформление"></button></div><button class="back secondary" id="eventBack">НАЗАД</button></section>
  <section id="questPage" class="page"><h1 style="font-size:30px">ЗАДАНИЯ</h1><div id="questList"></div><button class="back secondary" id="questBack">НАЗАД</button></section>
  <section id="devPage" class="page"><h1 style="font-size:34px">РАЗРАБОТЧИКИ</h1><p class="desc" style="font-size:20px;color:#7dd3fc;font-weight:900;margin:25px 0">Артём Давыдов</p><button class="back secondary" id="devBack">НАЗАД</button></section>
  <section id="pausePage" class="page"><h1 style="font-size:34px">ПАУЗА</h1><p class="desc">Заезд приостановлен</p><div class="menuBtns"><button id="resume">ПРОДОЛЖИТЬ</button><button class="secondary" id="settingsFromPause">НАСТРОЙКИ</button><button class="secondary" id="restart">ЗАНОВО</button><button class="secondary" id="home">В ГЛАВНОЕ МЕНЮ</button></div></section>
@@ -8779,7 +8779,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v317:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v318:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10075,7 +10075,7 @@ function spawnGift(){
 function jingle(){if(typeof audioCtx!=='undefined'&&audioCtx&&typeof sfxEnabled!=='undefined'&&sfxEnabled){[[659,0],[659,.15],[659,.3],[659,.55],[659,.7],[659,.85],[659,1.1],[784,1.25],[523,1.4],[587,1.55],[659,1.7]].forEach(([f,t],i)=>tone(f,i===2||i===5?.22:.12,'triangle',.05,null,t*.55))}}
 function getGift(){
  nyqAdd('gift',1);nyGifts+=(window.__potOn&&__potOn('gift'))?2:1;try{localStorage.setItem(GK,String(nyGifts))}catch(e){}
- if(nyGifts===(window.__nyCasePrice||20))setTimeout(()=>flash('🎁 '+T('Хватает на новогодний кейс! Открой в ивенте','Enough for the New Year case! Open it in the event tab')),1600);
+ if(nyGifts===(window.__nyCasePrice||20))setTimeout(()=>flash('🎁 '+T('Хватает на кейс 2027! Открой в ивенте','Enough for Case 2027! Open it in the event tab')),1600);
  const r=R(),n=dm(12);
  if(r<.62){coins+=n;updateCoins();flash('🎁 '+T('ПОДАРОК +','GIFT +')+n)}
  else if(r<.8){coins+=n*2;updateCoins();flash('🎁 '+T('ПОДАРОК +','GIFT +')+n*2)}
@@ -10180,7 +10180,7 @@ setInterval(()=>{const p=document.getElementById('eventPage');if(p&&p.classList.
  const btn=document.getElementById('nyToggle'),evBtn=document.getElementById('eventBtn'),setTx=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
  const refresh=()=>{btn.setAttribute('aria-checked',nyOn?'true':'false');evBtn.style.display=nyLive?'':'none';evBtn.classList.toggle('nyOff',!nyOn);evBtn.classList.toggle('evReady',nyLive&&((nyOn&&nyGifts>=(window.__nyCasePrice||20))||nyqReady()));snow.style.display=nyOn&&!running&&document.getElementById('mainPage').classList.contains('active')?'block':'none';
   setTx('eventBtnTxt',T('ИВЕНТ','EVENT'));setTx('evTitle',T('Новогоднее оформление','New Year decorations'));setTx('evSub',T('Украшения в игре и снег в меню','In-game decorations and menu snow'));
-  setTx('evDesc',T('Зимний ивент: гирлянды, ёлки и снеговики вдоль дороги, подарки с бонусами, Дед Мороз на санях и снегопад. А ещё — новогодний кейс с лимитированными машинами, окрасами и номерами.','Winter event: garlands, trees and snowmen along the road, gifts with bonuses, Santa on a sleigh and snowfall. Plus a New Year case with limited-edition cars, paints and plates.'))};
+  setTx('evDesc',T('Зимний ивент: гирлянды, ёлки и снеговики вдоль дороги, подарки с бонусами, Дед Мороз на санях и снегопад. А ещё — кейс 2027 с лимитированными машинами, окрасами и номерами.','Winter event: garlands, trees and snowmen along the road, gifts with bonuses, Santa on a sleigh and snowfall. Plus Case 2027 with limited-edition cars, paints and plates.'))};
  btn.onclick=()=>{nyOn=!nyOn;localStorage.setItem(KEY,nyOn?'1':'0');try{uiSound()}catch(e){}refresh();try{refreshMapPicker()}catch(e){}};
  const MILES=[[5,100],[15,300],[30,600],[60,1500]];let evSig='';
  {let add=0;MILES.forEach(([n,r],i)=>{if(nyGifts>=n&&!nyClaimed.includes(i)){nyClaimed.push(i);add+=r}});if(add){try{localStorage.setItem(CK,JSON.stringify(nyClaimed))}catch(e){}coins+=add;updateCoins();setTimeout(()=>{try{flash('🎁 '+T('Награды ивента выданы: +'+add+' монет','Event rewards paid out: +'+add+' coins'))}catch(e){}},2500)}}
@@ -10251,7 +10251,7 @@ function btnText(){const b=$$('nyOpen'),G=window.__nyGifts;if(!b||!G)return;cons
 function render(){
  const en=lang==='en',g=$$('nyGrid');if(!g)return;bal();btnText();const prizes=POOL.filter(e=>e.k!=='gift'&&e.k!=='pot'),got=prizes.filter(has).length,k=(en?'en':'ru')+got+(window.__potTitle?'p':'');if(k===sig)return;sig=k;
  $$('nyBadge').textContent=en?'✦ LIMITED SERIES ✦':'✦ ЛИМИТИРОВАННАЯ СЕРИЯ ✦';
- $$('nyTitle').textContent=en?'NEW YEAR CASE':'НОВОГОДНИЙ КЕЙС';
+ $$('nyTitle').textContent=en?'Case 2027':'кейс 2027';
  $$('nySub').textContent=en?'Gifts, winter paints, plates and rare New Year cars. Opens with gifts from the road':'Подарки, зимние окрасы, номера и редкие новогодние машины. Открывается за подарки с дороги';
  $$('nyPrice').textContent='🎁 '+NY_PRICE+(en?' gifts · collected ':' подарков · собрано ')+got+(en?' of ':' из ')+prizes.length;
  g.innerHTML='';POOL.forEach(e=>{const d=document.createElement('div');d.className='nyItem';const c=document.createElement('canvas');draw(c,e);const b=document.createElement('b'),s1=document.createElement('span'),s2=document.createElement('span');
@@ -10418,7 +10418,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v317';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v318';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice'] }));
@@ -11240,7 +11240,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v317</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v318</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -18845,7 +18845,7 @@ const CAR_SPEC={
   ['jp',typeof japanVariants!=='undefined'&&japanVariants,'Япония','Japan','radial-gradient(circle,#bc002d 0 28%,#fff 30%)'],['de',typeof germanyVariants!=='undefined'&&germanyVariants,'Германия','Germany','linear-gradient(#111 0 33%,#dd0000 33% 66%,#ffce00 66%)'],
   ['us',typeof usaVariants!=='undefined'&&usaVariants,'США','USA','linear-gradient(#3c3b6e,#3c3b6e) 0 0/45% 55% no-repeat,repeating-linear-gradient(#b22234 0 2px,#fff 2px 4px)'],
   ['moto',typeof motoVariants!=='undefined'&&motoVariants,'Мото','Moto',''],['fx',typeof fortunaVariants!=='undefined'&&fortunaVariants,'Фортуна','Fortune',''],['lv',typeof lvVariants!=='undefined'&&lvVariants,'Награда уровня','Level reward',''],
-  ['ny',typeof nyVariants!=='undefined'&&nyVariants,'Новый год','New Year',''],['hv',typeof heavyVariants!=='undefined'&&heavyVariants,'Тяжеловесы','Heavyweights','']];
+  ['ny',typeof nyVariants!=='undefined'&&nyVariants,'нг 2027','NY 2027',''],['hv',typeof heavyVariants!=='undefined'&&heavyVariants,'Тяжеловесы','Heavyweights','']];
  const EM={moto:'🏍️',fx:'🎰',lv:'⭐',ny:'🎄',hv:'🚛'},grp=id=>{if(id==='trx')return G.find(g=>g[0]==='us');for(const g of G)if(g[1]&&g[1].some(v=>v.id===id))return g;return null};
  const css=document.createElement('style');css.textContent=`#itInfo .fl{display:inline-block;width:16px;height:11px;border-radius:2px;vertical-align:-1px;margin-right:5px;box-shadow:0 0 0 1px #ffffff33}
 #itInfo .r{grid-template-columns:minmax(74px,110px) minmax(36px,1fr) auto!important}#itInfo .r>span:last-child{min-width:48px;max-width:120px}#itInfo.gen .bar i{background:linear-gradient(90deg,#22d3ee,#7cf0c9,#ffd45e)}#hvInfo{display:none!important}`;document.head.append(css);
@@ -21004,10 +21004,10 @@ CASES.openPaintCase={id:'openPaintCase',k:'paint',n:['ОКРАС','PAINT'],price
 CASES.openPotionCase={id:'openPotionCase',k:'pot',n:['ЗЕЛЬЯ','POTIONS'],price:POT_PRICE};
 CASES.openScreenCase={id:'openScreenCase',k:'ls',n:['ЭКРАНЫ','SCREENS'],price:5000};
 const LS_CASE=[{id:'sh1',c:16},{id:'sh2',c:12},{id:'sh3',c:12},{id:'sh4',c:12},{id:'sh5',c:12},{id:'sh6',c:12},{id:'sh7',c:12},{id:'sh8',c:12}];
-CASES.nyOpen={id:'nyOpen',k:'ny',n:['НОВОГОДНИЙ','NEW YEAR'],gifts:20};
+CASES.nyOpen={id:'nyOpen',k:'ny',n:['нг 2027','NY 2027'],gifts:20};
 if(!CASE_IDS.includes('openPotionCase'))CASE_IDS.push('openPotionCase');if(!CASE_IDS.includes('openScreenCase'))CASE_IDS.push('openScreenCase');
 const ORDER=['nyOpen','openScreenCase','openPotionCase','openZhiguliCase','openMotoCase','openJapanCase','openUkCase','openUsaCase','openGermanyCase','openHeavyCase','openItalyCase','openFranceCase','openRacingCase','openPlateCase','openPaintCase'];
-const caseName=d=>d.k==='ny'?L('НОВОГОДНИЙ КЕЙС','NEW YEAR CASE'):L('КЕЙС «'+d.n[0]+'»','CASE “'+d.n[1]+'”');
+const caseName=d=>d.k==='ny'?L('кейс 2027','Case 2027'):L('КЕЙС «'+d.n[0]+'»','CASE “'+d.n[1]+'”');
 
 // картинка 3D-кейса для плитки (рисуем один раз и кэшируем)
 const ICN={};let icR=null,icS=null,icC=null;
@@ -21102,7 +21102,7 @@ function plateTile(pl){const en=EN_(),t=tile('plate');t.style.setProperty('--q',
 
 // ---------- состав кейса ----------
 function showContents(id){if(id!=='nyOpen'){try{openPrev(id)}catch(e){console.error(e)}return}
- const N=window.__NYC;if(!N)return;const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=L('СОСТАВ КЕЙСА · НОВОГОДНИЙ','CASE CONTENTS · NEW YEAR');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
+ const N=window.__NYC;if(!N)return;const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=L('СОСТАВ КЕЙСА · нг 2027','CASE CONTENTS · NY 2027');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
  const sel=e=>{N.draw(big,e);big.style.width=e.k==='pot'?'150px':e.k==='ls'?'300px':'260px';big.style.height='';$('pvInfo').textContent=N.title(e,en)+(e.k==='gift'?'':' · '+N.boost(e,en))};
  N.POOL.slice().sort((a,b)=>b.w-a.w).forEach((e,i)=>{const r=document.createElement('button');r.className='pvRow';const c=document.createElement('canvas');c.style.cssText=e.k==='pot'?'width:44px;height:44px':'width:70px;border-radius:4px';N.draw(c,e);const s=document.createElement('span');s.textContent=N.title(e,en);s.style.cssText='flex:1;text-align:left;color:'+(e.k==='gift'?'#ffd45e':N.LIM);const b=document.createElement('b');b.textContent=L('шанс ','chance ')+e.w+'%';r.append(c,s,b);r.onclick=()=>{list.querySelectorAll('.pvRow').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');sel(e)};list.append(r);if(!i){r.classList.add('sel');sel(e)}})}
 
@@ -21247,7 +21247,7 @@ invBadge();potHud();
 const LSX=(()=>{const L=(r,e)=>lang==='en'?e:r,tile=c=>{const d=document.createElement('div');d.className='invTile '+(c||'');return d},render=()=>{try{window.__inv&&__inv.render()}catch(e){}},K='gonshchikLS',ml=document.getElementById('mapLoad'),img=ml&&ml.querySelector('.mlImg'),bg=ml&&ml.querySelector('.mlBg'),RAM=img?img.src:'';
  const LIST=[{id:'ram',n:['RAM TRX','RAM TRX'],src:RAM,th:RAM},{id:'ny1',n:['С Новым годом!','Happy New Year!']},{id:'ny2',n:['Огни в горах','Mountain lights']},{id:'ny3',n:['Монстр в гирляндах','Garland monster']},{id:'ny4',n:['Зимний RAM','Winter RAM']},{id:'sh1',n:['Закат на трассе','Track sunset']},{id:'sh2',n:['Мёртвая петля','Loop of fire']},{id:'sh3',n:['Тень в гараже','Garage shadow']},{id:'sh4',n:['Погоня в лесу','Forest chase']},{id:'ny5',n:['Машины под ёлкой','Cars under the tree']},{id:'sh5',n:['Гонка мелками','Crayon race']},{id:'sh6',n:['Дверь в темноте','Door in the dark']},{id:'sh7',n:['Ночной сеанс','Midnight session']},{id:'sh8',n:['Лунная погоня','Moonlit chase']},{id:'fx1',n:['Красный след','Red trail'],vid:1}];
  LIST.forEach(o=>{if(o.id!=='ram'){o.src=LS_IMG[o.id]||'';o.th=LS_IMG[o.id+'_t']||o.src}});
- const CAT={ram:['Стандартный','Default'],ny:['Новогодний','New Year'],sh:['Гоночный','Racing'],fx:['Анимированный','Animated']};
+ const CAT={ram:['Стандартный','Default'],ny:['нг 2027','NY 2027'],sh:['Гоночный','Racing'],fx:['Анимированный','Animated']};
  let vURL={};const vsrc=o=>{if(!vURL[o.id]){const d=LS_VID[o.id],b=atob(d.slice(d.indexOf(',')+1)),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);vURL[o.id]=URL.createObjectURL(new Blob([u],{type:'video/mp4'}))}return vURL[o.id]};
  const mkVid=()=>{const v=document.createElement('video');v.muted=true;v.defaultMuted=true;v.loop=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';return v};
  const vid=ml?mkVid():null;if(vid){vid.className='mlImg mlVid';vid.style.display='none';img.after(vid);new MutationObserver(()=>{if(ml.style.display==='none')try{vid.pause()}catch(e){}}).observe(ml,{attributes:true,attributeFilter:['style']})}
@@ -21274,7 +21274,7 @@ const LSX=(()=>{const L=(r,e)=>lang==='en'?e:r,tile=c=>{const d=document.createE
  const pv=document.createElement('div');pv.id='lsPrev';pv.innerHTML='<img alt="">';const pvV=mkVid();pv.append(pvV);document.body.appendChild(pv);pv.onclick=()=>{pv.classList.remove('show');try{pvV.pause()}catch(e){}};
  const preview=id=>{const o=id==='mix'?null:get(id);if(!o)return;const im=pv.querySelector('img');if(o.vid){im.style.display='none';pvV.style.display='block';pvV.src=vsrc(o);try{pvV.currentTime=0;const pr=pvV.play();pr&&pr.catch&&pr.catch(()=>{})}catch(e){}}else{pvV.style.display='none';im.style.display='';im.src=o.src}pv.classList.add('show')};
  // для новогоднего кейса
- window.__lsHas=has;window.__lsTitle=it=>{const o=get(it.id);return o?L('Загрузочный экран «','Loading screen «')+nm(o)+'»':it.id};window.__lsSub=()=>L('Загрузочный экран','Loading screen');
+ window.__lsHas=has;window.__lsTitle=it=>{const o=get(it.id);return o?L('Загрузочный экран «','Loading screen «')+nm(o)+'»':it.id};window.__lsSub=()=>L(CAT.ny[0],CAT.ny[1]);
  const imC={};window.__lsDrawNY=(cv,it)=>{const o=get(it.id);if(!o)return;cv.width=320;cv.height=180;const x=cv.getContext('2d');let i=imC[o.id];if(!i){i=imC[o.id]=new Image();i.src=o.th}
   const d=()=>{x.fillStyle='#0a1220';x.fillRect(0,0,320,180);try{x.drawImage(i,0,0,320,180)}catch(e){}x.strokeStyle='#7df9ff';x.lineWidth=4;x.strokeRect(2,2,316,176)};if(i.complete)d();else i.addEventListener('load',d,{once:true})};
  return{has,add,owned,tiles,apply,LIST,st,get,nm,preview}})();
