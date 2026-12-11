@@ -8700,7 +8700,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v306:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v307:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10258,7 +10258,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v306';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v307';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3'] }));
@@ -11088,7 +11088,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v306</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v307</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -18083,7 +18083,7 @@ const FR_EYES={fr_205:{x:-.36,y:1.12,z:.24},fr_ds21:{x:-.39,y:1.18,z:.22},fr_a11
   for(let i=0;i<8;i++)US.box(B,.014,.049,.020,M.alu(),-.25+i*.072,.442,-2.445);
   for(const y of [.56,.60])for(const s of [-1,1])K.rod([0,y+.043,2.407],[s*.060,y,2.413],.008,M.chrome());
   badge(B,'pallas','DS 21   PALLAS',.26,.046,-.26,.645,2.409);
-  return {plateAt:{fy:.425,fz:-2.452,ry:.480,rz:2.426},headLamp:{x:.64,y:.64,z:-2.31,a:.33},tailLamp:{x:.47,y:.56,z:2.42}};
+  return {plateAt:{fy:.41,fz:-2.475,ry:.423,rz:2.469},headLamp:{x:.64,y:.64,z:-2.31,a:.33},tailLamp:{x:.47,y:.56,z:2.42}};
  }
  function berlinette(d,sec,B,K,paint){
   for(const s of [-1,1]){
@@ -18107,7 +18107,6 @@ const FR_EYES={fr_205:{x:-.36,y:1.12,z:.24},fr_ds21:{x:-.39,y:1.18,z:.22},fr_a11
    }
    for(const z of [-1.45,-1.26]){const [x,y]=IT.pos(sec,z,8.14,s);US.box(B,.043,.012,.083,M.chrome(),x,y+.010,z)}
   }
-  US.box(B,.62,.065,.023,M.mesh(),0,.342,-1.917);
   badge(B,'alpine','A L P I N E',.45,.061,0,.425,-1.924,Math.PI);
   badge(B,'1600','1600 S',.22,.046,-.27,.487,1.897);
   return {low:true,plateAt:{fy:.289,fz:-1.933,ry:.367,rz:1.904},headLamp:{x:.55,y:.60,z:-1.79,a:.3},tailLamp:{x:.45,y:.44,z:1.9}};
@@ -18132,7 +18131,7 @@ const FR_EYES={fr_205:{x:-.36,y:1.12,z:.24},fr_ds21:{x:-.39,y:1.18,z:.22},fr_a11
   m.side=THREE.DoubleSide;
   US.mesh(B,geo,m);
  }
- function bodyDetails(id,d,sec,B,K,anchors,paint){
+ function bodyDetails(id,d,sec,B,K,paint){
   const ds=id==='fr_ds21',alpine=id==='fr_a110',classic=ds||alpine;
   const chrome=M.chrome(),rubber=M.trim(), front=d.sections[0][0],rear=d.sections.at(-1)[0];
   const noseStart=front+(alpine?.27:ds?.30:.08), scuttle=d.glass[0]-.025;
@@ -18168,15 +18167,6 @@ const FR_EYES={fr_205:{x:-.36,y:1.12,z:.24},fr_ds21:{x:-.39,y:1.18,z:.22},fr_a11
     const outline=[[54,8],[66,12],[70,24],[58,33],[52,45],[60,54],[73,46],[79,48],[67,67],[48,65],[43,76],[58,91],[70,97],[66,103],[48,99],[36,83],[24,94],[18,104],[6,101],[20,82],[22,66],[13,65],[8,54],[15,38],[19,41],[15,52],[20,58],[28,54],[37,40],[32,32],[21,35],[15,31],[32,22],[43,24],[50,20],[44,16]];
     outline.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();
    },0,.604,front-.056,Math.PI);
-  }
-  const text=alpine?'A110 1600 S':ds?'DS 21':'205 GTI';
-  for(const [y,z,dir] of [[anchors.fy,anchors.fz,-1],[anchors.ry,anchors.rz,1]]){
-   // Game-earned plates attach a little farther out and cover the factory nameplate.
-   US.box(B,.399,.096,.012,rubber,0,y,z-dir*.012);
-   US.decal(B,id+'plate',.39,.089,320,72,(c,w,h)=>{
-    c.fillStyle='#181e20';c.fillRect(0,0,w,h);c.strokeStyle='#c8ccb9';c.lineWidth=3;c.strokeRect(3,3,w-6,h-6);
-    c.fillStyle='#e8ebdf';c.textAlign='center';c.font='600 46px monospace';c.fillText(text,w/2,52);
-   },0,y,z-dir*.004,dir<0?Math.PI:0);
   }
  }
  function seats(id,d,K){
@@ -18353,7 +18343,7 @@ const FR_EYES={fr_205:{x:-.36,y:1.12,z:.24},fr_ds21:{x:-.39,y:1.18,z:.22},fr_a11
    const B=new THREE.Group(),K=xKit(B),paint=US.paint(spec.color);
    bodyShell(id,d,sec,B,paint);furniture(id,d,sec,B,K,paint);
    const ends=builders[id](d,sec,B,K,paint);
-   bodyDetails(id,d,sec,B,K,ends.plateAt,paint);
+   bodyDetails(id,d,sec,B,K,paint);
    cabin(id,d,sec,B,false);
    const rim=US.mat.alu(),wheel=hvG(id+'wheel',()=>{
     const proto=US.wheelProto(id,{r:d.radius,w:d.tyre,rimR:d.radius*.65,spokes:d.spokes,style:'std',rimM:rim,lip:M.chrome()}).clone();
@@ -21052,7 +21042,7 @@ const spec=id=>allVehicleVariants.find(x=>x.id===id);
 const rar=c=>c==null?['#9fb6cc','',''] :c>=30?['#9fb6cc','Обычная','Common']:c>=15?['#4da3ff','Редкая','Rare']:c>=5?['#b565ff','Эпическая','Epic']:['#ffb938','Легендарная','Legendary'];
 // мини-снимки машин: один невидимый рендерер, по одной машине за раз, кэш в памяти и IndexedDB
 const SN=new Map();let snR=null,snS=null,snC=null,snQ=[],snOn=false,db=null;
-const lookKey=id=>id+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
+const lookKey=id=>id+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
 try{const r=indexedDB.open('gonshchikGarSnaps',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result}}catch(e){}
 const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
 const dbPut=(k,v)=>{try{db&&db.transaction('s','readwrite').objectStore('s').put(v,k)}catch(e){}};
