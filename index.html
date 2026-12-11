@@ -8581,7 +8581,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v300:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v301:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10139,10 +10139,10 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v300';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v301';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
-    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2'] }));
+    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3'] }));
     net.on('state', (s) => { NET.st = s; renderStatus(); netBannerUpdate(); });
     net.on('welcome', onWelcome);
     net.on('profile.update', (m) => { NET.profile = m.profile; if (NET.profile.equipped === equippedCar) NET.equipErr = null; renderRoom(); });
@@ -10969,7 +10969,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v300</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v301</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -11943,7 +11943,51 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     W.scene.add(v.root);
     return v;
   }
-  function dropCar(v) { try { W.scene.remove(v.root); } catch (_) {} }
+  function dropCar(v) { try { W.scene.remove(v.root); } catch (_) {} if (v.hm) { try { W.scene.remove(v.hm); } catch (_) {} v.hm = null; } }
+  /* v301: молоты на земле. Подобрал — держишь над машиной до 20 с, первым тараном отбрасываешь соперника. */
+  let HMG = null;
+  function hamModel(s) {
+    if (!HMG) HMG = { wood: new THREE.MeshLambertMaterial({ color: 0x8a5a2b }), iron: new THREE.MeshLambertMaterial({ color: 0x59616b }), red: new THREE.MeshLambertMaterial({ color: 0xd8342c, emissive: 0x3a0606 }),
+      ring: new THREE.MeshBasicMaterial({ color: 0xffc93c, transparent: true, opacity: 0.75, side: THREE.DoubleSide, depthWrite: false }) };
+    const g = new THREE.Group(), h = new THREE.Group(); g.add(h);
+    const st = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 1.7, 8), HMG.wood); st.position.y = 0.85; h.add(st);
+    const hd = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.55, 0.55), HMG.iron); hd.position.y = 1.75; h.add(hd);
+    for (const sx of [-1, 1]) { const f = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.62), HMG.red); f.position.set(sx * 0.56, 1.75, 0); h.add(f); }
+    h.position.y = -0.9; h.scale.setScalar(s || 1); g.userData.h = h;
+    g.traverse((o) => { if (o.isMesh) o.castShadow = !!(W && W.shadows); });
+    return g;
+  }
+  function hpSync(m) {
+    if (!K.hpM) K.hpM = new Map();
+    const seen = new Set();
+    for (const e of m.hp || []) {
+      seen.add(e[0]); if (K.hpM.has(e[0])) continue;
+      const g = new THREE.Group(), hm = hamModel(1.25); hm.position.y = 1.7; g.add(hm); g.userData.hm = hm;
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.5, 2.1, 32), HMG.ring); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.08; g.add(ring); g.userData.ring = ring;
+      const bm = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.6, 9, 16, 1, true), HMG.ring); bm.position.y = 4.5; bm.material = HMG.ring.clone(); bm.material.opacity = 0.16; g.add(bm);
+      g.position.set(e[1], P.H(e[1], e[2]), e[2]); g.userData.ph = e[0] * 1.7; W.scene.add(g); K.hpM.set(e[0], g);
+      if (K.hpBorn) feed(T('🔨 На поле появился молот!', '🔨 A hammer appeared!'), '#ffc93c');
+    }
+    K.hpBorn = true;
+    for (const [id, g] of K.hpM) if (!seen.has(id)) { W.scene.remove(g); K.hpM.delete(id); }
+    const now = Date.now(); K.hold = new Map((m.hh || []).map((e) => [e[0], now + e[1] * 1000]));
+  }
+  window.__kGet = () => K;
+  function hpClear() { if (!K) return; if (K.hpM) for (const g of K.hpM.values()) { try { W.scene.remove(g); } catch (_) {} } K.hpM = null; K.hold = null; }
+  function hpFrame(nowP) {
+    const tt = nowP / 1000;
+    if (K.hpM) for (const g of K.hpM.values()) { const U = g.userData; U.hm.rotation.y = tt * 2 + U.ph; U.hm.position.y = 1.7 + Math.sin(tt * 3 + U.ph) * 0.25; U.ring.material.opacity = 0.65 + 0.3 * Math.sin(tt * 5 + U.ph); }
+    const now = Date.now();
+    for (const v of K.cars.values()) {
+      const has = !!(K.hold && K.hold.get(v.id) > now) && !v.left;
+      if (has && !v.hm) { v.hm = hamModel(1.1); W.scene.add(v.hm); }
+      if (v.hm) {
+        v.hm.visible = has;
+        if (has) { const r = v.root.position, left = (K.hold.get(v.id) - now) / 1000, bl = left < 4 && Math.sin(tt * 14) > 0;
+          v.hm.position.set(r.x, r.y + 3.4 + Math.sin(tt * 4) * 0.12, r.z); v.hm.rotation.set(0, v.root.rotation.y, -0.5 + Math.sin(tt * 6) * 0.35); v.hm.userData.h.visible = !bl; }
+      }
+    }
+  }
 
   /* ============================== старт матча ============================== */
   function start(m) {
@@ -11993,6 +12037,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   function stop(quiet) {
     if (!K) { KOTH.active = false; KOTH.racing = false; return; }
     for (const v of K.cars.values()) dropCar(v);
+    hpClear();
     K = null; KOTH.active = false; KOTH.racing = false; KOTH.id = null; KOTH.me = null; KOTH.speedKmh = 0;
     hud.style.display = 'none'; cdEl.style.display = 'none'; banEl.style.display = 'none';
     document.body.classList.remove('kothOn');
@@ -12020,6 +12065,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   net.on('mode.state', (m) => {
     if (!K || m.raceId !== K.id) return;
     K.st = m; K.king = m.king; K.contested = !!m.contested; K.ot = !!m.ot;
+    if (K.rules.hpick) hpSync(m);
     if (m.sc) for (const id in m.sc) { const v = K.cars.get(id); if (v) { v.pts = m.sc[id][0]; v.inZone = !!m.sc[id][1]; if (m.sc[id][3]) v.left = true; } }
     renderHud(false);
   });
@@ -12031,9 +12077,28 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
       if (m.id === NET.me) { banner(T('👑 ТЫ НА ТРОНЕ! ДЕРЖИСЬ!', '👑 YOU HOLD THE THRONE!'), 1800); try { coinSound(); } catch (_) {} }
       else if (m.id) feed('👑 ' + nm(m.id) + T(' захватил вершину', ' took the hill'), hex6((K.cars.get(m.id) || {}).color || 0xffd45e));
     } else if (m.k === 'ot') { K.ot = true; K.otEnd = m.end; banner(T('⚔ НИЧЬЯ! ДОП. РАУНД 30 СЕКУНД', '⚔ TIE! 30 s OVERTIME'), 3500); try { uiSound(); } catch (_) {} }
+    else if (m.k === 'hampick') {
+      if (K.hpM && K.hpM.has(m.h)) { W.scene.remove(K.hpM.get(m.h)); K.hpM.delete(m.h); }
+      if (!K.hold) K.hold = new Map(); K.hold.set(m.id, Date.now() + (K.rules.hpHold || 20) * 1000);
+      if (m.id === NET.me) { banner(T('🔨 МОЛОТ У ТЕБЯ! ТАРАНЬ СОПЕРНИКА', '🔨 YOU GOT THE HAMMER! RAM A RIVAL'), 2200); try { coinSound(); } catch (_) {} }
+      else feed('🔨 ' + nm(m.id) + T(' подобрал молот', ' picked up a hammer'), '#ffc93c');
+    } else if (m.k === 'smash') {
+      if (K.hold) K.hold.delete(m.id);
+      if (m.id === NET.me) { banner(T('💥 БАБАХ! СОПЕРНИК ОТЛЕТЕЛ', '💥 SMASH! RIVAL SENT FLYING'), 1600); try { crashSound_old && crashSound_old(); } catch (_) {} }
+      else if (m.v !== NET.me) feed('💥 ' + nm(m.id) + T(' ударил молотом: ', ' smashed ') + nm(m.v), '#ff7a45');
+    } else if (m.k === 'hamgone') {
+      if (K.hold) K.hold.delete(m.id);
+      if (m.id === NET.me) banner(T('🔨 Время вышло — молот пропал', '🔨 Time is up — the hammer is gone'), 1600);
+    }
     else if (m.k === 'left') { const v = K.cars.get(m.id); if (v) { v.left = true; v.root.visible = false; } feed('➖ ' + nm(m.id) + (m.why === 'offline' ? T(' потерял связь', ' lost connection') : T(' покинул матч', ' left the match')), '#8fa3b8'); }
   });
   net.on('mode.chat', () => {});
+  net.on('koth.smash', (m) => {
+    if (!K || !K.me || m.raceId !== K.id || K.over) return;
+    const c = K.me.c; P.setVel(c, m.vx || 0, m.vz || 0); c.vy = m.vy || 8; c.air = true; c.y += 0.2;
+    const v = K.cars.get(m.by); banner(T('💥 Тебя ударили молотом!', '💥 You got hammered!') + (v ? ' (' + (v.bot ? '🤖 ' : '') + pname(v.name) + ')' : ''), 1800);
+    try { navigator.vibrate && navigator.vibrate([90, 50, 140]); crashSound_old && crashSound_old(); } catch (_) {}
+  });
   net.on('koth.fix', (m) => {
     if (!K || !K.me || m.raceId !== K.id) return;
     Object.assign(K.me.c, { x: m.x, z: m.z, y: m.y, yaw: m.yaw, v: 0, px: 0, pz: 0, vy: 0, air: false });
@@ -12111,7 +12176,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     // ---- отсчёт
     if (t < 0) {
       const n = Math.ceil(-t); cdEl.style.display = 'flex';
-      if (K.cdN !== n) { K.cdN = n; cdEl.innerHTML = n + `<small>${T('Заезжай на вершину и держись в золотом круге. Толкай соперников!' + (K.rules.hammer ? ' Берегись молота!' : ''), 'Drive up the hill and stay in the golden circle. Push the rivals!' + (K.rules.hammer ? ' Watch out for the hammer!' : ''))}</small><div class="who">👤 ${K.rules.humans || 1} · 🤖 ${K.rules.bots || 0}</div>`; try { if (n <= 3) uiSound(); } catch (_) {} }
+      if (K.cdN !== n) { K.cdN = n; cdEl.innerHTML = n + `<small>${T('Заезжай на вершину и держись в золотом круге. Толкай соперников!' + (K.rules.hammer ? ' Берегись молота!' : '') + (K.rules.hpick ? ' Подбирай молоты на земле и тарань ими!' : ''), 'Drive up the hill and stay in the golden circle. Push the rivals!' + (K.rules.hammer ? ' Watch out for the hammer!' : '') + (K.rules.hpick ? ' Grab hammers on the ground and ram with them!' : ''))}</small><div class="who">👤 ${K.rules.humans || 1} · 🤖 ${K.rules.bots || 0}</div>`; try { if (n <= 3) uiSound(); } catch (_) {} }
     } else if (cdEl.style.display !== 'none') {
       if (t < 0.9) { if (K.cdN !== 0) { K.cdN = 0; cdEl.innerHTML = 'GO!'; } } else cdEl.style.display = 'none';
     }
@@ -12141,6 +12206,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     if (W.ham) { const on = !!K.rules.hammer, U = W.ham.userData; U.parts.forEach((o) => { o.visible = on; });
       if (on) { const h = P.hammer(t); U.rot.rotation.y = -h.a; U.sect.rotation.y = -h.from; U.sect.visible = t > -1 && (h.warn || h.swing); U.sm.opacity = h.swing ? 0.5 : 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(nowP / 90));
         if (h.swing && !K.hamSw) { try { tone && tone(70, 0.5, 'sawtooth', 0.12, 40); } catch (_) {} } K.hamSw = h.swing; } }
+    if (K.rules.hpick) hpFrame(nowP);
     KOTH.speedKmh = Math.abs(c.v) * 3.6;
     placeCar(me, c.x, c.y, c.z, c.yaw, c.v, dt, c.air, inp0(c));
     // ---- чужие машины: досчёт по скорости от последнего снимка
@@ -12239,8 +12305,9 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     else {
       meEl.style.opacity = 1; meEl.className = 'kMe' + (mine ? ' on' : '');
       const d = Math.hypot(me.c.x, me.c.z);
-      meEl.innerHTML = mine ? (K.contested ? `👑 +${K.rules.ppsC || 4}/${T('с', 's')} · ${T('вытолкни соперников!', 'push them out!')}` : `👑 +${K.rules.pps || 10}/${T('с', 's')} · ${T('ты царь горы!', 'you are the king!')}`)
-        : inZ ? `⏳ ${T('Ты в зоне — ждём, пока уйдёт владелец', 'In the zone — the owner must leave first')}` : `⛰ ${T('До вершины', 'To the top')}: ${Math.max(0, Math.round(d - A.ZONE_R))} ${T('м', 'm')} · ${T('очки', 'pts')}: ${me.pts}`;
+      const hl = K.hold && K.hold.get(me.id) ? Math.ceil((K.hold.get(me.id) - Date.now()) / 1000) : 0;
+      meEl.innerHTML = (hl > 0 ? `<b style="color:#ffc93c">🔨 ${T('Молот', 'Hammer')}: ${hl} ${T('с — тарань!', 's — ram!')}</b> · ` : '') + (mine ? (K.contested ? `👑 +${K.rules.ppsC || 4}/${T('с', 's')} · ${T('вытолкни соперников!', 'push them out!')}` : `👑 +${K.rules.pps || 10}/${T('с', 's')} · ${T('ты царь горы!', 'you are the king!')}`)
+        : inZ ? `⏳ ${T('Ты в зоне — ждём, пока уйдёт владелец', 'In the zone — the owner must leave first')}` : `⛰ ${T('До вершины', 'To the top')}: ${Math.max(0, Math.round(d - A.ZONE_R))} ${T('м', 'm')} · ${T('очки', 'pts')}: ${me.pts}`);
     }
     const nEl = $('kNet'), off = NET.st !== 'online';
     nEl.style.display = off || (NET.net.rtt || 0) > 250 ? 'block' : 'none';
@@ -12257,6 +12324,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     for (const R of A.RAMPS) { const a = P2(R.ux * A.TOP_R, R.uz * A.TOP_R), b = P2(R.ux * A.RAMP_END, R.uz * A.RAMP_END); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
     const kv = K.king && K.cars.get(K.king);
     g.fillStyle = K.contested ? '#ff4d4d' : kv ? hex6(kv.color) : '#ffd45e'; g.beginPath(); g.arc(cx, cx, A.TOP_R * k, 0, 7); g.fill();
+    if (K.hpM) { g.font = '12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const h of K.hpM.values()) { const q = P2(h.position.x, h.position.z); g.fillText('🔨', q[0], q[1]); } }
     for (const v of K.cars.values()) {
       if (v.left || (!v.mine && !v.seen)) continue;
       const x = v.mine ? v.c.x : v.x, z = v.mine ? v.c.z : v.z, [px, pz] = P2(x, z);
