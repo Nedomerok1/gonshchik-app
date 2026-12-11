@@ -8779,7 +8779,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v313:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v314:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10418,10 +10418,10 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v313';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v314';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
-    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3'] }));
+    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice'] }));
     net.on('state', (s) => { NET.st = s; renderStatus(); netBannerUpdate(); });
     net.on('welcome', onWelcome);
     net.on('profile.update', (m) => { NET.profile = m.profile; if (NET.profile.equipped === equippedCar) NET.equipErr = null; renderRoom(); });
@@ -10988,20 +10988,14 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     race: { ico: '🏁', ru: 'ГОНКА', en: 'RACE', road: false, min: 2, max: 6, def: 4, noDiff: true, c: ['#ffffff', '#9aa7b8'],
       d: ['Классическая гонка на трассе: кто первым доедет до финиша, тот и победил.', 'A classic race on the track: first to the finish wins.'],
       r: ['Места по времени финиша. Награда за места: 400 / 200 / 100 монет и алмазы.', 'Places by finishing time. Rewards: 400 / 200 / 100 coins and gems.'] },
-    team: { ico: '🏁', ru: 'КОМАНДНАЯ ГОНКА', en: 'TEAM RACE', road: false, min: 2, max: 6, def: 4, noDiff: true, c: ['#2f7bff', '#ff3b3b'],
-      d: ['Две команды проходят гоночную трассу. За места игроки приносят команде очки. Побеждает команда с наибольшей суммой.', 'Two teams race on the track. Finishing places score points for the team. Highest total wins.'],
-      r: ['Очки за места: 10-8-6-5-4-3. Не финишировавшие очков не приносят. Лучший игрок получает MVP.', 'Points by place: 10-8-6-5-4-3. DNF scores nothing. The best racer gets MVP.'] },
-    coop: { ico: '⏱️', ru: 'ОБЩЕЕ ИСПЫТАНИЕ', en: 'TEAM CHALLENGE', road: true, min: 2, max: 8, def: 4, c: ['#2fe3ff', '#3b78ff'],
-      d: ['Все вместе выполняют одну цель: проехать общую дистанцию, собрать монеты или продержаться заданное время. У каждого свой вклад в общий прогресс.', 'Everyone works on one goal: cover a shared distance, collect coins or survive for a set time. Each player contributes.'],
-      r: ['Цель задаёт хост. Время ограничено. Награда зависит от звёзд (скорость и аккуратность) и вашего личного вклада.', 'The host sets the goal. Time is limited. Rewards depend on stars (speed and care) and your contribution.'] },
-    survival: { ico: '💥', ru: 'ВЫЖИВАНИЕ', en: 'SURVIVAL', road: true, min: 2, max: 8, def: 6, c: ['#ffb23f', '#ff3d3d'],
-      d: ['Все выезжают на дорогу одновременно и держатся как можно дольше. Столкнулся или поехал слишком медленно — выбыл. Побеждает последний оставшийся.', 'Everyone starts at once and holds on as long as possible. Crash or go too slow and you are out. Last driver standing wins.'],
-      r: ['Движение по дороге всё плотнее, а минимальная скорость растёт. После выбывания можно наблюдать за оставшимися.', 'Traffic gets denser and the minimum speed rises. After elimination you can spectate the others.'] },
+    ice: { ico: '❄️', ru: 'ЛЕДОВАЯ АРЕНА', en: 'ICE ARENA', min: 2, max: 8, def: 8, noDiff: true, feat: 'ice', isNew: true, c: ['#78faff','#5081ff'],
+      d: ['Скользи по льду, подбери нож и врезайся в соперников. Побеждает последняя машина на катке!', 'Drift on ice, collect a knife and ram rivals. Last car on the rink wins!'],
+      r: ['Нож остаётся до выбывания. При столкновении двух машин с ножами выбывают обе. Если никто не остался — ничья. Авто: 2–4 игрока — 1 нож, 5–6 — 2, 7–8 — 3.', 'Keep your knife until you are out. Two knife holders collide and both go out. No survivors means a draw. Auto: 2–4 players get 1 knife, 5–6 get 2, 7–8 get 3.'] },
     free: { ico: '🌄', ru: 'СВОБОДНЫЙ ЗАЕЗД', en: 'FREE RIDE', road: true, min: 1, max: 8, def: 8, c: ['#ffd45e', '#3ee08c'],
       d: ['Свободно ездите по выбранной карте: вместе, исследуя дорогу, устраивая свои соревнования и проверяя машины. Соревноваться не обязательно.', 'Drive freely on the map: together, exploring, staging your own contests and testing cars. No competition required.'],
       r: ['Быстрые сообщения — кнопка 💬. Кнопка 🏁 запускает общий заезд на 90 секунд. Хост завершает заезд, остальные могут выйти в любой момент.', 'Quick messages — the 💬 button. The 🏁 button starts a shared 90 s dash. The host ends the ride, everyone may leave any time.'] },
   };
-  const MODE_KEYS = ['koth', 'taxi', 'race', 'team', 'coop', 'survival', 'free'];
+  const MODE_KEYS = ['ice', 'koth', 'taxi', 'race', 'free'];
   const LENN = { 120: ['2 минуты', '2 minutes'], 180: ['3 минуты', '3 minutes'], 240: ['4 минуты', '4 minutes'] };
   /** Имя игрока: у ботов приходит парой [рус, англ]. */
   const pname = (n) => (Array.isArray(n) ? T(n[0], n[1]) : String(n == null ? '' : n));
@@ -11010,9 +11004,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     taxi: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#1b2a3f"/><rect x="0" y="20" width="26" height="48" fill="#c9714a"/><rect x="30" y="8" width="30" height="60" fill="#4f9a94"/><rect x="104" y="14" width="28" height="54" fill="#6b9ccf"/><rect x="136" y="26" width="24" height="42" fill="#e08b7a"/><g fill="#ffe08a" opacity=".85"><rect x="35" y="14" width="6" height="7"/><rect x="47" y="14" width="6" height="7"/><rect x="35" y="28" width="6" height="7"/><rect x="47" y="42" width="6" height="7"/><rect x="109" y="22" width="6" height="7"/><rect x="121" y="36" width="6" height="7"/><rect x="5" y="30" width="5" height="6"/></g><rect y="66" width="160" height="24" fill="#3a4350"/><path d="M0 78 H160" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7" opacity=".7"/><g transform="translate(58 58)"><rect x="0" y="8" width="44" height="13" rx="4" fill="#ffd21f"/><path d="M8 8 l6 -8 h16 l6 8z" fill="#ffd21f"/><path d="M11 8 l4 -6 h6 v6z M23 2 h6 l4 6 h-10z" fill="#8fd0ff"/><rect x="15" y="-5" width="14" height="5" rx="1.5" fill="#222"/><text x="22" y="-1" font-size="4.2" font-weight="900" fill="#ffd21f" text-anchor="middle" font-family="sans-serif">TAXI</text><circle cx="10" cy="21" r="4.5" fill="#111"/><circle cx="34" cy="21" r="4.5" fill="#111"/><g fill="#111"><rect x="2" y="13" width="4" height="4"/><rect x="10" y="13" width="4" height="4"/><rect x="18" y="13" width="4" height="4"/><rect x="26" y="13" width="4" height="4"/><rect x="34" y="13" width="4" height="4"/></g></g><g transform="translate(128 52)"><circle r="3.2" cy="-10" fill="#e6b996"/><rect x="-3" y="-7" width="6" height="11" rx="2" fill="#d8262b"/><path d="M3 -6 l6 -7" stroke="#d8262b" stroke-width="2.4" stroke-linecap="round"/></g></svg>',
     koth: '<svg viewBox="0 0 160 90"><defs><linearGradient id="akS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#5b2a86"/></linearGradient></defs><rect width="160" height="90" fill="url(#akS)"/><circle cx="128" cy="22" r="10" fill="#ffe08a" opacity=".9"/><path d="M0 90 L42 58 L62 66 L80 30 L98 66 L118 56 L160 90Z" fill="#2a1a3d"/><path d="M68 44 L80 30 L92 44Z" fill="#ffd45e"/><path d="M71 26 l3 -8 l6 6 l6 -6 l3 8z" fill="#ffd45e" stroke="#8a5a00" stroke-width="1"/><rect x="44" y="70" width="12" height="6" rx="2" fill="#22d3ee"/><rect x="104" y="68" width="12" height="6" rx="2" fill="#ff5a7a"/><rect x="74" y="36" width="12" height="6" rx="2" fill="#7dff8a"/></svg>',
     race: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#13324d"/><path d="M-10 90 C40 40 120 70 170 18" stroke="#3a4a5a" stroke-width="26" fill="none"/><path d="M-10 90 C40 40 120 70 170 18" stroke="#fff" stroke-width="2" stroke-dasharray="8 8" fill="none" opacity=".7"/><g transform="translate(108 10)"><rect width="34" height="22" fill="#fff"/><path d="M0 0h8v6H0zM16 0h8v6h-8zM8 6h8v5H8zM24 6h8v5h-8zM0 11h8v5H0zM16 11h8v5h-8zM8 16h8v6H8zM24 16h8v6h-8z" fill="#111"/><rect x="-3" y="0" width="3" height="46" fill="#ddd"/></g><rect x="30" y="56" width="16" height="8" rx="3" fill="#ffd45e"/><rect x="56" y="50" width="16" height="8" rx="3" fill="#22d3ee"/></svg>',
-    team: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#151b33"/><rect width="80" height="90" fill="#1f4fbf" opacity=".55"/><rect x="80" width="80" height="90" fill="#bf1f2f" opacity=".55"/><rect x="74" y="0" width="12" height="90" fill="#0b1220"/><rect x="26" y="40" width="30" height="14" rx="5" fill="#2f7bff"/><rect x="104" y="40" width="30" height="14" rx="5" fill="#ff3b3b"/><text x="80" y="30" font-size="18" text-anchor="middle" fill="#fff" font-weight="900" font-family="system-ui">VS</text></svg>',
-    coop: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#0f3a3a"/><path d="M60 90 L76 0 h8 L100 90Z" fill="#33454f"/><path d="M80 90 V0" stroke="#ffd45e" stroke-width="2" stroke-dasharray="7 7"/><circle cx="124" cy="40" r="20" fill="#fff" opacity=".92"/><circle cx="124" cy="40" r="16" fill="none" stroke="#0f3a3a" stroke-width="2"/><path d="M124 40 V28 M124 40 l8 5" stroke="#0f3a3a" stroke-width="3" stroke-linecap="round"/><circle cx="34" cy="30" r="7" fill="#ffd45e"/><circle cx="26" cy="54" r="7" fill="#ffd45e"/></svg>',
-    survival: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#2b0d10"/><path d="M50 90 L72 0 h16 L110 90Z" fill="#3a2a2a"/><path d="M80 90 V0" stroke="#ff8a3d" stroke-width="2" stroke-dasharray="7 7"/><path d="M118 30 l6 10 l11 -3 l-6 10 l9 7 l-11 2 l1 11 l-9 -7 l-8 8 l-1 -11 l-11 -1 l9 -7 l-5 -10 l11 3z" fill="#ffb23f"/><circle cx="125" cy="50" r="5" fill="#fff3b0"/><rect x="62" y="60" width="12" height="18" rx="3" fill="#22d3ee"/><rect x="84" y="20" width="12" height="18" rx="3" fill="#ff5a5a"/></svg>',
+    ice: '<svg viewBox="0 0 160 90"><defs><linearGradient id="rink" x2="0" y2="1"><stop stop-color="#18325b"/><stop offset="1" stop-color="#48cbe1"/></linearGradient></defs><rect width="160" height="90" fill="url(#rink)"/><path d="M0 47L31 20 63 49 115 12 160 47V90H0" fill="#80dff6"/><path d="M0 46H160V90H0" fill="#c0efff"/><ellipse cx="80" cy="67" rx="45" ry="12" fill="none" stroke="#509fca" stroke-width="2"/><g transform="translate(78 41) rotate(38)"><path d="M-7 8V-30Q7-20 7 8Z" fill="#fff" stroke="#1e4479" stroke-width="2"/><path d="M-5 8H5V29H-5Z" fill="#ff4965"/><path d="M-12 8H12" stroke="#322f50" stroke-width="5"/></g><path d="M0 83Q55 81 40 58M160 82Q96 87 119 57" fill="none" stroke="#fff" stroke-width="5"/><g fill="#193855"><rect x="19" y="47" width="36" height="21" rx="7"/><rect x="108" y="47" width="36" height="21" rx="7"/></g><path d="M17 62V53L25 44H48L57 53V62Z" fill="#ff375c"/><path d="M106 62V53L114 44H137L146 53V62Z" fill="#2651ec"/><path d="M24 53L28 47H46L50 53ZM113 53L117 47H135L139 53Z" fill="#153058"/><path d="M20 57h8m18 0h8m55 0h8m18 0h8" stroke="white" stroke-width="3"/></svg>',
     free: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#16405a"/><circle cx="120" cy="26" r="13" fill="#ffe08a"/><path d="M0 70 Q40 50 80 66 T160 60 V90 H0Z" fill="#2c6b3f"/><path d="M0 84 Q60 64 160 78" stroke="#46505a" stroke-width="10" fill="none"/><rect x="38" y="66" width="14" height="7" rx="3" fill="#ffd45e"/><rect x="92" y="66" width="14" height="7" rx="3" fill="#7dff8a"/></svg>',
   };
   const MAPN = { city: ['🏙️ Город', '🏙️ City'], village: ['🌲 Деревня', '🌲 Village'], desert: ['🏜️ Пустыня', '🏜️ Desert'], pauberg: ['🚕 Пауберг', '🚕 Pauberg'] };
@@ -11248,7 +11240,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v313</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v314</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -11278,7 +11270,8 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     if (M.road) h += `<div class="mdRow"><label>${T('Карта', 'Map')}</label><select data-o="map"${dis}>${ROAD_MAPS.map((m) => `<option value="${m}"${o.map === m ? ' selected' : ''}>${T(MAPN[m][0], MAPN[m][1])}</option>`).join('')}</select></div>`;
     if (M.maps) h += `<div class="mdRow"><label>${T('Карта', 'Map')}</label><select data-o="map"${dis}>${M.maps.map((m) => `<option value="${m}"${o.map === m || M.maps.length === 1 ? ' selected' : ''}>${T(MAPN[m][0], MAPN[m][1])}</option>`).join('')}<option disabled>${T('скоро — новые карты', 'more maps soon')}</option></select></div>`;
     if (mode === 'koth') h += `<div class="mdRow"><label>${T('Длительность', 'Length')}</label><select data-o="len"${dis}>${[120, 180, 240].map((n) => `<option value="${n}"${Number(o.len) === n ? ' selected' : ''}>${T(LENN[n][0], LENN[n][1])}</option>`).join('')}</select></div>`;
-    const botsOk = mode === 'koth' || srvHas('bots-all') || !NET.serverInfo;
+    if (mode === 'ice') h += `<div class="mdRow"><label>${T('Ножи','Knives')}</label><select data-o="knives"${dis}>${[0,1,2,3].map(n=>`<option value="${n}"${n === o.knives ? ' selected' : ''}>${n || T('Авто','Auto')}</option>`).join('')}</select></div>`;
+    const botsOk = mode !== 'ice' && (mode === 'koth' || srvHas('bots-all') || !NET.serverInfo);
     if (botsOk) h += `<div class="mdRow"><label>${T('Боты', 'Bots')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="bots"${o.bots ? ' checked' : ''}${dis}> ${mode === 'koth' ? T('добавить ботов до 8 машин', 'fill up to 8 cars with bots') : T('боты займут свободные места', 'bots fill the free slots')}</label></div>`;
     if (!M.noDiff || (o.bots && botsOk)) h += `<div class="mdRow"><label>${mode === 'koth' || mode === 'taxi' || M.noDiff ? T('Боты', 'Bots') + ' ⚙' : T('Сложность', 'Difficulty')}</label><select data-o="diff"${dis}>${['easy', 'medium', 'hard'].map((d) => `<option value="${d}"${o.diff === d ? ' selected' : ''}>${T(DIFN[d][0], DIFN[d][1])}</option>`).join('')}</select></div>`;
     if (!M.fixedMax) h += `<div class="mdRow"><label>${T('Игроков', 'Players')}</label><select data-o="max"${dis}>${Array.from({ length: M.max - Math.max(2, M.min) + 1 }, (_, i) => Math.max(2, M.min) + i).map((n) => `<option value="${n}"${Number(o.max) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
@@ -11287,12 +11280,12 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     return h;
   }
   function bindOpts(root, o, cb) {
-    for (const e of root.querySelectorAll('[data-o]')) e.onchange = () => { try { e.blur(); } catch (_) {} const k = e.dataset.o; o[k] = e.type === 'checkbox' ? e.checked : (k === 'max' || k === 'len' ? Number(e.value) : e.value); cb && cb(k); };
+    for (const e of root.querySelectorAll('[data-o]')) e.onchange = () => { try { e.blur(); } catch (_) {} const k = e.dataset.o; o[k] = e.type === 'checkbox' ? e.checked : (k === 'max' || k === 'len' || k === 'knives' ? Number(e.value) : e.value); cb && cb(k); };
   }
 
   function openSetup(mode) {
     const M0 = MODES[mode], mp = M0.maps ? M0.maps[0] : ROAD_MAPS.includes(L.opts.map) ? L.opts.map : 'city';
-    L.mode = mode; L.view = 'setup'; L.opts = { map: mp, diff: L.opts.diff || 'medium', max: M0.def, objective: 'distance', traffic: true, len: 180, bots: !!M0.bots };
+    L.mode = mode; L.view = 'setup'; L.opts = { map: mp, diff: L.opts.diff || 'medium', max: M0.def, knives: 0, objective: 'distance', traffic: true, len: 180, bots: !!M0.bots };
     renderPage();
   }
   function renderSetup() {
@@ -11306,7 +11299,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
       const o = L.opts, msg = { t: 'room.create', mode, max: o.max, diff: o.diff, opts: { bots: !!o.bots } };
       if (MODES[mode].road) msg.map = o.map;
       if (MODES[mode].maps) msg.map = MODES[mode].maps.includes(o.map) ? o.map : MODES[mode].maps[0];
-      if (mode === 'coop') msg.opts.objective = o.objective;
+      if (mode === 'ice') msg.opts.knives = o.knives;
       if (mode === 'free') msg.opts.traffic = o.traffic !== false;
       if (mode === 'koth') { delete msg.max; msg.opts.len = o.len || 180; }
       NET.net.send(msg);
@@ -11335,7 +11328,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     const teamsOk = rm.mode !== 'team' || (rm.players.some((p) => p.team === 0) && rm.players.some((p) => p.team === 1));
     const can = host && rm.phase === 'lobby' && rm.players.length >= (rm.minPlayers || 2) && others.every((p) => p.ready) && rm.players.every((p) => p.online) && teamsOk;
     const stTxt = kothBots && rm.players.length >= (rm.minPlayers || 1) && others.every((p) => p.ready) && teamsOk ? T('СТАРТ', 'START') + ' · ' + rm.players.length + (kothBots ? ' + ' + kothBots + ' 🤖' : '') : rm.players.length < (rm.minPlayers || 2) ? T('ЖДЁМ ИГРОКОВ…', 'WAITING FOR PLAYERS…') : !others.every((p) => p.ready) ? T('ЖДЁМ ГОТОВНОСТИ…', 'WAITING FOR READY…') : !teamsOk ? T('НУЖНЫ ОБЕ КОМАНДЫ', 'BOTH TEAMS NEEDED') : T('СТАРТ', 'START');
-    const o = { map: rm.map, diff: rm.diff, max: rm.max, objective: (rm.opts && rm.opts.objective) || 'distance', traffic: !rm.opts || rm.opts.traffic !== false, len: (rm.opts && rm.opts.len) || 180, bots: !!(rm.opts && rm.opts.bots) };
+    const o = { map: rm.map, diff: rm.diff, max: rm.max, knives: rm.opts?.knives || 0, objective: (rm.opts && rm.opts.objective) || 'distance', traffic: !rm.opts || rm.opts.traffic !== false, len: (rm.opts && rm.opts.len) || 180, bots: !!(rm.opts && rm.opts.bots) };
     $('mdRoom').innerHTML = `<div class="mdBox setupHead" style="--c1:${M.c[0]};--c2:${M.c[1]}"><div class="hcArt">${ART[rm.mode] || ''}</div><div style="text-align:center;font-weight:1000;color:#ffe08a;margin-top:6px">${M.ico} ${T(M.ru, M.en)}${rm.pub ? ` <span class="pubTag">${T('открытая', 'public')}</span>` : ''}</div>
       <div class="mdHint">${T('Код комнаты (нажми, чтобы скопировать)', 'Room code (tap to copy)')}</div><div class="mdCode" id="mdCode">${esc(rm.code)}</div>
       <div class="mdHint">${T(M.r[0], M.r[1])}</div></div>
@@ -11401,7 +11394,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
 
   net.on('mode.start', (m) => {
     if (m.mode === 'team') return;
-    if (m.mode === 'koth') { if (G) endRoad(); hideResult(); if (window.KOTH) KOTH.start(m); else toast(T('Обнови игру, чтобы играть в «Царь горы»', 'Update the game to play King of the Hill')); return; }
+    if (m.mode === 'ice' || m.mode === 'koth') { if (G) endRoad(); hideResult(); if (window.KOTH) KOTH.start(m); else toast(T('Обнови игру, чтобы играть в «Царь горы»', 'Update the game to play King of the Hill')); return; }
     if (m.mode === 'taxi') { if (G) endRoad(); hideResult(); if (window.KOTH && KOTH.active) KOTH.stop(); if (window.__TX && __TX.startNet) __TX.startNet(m); else toast(T('Обнови игру, чтобы играть в «Таксистов»', 'Update the game to play Taxi Rivals')); return; }
     if (window.KOTH && KOTH.active) KOTH.stop();
     onModeStart(m);
@@ -11853,6 +11846,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   function headline(m) {
     const tx = (a, b) => T(a, b);
     switch (m.mode) {
+      case 'ice': return [m.winner ? '🏆 '+esc(pname(m.rows[0].name)) : tx('Ничья','Draw'), m.winner ? tx('Последний на льду','Last on the ice') : tx('На льду никого не осталось','No survivors')];
       case 'koth': { const w = m.rows[0]; return w ? ['👑 ' + tx('ЦАРЬ ГОРЫ: ', 'KING OF THE HILL: ') + esc(pname(w.name)) + (w.bot ? ' 🤖' : ''), (m.ot ? tx('Решил доп. раунд · ', 'Decided in overtime · ') : '') + w.score + ' ' + tx('очков', 'points')] : ['👑 ' + tx('МАТЧ ЗАВЕРШЁН', 'MATCH OVER'), '']; }
       case 'team': return m.outcome === 'draw' ? ['🏁 ' + tx('НИЧЬЯ!', 'DRAW!'), tx('Команды набрали поровну', 'Teams scored the same')]
         : [`🏁 ${tx('ПОБЕДА КОМАНДЫ', 'TEAM WINS')} «${(m.teams[m.winTeam] || {})[en() ? 'en' : 'name'] || ''}»`, tx('Командный рейтинг и результаты участников', 'Team standings and player results')];
@@ -11878,6 +11872,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   function rowMain(m, r) {
     switch (m.mode) {
       case 'team': return (r.status === 'finished' ? r.time + T(' с', ' s') : T(STATUS[r.status][0], STATUS[r.status][1])) + (r.score ? ` · ${r.score} ${T('очк.', 'pts')}` : '');
+      case 'ice': return fmtT(r.time) + ' · ' + (r.status === 'survivor' ? T('Победа','Winner') : r.status === 'left' ? T('Вышел','Left') : T('Выбыл','Out'));
       case 'koth': return `<span style="color:#ffe08a;font-weight:900">${r.score} ${T('очк.', 'pts')}</span> · 👑 ${fmtT(r.time || 0)}${r.status === 'left' ? ' · ' + T('вышел', 'left') : ''}${r.stats && r.stats.falls ? ' · ↓' + r.stats.falls : ''}`;
       case 'coop': return `${r.score} ${T('очк.', 'pts')} · ${Math.round(r.share * 100)}% ${T('вклада', 'share')} · ${r.dist} ${T('м', 'm')}${r.stats && r.stats.coins ? ' · ' + r.stats.coins + '💰' : ''}`;
       case 'survival': return `${fmtT(r.time)}${r.status === 'survivor' ? ' · ' + T('выжил', 'survived') : r.status === 'left' ? ' · ' + T('вышел', 'left') : ''} · ${r.dist} ${T('м', 'm')}`;
@@ -11891,6 +11886,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     const left = mine.status === 'left';
     switch (m.mode) {
       case 'team': { if (m.outcome === 'draw') return 'draw'; const t = m.teams && m.teams[mine.team]; return t && t.place === 1 ? 'win' : 'lose'; }
+      case 'ice': return m.winner === mine.id ? 'win' : !m.winner && mine.place === 1 ? 'draw' : 'lose';
       case 'koth': return left ? 'lose' : mine.place === 1 ? 'win' : 'lose';
       case 'taxi': return left ? 'lose' : mine.place === 1 ? 'win' : 'lose';
       case 'coop': return left ? 'lose' : m.outcome === 'success' ? 'win' : 'lose';
@@ -11926,7 +11922,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
         if (m.mode === 'koth' && r.place === 1) tags.push(`<span class="tg wn">👑</span>`);
         if (r.bot) tags.push(`<span class="tg">${T('бот', 'bot')}</span>`);
         const rw = r.reward || { coins: 0, gems: 0 };
-        return `<div style="--i:${ri}" class="rw${r.id === me ? ' me' : ''}${r.status === 'left' || r.status === 'dnf' || r.status === 'out' ? ' dn' : ''}"><div class="pl">${medal(r.place)}</div>
+        return `<div style="--i:${ri}" class="rw${r.id === me ? ' me' : ''}${r.status === 'left' || r.status === 'dnf' || r.status === 'out' ? ' dn' : ''}"><div class="pl">${m.mode === 'ice' && !m.winner ? '—' : medal(r.place)}</div>
           <div class="nm"><b>${col ? `<span style="color:${col}">●</span>` : ''}<span class="n">${r.bot ? '🤖 ' : ''}${esc(pname(r.name))}${r.id === me ? ' (' + T('ты', 'you') + ')' : ''}</span>${tags.join('')}</b><small>🚘 ${esc(API.carName(r.car))} · ${rowMain(m, r)}</small></div>
           <div class="rd">${rw.coins ? '+' + rw.coins + ' 💰' : '—'}${rw.gems ? `<small>+${rw.gems} 💎</small>` : ''}</div></div>`;
       }).join('') + '</div>';
@@ -12097,6 +12093,158 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     g.computeVertexNormals(); return g;
   }
+  // Ледовая арена. Все позиции и исход контактов приходят с сервера.
+  function iceArena(rules, previous) {
+    const sc = new THREE.Scene(), R = rules.size;
+    sc.background = new THREE.Color(0xb4dafa);
+    sc.fog = new THREE.Fog(0xb4dafa, 48, 155);
+    const cam = new THREE.PerspectiveCamera(62, innerWidth/innerHeight, .15, 220);
+    const sun = new THREE.DirectionalLight(0xfff4df, .88);
+    sun.position.set(-30,60,28);
+    const hemi = new THREE.HemisphereLight(0xe7faff,0x6e8eb3,.78);
+    sc.add(sun,hemi);
+    function mesh(parent,geo,mat,x,y,z) {
+      const obj = new THREE.Mesh(geo,mat);
+      obj.position.set(x,y,z); parent.add(obj); return obj;
+    }
+    const flat = color => new THREE.MeshBasicMaterial({color});
+    const ice = canvasTex(1024,1024,g=>{
+      const grad = g.createLinearGradient(0,0,780,1024);
+      grad.addColorStop(0,'#72bbdf'); grad.addColorStop(.55,'#d7f5ff'); grad.addColorStop(1,'#84cce8');
+      g.fillStyle=grad; g.fillRect(0,0,1024,1024);
+      g.lineWidth=1; g.strokeStyle='#ffffff48';
+      for(let i=0;i<3600;i++){
+        const a=Math.random()*6.28;
+        g.beginPath(); g.arc(Math.random()*1024,Math.random()*1024,60+Math.random()*110,a,a+Math.random()*.65); g.stroke();
+      }
+      g.lineWidth=5; g.strokeStyle='#226fbb80';
+      for(const x of [222,802]) g.strokeRect(x,0,1,1024);
+      for(const [x,z] of [[512,512],[150,150],[874,150],[150,874],[874,874]]){
+        g.beginPath(); g.arc(x,z,86,0,7); g.stroke();
+        g.fillStyle='#3172ae88'; g.beginPath(); g.arc(x,z,10,0,7); g.fill();
+      }
+      g.fillStyle='#ee547780'; g.fillRect(509,0,6,1024);
+    });
+    mesh(sc,new THREE.PlaneGeometry(R*2,R*2),new THREE.MeshPhongMaterial({map:ice,color:0x97b8c9,shininess:27,specular:0x243856}),0,0,0).rotation.x=-Math.PI/2;
+    const blue=new THREE.MeshLambertMaterial({color:0x21558b}), cyan=flat(0x75faff), pink=flat(0xff426c);
+    function wall(x,z,w,h,rim) {
+      mesh(sc,new THREE.BoxGeometry(w,1.45,h),blue,x,.72,z);
+      mesh(sc,new THREE.BoxGeometry(w+.04,.15,h+.04),rim?pink:cyan,x,1.43,z);
+      mesh(sc,new THREE.BoxGeometry(w+.05,.23,h+.05),flat(0xe3fbff),x,.43,z);
+    }
+    for(const s of [-1,1]) { wall(s*(R+.5),0,1,2*R,true); wall(0,s*(R+.5),2*R+2,1,true); }
+    for(const w of rules.walls) wall(w.x,w.z,w.w,w.h,false);
+    const ridge=new THREE.MeshLambertMaterial({color:0x6b91bf,flatShading:true}), snow=new THREE.MeshLambertMaterial({color:0xf5fcff});
+    for(let i=0;i<36;i++){
+      const a=i*Math.PI/18,x=82*Math.cos(a),z=82*Math.sin(a),h=22+14*Math.sin(i*37);
+      mesh(sc,new THREE.ConeGeometry(21,h+8,6),ridge,x,h/2-4,z);
+      mesh(sc,new THREE.ConeGeometry(8,(h+8)*.38,6),snow,x,h-(h+8)*.19,z);
+    }
+    const pickups=rules.knives.map(()=>{
+      const blade=new THREE.Group();
+      const shape=new THREE.Shape();
+      shape.moveTo(-.38,-.45); shape.lineTo(.38,-.45); shape.lineTo(.38,1.95);
+      shape.quadraticCurveTo(-.38,1.35,-.38,-.45);
+      mesh(blade,new THREE.ExtrudeGeometry(shape,{depth:.12,bevelThickness:.05,bevelSize:.05,bevelSegments:1}),new THREE.MeshPhongMaterial({color:0xffffff,emissive:0x435987}),0,0,0);
+      mesh(blade,new THREE.BoxGeometry(.37,1,.34),pink,0,-1,0);
+      for(const y of [-1.45,-1.15,-.85,-.55]) mesh(blade,new THREE.BoxGeometry(y===-.55?1.23:.42,.15,.4),flat(0x291941),0,y,0);
+      sc.add(blade);
+      const halo=mesh(sc,new THREE.RingGeometry(1.68,1.92,36),pink,0,.04,0);
+      halo.rotation.x=-Math.PI/2;
+      return {blade,halo};
+    });
+    const shade = canvasTex(64,64,g=>{
+      const fade=g.createRadialGradient(32,32,6,32,32,32);
+      fade.addColorStop(0,'#072244aa'); fade.addColorStop(.7,'#092e5788'); fade.addColorStop(1,'#092e5700');
+      g.fillStyle=fade; g.fillRect(0,0,64,64);
+    });
+    const shadowsMat = new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false});
+    function contactShadow() {
+      const oval=mesh(sc,new THREE.PlaneGeometry(3.7,6.1),shadowsMat,0,.02,0);
+      oval.rotation.x=-Math.PI/2; return oval;
+    }
+    return {scene:sc,cam,sun,hemi,previous,pickups,shadows:false,contactShadow};
+  }
+  function iceHud() {
+    const cars=[...K.cars.values()], alive=cars.filter(v=>!v.outAt);
+    $('kTime').textContent=alive.length+' / '+cars.length;
+    $('kTime').classList.remove('low'); $('kOt').style.display='none';
+    $('kKing').className='kKing';
+    $('kKing').textContent=K.me.outAt ? T('Ты выбыл · наблюдение','Out · spectating') : K.me.armed ? T('🔪 Тарань соперника!','🔪 Ram a rival!') : T('Подбери нож на льду','Collect a knife on the ice');
+    $('kBoardT').textContent=T('НА ЛЬДУ','ON ICE');
+    $('kCount').textContent=T('Ножей','Knives')+' · '+K.rules.knives.length;
+    $('kMe').style.opacity=0;
+    $('kNet').style.display=NET.st==='online'?'none':'block';
+    $('kNet').textContent=T('Нет связи','Offline');
+    const html=cars.map(v=>`<div class="kRow${v.mine?' me':''}${v.outAt?' left':''}"><span class="c" style="background:${hex6(v.color)}"></span><span class="n">${v.mine?T('Ты','You'):esc(pname(v.name))}</span>${v.armed?'🔪':''}</div>`).join('');
+    if (html!==K.lastRows) { $('kRows').innerHTML=html; K.lastRows=html; }
+  }
+  function iceMap(knives) {
+    const g=mapG, s=mapCv.width, k=s/(2*K.rules.size+4);
+    g.save(); g.clearRect(0,0,s,s); g.translate(s/2,s/2); g.scale(k,k);
+    g.fillStyle='#84c9ff44'; g.fillRect(-40,-40,80,80);
+    g.fillStyle='#c4edff';
+    for(const w of K.rules.walls) g.fillRect(w.x-w.w/2,w.z-w.h/2,w.w,w.h);
+    for(const b of knives) if(!b.owner) {
+      g.fillStyle='#ff4771'; g.fillRect(b.x-2,b.z-2,4,4);
+      g.strokeStyle='white'; g.lineWidth=.65; g.strokeRect(b.x-2,b.z-2,4,4);
+    }
+    for(const v of K.cars.values()) if(!v.outAt) {
+      g.save(); g.translate(v.x,v.z); g.rotate(-v.yaw);
+      g.fillStyle=v.mine?'white':hex6(v.color); g.beginPath(); g.moveTo(0,-3.6); g.lineTo(2.3,2); g.lineTo(-2.3,2); g.closePath(); g.fill();
+      if(v.armed){g.strokeStyle='#ff426c';g.lineWidth=1;g.beginPath();g.arc(0,0,4,0,7);g.stroke();}
+      g.restore();
+    }
+    g.restore();
+  }
+  function iceFrame(now,dt,t) {
+    const me=K.me, cam=W.cam, inp=input(), knives=K.st?.knives || K.rules.knives;
+    cdEl.style.display=t<0?'flex':'none';
+    if(t<0) cdEl.textContent=Math.ceil(-t);
+    const blend=1-Math.exp(-19*dt);
+    for(const v of K.cars.values()) {
+      const l=v.last;
+      if(l){
+        const age=clamp((Date.now()-l.t)/1000,0,.1);
+        v.x+=(l.x+l.vx*age-v.x)*blend; v.z+=(l.z+l.vz*age-v.z)*blend;
+        v.yaw+=(l.yaw-v.yaw)*blend; v.s=Math.hypot(l.vx,l.vz);
+      }
+      const u=v.outAt?clamp((now-v.outAt)/1050,0,1):0;
+      if(!v.shadow) v.shadow=W.contactShadow();
+      v.shadow.position.set(v.x,.02,v.z);
+      v.shadow.rotation.z=v.yaw;
+      v.shadow.scale.setScalar(1-u);
+      v.root.visible=u<1;
+      if(!v.root.visible) continue;
+      placeCar(v,v.x,13*u*(1-u),v.z,v.yaw+u*7,v.s,dt,true,v.mine?inp.s:0);
+      v.root.rotation.z=u*Math.PI*2; v.root.scale.setScalar(1-u*u);
+      if(v.tag) v.tag.visible=!v.outAt;
+    }
+    knives.forEach((k,i)=>{
+      const {blade,halo}=W.pickups[i], owner=K.cars.get(k.owner);
+      blade.visible=!owner || !owner.outAt; halo.visible=!owner;
+      const p=owner || k;
+      blade.position.set(p.x,(owner?4.1:2.55)+.22*Math.sin(t*4),p.z);
+      blade.rotation.set(0,t*2,.62); blade.scale.setScalar(owner ? .74 : 1.38);
+      halo.position.set(p.x,.045,p.z);
+    });
+    const target=me.outAt && now-me.outAt>1100 ? [...K.cars.values()].find(v=>!v.outAt)||me : me;
+    const f=P.fwd(target.yaw), back=cam.aspect<1?16:12;
+    const want=v3.set(target.x-back*f.x,9,target.z-back*f.z);
+    cam.position.lerp(want,K.camInit?1-Math.exp(-8*dt):1); K.camInit=true;
+    cam.lookAt(target.x+f.x*5,1,target.z+f.z*5);
+    KOTH.speedKmh=me.s*3.6;
+    if (audioCtx && window.engineLevel && engineOsc && !K.over && !me.outAt && t>=0) {
+      const rpm=Math.min(1,me.s/25);
+      window.engineLevel.gain.setTargetAtTime(.04+.12*rpm,audioCtx.currentTime,.07);
+      engineOsc.frequency.setTargetAtTime(27+153*rpm,audioCtx.currentTime,.075);
+    }
+    if(now-K.lastMap>90){ iceMap(knives); K.lastMap=now; }
+    const asp=innerWidth/Math.max(1,innerHeight);
+    if(cam.aspect!==asp){cam.aspect=asp;cam.updateProjectionMatrix();}
+    renderer.render(W.scene,cam);
+  }
+
   function buildArena() {
     if (W) return W;
     const low = isPhone() || gfxQ() === 'low', sc = new THREE.Scene();
@@ -12277,16 +12425,19 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     }
     if (K) stop(true);
     if (NET.race) return;
-    buildArena();
+    const ice = m.mode === 'ice';
+    if (ice) W = iceArena(m.rules, W);
+    else buildArena();
+    hud.querySelector('.kTitle b').textContent = ice ? T('❄ ЛЕДОВАЯ АРЕНА','❄ ICE ARENA') : T('👑 ЦАРЬ ГОРЫ','👑 KING OF THE HILL');
     const me = NET.me, grid = m.grid || [];
     const tod = ['day', 'sunset', 'dawn'][Math.abs(m.seed || 0) % 3], sk = SKY[tod];
-    W.scene.background.setHex(sk[0]); W.scene.fog.color.setHex(sk[0]); W.sun.color.setHex(sk[1]); W.sun.intensity = sk[2]; W.hemi.intensity = sk[3];
-    K = { id: m.raceId, goAt: m.goAt, endAt: m.endAt, rules: m.rules || {}, diff: m.diff, me: null, cars: new Map(), order: grid.map((g) => g.id), st: null, king: null, contested: false, ot: false, otEnd: 0,
+    if (!ice) { W.scene.background.setHex(sk[0]); W.scene.fog.color.setHex(sk[0]); W.sun.color.setHex(sk[1]); W.sun.intensity = sk[2]; W.hemi.intensity = sk[3]; }
+    K = { ice, id: m.raceId, goAt: m.goAt, endAt: m.endAt, rules: m.rules || {}, diff: m.diff, me: null, cars: new Map(), order: grid.map((g) => g.id), st: null, king: null, contested: false, ot: false, otEnd: 0,
       lastF: performance.now(), lastSend: 0, lastHud: 0, lastMap: 0, q: 0, keys: new Set(), base: null, bs: [], camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camInit: false, fall: 0, over: false, result: null, resAt: 0,
       prevZone: false, bumpT: 0, tod };
     grid.forEach((g, i) => {
       const v = makeCarView(g, PALETTE[i % PALETTE.length], g.id === me);
-      K.cars.set(g.id, v);
+      K.cars.set(g.id, v); if (ice && g.out) v.outAt = -2000;
       if (g.id === me) {
         const sp = API.carSpec(g.car) || { maxSpeed: 150, accel: 30 };
         const st = P.carStats(sp.maxSpeed, sp.accel);
@@ -12296,6 +12447,14 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
       } else { v.root.position.set(g.x, P.H(g.x, g.z), g.z); v.root.rotation.y = g.yaw || 0; }
     });
     if (!K.me) { console.warn('koth: меня нет в сетке'); K = null; return; }
+    if (ice) {
+      // Keep steering updates independent of WebGL frame time on slower devices.
+      K.iceTimer = setInterval(()=>{
+        if (!K?.ice || K.over || K.me.outAt || !NET.net.online) return;
+        const inp=input();
+        NET.net.send({t:'race.state',raceId:K.id,gas:inp.t,steer:inp.s,q:++K.q});
+      },50);
+    }
     KOTH.id = m.raceId; KOTH.active = true; KOTH.racing = true; KOTH.scene = W.scene; KOTH.camera = W.cam; KOTH.sun = W.sun; KOTH.hemi = W.hemi; KOTH.me = K.me.root;
     // основной цикл дороги стоит; рисуем арену
     try { if (window.__modes && __modes.G) {} } catch (_) {}
@@ -12308,7 +12467,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     try { initAudio(); startSound(); } catch (_) {}
     NET.view = 'koth';
     const resumed = m.goAt < NET.net.serverNow() - 1500;
-    if (!resumed) banner(T('👑 ЦАРЬ ГОРЫ — ЗАБИРАЙСЯ НА ВЕРШИНУ!', '👑 KING OF THE HILL — CLAIM THE TOP!'), 2600);
+    if (!ice && !resumed) banner(T('👑 ЦАРЬ ГОРЫ — ЗАБИРАЙСЯ НА ВЕРШИНУ!', '👑 KING OF THE HILL — CLAIM THE TOP!'), 2600);
     renderHud(true);
   }
 
@@ -12317,6 +12476,11 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     if (!K) { KOTH.active = false; KOTH.racing = false; return; }
     for (const v of K.cars.values()) dropCar(v);
     hpClear();
+    if (K.ice) {
+      clearInterval(K.iceTimer);
+      W.scene.traverse(o=>{ if (o.geometry) o.geometry.dispose(); if (o.material) { o.material.map?.dispose(); o.material.dispose(); } });
+      W = W.previous;
+    }
     K = null; KOTH.active = false; KOTH.racing = false; KOTH.id = null; KOTH.me = null; KOTH.speedKmh = 0;
     hud.style.display = 'none'; cdEl.style.display = 'none'; banEl.style.display = 'none';
     document.body.classList.remove('kothOn');
@@ -12336,7 +12500,15 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     for (const e of m.p) {
       const v = K.cars.get(e[0]); if (!v) continue;
       v.left = !!e[5]; v.on = !!e[6]; v.flags = e[7] | 0;
-      if (v.mine) continue;
+      if (K.ice) {
+        if ((v.flags & 1) && !v.outAt) {
+          v.outAt = performance.now();
+          feed('❄ '+pname(v.name)+T(' выбывает',' is out'), '#ff6688');
+          if (v.mine) { $('controls').style.display='none'; KOTH.racing=false; try { stopEngineSound(); } catch (_) {} }
+        }
+        if (v.mine && (v.flags & 2) && !v.armed) banner(T('🔪 Нож у тебя! Догони соперника','🔪 Knife collected! Chase a rival'),1400);
+        v.armed = !!(v.flags & 2);
+      } else if (v.mine) continue;
       v.last = { t: nowL - (arr - K.base), x: e[1], z: e[2], s: e[3], y: e[8], yaw: e[9], vx: e[10], vz: e[11] };
       if (!v.seen) { v.seen = true; v.x = e[1]; v.z = e[2]; v.y = e[8]; v.yaw = e[9]; }
     }
@@ -12390,7 +12562,9 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     if (!K || m.raceId !== K.id) return;
     K.over = true; K.result = m; KOTH.racing = false; K.resAt = performance.now();
     const w = m.rows && m.rows[0];
-    banner(w ? (w.id === NET.me ? T('🏆 ТЫ — ЦАРЬ ГОРЫ!', '🏆 YOU ARE THE KING!') : '👑 ' + (w.bot ? '🤖 ' : '') + pname(w.name)) : T('ФИНИШ', 'FINISH'), 1600);
+    if (K.ice) { iceHud(); cdEl.style.display='none'; }
+    if (K.ice) banner(!m.winner ? T('НИЧЬЯ','DRAW') : '🏆 '+pname(w.name),1400);
+    else banner(w ? (w.id === NET.me ? T('🏆 ТЫ — ЦАРЬ ГОРЫ!', '🏆 YOU ARE THE KING!') : '👑 ' + (w.bot ? '🤖 ' : '') + pname(w.name)) : T('ФИНИШ', 'FINISH'), 1600);
     $('controls').style.display = 'none';
     try { stopEngineSound(); } catch (_) {}
     setTimeout(() => {
@@ -12434,7 +12608,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   $('pause').onclick = function () { if (K && !K.over) { showLeave(); return; } return prevPause && prevPause.apply(this, arguments); };
   function showLeave() {
     const ld = $('mdLeave'); if (!ld) return;
-    $('mdLeaveTxt').innerHTML = T('Покинуть «Царь горы»?<br><small style="font-weight:600;color:#8fa3b8">Матч продолжится без тебя, награды не будет</small>', 'Leave King of the Hill?<br><small style="font-weight:600;color:#8fa3b8">The match goes on without you, no reward</small>');
+    $('mdLeaveTxt').innerHTML = K.ice ? T('Покинуть ледовую арену?', 'Leave the ice arena?') : T('Покинуть «Царь горы»?<br><small style="font-weight:600;color:#8fa3b8">Матч продолжится без тебя, награды не будет</small>', 'Leave King of the Hill?<br><small style="font-weight:600;color:#8fa3b8">The match goes on without you, no reward</small>');
     $('mdLeaveYes').textContent = T('ПОКИНУТЬ', 'LEAVE'); $('mdLeaveNo').textContent = T('ПРОДОЛЖИТЬ', 'CONTINUE'); ld.style.display = 'grid';
   }
   { const y = $('mdLeaveYes'), prevY = y && y.onclick;
@@ -12452,6 +12626,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     const sNow = NET.net.serverNow(), t = (sNow - K.goAt) / 1000, me = K.me, c = me.c;
     // результат закрыли («В комнату» / «Меню») — арену убираем
     if (K.showingResult) { const r = $('mdRes'); if (!r || r.style.display === 'none') { stop(); return; } }
+    if (K.ice) return iceFrame(nowP,dt,t);
     // ---- отсчёт
     if (t < 0) {
       const n = Math.ceil(-t); cdEl.style.display = 'flex';
@@ -12562,6 +12737,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   /* ============================== интерфейс матча ============================== */
   function renderHud(force) {
     if (!K) return;
+    if (K.ice) return iceHud();
     const st = K.st, sNow = NET.net.serverNow();
     const left = st ? Math.max(0, st.left - (Date.now() - (K.stAtL || Date.now())) / 1000) : Math.max(0, ((K.endAt || K.goAt) - Math.max(sNow, K.goAt)) / 1000);
     if (st && st !== K.stSeen) { K.stSeen = st; K.stAtL = Date.now(); }
