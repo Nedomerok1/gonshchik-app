@@ -229,7 +229,7 @@ function ML(cb){
 ML.busy=false;window.__mapLoad=ML})();
 </script>
 <canvas id="game"></canvas>
-<div id="deviceSelect"><div class="deviceCard"><h1 style="font-size:clamp(30px,7vw,46px)">НА ЧЁМ ИГРАЕМ?</h1><p class="desc">Выбери устройство — игра автоматически настроит управление.</p><div class="deviceChoices"><button class="deviceChoice" id="chooseComputer"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="27" rx="3"/><path d="M18 41h12M24 34v7M14 41h20"/></svg><span>КОМПЬЮТЕР</span></button><button class="deviceChoice" id="choosePhone"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="3" width="22" height="42" rx="4"/><path d="M21 8h6M22 39h4"/></svg><span>ТЕЛЕФОН</span></button></div><p class="deviceHint">Выбор можно изменить, перезагрузив игру.</p></div></div>
+<div id="deviceSelect"><div class="deviceCard"><h1 style="font-size:clamp(30px,7vw,46px)">НА ЧЁМ ИГРАЕМ?</h1><p class="desc">Выбери устройство — игра автоматически настроит управление.</p><div class="deviceChoices"><button class="deviceChoice" id="chooseComputer"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="27" rx="3"/><path d="M18 41h12M24 34v7M14 41h20"/></svg><span>КОМПЬЮТЕР</span></button><button class="deviceChoice" id="choosePhone"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="3" width="22" height="42" rx="4"/><path d="M21 8h6M22 39h4"/></svg><span>ТЕЛЕФОН</span></button></div><p class="deviceHint">Выбор можно изменить, перезагрузив игру.</p></div></div><script>try{if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)){document.getElementById('deviceSelect').style.display='none';document.body.classList.add('phone-mode')}}catch(e){}</script>
 <div id="winOverlay"><div class="winCard"><div class="winKicker" id="winKicker">КЕЙС «РОССИЯ» · ВЫПАЛО</div><div class="winName" id="winName"></div><canvas id="winVehicle" class="winVehicle"></canvas><div class="winChance" id="winChance"></div><div class="winDesc" id="winDesc"></div><button id="winClose">ОТЛИЧНО!</button></div></div>
 <div id="pgToast"></div><div id="pgLevelUp"><div class="pgLuCard"><div class="pgLuKick"></div><div class="pgLuNum"></div><div class="pgLuTitle"></div><div class="pgLuRew"></div><button id="pgLuOk"></button></div></div>
 <div class="hud" id="hud" style="display:none">
@@ -8530,7 +8530,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v291:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v292:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10085,7 +10085,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v291';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v292';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13'] }));
@@ -10915,7 +10915,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v291</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v292</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -20436,7 +20436,7 @@ body.phone-mode #gfxBar button{width:calc(25% - 6px)!important;max-width:74px;he
  const ua=navigator.userAgent||'',tp=navigator.maxTouchPoints||0;
  const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
  const mobileUA=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)||(navigator.platform==='MacIntel'&&tp>1);
- const phone=mobileUA||(tp>0&&coarse);
+ const sa=navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);const phone=mobileUA||(tp>0&&coarse)||(sa&&tp>0);
  const btn=document.getElementById(phone?'choosePhone':'chooseComputer');
  if(btn)btn.click();
 }catch(e){console.warn('auto device',e)}})();
@@ -22307,5 +22307,69 @@ body.phone-mode #srGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 <style id="v288Css">
 #sortCars,#sortPlates,#sortPaints{display:none!important}
 #menu .invTile .infoBtn.invInfo{position:absolute;top:8px;left:8px;right:auto;z-index:2}
+</style>
+<script>
+/* ===== v292: веб-приложение на телефоне — без вопроса «На чём играем?» + инструкция «добавить на главный экран» ===== */
+(function(){try{
+ const tp=navigator.maxTouchPoints||0,ua=navigator.userAgent||'';
+ const sa=(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||navigator.standalone===true;
+ const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&tp>1);
+ const phone=document.body.classList.contains('phone-mode')||/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(sa&&tp>0);
+ if(sa&&tp>0&&!document.body.classList.contains('phone-mode')){const b=document.getElementById('choosePhone');b&&b.click()}
+ const ds=document.getElementById('deviceSelect');if(ds&&(document.body.classList.contains('phone-mode')||document.body.classList.contains('desktop-mode')))ds.style.display='none';
+ let bip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;const b=document.getElementById('a2Inst');if(b)b.style.display='block'});
+ window.__a2hs={show:(k)=>show(k),sa,ios};
+ if(sa||!phone||!/^https?:/.test(location.protocol)||localStorage.getItem('gonshchikA2HSNo'))return;
+ if(sessionStorage.getItem('gonshchikA2HSSeen'))return;
+ setTimeout(()=>show(ios?'ios':'and'),1800);
+ function ico(x,y,s){const h=(document.querySelector('link[rel=icon]')||{}).href||'';return h?'<image href="'+h+'" x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" clip-path="inset(0 round 9px)"/>':'<rect x="'+x+'" y="'+y+'" width="'+s+'" height="'+s+'" rx="9" fill="#000"/>'}
+ const PH=(inner)=>'<svg viewBox="0 0 120 210" class="a2Ph"><rect x="2" y="2" width="116" height="206" rx="16" fill="#0b1522" stroke="#8fb3d6" stroke-width="3"/><rect x="9" y="12" width="102" height="186" rx="6" fill="#16283d"/>'+inner+'</svg>';
+ const HL='fill="none" stroke="#ffd34d" stroke-width="3"';
+ const page='<rect x="14" y="40" width="92" height="40" rx="5" fill="#22405f"/><text x="60" y="64" font-size="11" fill="#cfe8ff" text-anchor="middle" font-weight="900">ГОНЩИК</text><rect x="14" y="86" width="60" height="6" rx="3" fill="#2a4a6b"/><rect x="14" y="98" width="80" height="6" rx="3" fill="#2a4a6b"/>';
+ const home=(lbl)=>PH('<g fill="#2a4a6b"><rect x="16" y="24" width="22" height="22" rx="6"/><rect x="49" y="24" width="22" height="22" rx="6"/><rect x="82" y="24" width="22" height="22" rx="6"/><rect x="16" y="62" width="22" height="22" rx="6"/></g>'+ico(49,60,24)+'<circle cx="61" cy="72" r="19" '+HL+'/><text x="61" y="100" font-size="8" fill="#fff" text-anchor="middle">'+lbl+'</text>');
+ const AND=[
+  ['Открой меню <b>⋮</b> в правом верхнем углу Chrome',PH('<rect x="9" y="12" width="102" height="20" fill="#24374d"/><rect x="14" y="16" width="72" height="12" rx="6" fill="#0f1d2c"/><text x="20" y="25" font-size="7" fill="#9fc2e2">gonshchik…</text><g fill="#fff"><circle cx="100" cy="17" r="1.8"/><circle cx="100" cy="22" r="1.8"/><circle cx="100" cy="27" r="1.8"/></g><circle cx="100" cy="22" r="8" '+HL+'/>'+page)],
+  ['Нажми <b>«Добавить на главный экран»</b> (или «Установить приложение»)',PH(page+'<rect x="40" y="16" width="68" height="104" rx="5" fill="#f2f5f8"/><g fill="#8a97a6"><rect x="48" y="26" width="40" height="5" rx="2"/><rect x="48" y="40" width="46" height="5" rx="2"/><rect x="48" y="54" width="36" height="5" rx="2"/></g><rect x="44" y="64" width="60" height="16" rx="3" fill="#d9ecff"/><text x="47" y="75" font-size="6.2" fill="#123" font-weight="700">На главный экран</text><rect x="42" y="62" width="64" height="20" rx="4" '+HL+'/><g fill="#8a97a6"><rect x="48" y="90" width="44" height="5" rx="2"/><rect x="48" y="104" width="38" height="5" rx="2"/></g>')],
+  ['Подтверди <b>«Добавить»</b> — на экране появится иконка игры',home('Гонщик')]];
+ const IOS=[
+  ['Открой игру в <b>Safari</b> и нажми кнопку <b>«Поделиться»</b> внизу',PH(page+'<rect x="9" y="176" width="102" height="22" fill="#24374d"/><path d="M60 182v9M56 186l4-4 4 4M54 188v6h12v-6" fill="none" stroke="#4aa3ff" stroke-width="1.8"/><circle cx="60" cy="188" r="10" '+HL+'/><g fill="#4aa3ff"><circle cx="24" cy="188" r="2"/><circle cx="96" cy="188" r="2"/></g>')],
+  ['Пролистай и выбери <b>«На экран „Домой“»</b>',PH(page+'<rect x="9" y="96" width="102" height="102" rx="8" fill="#f2f5f8"/><g fill="#8a97a6"><rect x="18" y="108" width="50" height="6" rx="3"/><rect x="18" y="124" width="60" height="6" rx="3"/></g><rect x="14" y="138" width="92" height="18" rx="3" fill="#e6eefb"/><rect x="88" y="141" width="12" height="12" rx="3" fill="none" stroke="#333" stroke-width="1.4"/><path d="M94 144v6M91 147h6" stroke="#333" stroke-width="1.4"/><text x="18" y="150" font-size="7" fill="#123" font-weight="700">На экран «Домой»</text><rect x="12" y="136" width="96" height="22" rx="4" '+HL+'/><rect x="18" y="168" width="44" height="6" rx="3" fill="#8a97a6"/>')],
+  ['Нажми <b>«Добавить»</b> — на экране появится иконка игры',home('Гонщик')]];
+ function show(k){let ov=document.getElementById('a2Ov');if(ov)ov.remove();sessionStorage.setItem('gonshchikA2HSSeen','1');
+  ov=document.createElement('div');ov.id='a2Ov';
+  const steps=(k==='ios'?IOS:AND).map((s,i)=>'<div class="a2St"><div class="a2N">'+(i+1)+'</div>'+s[1]+'<p>'+s[0]+'</p></div>').join('');
+  ov.innerHTML='<div class="a2Card"><button class="a2X" aria-label="Закрыть">✕</button><div class="a2H">Играй как в приложении</div><div class="a2S">Добавь «Гонщик» на главный экран: игра откроется на весь экран, без строки браузера, и сама будет обновляться.</div>'
+   +'<div class="a2Tabs"><button data-k="and" class="'+(k==='and'?'on':'')+'">Android · Chrome</button><button data-k="ios" class="'+(k==='ios'?'on':'')+'">iPhone · Safari</button></div>'
+   +'<button id="a2Inst" style="display:'+(bip&&k==='and'?'block':'none')+'">УСТАНОВИТЬ СЕЙЧАС</button>'
+   +'<div class="a2Steps">'+steps+'</div><div class="a2B"><button class="a2Ok">ПОНЯТНО</button><button class="a2No">Больше не показывать</button></div></div>';
+  document.body.append(ov);
+  const close=()=>ov.remove();
+  ov.querySelector('.a2X').onclick=close;ov.querySelector('.a2Ok').onclick=close;
+  ov.querySelector('.a2No').onclick=()=>{localStorage.setItem('gonshchikA2HSNo','1');close()};
+  ov.querySelectorAll('.a2Tabs button').forEach(b=>b.onclick=()=>show(b.dataset.k));
+  ov.querySelector('#a2Inst').onclick=async()=>{if(!bip)return;bip.prompt();try{const r=await bip.userChoice;if(r&&r.outcome==='accepted'){localStorage.setItem('gonshchikA2HSNo','1');close()}}catch(e){}bip=null};
+ }
+}catch(e){console.warn('a2hs',e)}})();
+</script>
+<style>
+#a2Ov{position:fixed;inset:0;z-index:100000;background:#020812e6;display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 10px 16px;font-family:inherit}
+#a2Ov .a2Card{position:relative;width:min(560px,100%);background:linear-gradient(160deg,#14283f,#0a1523);border:1px solid #7dd3fc55;border-radius:20px;padding:16px 14px 14px;color:#e6f3ff;text-align:center;box-shadow:0 20px 60px #000c}
+#a2Ov .a2X{position:absolute;right:8px;top:8px;width:34px;height:34px;padding:0;border-radius:50%;background:#ffffff14;color:#fff;font-size:16px}
+#a2Ov .a2H{font-weight:900;font-size:19px;color:#ffe08a;letter-spacing:.5px;margin:2px 30px 6px}
+#a2Ov .a2S{font-size:12.5px;color:#b6c8db;line-height:1.45;margin-bottom:10px}
+#a2Ov .a2Tabs{display:flex;gap:6px;margin-bottom:10px}
+#a2Ov .a2Tabs button{flex:1;padding:9px 4px;font-size:12px;border-radius:11px;background:#ffffff12;color:#cfe3f6;border:1px solid #ffffff22}
+#a2Ov .a2Tabs button.on{background:linear-gradient(135deg,#22d3ee,#2563eb);color:#061322}
+#a2Ov #a2Inst{width:100%;margin:0 0 10px;background:linear-gradient(135deg,#ffd34d,#ff9f1c);color:#1a0f00}
+#a2Ov .a2Steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#a2Ov .a2St{position:relative;background:#ffffff08;border:1px solid #ffffff18;border-radius:14px;padding:8px 6px}
+#a2Ov .a2N{position:absolute;left:6px;top:6px;width:22px;height:22px;border-radius:50%;background:#ffd34d;color:#1a0f00;font-weight:900;font-size:13px;line-height:22px}
+#a2Ov .a2Ph{width:100%;max-width:120px;display:block;margin:0 auto}
+#a2Ov .a2St p{font-size:11.5px;line-height:1.35;margin:7px 0 0;color:#dbeafb}
+#a2Ov .a2St b{color:#ffe08a}
+#a2Ov .a2B{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+#a2Ov .a2B button{width:100%;padding:12px}
+#a2Ov .a2No{background:none!important;color:#8fa6bd!important;font-size:12.5px;padding:6px!important;text-decoration:underline}
+@media (max-width:420px){#a2Ov .a2St p{font-size:10.5px}#a2Ov .a2H{font-size:17px}}
 </style>
 </body></html>
