@@ -2148,11 +2148,23 @@ const catalogues=new Map();
 function previewCars(id){
  return catalogues.get(id)||CASEPOOLS[id].slice().sort((a,b)=>b.chance-a.chance);
 }
-// Distribute only the vehicle share of a table. Work in 0.001 percentage
+// Allocate tenths by largest remainder so displayed odds match the draw.
+function roundOdds(items,key,share=100){
+ const total=items.reduce((sum,item)=>sum+item[key],0);
+ let left=Math.round(share*10);
+ const rows=items.map(item=>{
+  const raw=item[key]*share*10/total,units=Math.floor(raw);
+  left-=units;
+  return {item,units,fraction:raw-units};
+ });
+ rows.sort((a,b)=>b.fraction-a.fraction);
+ rows.forEach(({item,units},i)=>{item[key]=(units+(i<left?1:0))/10});
+}
+// Distribute only the vehicle share of a table. Work in 0.1 percentage
 // points and put the rounding remainder on the most common vehicle.
 function vehicleOdds(cars,share=100,racing=false){
  const slow=[],odds=new Map();
- let remaining=Math.round(share*1000);
+ let remaining=Math.round(share*10);
  for(const car of cars){
   const speed=car.maxSpeed;
   if(racing ? speed<=300 : speed<200){slow.push(car);continue}
@@ -2160,9 +2172,9 @@ function vehicleOdds(cars,share=100,racing=false){
   // Racing has only high-speed cars, so use a relative scale ending at 1%.
   const pct=racing ? 2**((370-speed)/20)
                    : speed<=300 ? 2+(300-speed)/25 : 2-(speed-300)/80;
-  const units=Math.max(1,Math.round(pct*1000));
+  const units=Math.max(1,Math.round(pct*10));
   remaining-=units;
-  odds.set(car,units/1000);
+  odds.set(car,units/10);
  }
  slow.sort((a,b)=>a.maxSpeed-b.maxSpeed);
  const weights=slow.map(v=>2**((slow[0].maxSpeed-v.maxSpeed)/(racing?14:32)));
@@ -2170,7 +2182,7 @@ function vehicleOdds(cars,share=100,racing=false){
  let left=remaining;
  for(let i=slow.length-1;i>=0;i--){
   const units=i===0?left:Math.round(remaining*weights[i]/total);
-  odds.set(slow[i],units/1000);
+  odds.set(slow[i],units/10);
   left-=units;
  }
  return odds;
@@ -2819,6 +2831,7 @@ PLATES=[{id:'pl_a',t:'А123ВС',r:'77',c:4,q:'common'},
 {id:'pl_fc',t:'УДАЧА',r:'13',c:0,q:'legend',fx:true},
 {id:'pl_lv08',t:'Е008КХ',r:'08',c:0,q:'epic',fx:true,lv:true}];
 const PLATES_CASE=PLATES.filter(x=>!x.fx);
+roundOdds(PLATES_CASE,'c');
 const PLATE_BOOST={common:.01,green:.02,rare:.04,epic:.07,legend:.12,mythic:.20};
 function boostTxt(b,en){return '+'+Math.round(b*100)+'% '+(en?'coins':'монет')}
 const PSTY={common:['#f4f4f0','#111'],green:['#d8f5dd','#0d7a30'],rare:['#f4f4f0','#1b4fb0'],epic:['#f2c94c','#2a2008'],legend:['#101114','#ffd45e'],mythic:['#2a0808','#ff3b3b']};
@@ -8079,6 +8092,7 @@ const PAINTS=[
  {id:'pn_lv48',n:'Легенда трассы',en:'Track legend',q:'legend',c:0,fx:true,lv:true,mode:5,a:0xff3a8a,b:0x2bd9ff,m:.7,r:.2},
  ];
 const PAINTS_CASE=PAINTS.filter(p=>!p.fx);
+roundOdds(PAINTS_CASE,'c');
 const PAINT_BOOST={common:.02,green:.03,rare:.05,epic:.08,legend:.14,mythic:.22};
 const PAINT_PRICE=4000,PAINT_REFUND=1600,PQC={common:'#b6c4d6',green:'#4ade80',rare:'#4aa3ff',epic:'#c36bff',legend:'#ffd45e',mythic:'#ff3b3b'};
 let ownedPaints=[],carPaints={};
@@ -8374,10 +8388,11 @@ function fxRotate(){
  const share=FX_TOTAL*.09;
  T.find(e=>e.t==='coin'&&e.n===1250).w-=share-vehicles.length*.8;
  const odds=vehicleOdds(vehicles,9);
- const sum=[...odds.values()].reduce((a,b)=>a+b,0);
+ roundOdds(T.filter(it=>it.t!=='car'),'w',91);
+ FX_TOTAL=100;
  for(const entry of T.filter(it=>it.t==='car')){
   const v=vehicles.find(car=>car.id===entry.id);
-  entry.w=odds.get(v)*share/sum;
+  entry.w=odds.get(v);
   v.chance=odds.get(v);
  }
  fxSegs=[];const list=[];
@@ -8483,7 +8498,7 @@ function fortunaCar(v){
  }
  g.userData.kind=v.id;return g}
 const FX_DUP={paint:['coins',1600],car:['coins',2000],plate:['gems',3]};
-const fxPct=it=>String(+(it.w/FX_TOTAL*100).toFixed(3));
+const fxPct=it=>String(it.w);
 function fxPlural(n,a,b,c){const m=n%100,d=n%10;return m>10&&m<20?c:d===1?a:d>1&&d<5?b:c}
 function fxInfo(it,en){
  if(it.t==='coin')return{name:it.n+(en?' coins':' '+fxPlural(it.n,'монета','монеты','монет')),color:'#ffd45e'};
@@ -8635,8 +8650,8 @@ openPrev=function(id){
   else{pl.style.display='none';cv.style.display='block';pvTurn.clear();$('pvInfo').textContent=inf.name+(en?' · the bigger the prize, the rarer it is':' · чем крупнее приз, тем он реже')}};
  const groups=[['ls',en?'LOADING SCREEN':'ЗАГРУЗОЧНЫЙ ЭКРАН'],['car',en?'CARS':'МАШИНЫ'],['plate',en?'PLATES':'НОМЕРА'],['paint',en?'PAINTS':'ОКРАСЫ'],['gem',en?'GEMS':'АЛМАЗЫ'],['coin',en?'COINS':'МОНЕТЫ']];
  let first=true;
- groups.forEach(([t,label])=>{const items=FX_TABLE.filter(i=>i.t===t).sort((a,b)=>b.w-a.w),sum=+items.reduce((s,i)=>s+i.w,0).toFixed(2)/FX_TOTAL*100;
-  const gh=document.createElement('div');gh.className='pvGroup';gh.textContent=label+' · '+(+sum.toFixed(2))+'%';list.append(gh);
+ groups.forEach(([t,label])=>{const items=FX_TABLE.filter(i=>i.t===t).sort((a,b)=>b.w-a.w),sum=items.reduce((s,i)=>s+i.w,0);
+  const gh=document.createElement('div');gh.className='pvGroup';gh.textContent=label+' · '+(+sum.toFixed(1))+'%';list.append(gh);
   items.forEach(it=>{const r=document.createElement('button');r.className='pvRow';const inf=fxInfo(it,en);const s=document.createElement('span');s.style.cssText='flex:1;text-align:left;color:'+inf.color;s.textContent=inf.name;if(it.t==='car'&&ownedCars.includes(it.id)){const k=document.createElement('i');k.className='pvOwn';k.title=en?'In garage':'В гараже';k.textContent='✓';s.append(k)}const b=document.createElement('b');b.textContent=(en?'chance ':'шанс ')+fxPct(it)+'%';r.append(s,b);r.onclick=()=>select(r,it);list.append(r);if(first){first=false;select(r,it)}})});
  pvLoop()};
 
@@ -8764,7 +8779,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v312:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v313:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10403,7 +10418,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v312';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v313';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3'] }));
@@ -11233,7 +11248,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v312</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v313</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
