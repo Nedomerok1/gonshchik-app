@@ -309,6 +309,91 @@ ML.busy=false;window.__mapLoad=ML})();
  <section id="overPage" class="page"><h1 style="font-size:36px">ФИНИШ</h1><p class="desc" id="result">Твоя дистанция: 0 м</p><div class="menuBtns"><button id="again">ЕЩЁ РАЗ</button><button class="secondary" id="overHome">В МЕНЮ</button></div></section>
  </div></div>
 <script src="three.min.js"></script>
+<script>
+/* v303: «лёгкий режим» — уборка видеопамяти, защита от слёта картинки, телефон: 60 кадров и разрешение по нагреву */
+(function(){
+ 'use strict';
+ if(!window.THREE||!THREE.WebGLRenderer||window.__PF)return;
+ var PF=window.__PF={geos:new Set(),scenes:new Map(),dyn:1.5,lost:0,stat:{sweeps:0,freed:0,ms:0,culled:0}};
+ var isPhone=PF.isPhone=function(){var b=document.body;return !!b&&b.classList.contains('phone-mode')};
+
+ /* ---------- 1) учёт геометрии, загруженной в видеокарту ---------- */
+ var BG=THREE.BufferGeometry.prototype,bgAdd=BG.addEventListener;
+ BG.addEventListener=function(t,f){if(t==='dispose')PF.geos.add(this);return bgAdd.call(this,t,f)};
+ // Уборка: всё, что загружено в видеокарту, но больше не стоит ни в одной сцене (уехавшие машины трафика и т.п.), выгружаем.
+ // Если такой объект снова понадобится, three.js просто загрузит его заново — картинка не меняется.
+ PF.sweep=function(){var t0=performance.now(),keep=new Set(),now=t0,n=0;
+  var mark=function(s){s.traverse(function(o){if(o.geometry)keep.add(o.geometry)})};
+  PF.scenes.forEach(function(v,s){if(now-v.t>(v.main?600000:90000)){PF.scenes.delete(s);return}try{mark(s)}catch(e){}});
+  try{if(window.__TX&&__TX.scene)mark(__TX.scene)}catch(e){}
+  if(!keep.size)return 0;
+  PF.geos.forEach(function(g){if(!keep.has(g)){PF.geos.delete(g);try{g.dispose()}catch(e){}n++}});
+  PF.stat.sweeps++;PF.stat.freed+=n;PF.stat.ms=Math.round(performance.now()-t0);return n};
+ var swT=0;PF.sweepSoon=function(ms){clearTimeout(swT);swT=setTimeout(PF.sweep,ms||1500)};
+ setInterval(function(){if(!document.hidden)PF.sweep()},20000);
+
+ /* ---------- 2) телефон: не больше 60 кадров в секунду (на 90/120 Гц экранах телефон грелся вдвое сильнее) ---------- */
+ var ra=window.requestAnimationFrame.bind(window),q=[],map=new Map(),seq=0,pend=0,lastFire=0,lastReal=0,iv=16.7;
+ PF.ft=[];
+ function pump(t){pend=0;var d=t-lastReal;lastReal=t;if(d>0&&d<50)iv+=(d-iv)*.1;
+  if(isPhone()&&t-lastFire<16.67-iv*.5){pend=ra(pump);return}
+  if(lastFire){var fd=t-lastFire;if(fd<200)PF.ft.push(fd)}
+  lastFire=t;var a=q;q=[];
+  for(var i=0;i<a.length;i++){var e=a[i];if(e.dead)continue;map.delete(e.id);try{e.f(t)}catch(err){setTimeout(function(){throw err})}}}
+ window.requestAnimationFrame=function(f){var e={id:++seq,f:f};map.set(e.id,e);q.push(e);if(!pend)pend=ra(pump);return e.id};
+ window.cancelAnimationFrame=function(id){var e=map.get(id);if(e){e.dead=1;map.delete(id)}};
+
+ /* ---------- 3) все 3D-окна игры проходят через эту обёртку ---------- */
+ var R0=THREE.WebGLRenderer,mainR=null;
+ PF.prFor=function(v,main){if(!isPhone())return v;return Math.min(v,main?PF.dyn:1.25)};
+ function R(p){var r=new R0(p),c=r.domElement,main=!!(c&&c.id==='game');
+  var sp=r.setPixelRatio;r.__pfWant=1;r.setPixelRatio=function(v){r.__pfWant=v;var w=PF.prFor(v,main);if(w!==r.getPixelRatio())sp.call(r,w)};
+  var rd=r.render;r.render=function(s,cam){if(s){var v=PF.scenes.get(s);if(!v)PF.scenes.set(s,v={t:0,main:main});v.t=performance.now();if(main)v.main=true}
+   if(main&&s&&s.isScene&&s.fog&&s.fog.isFog&&isPhone())return fogRender(rd,r,s,cam);return rd.call(r,s,cam)};
+  // временные 3D-окна (открытие кейса и т.п.) сразу отдают видеокарту, а не ждут сборщика мусора — иначе окон становится слишком много и браузер «роняет» главную картинку
+  var di=r.dispose;r.dispose=function(){di.call(r);if(!main){try{r.forceContextLoss()}catch(e){}}};
+  if(main){mainR=PF.main=r;setupLost(c,r)}
+  return r}
+ R.prototype=R0.prototype;THREE.WebGLRenderer=R;
+
+ /* ---------- 4) телефон: не рисуем то, что целиком спрятано в тумане (на экране этого всё равно не видно) ---------- */
+ var cand=null,candS=null,candF=0,hid=[],_v=new THREE.Vector3(),_c=new THREE.Vector3();
+ function fogOk(m){if(!m)return false;if(Array.isArray(m)){for(var i=0;i<m.length;i++)if(!m[i]||m[i].fog===false)return false;return true}return m.fog!==false}
+ function fogRender(rd,r,s,cam){
+  if(candS!==s||--candF<=0){candS=s;candF=30;cand=[];s.traverseVisible(function(o){if((o.isMesh||o.isSprite||o.isPoints)&&o.frustumCulled&&o.geometry&&!o.isInstancedMesh&&fogOk(o.material))cand.push(o)})}
+  var far=s.fog.far;cam.getWorldPosition(_c);
+  for(var i=0;i<cand.length;i++){var o=cand[i];if(!o.visible)continue;var g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere();var bs=g.boundingSphere;
+   _v.copy(bs.center).applyMatrix4(o.matrixWorld);var e=o.matrixWorld.elements,sc=Math.sqrt(Math.max(e[0]*e[0]+e[1]*e[1]+e[2]*e[2],e[4]*e[4]+e[5]*e[5]+e[6]*e[6],e[8]*e[8]+e[9]*e[9]+e[10]*e[10]));
+   if(_v.distanceTo(_c)-bs.radius*sc>far+2){o.visible=false;hid.push(o)}}
+  PF.stat.culled=hid.length;
+  try{return rd.call(r,s,cam)}finally{for(var j=0;j<hid.length;j++)hid[j].visible=true;hid.length=0}}
+
+ /* ---------- 5) телефон: разрешение подстраивается, чтобы держать плавность и не перегревать ---------- */
+ var okWin=0,lastPh=null;
+ setInterval(function(){var ph=isPhone();
+  if(mainR&&ph!==lastPh){lastPh=ph;mainR.setPixelRatio(mainR.__pfWant)}
+  var a=PF.ft;PF.ft=[];if(!ph||!mainR||a.length<20||document.hidden)return;
+  var sum=0;for(var i=0;i<a.length;i++)sum+=a[i];var avg=sum/a.length,hi=Math.min(1.5,window.devicePixelRatio||1);
+  if(avg>24&&PF.dyn>.9){PF.dyn=Math.max(.9,+(PF.dyn-.15).toFixed(2));okWin=0;mainR.setPixelRatio(mainR.__pfWant)}
+  else if(avg<18.5&&PF.dyn<hi){if(++okWin>=4){okWin=0;PF.dyn=Math.min(hi,+(PF.dyn+.1).toFixed(2));mainR.setPixelRatio(mainR.__pfWant)}}
+  else okWin=0},2000);
+
+ /* ---------- 6) если видеокарта всё-таки сбросила картинку — показываем сообщение и восстанавливаем ---------- */
+ function setupLost(c,r){var ov=null,tm=0;
+  function show(){if(!ov){ov=document.createElement('div');ov.id='pfLost';ov.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(6,12,20,.86);color:#fff;font:700 18px Arial,sans-serif;text-align:center;padding:20px';
+    ov.innerHTML='<div>Графика перезапускается…</div><button style="display:none;font:800 16px Arial,sans-serif;padding:12px 22px;border-radius:12px;border:0;background:#ffc21a;color:#111">ПЕРЕЗАПУСТИТЬ ИГРУ</button>';
+    ov.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(ov)}
+   ov.style.display='flex';ov.querySelector('button').style.display='none';clearTimeout(tm);tm=setTimeout(function(){if(PF.lost)ov.querySelector('button').style.display='block'},5000)}
+  c.addEventListener('webglcontextlost',function(e){e.preventDefault();PF.lost=performance.now();PF.lostN=(PF.lostN||0)+1;
+   try{show()}catch(err){}},false);
+  c.addEventListener('webglcontextrestored',function(){PF.lost=0;clearTimeout(tm);if(ov)ov.style.display='none';try{PF.geos.clear();r.setPixelRatio(r.__pfWant)}catch(e){}},false)}
+
+ /* ---------- 7) у главной сцены не пересчитываем каждый кадр скрытые объекты других карт ---------- */
+ PF.skipHidden=function(sc){sc.updateMatrixWorld=function(force){if(this.matrixAutoUpdate)this.updateMatrix();
+  if(this.matrixWorldNeedsUpdate||force){if(this.parent===null)this.matrixWorld.copy(this.matrix);else this.matrixWorld.multiplyMatrices(this.parent.matrixWorld,this.matrix);this.matrixWorldNeedsUpdate=false;force=true}
+  var ch=this.children;for(var i=0,l=ch.length;i<l;i++){var c=ch[i];if(!c.visible){c.__pfSk=1;continue}if(c.__pfSk){c.__pfSk=0;c.updateMatrixWorld(true)}else c.updateMatrixWorld(force)}}};
+})();
+</script>
 <script id="gonshchikWorldLib">
 /* ГОНЩИК — общий детерминированный мир совместных режимов (UMD: браузер + Node).
  *
@@ -893,7 +978,7 @@ window.__spin={g:0,m:0,p:0};
 (()=> {
 const canvas=document.getElementById('game'),renderer=new THREE.WebGLRenderer({canvas,antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x91b6d2);scene.fog=new THREE.Fog(0x91b6d2,45,190);
+const scene=new THREE.Scene();window.__PF&&__PF.skipHidden(scene);scene.background=new THREE.Color(0x91b6d2);scene.fog=new THREE.Fog(0x91b6d2,45,190);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,300);camera.position.set(0,7.2,13);camera.lookAt(0,0,-12);scene.add(camera);
 const hemi=new THREE.HemisphereLight(0xc9e7ff,0x39404a,1.35);scene.add(hemi);const sun=new THREE.DirectionalLight(0xffedcf,1.25);sun.position.set(-12,22,10);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
 const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m}),road=new THREE.Mesh(new THREE.BoxGeometry(13,.25,240),mat(0x303943));road.position.set(0,-.18,-85);road.receiveShadow=true;scene.add(road);
@@ -2129,7 +2214,7 @@ function buildFx(){
  const conv=audioCtx.createConvolver();conv.buffer=ir;revIn=audioCtx.createGain();
  const revOut=audioCtx.createGain();revOut.gain.value=.5;revIn.connect(conv);conv.connect(revOut);revOut.connect(masterGain);
  const sr=audioCtx.createGain();sr.gain.value=.22;sfxGain.connect(sr);sr.connect(revIn);
- const mr=audioCtx.createGain();mr.gain.value=.3;musicGain.connect(mr);mr.connect(revIn);
+ const mr=audioCtx.createGain();mr.gain.value=.3;window.__musicRev=mr;musicGain.connect(mr);mr.connect(revIn);
  musicBus=audioCtx.createGain();musicBus.connect(musicGain);
  delayIn=audioCtx.createGain();musicDelayNode=audioCtx.createDelay(1);musicDelayNode.delayTime.value=.4;
  const fb=audioCtx.createGain(),dlp=audioCtx.createBiquadFilter(),dOut=audioCtx.createGain();fb.gain.value=.36;dOut.gain.value=.5;dlp.type='lowpass';dlp.frequency.value=2400;
@@ -2207,6 +2292,38 @@ function musicTick(){
  while(musicNext<now+.2){playStep(T,musicStep,musicNext);musicNext+=sd;musicStep++}
 }
 function startMusic(){if(musicTimer)return;musicNext=audioCtx.currentTime+.1;musicStep=0;musicMode='';musicTimer=setInterval(musicTick,25)}
+/* v303: музыка заранее «записывается» в звуковой буфер и играет по кругу.
+   Раньше каждую ноту создавали на лету 40 раз в секунду — при любой подтормозке игры музыка сбивалась, замедлялась или пропадала. */
+window.__mbRender=n=>mbRender(n);const MB={buf:{},ready:false,t0:0,mode:'',cur:null,started:false};window.__MB=MB;
+function mbSteps(T){const gcd=(x,y)=>y?gcd(y,x%y):x,lcm=(x,y)=>x/gcd(x,y)*y;return lcm(lcm(T.cl*T.chords.length,16),T.lead?T.lead.length:1)}
+function mbRender(name){return new Promise((res,rej)=>{
+ const OAC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!OAC||!audioCtx)return rej('no OAC');
+ const T=TRACKS[name],sd=60/T.bpm/4,steps=mbSteps(T),L=steps*sd,sr=audioCtx.sampleRate,off=.02;
+ const TAIL=2.6,oc=new OAC(2,Math.ceil(sr*(L+off+TAIL)),sr);
+ const bus=oc.createGain();bus.connect(oc.destination);
+ const dIn=oc.createGain(),dl=oc.createDelay(1),fb=oc.createGain(),dlp=oc.createBiquadFilter(),dOut=oc.createGain();dl.delayTime.value=60/T.bpm*.75;fb.gain.value=.36;dOut.gain.value=.5;dlp.type='lowpass';dlp.frequency.value=2400;
+ dIn.connect(dl);dl.connect(dlp);dlp.connect(fb);fb.connect(dl);dlp.connect(dOut);dOut.connect(bus);
+ const len=Math.floor(sr*1.6),ir=oc.createBuffer(2,len,sr);for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.6)}
+ const cv=oc.createConvolver();cv.buffer=ir;const rs=oc.createGain();rs.gain.value=.15;bus.connect(rs);rs.connect(cv);cv.connect(oc.destination);
+ const sv=[audioCtx,musicBus,delayIn];try{audioCtx=oc;musicBus=bus;delayIn=dIn;for(let s=0;s<steps;s++)playStep(T,s,off+s*sd)}finally{audioCtx=sv[0];musicBus=sv[1];delayIn=sv[2]}
+ let fin=false;const done=b=>{if(fin)return;fin=true;try{const n=Math.round(L*sr),st=Math.round(off*sr),out=audioCtx.createBuffer(2,n,sr);for(let c=0;c<2;c++){const d=out.getChannelData(c),x=b.getChannelData(c);d.set(x.subarray(st,st+n));for(let i=st+n,k=0;i<x.length&&k<n;i++,k++)d[k]+=x[i]}res(out)}catch(e){rej(e)}};
+ oc.oncomplete=e=>done(e.renderedBuffer);const p=oc.startRendering();if(p&&p.then)p.then(done,rej)})}
+function mbPlay(m){const b=MB.buf[m];if(!b)return;const now=audioCtx.currentTime,U=TRACKS[m];
+ if(MB.cur){const o=MB.cur;try{o.g.gain.cancelScheduledValues(now);o.g.gain.setValueAtTime(Math.max(.0001,o.g.gain.value),now);o.g.gain.linearRampToValueAtTime(.0001,now+.08);o.s.stop(now+.15)}catch(e){}}
+ const s=audioCtx.createBufferSource(),g=audioCtx.createGain();s.buffer=b;s.loop=true;g.gain.setValueAtTime(.0001,now);g.gain.linearRampToValueAtTime(U.level,now+.9);s.connect(g);g.connect(musicGain);s.start(now+.1);MB.cur={s,g,m}}
+const _mbStart=startMusic;startMusic=function(){if(!MB.started&&audioCtx){MB.started=true;MB.t0=performance.now();
+  mbRender('menu').then(b=>{MB.buf.menu=b;return mbRender('race')}).then(b=>{MB.buf.race=b;MB.ready=true}).catch(e=>{console.warn('music prerender',e);MB.fail=true})}
+ _mbStart()};
+const _mbTick=musicTick;musicTick=function(){
+ if(!audioCtx||audioCtx.state!=='running'||!musicBus)return;
+ const m=curMode();
+ if(MB.ready&&(!MB.live||m!==MB.mode)){
+  if(MB.live){MB.live=false;try{if(window.__musicRev)__musicRev.gain.value=0;const n=audioCtx.currentTime;musicBus.gain.cancelScheduledValues(n);musicBus.gain.setValueAtTime(Math.max(.0001,musicBus.gain.value),n);musicBus.gain.linearRampToValueAtTime(.0001,n+.08)}catch(e){}}
+  else if(window.__musicRev)__musicRev.gain.value=0;
+  if(m!==MB.mode||!MB.cur){MB.mode=m;mbPlay(m)}return}
+ if(MB.ready&&!MB.live)return;
+ if(!MB.live&&!MB.fail&&performance.now()-MB.t0<4000)return; // пока «записывается» — короткая тишина
+ MB.live=true;MB.mode=m;_mbTick()};
 document.addEventListener('pointerdown',()=>initAudio(),true);
 document.addEventListener('visibilitychange',()=>{if(!audioCtx)return;if(document.hidden){try{audioCtx.suspend().catch(function(){})}catch(e){}}else if(window.__ensureAudio)window.__ensureAudio()});
 // ===== Двигатель с виртуальной КПП, торможение, удары =====
@@ -2293,9 +2410,9 @@ function refreshMapPicker(){{const u=desertUnlocked;$('desertMapChoice').classLi
 const TOD={day:{bg:0x91b6d2,h:1.35,s:1.25,sc:0xffedcf,hl:0,fog:1},dawn:{bg:0xe3a889,h:.95,s:.85,sc:0xffb98a,hl:.7,fog:.9},sunset:{bg:0xd9774a,h:.8,s:.9,sc:0xff8a4a,hl:.9,fog:.9},night:{bg:0x0b1424,h:.3,s:.16,sc:0x9db4ff,hl:2.4,fog:.7}};let currentTod='day';const headlight=new THREE.Group();headlight.userData.spots=[-.62,.62].map(x=>{const l=new THREE.SpotLight(0xfff1cf,0,42,.38,.6,1);l.position.set(x,.75,-1.9);const t=new THREE.Object3D();t.position.set(x*1.2,.1,-30);headlight.add(l,t);l.target=t;return l});player.add(headlight);window.__hl=headlight;
 function applyMap(){const village=selectedMap==='village';buildings.forEach(o=>o.visible=!village);props.forEach(o=>o.visible=!village);cityObjects.forEach(o=>o.visible=!village);bridges.forEach(o=>o.visible=!village);dashes.forEach(o=>o.visible=!village);curbs.forEach(o=>o.visible=!village);villageObjects.forEach(o=>o.visible=village);dirtShoulders.forEach(o=>o.visible=village);roughPatches.forEach(o=>o.visible=village);road.material.color.setHex(village?0x625b4d:0x303943);road.material.roughness=village?.98:.8;const T=TOD[currentTod],bg=currentTod==='day'?(village?0x9fba9b:0x91b6d2):T.bg;scene.background.setHex(bg);scene.fog.color.setHex(bg);scene.fog.near=(village?35:45)*T.fog;scene.fog.far=(village?155:190)*T.fog;hemi.intensity=T.h;sun.intensity=T.s;sun.color.setHex(T.sc);headlight.userData.spots.forEach(l=>l.intensity=T.hl);window.__night=currentTod==='night';if(window.applyNightFx)window.applyNightFx();}
 $('play').onclick=()=>{if(selectedMap==='winter'){selectedMap=localStorage.getItem('gonshchikMapPrev')||'city';localStorage.setItem('gonshchikMap',selectedMap);try{applyMap()}catch(e){}}refreshMapPicker();showPage('mapPage');uiSound()};$('mapBack').onclick=()=>{showPage('mainPage');uiSound()};$('selectCityMap').onclick=()=>{selectedMap='city';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};$('unlockDesertMap').onclick=()=>{if(!desertUnlocked){if(coins<6000){uiSound();return}coins-=6000;desertUnlocked=true;localStorage.setItem('gonshchikDesertUnlocked','true');updateCoins()}selectedMap='desert';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};$('unlockVillageMap').onclick=()=>{if(!villageUnlocked){if(coins<3000){uiSound();return}coins-=3000;villageUnlocked=true;localStorage.setItem('gonshchikVillageUnlocked','true');updateCoins()}selectedMap='village';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};
-function start(){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();setTimeout(startSound,0);if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=upgEff('launch')*5;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
+function start(){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();setTimeout(startSound,0);if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=upgEff('launch')*5;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
 $('viewToggle').onclick=()=>{firstPerson=!firstPerson;const ridingUral=isBikeId(equippedCar);cockpit.visible=firstPerson&&!ridingUral;bikeCockpit.visible=firstPerson&&ridingUral;if(player.children[0])player.children[0].visible=!firstPerson;$('viewToggle').textContent=firstPerson?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';uiSound()};
-$('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{running=false;paused=false;window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
+$('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{window.__PF&&__PF.sweepSoon();running=false;paused=false;window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
 $('pause').onclick=()=>{if(!running)return;running=false;paused=true;stopEngineSound();window.__wxSync&&__wxSync();showPage('pausePage')};
 // ===== Удобство: автопауза при выходе из вкладки =====
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!(window.NET&&NET.race))$('pause').click()});
@@ -8581,7 +8698,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v302:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v303:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10139,7 +10256,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v302';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v303';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3'] }));
@@ -10969,7 +11086,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v302</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v303</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -18658,15 +18775,20 @@ let tmpl=null;
 function matKey(m){const c=m.color?m.color.getHex():0,e=m.emissive?m.emissive.getHex():0,custom=m.onBeforeCompile&&m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile;
  return custom||m.isShaderMaterial||m.envMap?m.uuid:[m.type,c,e,m.roughness,m.metalness,m.map?m.map.uuid:'',m.transparent,m.opacity,m.side,m.vertexColors,m.emissiveIntensity,m.flatShading].join('|')}
 function mergeModel(src){src.updateMatrixWorld(true);const groups=new Map(),keep=[];
+ // v303: склейка с индексами — та же картинка, но в ~3 раза меньше памяти (раньше каждая вершина копировалась на каждый треугольник)
  src.traverse(o=>{if(!o.isMesh)return;let vis=true;for(let q=o;q;q=q.parent)if(!q.visible){vis=false;break}if(!vis)return;
   if(Array.isArray(o.material)||o.isInstancedMesh||o.isSkinnedMesh||!o.geometry||!o.geometry.attributes.position){keep.push(o);return}
-  let g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);if(!g.attributes.normal)g.computeVertexNormals();
+  let g;if(!o.geometry.attributes.normal){g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();g.applyMatrix4(o.matrixWorld);g.computeVertexNormals()}
+  else{g=o.geometry.clone();g.applyMatrix4(o.matrixWorld)}
   const k=matKey(o.material);if(!groups.has(k))groups.set(k,{m:o.material,gs:[]});groups.get(k).gs.push(g)});
  const out=new THREE.Group();
- for(const{m,gs}of groups.values()){const uv=gs.every(g=>g.attributes.uv),cl=gs.every(g=>g.attributes.color);let n=0;gs.forEach(g=>n+=g.attributes.position.count);
-  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=uv?new Float32Array(n*2):null,Cc=cl?new Float32Array(n*3):null;let o=0;
-  for(const g of gs){const a=g.attributes.position,b=g.attributes.normal,u=g.attributes.uv,c=g.attributes.color;for(let k=0;k<a.count;k++,o++){P[o*3]=a.getX(k);P[o*3+1]=a.getY(k);P[o*3+2]=a.getZ(k);N[o*3]=b.getX(k);N[o*3+1]=b.getY(k);N[o*3+2]=b.getZ(k);if(U){U[o*2]=u.getX(k);U[o*2+1]=u.getY(k)}if(Cc){Cc[o*3]=c.getX(k);Cc[o*3+1]=c.getY(k);Cc[o*3+2]=c.getZ(k)}}g.dispose()}
-  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));if(U)G.setAttribute('uv',new THREE.BufferAttribute(U,2));if(Cc)G.setAttribute('color',new THREE.BufferAttribute(Cc,3));G.computeBoundingSphere();
+ for(const{m,gs}of groups.values()){const uv=gs.every(g=>g.attributes.uv),cl=gs.every(g=>g.attributes.color);let n=0,ni=0;gs.forEach(g=>{n+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count});
+  const P=new Float32Array(n*3),N=new Float32Array(n*3),U=uv?new Float32Array(n*2):null,Cc=cl?new Float32Array(n*3):null,I=n>65535?new Uint32Array(ni):new Uint16Array(ni);let o=0,io=0;
+  for(const g of gs){const a=g.attributes.position,b=g.attributes.normal,u=g.attributes.uv,c=g.attributes.color,base=o,ix=g.index;
+   for(let k=0;k<a.count;k++,o++){P[o*3]=a.getX(k);P[o*3+1]=a.getY(k);P[o*3+2]=a.getZ(k);N[o*3]=b.getX(k);N[o*3+1]=b.getY(k);N[o*3+2]=b.getZ(k);if(U){U[o*2]=u.getX(k);U[o*2+1]=u.getY(k)}if(Cc){Cc[o*3]=c.getX(k);Cc[o*3+1]=c.getY(k);Cc[o*3+2]=c.getZ(k)}}
+   if(ix){for(let k=0;k<ix.count;k++)I[io++]=base+ix.getX(k)}else{for(let k=0;k<a.count;k++)I[io++]=base+k}
+   g.dispose()}
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));if(U)G.setAttribute('uv',new THREE.BufferAttribute(U,2));if(Cc)G.setAttribute('color',new THREE.BufferAttribute(Cc,3));G.setIndex(new THREE.BufferAttribute(I,1));G.computeBoundingSphere();
   const me=new THREE.Mesh(G,m);me.castShadow=false;me.receiveShadow=false;out.add(me)}
  keep.forEach(o=>{const c=o.clone();c.matrixAutoUpdate=false;c.matrix.copy(o.matrixWorld);out.add(c)});return out}
 // v272: у мотоциклов (bike, урал с коляской) свой мотоциклист уже есть в модели — второго не сажаем.
@@ -19765,7 +19887,7 @@ TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.st
  camPos.set(0,0,0);camLook.set(S.x,1,S.z);lastT=performance.now();TX.on=true;document.body.classList.add('txOn');buildSpd();applyCtl();try{S.fp=!!firstPerson}catch(e){S.fp=false}document.getElementById('txView').textContent=S.fp?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';S.run=Math.random();S.phase='free';hud.state.innerHTML='🚕 <b>Свободен</b> · ждём первый вызов...';if(S.giants)giInit();else if(!TX.net){const run=S.run;setTimeout(()=>{if(S.run===run)newPickup()},2500)}
  txHint();if(!TX.net&&!S.giants)hud.toast(isPhone()?'Подбери пассажира 🟢\nКарта — нажми на мини-карту':'Подбери пассажира 🟢\n'+keyLabel(controlKeys.map||'KeyM')+' — карта города');
 }catch(err){console.error('taxi start',err);TX.exit()}};
-TX.exit=function(again){if(TX.net&&!again&&!TX.net.over){netLeave();return}fpOff();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
+TX.exit=function(again){window.__PF&&__PF.sweepSoon();if(TX.net&&!again&&!TX.net.over){netLeave();return}fpOff();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
  if(pmesh){TX.scene.remove(pmesh);pmesh=null}if(S.pm){TX.scene.remove(S.pm);S.pm=null}if(S.lv){TX.scene.remove(S.lv.pm);S.lv=null}
  giClear();traffic.forEach(c=>TX.scene&&TX.scene.remove(c.m));traffic=[];PEDS.forEach(p=>{p.pm.visible=false;if(p.lod)p.lod.visible=false});if(C.nodes)C.nodes.forEach(n=>{n.occ=[];n.from=null});
  if(hud.root)hud.root.style.display='none';
