@@ -3392,6 +3392,18 @@ function v2Tick(dt){const run=running&&!paused,pm=player.children.find(o=>o.user
  if(pm)v2Spin(pm,run?speed/3.6:0,dt,run?-joy*.42:0);
  for(const c of traffic)if(c.userData.wheels&&c.position.z>-110&&c.position.z<25)v2Spin(c,(c.userData.trafficSpeed||80)/3.6,dt,0);
  if(garageCar&&!running&&garageCar.userData.wheels)v2Spin(garageCar,2.4,dt,Math.sin(performance.now()*.0008)*.3)}
+// v300: ВИЛЛИ. Газ зажат с разгона ниже 100 км/ч и скорость перевалила за 100 — мотоцикл встаёт на заднее колесо;
+// отпустил газ (или тормоз) — переднее колесо опускается. Работает везде, где мотоцикл игрока едет через v2Tick (ПК и телефон).
+const WHL={armed:false,a:0,was:false,set:v=>{speed=v},shot:q=>{const c=new THREE.PerspectiveCamera(40,renderer.domElement.width/renderer.domElement.height,.1,500);const p=player.position;c.position.set(p.x+q[0],p.y+q[1],p.z+q[2]);c.lookAt(p.x,p.y+.8,p.z);renderer.render(scene,c);return renderer.domElement.toDataURL()}};window.__WHL=WHL;
+{const __v2w=v2Tick;v2Tick=function(dt){__v2w(dt);try{wheelieTick(dt)}catch(e){}}}
+function wheelieTick(dt){if(!running&&window.__TX&&window.__TX.on)return;const bk=player.children.find(o=>o.userData&&o.userData.isBike);const run=running&&!paused;
+ if(!bk){WHL.a=0;WHL.armed=false;return}
+ const g=run&&gas&&!brake,kmh=run?speed:0;
+ if(g&&!WHL.was)WHL.armed=kmh<100;if(!g)WHL.armed=false;WHL.was=g;
+ const want=WHL.armed&&g&&kmh>100?.42:0;WHL.a+=(want-WHL.a)*Math.min(1,dt*(want>WHL.a?2.6:6));if(WHL.a<.002&&!want)WHL.a=0;
+ const u=bk.userData;if(u.whZ==null){bk.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(bk.matrixWorld).invert(),M4=new THREE.Matrix4(),bb=new THREE.Box3(),tb=new THREE.Box3();bk.traverse(o=>{if(!o.isMesh||!o.geometry||!o.visible)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();M4.multiplyMatrices(inv,o.matrixWorld);tb.copy(o.geometry.boundingBox).applyMatrix4(M4);bb.union(tb)});u.whZ=Math.max(.4,bb.isEmpty()?.7:bb.max.z-.33);u.whY0=bk.position.y;u.whZ0=bk.position.z}
+ const a=WHL.a+(WHL.a>.05?Math.sin(performance.now()*.004)*.025:0),zr=u.whZ;
+ bk.rotation.x=a;bk.position.y=u.whY0+zr*Math.sin(a);bk.position.z=u.whZ0+zr-zr*Math.cos(a)}
 // --- детали кузова по флагам ---
 const V2E=(c,i)=>gx('em'+c+'_'+i,()=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.3})),V2H=0xfff4d6,V2R=0xff2a1a;
 function v2Detail(c,f){const g=c.g,P=c.part,B=c.B,w=c.w,l=c.l,fz=c.rz-l-.06,rz=c.rz+.06,pt=c.paint,dk=c.dark,bk=c.black,ch=c.chrome,H=x=>c.hullTop(x)+.05,rh=c.roofH,z1=c.z1,z2=c.z2,rT=c.rTop,fT=c.fTop,W2=w/2,r=c.r,
@@ -8569,7 +8581,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v299:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v300:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10127,7 +10139,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v299';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v300';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2'] }));
@@ -10957,7 +10969,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v299</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v300</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -18536,7 +18548,7 @@ function pedLod(sp){try{const g=new THREE.Group(),f=!!sp.f,top=sp.top||0x2b4f8a,
  const P=new Float32Array(n*3),N=new Float32Array(n*3),Cc=new Float32Array(n*3);let o=0;
  for(const q of gs){q.computeVertexNormals();P.set(q.attributes.position.array,o*3);N.set(q.attributes.normal.array,o*3);Cc.set(q.attributes.color.array,o*3);o+=q.attributes.position.count;q.dispose()}
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('color',new THREE.BufferAttribute(Cc,3));G.computeBoundingSphere();
- const m=new THREE.Mesh(G,HUMAT);m.visible=false;m.castShadow=false;m.receiveShadow=false;return m}catch(e){console.warn('pedLod',e);return null}}
+ const m=new THREE.Mesh(G,HUMAT);m.visible=false;m.castShadow=false;m.receiveShadow=false;{const B={heavy:[1.24,1.3],thin:[.84,.86],muscle:[1.17,1.1]}[sp.build];const h=sp.h||1;m.scale.set(h*(B?B[0]:1),h,h*(B?B[1]:1))}return m}catch(e){console.warn('pedLod',e);return null}}
 function pedsInit(n){if(!TX.scene)return;while(PEDS.length<n){let pm,sp=randSpec();try{pm=human(sp)}catch(e){console.warn('ped',e);break}pm.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});const lod=pedLod(sp);TX.scene.add(pm);if(lod)TX.scene.add(lod);PEDS.push({pm,lod})}
  PEDS.forEach((p,k)=>{p.off=k>=n;p.pm.visible=false;if(p.lod)p.lod.visible=false;if(!p.off&&!(pedPlace(p,8,70)||pedPlace(p,0,600)))p.off=true})}
 function pedsTick(dt){for(const p of PEDS){if(p.off||p.e==null)continue;const E=C.edges[p.e],A=C.nodes[E.a];
@@ -18757,19 +18769,21 @@ function human(sp,opt){opt=opt||{};const seat=!!opt.seat,f=!!sp.f,g=new THREE.Gr
   if(sd<0&&sp.case){hBox(el,.07,.03,.03,0x2a1c12,0,-.34,.0);hBox(el,.36,.26,.08,sp.case,0,-.48,0,0,PI/2)}
   if(sd<0&&sp.bouquet){const b=new THREE.Group();b.position.set(0,-.3,.06);b.rotation.x=-1.2;el.add(b);hCyl(b,.012,.025,.22,0x3e7a2a,0,0,0);hCyl(b,.05,.03,.12,0xf3ecd8,0,.08,0);
    for(let k=0;k<7;k++){const an=k*2.4;hBall(b,.032,[0xe0507a,0xf2f2f2,0xf2c94c,0xd9262b][k%4],Math.cos(an)*.04*(k?1:0),.17+(k%3)*.012,Math.sin(an)*.04*(k?1:0))}}}
+ if(sp.build){const B={heavy:[1.24,1.3,1.16],thin:[.84,.86,.86],muscle:[1.17,1.1,1.1]}[sp.build];if(B){torso.scale.set(B[0],1,B[1]);head.scale.set(1/B[0],1,1/B[1]);legs.forEach(l=>l.scale.set(B[2],1,B[2]));
+  hip.children.forEach(o=>{if(o!==torso&&!legs.includes(o)){o.scale.x*=B[0];o.scale.z*=B[1]}})}}
  if(sp.h)g.scale.setScalar(sp.h);
  [...hip.children.filter(o=>o.isGroup&&o!==torso&&!legs.includes(o)),hip,torso,head,...legs,...knees,...arms,...elbows].forEach(hBake);
  g.userData={hip,legs,knees,arms,elbows,torso,head,arm:arms[1],ph:0,hy:HY,old:!!sp.old};
  if(!seat)g.traverse(o=>{if(o.isMesh)o.castShadow=true});return g}
 // пассажиры: внешность по характеру
 const PLOOK={
- 'Баба Зина':{f:1,old:1,skin:0xe9c3a3,hair:0xd0d0d0,hs:'bun',top:0x7a3e6e,bot:0x333344,skirt:.62,skirtC:0x3c3048,tights:0x5a4a44,hat:'scarf',hatC:0x8a2a4a,shoe:0x3a2a22,belly:1,h:.92,glasses:0x8a7a5a},
+ 'Баба Зина':{build:'heavy',f:1,old:1,skin:0xe9c3a3,hair:0xd0d0d0,hs:'bun',top:0x7a3e6e,bot:0x333344,skirt:.62,skirtC:0x3c3048,tights:0x5a4a44,hat:'scarf',hatC:0x8a2a4a,shoe:0x3a2a22,belly:1,h:.92,glasses:0x8a7a5a},
  'Студент Артём':{skin:0xe6b996,hair:0x3a2414,hs:'messy',top:0x2a6fd6,bot:0x34507a,shoe:0xf2f2f2,shoeTop:0xd9262b,backpack:0x2b2f3a,h:1.0},
- 'Олег Петрович':{skin:0xe2b08c,hair:0x2a2a2a,hs:'side',top:0xf2f4f6,coat:0x1c1f26,bot:0x1c1f26,collar:0xf2f4f6,tie:0x9a1a28,shoe:0x15110e,belly:1,glasses:0x111111,case:0x4a2e1a,h:1.0},
+ 'Олег Петрович':{build:'heavy',skin:0xe2b08c,hair:0x2a2a2a,hs:'side',top:0xf2f4f6,coat:0x1c1f26,bot:0x1c1f26,collar:0xf2f4f6,tie:0x9a1a28,shoe:0x15110e,belly:1,glasses:0x111111,case:0x4a2e1a,h:1.0},
  'Туристка Мия':{f:1,skin:0xf1cfb0,hair:0xe2c98a,hs:'pony',top:0xff8fb0,sleeve:.5,bot:0x3a6ea5,shoe:0xf2f2f2,hat:'sun',hatC:0xf3e6c4,hatBand:0xe0507a,camera:1,eye:0x3a6a9a,h:.95},
- 'Михалыч':{old:1,skin:0xd6a27c,hair:0xbcbcbc,hs:'bald',top:0x5a6b4a,bot:0x3a3a30,hat:'cap',hatC:0x3a3f35,beard:'moustache',beardC:0xcfcfcf,belly:1,shoe:0x2a2018,h:.97},
+ 'Михалыч':{build:'heavy',old:1,skin:0xd6a27c,hair:0xbcbcbc,hs:'bald',top:0x5a6b4a,bot:0x3a3a30,hat:'cap',hatC:0x3a3f35,beard:'moustache',beardC:0xcfcfcf,belly:1,shoe:0x2a2018,h:.97},
  'Врач Наталья':{f:1,skin:0xe6b996,hair:0x6b3b22,hs:'bun',top:0x8fd3c6,bot:0x8fd3c6,coat:0xf6f7f8,steth:1,shoe:0xf2f2f2,h:.96},
- 'Фанат Вадим':{skin:0xf1cfb0,hair:0xe0b040,hs:'short',top:0xd9262b,sleeve:.5,bot:0xf2f2f2,shoe:0x111111,shoeTop:0xd9262b,scarfFan:[0xd9262b,0xf2f2f2],beard:'full',beardC:0xc9a040,h:1.02},
+ 'Фанат Вадим':{build:'muscle',skin:0xf1cfb0,hair:0xe0b040,hs:'short',top:0xd9262b,sleeve:.5,bot:0xf2f2f2,shoe:0x111111,shoeTop:0xd9262b,scarfFan:[0xd9262b,0xf2f2f2],beard:'full',beardC:0xc9a040,h:1.02},
  'Учительница Ольга Ивановна':{f:1,skin:0xe9c3a3,hair:0x6b3b22,hs:'bun',top:0x3c6e8f,bot:0x2a2a3a,skirt:.55,skirtC:0x2a2a3a,tights:0x5a4a44,glasses:0x6a4a2a,shoe:0x2a1a20,h:.95},
  'Папа Игорь':{skin:0xe2b08c,hair:0x4a3020,hs:'short',top:0x4a7a4a,bot:0x34507a,shoe:0x222222,backpack:0x2a6fd6,beard:'moustache',beardC:0x4a3020,h:1.02},
  'Лена':{f:1,skin:0xf1cfb0,hair:0x2a1a12,hs:'long',top:0xe0507a,sleeve:.5,bot:0xe0507a,skirt:.42,skirtC:0xe0507a,shoe:0x2a1a20,bouquet:1,h:.94}};
@@ -18784,6 +18798,7 @@ function randSpec(){const f=Math.random()<.38,old=Math.random()<.2,hs=f?hPick(['
  if(!sp.coat&&Math.random()<.14)sp.coat=hPick([0x5a4a3a,0x2a3a4a,0x6a2a2a,0x3a4a3a,0x8a7a5a]);else if(!sp.coat&&Math.random()<.12)sp.jacketOpen=hPick([0x2a3a5a,0x4a2a1a,0x1a1a1a,0x6a6a2a]);
  const q=Math.random();if(q<.14)sp.backpack=hPick(HTOP);else if(q<.26&&f)sp.bag=hPick([0x6a3a2a,0x111111,0x8a1a28,0xd9a43a]);else if(q<.31)sp.phones=hPick([0x111111,0xf2f2f2,0xd9262b]);else if(q<.35&&sp.old)sp.cane=0x4a3020;else if(q<.39)sp.book=hPick(HTOP);
  if(!sp.hat&&Math.random()<.05){sp.hat='beret';sp.hatC=hPick(HTOP)}
+ {const q=Math.random();sp.build=q<.22?'heavy':q<.42?'thin':q<.5&&!f?'muscle':null;if(sp.build==='heavy')sp.belly=true;sp.h=(f?.95:1)*(.9+Math.random()*.2)}
  return sp}
 function randDriver(){const sp=randSpec();const d=human(sp,{seat:true,noLegs:true}),u=d.userData;
  u.hip.position.y=0;u.legs.forEach(l=>l.rotation.x=-1.45);u.torso.rotation.x=-.14;u.head.rotation.x=.12;
@@ -19212,31 +19227,31 @@ P.push(
 Object.assign(PLOOK,{
  'Курьер Гоша':{skin:0xe6b996,hair:0x111111,hs:'short',top:0xff9f1a,bot:0x2b2b2b,hat:'cap',hatC:0xff9f1a,boxpack:0xff9f1a,shoe:0x222222,shoeTop:0xff9f1a,h:1.0},
  'Блогер Стас':{skin:0xf1cfb0,hair:0xb06aff,hs:'messy',top:0x2ad1c9,bot:0x222222,phones:0xf2f2f2,shoe:0xf2f2f2,shoeTop:0x2ad1c9,h:1.0},
- 'Повар Ашот':{skin:0xd6a27c,hair:0x1a1a1a,hs:'short',top:0xf6f6f6,bot:0x333333,hat:'chef',hatC:0xffffff,apron:0xf2f2f2,beard:'full',beardC:0x1a1a1a,belly:1,shoe:0x222222,h:1.0},
+ 'Повар Ашот':{build:'heavy',skin:0xd6a27c,hair:0x1a1a1a,hs:'short',top:0xf6f6f6,bot:0x333333,hat:'chef',hatC:0xffffff,apron:0xf2f2f2,beard:'full',beardC:0x1a1a1a,belly:1,shoe:0x222222,h:1.0},
  'Девочка Соня с мамой':{f:1,skin:0xf1cfb0,hair:0x8a4b1e,hs:'pony',top:0xffd23f,sleeve:.5,bot:0x4a7ad9,skirt:.35,skirtC:0x4a7ad9,tights:0xf2f2f2,shoe:0xe0507a,bag:0xe0507a,h:.7},
  'Пациент Семён':{skin:0xe2b08c,hair:0x5a4030,hs:'side',top:0x6a7a8a,bot:0x2a3445,sling:1,shoe:0x222222,belly:1,h:1.0},
  'Папа Дима':{skin:0xe6b996,hair:0x3a2414,hs:'short',top:0xf2f4f6,jacketOpen:0x3a5a8a,bot:0x2b3445,bouquet:1,shoe:0x222222,h:1.01},
- 'Профессор Лев Аркадьевич':{old:1,skin:0xe9c3a3,hair:0xd0d0d0,hs:'bald',top:0xe9e2cf,coat:0x5a4a3a,bot:0x4a3e32,collar:0xe9e2cf,tie:0x2a4a2a,beard:'full',beardC:0xd8d8d8,glasses:0x6a4a2a,case:0x3a2a1a,shoe:0x2a1a12,h:.97},
- 'Абитуриентка Катя':{f:1,skin:0xf1cfb0,hair:0xc98a4a,hs:'braid',top:0x8ac6e0,bot:0x2a3a5a,book:0x4a7ad9,shoe:0xf2f2f2,h:.93},
- 'Программист Макс':{skin:0xf1cfb0,hair:0x2a1a10,hs:'messy',top:0x2b2f3a,bot:0x34507a,phones:0x111111,backpack:0x111111,glasses:0x111111,shoe:0xf2f2f2,shoeTop:0x2b2f3a,beard:'full',beardC:0x2a1a10,h:1.0},
- 'Охранник Борис':{skin:0xe2b08c,hair:0x2a2a2a,hs:'buzz',top:0x1c2430,bot:0x1c2430,coat:0x1c2430,collar:0xf2f4f6,tie:0x111111,belly:1,shoe:0x111111,h:1.04},
+ 'Профессор Лев Аркадьевич':{build:'thin',old:1,skin:0xe9c3a3,hair:0xd0d0d0,hs:'bald',top:0xe9e2cf,coat:0x5a4a3a,bot:0x4a3e32,collar:0xe9e2cf,tie:0x2a4a2a,beard:'full',beardC:0xd8d8d8,glasses:0x6a4a2a,case:0x3a2a1a,shoe:0x2a1a12,h:.97},
+ 'Абитуриентка Катя':{build:'thin',f:1,skin:0xf1cfb0,hair:0xc98a4a,hs:'braid',top:0x8ac6e0,bot:0x2a3a5a,book:0x4a7ad9,shoe:0xf2f2f2,h:.93},
+ 'Программист Макс':{build:'thin',skin:0xf1cfb0,hair:0x2a1a10,hs:'messy',top:0x2b2f3a,bot:0x34507a,phones:0x111111,backpack:0x111111,glasses:0x111111,shoe:0xf2f2f2,shoeTop:0x2b2f3a,beard:'full',beardC:0x2a1a10,h:1.0},
+ 'Охранник Борис':{build:'heavy',skin:0xe2b08c,hair:0x2a2a2a,hs:'buzz',top:0x1c2430,bot:0x1c2430,coat:0x1c2430,collar:0xf2f4f6,tie:0x111111,belly:1,shoe:0x111111,h:1.04},
  'Реставратор Инна':{f:1,skin:0xf1cfb0,hair:0x2a1a12,hs:'bun',top:0x6a8a6a,bot:0x3a3a3a,apron:0xd8cdb8,hat:'beret',hatC:0x8a2a3a,glasses:0x2a2a2a,bag:0x6a4a2a,shoe:0x2a1a20,h:.95},
  'Экскурсовод Аркадий':{skin:0xe9c3a3,hair:0x6a6a6a,hs:'side',top:0xe8e0c8,coat:0x6a5a3a,bot:0x4a4032,beard:'moustache',beardC:0x6a6a6a,glasses:0x111111,book:0x8a2a2a,shoe:0x2a1a12,h:1.0},
  'Актриса Вероника':{f:1,skin:0xf6d8c0,hair:0xe0c070,hs:'curly',top:0x8a1a3a,bot:0x8a1a3a,skirt:.75,skirtC:0x8a1a3a,shoe:0x2a1a20,bag:0x111111,h:.96},
- 'Рабочий сцены Толик':{skin:0xd6a27c,hair:0x3a2a1a,hs:'short',top:0x3a3a3a,bot:0x2a3445,vest:0xf2a01a,hat:'hard',hatC:0xf2c01a,beard:'full',beardC:0x3a2a1a,shoe:0x2a1a12,h:1.02},
- 'Кукольник Феликс':{skin:0xf1cfb0,hair:0xd05a2a,hs:'curly',top:0x4a2a6a,bot:0x2a2a3a,hat:'beret',hatC:0x2a2a2a,puppet:0xd89040,shoe:0x2a1a12,h:.98},
+ 'Рабочий сцены Толик':{build:'muscle',skin:0xd6a27c,hair:0x3a2a1a,hs:'short',top:0x3a3a3a,bot:0x2a3445,vest:0xf2a01a,hat:'hard',hatC:0xf2c01a,beard:'full',beardC:0x3a2a1a,shoe:0x2a1a12,h:1.02},
+ 'Кукольник Феликс':{build:'thin',skin:0xf1cfb0,hair:0xd05a2a,hs:'curly',top:0x4a2a6a,bot:0x2a2a3a,hat:'beret',hatC:0x2a2a2a,puppet:0xd89040,shoe:0x2a1a12,h:.98},
  'Дедушка Коля':{old:1,skin:0xe2b08c,hair:0xd8d8d8,hs:'bald',top:0x6a5a4a,coat:0x4a4a40,bot:0x3a3a34,hat:'cap',hatC:0x4a4a40,beard:'moustache',beardC:0xe0e0e0,cane:0x4a3020,glasses:0x8a7a5a,shoe:0x2a2018,h:.95},
  'Официантка Марина':{f:1,skin:0xf1cfb0,hair:0x1a1210,hs:'pony',top:0xf6f6f6,bot:0x1a1a1a,skirt:.45,skirtC:0x1a1a1a,tights:0x2a2222,apron:0x8a1a1a,shoe:0x111111,h:.95},
  'Жених Рустам':{skin:0xd6a27c,hair:0x111111,hs:'side',top:0xf2f4f6,coat:0x1a1a2a,bot:0x1a1a2a,collar:0xf2f4f6,tie:0x8a1a28,bouquet:1,beard:'full',beardC:0x111111,shoe:0x111111,h:1.03},
- 'Писатель Глеб':{skin:0xf1cfb0,hair:0x5a4030,hs:'messy',top:0x8a6a4a,bot:0x3a3a3a,scarfFan:[0x2a4a6a,0x2a4a6a],glasses:0x111111,book:0x2a2a2a,beard:'full',beardC:0x5a4030,shoe:0x3a2a1a,h:1.0},
+ 'Писатель Глеб':{build:'thin',skin:0xf1cfb0,hair:0x5a4030,hs:'messy',top:0x8a6a4a,bot:0x3a3a3a,scarfFan:[0x2a4a6a,0x2a4a6a],glasses:0x111111,book:0x2a2a2a,beard:'full',beardC:0x5a4030,shoe:0x3a2a1a,h:1.0},
  'Кондитер Даша':{f:1,skin:0xf6d8c0,hair:0xe0a060,hs:'bun',top:0xf6c6d6,bot:0x6a4a5a,apron:0xffffff,hat:'chef',hatC:0xffffff,cake:1,shoe:0xf2f2f2,h:.93},
  'Комментатор Гена':{skin:0xe6b996,hair:0x4a3020,hs:'side',top:0x2a6fd6,coat:0x1c2a4a,bot:0x2a2a3a,phones:0x111111,mic:1,shoe:0x111111,belly:1,h:1.0},
- 'Бармен Тимур':{skin:0xd6a27c,hair:0x111111,hs:'buzz',top:0x111111,sleeve:.5,bot:0x2a2a2a,apron:0x3a2a1a,beard:'full',beardC:0x111111,shoe:0x111111,h:1.02},
- 'Фермер Николай':{skin:0xd09a70,hair:0x8a6a4a,hs:'short',top:0x8a3a2a,bot:0x3a5a8a,hat:'cap',hatC:0x4a6a3a,vest:0x5a6a3a,beard:'full',beardC:0x8a6a4a,belly:1,shoe:0x3a2a1a,h:1.03},
+ 'Бармен Тимур':{build:'muscle',skin:0xd6a27c,hair:0x111111,hs:'buzz',top:0x111111,sleeve:.5,bot:0x2a2a2a,apron:0x3a2a1a,beard:'full',beardC:0x111111,shoe:0x111111,h:1.02},
+ 'Фермер Николай':{build:'heavy',skin:0xd09a70,hair:0x8a6a4a,hs:'short',top:0x8a3a2a,bot:0x3a5a8a,hat:'cap',hatC:0x4a6a3a,vest:0x5a6a3a,beard:'full',beardC:0x8a6a4a,belly:1,shoe:0x3a2a1a,h:1.03},
  'Хозяйка Света':{f:1,skin:0xf1cfb0,hair:0x6b3b22,hs:'long',top:0x6aa06a,bot:0x2a3a5a,bag:0xd9a43a,shoe:0x3a2a22,h:.95},
- 'Механик Серёга':{skin:0xe2b08c,hair:0x2a1a10,hs:'buzz',top:0x2a4a7a,bot:0x2a4a7a,vest:0x2a4a7a,hat:'cap',hatC:0xd9262b,beard:'moustache',beardC:0x2a1a10,shoe:0x222222,h:1.02},
+ 'Механик Серёга':{build:'muscle',skin:0xe2b08c,hair:0x2a1a10,hs:'buzz',top:0x2a4a7a,bot:0x2a4a7a,vest:0x2a4a7a,hat:'cap',hatC:0xd9262b,beard:'moustache',beardC:0x2a1a10,shoe:0x222222,h:1.02},
  'Гонщица Алиса':{f:1,skin:0xf1cfb0,hair:0xd9262b,hs:'pony',top:0xf2f2f2,jacketOpen:0xd9262b,bot:0x1a1a1a,glasses:0x111111,shoe:0x111111,shoeTop:0xd9262b,h:.96},
- 'Тётя Люба':{f:1,old:1,skin:0xe9c3a3,hair:0xb8b8b8,hs:'curly',top:0x6a8ab0,bot:0x3a3a4a,skirt:.6,skirtC:0x3a3a4a,tights:0x5a4a44,bag:0x6a3a2a,belly:1,shoe:0x3a2a22,h:.92},
+ 'Тётя Люба':{build:'heavy',f:1,old:1,skin:0xe9c3a3,hair:0xb8b8b8,hs:'curly',top:0x6a8ab0,bot:0x3a3a4a,skirt:.6,skirtC:0x3a3a4a,tights:0x5a4a44,bag:0x6a3a2a,belly:1,shoe:0x3a2a22,h:.92},
  'Предпринимательница Карина':{f:1,skin:0xe6b996,hair:0x1a1210,hs:'long',top:0xf2f4f6,coat:0x2a2a3a,bot:0x2a2a3a,skirt:.5,skirtC:0x2a2a3a,tights:0x2a2222,bag:0x8a1a28,glasses:0x111111,shoe:0x111111,h:.97},
  'Директор Пётр Сергеевич':{skin:0xe2b08c,hair:0x5a5a5a,hs:'side',top:0xf2f4f6,coat:0x2a3a4a,bot:0x2a3a4a,collar:0xf2f4f6,tie:0x1f3f8a,glasses:0x6a4a2a,case:0x2a1a12,belly:1,shoe:0x111111,h:1.0},
  'Повариха тётя Маша':{f:1,skin:0xe9c3a3,hair:0x8a5a3a,hs:'bun',top:0xf6f6f6,bot:0x6a6a7a,apron:0xf2f2f2,hat:'chef',hatC:0xffffff,belly:1,shoe:0xf2f2f2,h:.94}
