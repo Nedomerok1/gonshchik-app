@@ -19,7 +19,7 @@ const GAME_DIR = path.join(__dirname, 'game');
 const fs = require('fs');
 const crypto = require('crypto');
 // Автообновление игры: новая версия HTML скачивается в %APPDATA%\Gonshchik\game и запускается вместо встроенной.
-const UPDATE_BASE = 'https://nedomerok1.github.io/gonshchik-app/';
+const UPDATE_BASE = process.env.GONSHCHIK_UPDATE_BASE || 'https://nedomerok1.github.io/gonshchik-app/';
 const UPD_DIR = path.join(app.getPath('userData'), 'game');
 function buildOf(dir) { try { return JSON.parse(fs.readFileSync(path.join(dir, 'version.json'), 'utf8')).build | 0; } catch (e) { return 0; } }
 const BUNDLED_BUILD = buildOf(GAME_DIR);
