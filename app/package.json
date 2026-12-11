@@ -1,0 +1,51 @@
+{
+  "name": "gonshchik",
+  "productName": "Гонщик",
+  "version": "1.290.0",
+  "description": "Гонщик — гонки",
+  "author": "Nedomerok",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "node prepare.js && electron .",
+    "dist": "bash build.sh"
+  },
+  "build": {
+    "appId": "com.nedomerok.gonshchik",
+    "productName": "Гонщик",
+    "artifactName": "Gonshchik-${version}-${arch}-${target}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "game/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "executableName": "Gonshchik"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Гонщик",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "Gonshchik-Setup-${version}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Gonshchik-Portable-${version}.${ext}"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "repository": "https://github.com/Nedomerok1/gonshchik-app"
+}

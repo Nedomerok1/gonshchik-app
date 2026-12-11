@@ -1,0 +1,39 @@
+# Собирает Windows-установщик «Гонщик» и выкладывает его в Releases.
+# Запускается сам, когда меняется папка app/, или вручную: Actions -> «Windows-приложение» -> Run workflow.
+# Новые версии ИГРЫ сюда не нужны: приложение скачивает их с сайта само.
+name: Windows-приложение
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/windows-app.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Сборка
+        working-directory: app
+        shell: bash
+        run: |
+          npm ci
+          node prepare.js
+          npx electron-builder --win dir --x64 --publish never
+          V=$(node -p "require('./package.json').version")
+          echo "V=$V" >> $GITHUB_ENV
+          "/c/Program Files (x86)/NSIS/makensis.exe" -V2 -DVERSION="$V" installer.nsi
+          cp "dist/Gonshchik-Setup-$V.exe" dist/Gonshchik-Setup.exe
+      - name: Релиз
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v${{ env.V }}-${{ github.run_number }}
+          name: Гонщик для Windows ${{ env.V }}
+          make_latest: true
+          body: |
+            Установщик игры «Гонщик» для Windows. Игра внутри обновляется сама с сайта.
+            Скачать: Gonshchik-Setup.exe
+          files: app/dist/Gonshchik-Setup.exe
