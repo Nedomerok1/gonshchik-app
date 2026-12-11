@@ -8530,7 +8530,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v290:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v291:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -9937,7 +9937,7 @@ function open(){
   info.innerHTML='';const b=document.createElement('b');b.style.color=LIM;b.textContent=win.k==='gift'?title(win,en):title(win,en)+' · '+PQN.limited[en?1:0]+' · '+boost(win,en);
   info.append(b,document.createElement('br'),document.createTextNode((en?'chance ':'шанс ')+win.w+'%. '+(win.k==='gift'?(en?'Gifts added to your balance!':'Подарки зачислены на баланс!'):dup?(en?'Duplicate: +'+NY_REFUND+' gifts refunded.':'Повтор: возвращено подарков: '+NY_REFUND+'.'):(copy?(en?'Extra copy added to your collection!':'Копия добавлена в коллекцию!'):(en?'Added to your collection!':'Добавлено в коллекцию!')))));
   res.classList.add('win');if(win.k==='car'){renderGarage();try{updateCaseLocks()}catch(e){}}else if(win.k==='paint')renderPaints();else if(win.k==='plate')renderPlates();if(sfxEnabled&&audioCtx)rewardSound();busy=false;btn.disabled=false},2600)}
-window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND};$$('nyOpen').onclick=open;render();setInterval(render,500);
+window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen').onclick=open;render();setInterval(render,500);
 })();
 
 /* ===== ОНЛАЙН (client/online.js) ===== */
@@ -10085,7 +10085,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND};$$('nyOpen').onclick
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v290';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v291';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13'] }));
@@ -10915,7 +10915,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND};$$('nyOpen').onclick
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v290</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v291</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -19464,8 +19464,8 @@ async function openCases(id,k){const d=CASES[id];if(!(INV.c[id]>=k))return;busy=
  st.style.scrollMarginTop='70px';st.scrollIntoView({behavior:'smooth',block:'start'});
  const res=[];
  try{
-  if(d.k==='car'){const batch=3;for(let i=0;i<k;i+=batch){const n=Math.min(batch,k-i);const ps=[];for(let j=0;j<n;j++)ps.push(rollCar(d,st,k>1));(await Promise.all(ps)).forEach(r=>res.push(r))}}
-  else{const box=document.createElement('div');box.className='invFlick n'+Math.min(k,3);st.append(box);const ps=[];for(let j=0;j<k;j++)ps.push(flick(d,box,j));(await Promise.all(ps)).forEach(r=>res.push(r));if(d.k==='paint')try{renderPaints()}catch(e){};if(d.k==='plate')try{renderPlates()}catch(e){}}
+  if(d.k==='car'&&k===1)res.push(await rollCar(d,st,false));
+  else{const box=document.createElement('div');box.className='invFlick n'+Math.min(k,3)+(d.k==='car'?' car':'');st.append(box);const ps=[];for(let j=0;j<k;j++)ps.push(flick(d,box,j));(await Promise.all(ps)).forEach(r=>res.push(r));if(d.k==='paint')try{renderPaints()}catch(e){};if(d.k==='plate')try{renderPlates()}catch(e){}}
  }catch(e){console.error('inv open',e)}
  busy=0;
  if(d.k==='car'){
@@ -19484,12 +19484,15 @@ function rollCar(d,host,small){return new Promise(resolve=>{
 function flick(d,box,j){return new Promise(resolve=>{const en=EN_();const cell=document.createElement('div');cell.className='invFCell';const cv=document.createElement('canvas');cell.append(cv);const info=document.createElement('div');info.className='invFInfo';cell.append(info);box.append(cell);
  let src,drawF,win;
  if(d.k==='ny'){const N=window.__NYC;src=N.POOL;drawF=N.draw;win=pickBy(N.POOL,'w')}
+ else if(d.k==='car'){src=d.pool();drawF=(c,v)=>{const p=window.__NYC.carShot(v);if(c.width!==p.width)c.width=p.width;if(c.height!==p.height)c.height=p.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};win=pickBy(src,'chance')}
  else if(d.k==='paint'){src=PAINTS_CASE;drawF=drawSwatch;win=pickBy(PAINTS_CASE,'c')}
  else if(d.k==='plate'){src=PLATES_CASE;drawF=drawPlate;win=pickBy(PLATES_CASE,'c')}
  else{src=POT_ITEMS;drawF=(c,it)=>drawPotion(c,it,true);win=pickBy(POT_ITEMS,'c')}
  let n=j*3;const iv=setInterval(()=>{drawF(cv,src[n++%src.length]);if(j===0)try{if(sfxEnabled&&audioCtx)tickSound(n)}catch(e){}},90);
  setTimeout(()=>{clearInterval(iv);drawF(cv,win);cell.classList.add('done');
   let dup=false;
+  if(d.k==='car'){const v=win;dup=ownedCars.includes(v.id);if(!dup){ownedCars.push(v.id);localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars))}const comp=dup?Math.round(d.price*.25):0;if(comp){coins+=comp;updateCoins()}
+   const rr=rarOf(v.chance);cell.style.setProperty('--q',rr[0]);info.innerHTML='';const b=document.createElement('b');b.style.color=rr[0];b.textContent=carNm(v);info.append(b,document.createElement('br'),document.createTextNode((EN_()?rr[2]:rr[1])+' · '+v.chance+'% · '+(dup?L('повтор +'+comp+' 💰','duplicate +'+comp+' 💰'):L('НОВАЯ!','NEW!'))));resolve({v,dup,comp});return}
   if(d.k==='ny'){const N=window.__NYC,G=window.__nyGifts;let note='';
    if(win.k==='gift'){G.add(win.it.n);note=L('Подарки зачислены','Gifts added')}
    else if(win.k==='pot'){INV.p[win.id]=(INV.p[win.id]||0)+1;invSave();note=L('Зелье — во вкладке «Зелья»','Potion is in the Potions tab')}
