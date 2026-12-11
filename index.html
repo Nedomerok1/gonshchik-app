@@ -8530,7 +8530,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v292:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v293:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -9822,15 +9822,18 @@ const NYQS=[
  {id:'bl3',k:'storm',n:3,coins:0,gifts:10,ru:'Пройди 3 метели 🌨️',en:'Survive 3 blizzards 🌨️'},
  {id:'d10',k:'dist',n:10000,coins:0,gifts:15,ru:'Проедь 10 000 м на новогодней карте',en:'Drive 10,000 m on the New Year map'},
  {id:'b3',k:'best',n:3000,coins:0,gifts:25,ru:'Проедь 3 000 м за один заезд на новогодней карте',en:'Drive 3,000 m in one run on the New Year map'}];
-function nyqAdd(k,n){if(!nyLive)return;nyq.c[k]=(nyq.c[k]||0)+n;nyqSave();nyqRender()}
-function nyqMax(k,v){if(!nyLive)return;if(v>(nyq.c[k]||0)){nyq.c[k]=v;nyqSave();nyqRender()}}
+NYQS.forEach(q=>q.gifts*=7);
+const NYQ_P=5*3600e3,nyqPer=()=>Math.floor(Date.now()/NYQ_P);
+function nyqRoll(){const p=nyqPer();if(nyq.p===undefined){nyq.p=p;nyqSave();return}if(nyq.p!==p){nyq.p=p;nyq.c={};nyq.cl=[];nyqSave()}}
+function nyqAdd(k,n){if(!nyLive)return;nyqRoll();nyq.c[k]=(nyq.c[k]||0)+n;nyqSave();nyqRender()}
+function nyqMax(k,v){if(!nyLive)return;nyqRoll();if(v>(nyq.c[k]||0)){nyq.c[k]=v;nyqSave();nyqRender()}}
 window.__nyQ=nyqAdd;
 const nyqReady=()=>nyLive&&NYQS.some(q=>(nyq.c[q.k]||0)>=q.n&&!nyq.cl.includes(q.id));window.__nyQReady=nyqReady;
 let nyqSig='';
-function nyqRender(){const box=document.getElementById('nyQuests');if(!box)return;const en=isEn();
- const sig=(en?1:0)+'|'+NYQS.map(q=>Math.min(q.n,nyq.c[q.k]||0)+(nyq.cl.includes(q.id)?'c':'')).join(',');if(sig===nyqSig)return;nyqSig=sig;box.textContent='';
+function nyqRender(){const box=document.getElementById('nyQuests');if(!box)return;const en=isEn();nyqRoll();const nyqLeft=(nyqPer()+1)*NYQ_P-Date.now(),nyqH=Math.floor(nyqLeft/3600e3),nyqM=Math.floor(nyqLeft%3600e3/60e3);
+ const sig=(en?1:0)+'|'+nyq.p+'|'+nyqH+':'+nyqM+'|'+NYQS.map(q=>Math.min(q.n,nyq.c[q.k]||0)+(nyq.cl.includes(q.id)?'c':'')).join(',');if(sig===nyqSig)return;nyqSig=sig;box.textContent='';
  const h=document.createElement('div');h.style.cssText='margin:18px 0 8px;font-weight:900;font-size:20px';h.textContent='🎯 '+(en?'EVENT QUESTS':'ИВЕНТОВЫЕ ЗАДАНИЯ');box.append(h);
- const sub=document.createElement('small');sub.style.cssText='display:block;opacity:.75;margin-bottom:10px';sub.textContent=en?'Available only during the event · progress is saved':'Доступны только во время ивента · прогресс сохраняется';box.append(sub);
+ const sub=document.createElement('small');sub.style.cssText='display:block;opacity:.75;margin-bottom:10px';sub.textContent=en?'New quests every 5 hours · refresh in '+nyqH+' h '+nyqM+' min':'Новые задания каждые 5 часов · обновятся через '+nyqH+' ч '+nyqM+' мин';box.append(sub);
  NYQS.forEach(q=>{const v=Math.min(q.n,nyq.c[q.k]||0),done=v>=q.n,cl=nyq.cl.includes(q.id),row=document.createElement('div');row.className='evCard';
   const info=document.createElement('div');info.className='evInfo';const b=document.createElement('b');b.textContent=(cl?'✅ ':'')+(en?q.en:q.ru);
   const sm=document.createElement('small');sm.textContent=v.toLocaleString()+' / '+q.n.toLocaleString()+' · '+(en?'reward: ':'награда: ')+q.gifts+' 🎁';
@@ -10085,7 +10088,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v292';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v293';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13'] }));
@@ -10915,7 +10918,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v292</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v293</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -19298,7 +19301,7 @@ function drawPotion(cv,it,big){const S=big?160:96;cv.width=S;cv.height=S;const x
 function potDrink(id){const it=potItem(id);if(!it||!(INV.p[id]>0))return;INV.p[id]--;invSave();const now=Date.now();POT[it.t.k]=Math.max(now,POT[it.t.k]||0)+it.d.m*60000;potSave();try{rewardSound()}catch(e){}potHud();try{if(typeof renderTune==='function'&&it.t.k.startsWith('t_'))renderTune()}catch(e){}}
 
 // ×2 монет и алмазов: удваиваем любой прирост, пока действует зелье
-{let lastC=Math.floor(coins);const __uc=updateCoins;updateCoins=function(){if(potOn('coin')){const d=coins-lastC;if(d>0&&d<5e6)coins+=d}const r=__uc.apply(this,arguments);lastC=coins;return r}}
+{let lastC=Math.floor(coins);const __uc=updateCoins;updateCoins=function(){if(potOn('coin')&&!window.__noDbl){const d=coins-lastC;if(d>0&&d<5e6)coins+=d}const r=__uc.apply(this,arguments);lastC=coins;return r}}
 {let lastG=gems;const __sg=saveGems;saveGems=function(){if(potOn('gem')){const d=gems-lastG;if(d>0&&d<1e5){gems+=d;try{updateGems()}catch(e){}}}const r=__sg.apply(this,arguments);lastG=gems;return r}}
 
 // ---------- значок активных зелий ----------
@@ -19524,6 +19527,27 @@ function summary(d,res){const st=$('invStage');const box=document.createElement(
 Object.assign(EN,{'ИНВЕНТАРЬ':'INVENTORY','КЕЙС «ЗЕЛЬЯ»':'CASE “POTIONS”','Бусты на 2, 7 или 15 минут: тюнинг на максимуме, скорость ×2, монеты ×2, алмазы ×2':'Boosts for 2, 7 or 15 minutes: max tuning, speed ×2, coins ×2, gems ×2','6000 монет':'6000 coins','КУПИТЬ':'BUY','РАЗРАБОТЧИКИ':'DEVELOPERS'});
 invBadge();potHud();
 })()}catch(e){console.error('inventory',e)}
+
+// ---------- v293: подарок до конца 12 декабря (100 000 монет + 2000 подарков) ----------
+{const GK='gonshchikGift12',END=new Date(2026,11,13).getTime(),L=(r,e)=>lang==='en'?e:r;
+ const giftAsk=()=>{if(Date.now()>=END||localStorage.getItem(GK)==='1'||document.getElementById('g12Ov'))return;
+  const ov=document.createElement('div');ov.id='g12Ov';
+  ov.innerHTML='<div class="g12Card"><div class="g12Gift">🎁</div><div class="g12Q">'+L('Вы бы хотели получить подарок?','Would you like a gift?')+'</div><div class="g12Btns"><button class="g12Y">'+L('ДА','YES')+'</button><button class="g12N secondary">'+L('НЕТ','NO')+'</button></div></div>';
+  document.body.append(ov);
+  ov.querySelector('.g12N').onclick=()=>{try{uiSound()}catch(e){}ov.remove()};
+  ov.querySelector('.g12Y').onclick=()=>{if(localStorage.getItem(GK)==='1'){ov.remove();return}
+   localStorage.setItem(GK,'1');
+   window.__noDbl=1;try{coins+=100000;updateCoins()}finally{window.__noDbl=0}
+   try{const G=window.__nyGifts;if(G&&G.add)G.add(2000);else{const v=(+localStorage.getItem('gonshchikNYGifts')||0)+2000;localStorage.setItem('gonshchikNYGifts',String(v))}}catch(e){console.error(e)}
+   try{rewardSound()}catch(e){}
+   const c=ov.querySelector('.g12Card');c.classList.add('won');
+   c.innerHTML='<div class="g12Gift open">🎉</div><div class="g12Q">'+L('Поздравляем!','Congratulations!')+'</div><div class="g12Sub">'+L('Твой подарок:','Your gift:')+'</div><div class="g12Rw"><span>💰 +100 000 '+L('монет','coins')+'</span><span>🎁 +2 000 '+L('подарков','gifts')+'</span></div><div class="g12Btns"><button class="g12Ok">'+L('УРА!','YAY!')+'</button></div>';
+   const cf=document.createElement('div');cf.className='g12Conf';for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background='hsl('+(Math.random()*360|0)+',90%,60%)';e.style.animationDelay=(Math.random()*.8)+'s';e.style.animationDuration=(1.8+Math.random()*1.6)+'s';cf.append(e)}ov.append(cf);
+   c.querySelector('.g12Ok').onclick=()=>{try{uiSound()}catch(e){}ov.remove()}};
+ };
+ window.__gift12=giftAsk;
+ setTimeout(giftAsk,2500);
+}
 
 
 // ===== v286: ГАРАЖ-ШОУРУМ — все свои машины стоят на подиумах в зале =====
@@ -21622,7 +21646,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   var SYNC = ['gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
     'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates',
     'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
-    'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
+    'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
   var SYNC_SET = {}; SYNC.forEach(function (k) { SYNC_SET[k] = 1; });
   // резервные копии модулей игры (…Bak, …Corrupt) при смене аккаунта тоже убираем, чтобы не всплыл чужой прогресс
   var isSide = function (k) { return /^gonshchik(Progress|Achievements)(Bak|Corrupt)/.test(k); };
@@ -22307,6 +22331,26 @@ body.phone-mode #srGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 <style id="v288Css">
 #sortCars,#sortPlates,#sortPaints{display:none!important}
 #menu .invTile .infoBtn.invInfo{position:absolute;top:8px;left:8px;right:auto;z-index:2}
+</style>
+
+<style>
+#g12Ov{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,#1d3c59f2,#020812f7 75%);overflow:hidden}
+#g12Ov .g12Card{position:relative;z-index:2;width:min(440px,100%);padding:26px 20px 22px;border-radius:24px;text-align:center;background:linear-gradient(160deg,#1c3554,#0a1523);border:2px solid #ffd34d99;box-shadow:0 0 60px #ffd34d44,0 24px 70px #000c;color:#fff;animation:g12In .45s cubic-bezier(.2,1.4,.4,1)}
+#g12Ov .g12Gift{font-size:92px;line-height:1;filter:drop-shadow(0 8px 18px #000a);animation:g12Bob 1.6s ease-in-out infinite}
+#g12Ov .g12Gift.open{animation:g12Pop .6s cubic-bezier(.2,1.6,.4,1)}
+#g12Ov .g12Q{font-size:clamp(22px,6vw,30px);font-weight:900;color:#ffe08a;margin:14px 0 6px;line-height:1.2}
+#g12Ov .g12Sub{color:#b6c8db;font-size:14px;margin-bottom:8px}
+#g12Ov .g12Rw{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
+#g12Ov .g12Rw span{display:block;padding:12px;border-radius:14px;background:#ffffff10;border:1px solid #ffd34d55;font-size:20px;font-weight:900;color:#ffd45e}
+#g12Ov .g12Btns{display:flex;gap:10px;margin-top:18px}
+#g12Ov .g12Btns button{flex:1;padding:15px 10px;font-size:18px}
+#g12Ov .g12Y,#g12Ov .g12Ok{background:linear-gradient(135deg,#ffd34d,#ff9f1c)!important;color:#1a0f00!important}
+#g12Ov .g12Conf{position:absolute;inset:0;pointer-events:none;z-index:1}
+#g12Ov .g12Conf i{position:absolute;top:-4%;width:9px;height:14px;border-radius:2px;animation:g12Fall linear forwards}
+@keyframes g12In{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+@keyframes g12Bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+@keyframes g12Pop{from{transform:scale(.3)}to{transform:none}}
+@keyframes g12Fall{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 <script>
 /* ===== v292: веб-приложение на телефоне — без вопроса «На чём играем?» + инструкция «добавить на главный экран» ===== */
