@@ -20,7 +20,8 @@ const HEAD = '<link rel="manifest" href="manifest.webmanifest">'
   + '<meta name="mobile-web-app-capable" content="yes">'
   + '<meta name="apple-mobile-web-app-capable" content="yes">'
   + '<meta name="apple-mobile-web-app-status-bar-style" content="black">'
-  + '<meta name="apple-mobile-web-app-title" content="Гонщик">';
+  + '<meta name="apple-mobile-web-app-title" content="Гонщик">'
+  + '<script>if((location.protocol==="https:"||location.hostname==="localhost")&&"serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>';
 if (!html.includes('rel="manifest"')) html = html.replace(/<head[^>]*>/i, m => m + HEAD);
 const m = html.match(/GAME_BUILD\s*=\s*'v(\d+)'/) || path.basename(src).match(/v(\d+)/);
 const build = m ? +m[1] : 0;
