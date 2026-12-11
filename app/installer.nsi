@@ -1,4 +1,4 @@
-; Установщик «Гонщик» (собирается makensis без wine). Версию передаёт build.sh: -DVERSION=1.290.0
+﻿; Установщик «Гонщик» (собирается makensis без wine). Версию передаёт build.sh: -DVERSION=1.290.0
 Unicode true
 !include "MUI2.nsh"
 !ifndef VERSION
