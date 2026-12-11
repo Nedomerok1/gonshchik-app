@@ -8698,7 +8698,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v303:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v304:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10256,7 +10256,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v303';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v304';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3'] }));
@@ -11086,7 +11086,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v303</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v304</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -20041,12 +20041,11 @@ document.addEventListener('visibilitychange',()=>{if(TX.on&&document.hidden&&!S.
 {const city=document.getElementById('cityMapChoice');if(city&&!document.getElementById('taxiMapChoice')){const d=document.createElement('div');d.className='mapChoice';d.id='taxiMapChoice';
  d.innerHTML='<div class="mapEmoji">🚕</div><div class="mapInfo"><b>ПАУБЕРГ</b><small>Большой город с рекой, мостами и парками. Бесплатно. Подбирай пассажиров, вези их до места за отведённое время и получай звёзды: ★ ×0.5, ★★ ×1, ★★★ ×1.5 к оплате</small></div><button id="selectTaxiMap">ИГРАТЬ</button>';
  city.after(d);document.getElementById('selectTaxiMap').onclick=()=>{try{uiSound()}catch(e){}TX.start()};
- const gd=document.createElement('div');gd.className='mapChoice';gd.id='giantMapChoice';gd.innerHTML='<div class="mapEmoji">🛻</div><div class="mapInfo"><b>ПАУБЕРГ: ГИГАНТЫ</b><small>Огромные монстр-траки гоняются за тобой по улицам и давят всё на пути. Каждая секунда — монеты, увернулся вплотную — бонус. Бесплатно</small></div><button id="selectGiantMap">ИГРАТЬ</button>';d.after(gd);document.getElementById('selectGiantMap').onclick=()=>{try{uiSound()}catch(e){}TX.start({giants:true})}}}
+ const gd=document.createElement('div');gd.className='mapChoice';gd.id='giantMapChoice';gd.style.display='none';gd.innerHTML='<div class="mapEmoji">🛻</div><div class="mapInfo"><b>ПАУБЕРГ: ГИГАНТЫ</b><small>Огромные монстр-траки гоняются за тобой по улицам и давят всё на пути. Каждая секунда — монеты, увернулся вплотную — бонус. Бесплатно</small></div><button id="selectGiantMap">ИГРАТЬ</button>';d.after(gd);document.getElementById('selectGiantMap').onclick=()=>{try{uiSound()}catch(e){}TX.start({giants:true})}}}
 // v271: после «ИГРАТЬ» — выбор режима, затем карты этого режима
 {const MODES=[
  {k:'over',e:'🚗',n:'ОБГОН',d:'Бесконечная дорога и плотный поток: обгоняй, набирай комбо и дистанцию',maps:['cityMapChoice','desertMapChoice','villageMapChoice','winterMapChoice'],diff:true},
  {k:'taxi',e:'🚕',n:'ТАКСИ',d:'Развози пассажиров по большому городу на время и получай звёзды',maps:['taxiMapChoice']},
- {k:'giant',e:'🛻',n:'ГИГАНТЫ',d:'По городу охотятся огромные монстр-траки. Уворачивайся как можно дольше: монеты за каждую секунду и за увороты',maps:['giantMapChoice']},
  {k:'race',e:'🏁',n:'ГОНКА',d:'Заезд против ботов на гоночной трассе: подиум даёт монеты и алмазы',maps:['trackMapChoice']},
  {k:'free',e:'🏟️',n:'СВОБОДНЫЙ ЗАЕЗД',d:'Катайся без правил: трамплины, холмы и машины под колёса',maps:['arenaMapChoice']}];
  const mp=document.getElementById('mapPage');
