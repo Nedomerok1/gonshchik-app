@@ -2142,26 +2142,56 @@ function payFactor(){return typeof puT5!=='undefined'&&puT5>0?ECON.turboPay:type
 const FR_PRICE=18000;
 // Only the paint case still uses mileage. Vehicles follow the visible preview order.
 const CASE_GATE={openPaintCase:5000};
-const previewCars=id=>CASEPOOLS[id].slice().sort((a,b)=>b.chance-a.chance);
+// Keep the original catalogue order (and therefore the level requirement)
+// independent of the probability used by single and bulk draws.
+const catalogues=new Map();
+function previewCars(id){
+ return catalogues.get(id)||CASEPOOLS[id].slice().sort((a,b)=>b.chance-a.chance);
+}
+// Distribute only the vehicle share of a table. Work in 0.001 percentage
+// points and put the rounding remainder on the most common vehicle.
+function vehicleOdds(cars,share=100,racing=false){
+ const slow=[],odds=new Map();
+ let remaining=Math.round(share*1000);
+ for(const car of cars){
+  const speed=car.maxSpeed;
+  if(racing ? speed<=300 : speed<200){slow.push(car);continue}
+  const pct=racing ? .4*10**((318-speed)/34):.5*10**((200-speed)/100);
+  const units=Math.max(1,Math.round(pct*1000));
+  remaining-=units;
+  odds.set(car,units/1000);
+ }
+ slow.sort((a,b)=>a.maxSpeed-b.maxSpeed);
+ const weights=slow.map(v=>2**((slow[0].maxSpeed-v.maxSpeed)/(racing?3.5:32)));
+ const total=weights.reduce((a,b)=>a+b,0);
+ let left=remaining;
+ for(let i=slow.length-1;i>=0;i--){
+  const units=i===0?left:Math.round(remaining*weights[i]/total);
+  odds.set(slow[i],units/1000);
+  left-=units;
+ }
+ return odds;
+}
+
 function carGate(id){
  const list=previewCars(id),speed=list[list.length-1].maxSpeed;
  const need=id==='openZhiguliCase'?1:Math.max(2,3+Math.round((speed-190)/6));
  const have=window.PG?.state?.level||1;
- return {need,have,speed};
+ return {need,have};
 }
 function totalDist(){return Number(localStorage.getItem('gonshchikTotalDist'))||0}
 function addTotalDist(m){try{localStorage.setItem('gonshchikTotalDist',String(totalDist()+Math.max(0,m)))}catch(e){}try{updateCaseLocks()}catch(e){}}
 function caseLockText(id){
  if(CASEPOOLS[id]){
-  const {have,need,speed}=carGate(id),en=lang==='en';
+  const {have,need}=carGate(id),en=lang==='en';
   if(have>=need)return '';
-  return '🔒 '+(en?'Level ':'Уровень ')+have+' / '+need+' · '+sv(speed)+' '+su(en);
+  return '🔒 '+(en?'Level ':'Уровень ')+have+' / '+need;
  }
  const need=CASE_GATE[id]||0,have=totalDist();if(have>=need)return '';const en=lang==='en',f=m=>(m/1000).toFixed(1);return en?'🔒 Unlocks after '+(need/1000)+' km of total driving (now '+f(have)+' km)':'🔒 Откроется после '+(need/1000)+' км суммарного пробега (сейчас '+f(have)+' км)'}
 function updateCaseLocks(){for(const id of new Set([...Object.keys(CASE_GATE),...Object.keys(CASEPOOLS)])){const b=document.getElementById(id);if(!b)continue;const card=b.closest('.caseCard');if(!card)continue;let el=card.querySelector('.caseLock');const t=caseLockText(id);
  if(CASEPOOLS[id]){
-  const {need,have,speed}=carGate(id),en=lang==='en';
-  b.title=(en?'Required level: ':'Нужен уровень: ')+need+' · '+sv(speed)+' '+su(en);
+  const {need}=carGate(id),en=lang==='en';
+  b.title=(en?'Required level: ':'Нужен уровень: ')+need;
  }
  if(!t){if(el)el.remove();continue}if(!el){el=document.createElement('div');el.className='caseLock';card.insertBefore(el,b)}el.textContent=t}}
 function openVehicleCase(pool,caseName,price,buttonId){
@@ -8335,7 +8365,17 @@ function fxRotate(){
  const cars=fxPick3(FX_POOLS.car,r);
  cars.forEach(id=>T.push({t:'car',id:id,w:.8,s:1}));
  T.push({t:'ls',id:'fx1',w:.6,s:1});
- FX_TABLE=T;FX_TOTAL=T.reduce((a,i)=>a+i.w,0);fxSegs=[];const list=[];
+ FX_TABLE=T;FX_TOTAL=T.reduce((a,i)=>a+i.w,0);
+ const vehicles=cars.map(id=>fortunaVariants.find(v=>v.id===id));
+ const share=vehicles.length*.8;
+ const odds=vehicleOdds(vehicles,share*100/FX_TOTAL);
+ const sum=[...odds.values()].reduce((a,b)=>a+b,0);
+ for(const entry of T.filter(it=>it.t==='car')){
+  const v=vehicles.find(car=>car.id===entry.id);
+  entry.w=odds.get(v)*share/sum;
+  v.chance=odds.get(v);
+ }
+ fxSegs=[];const list=[];
  T.forEach(it=>{it.pos=[];for(let k=0;k<it.s;k++)list.push(it)});
  list.forEach((it,i)=>{const p=(i*7)%FX_SEGN;fxSegs[p]=it;it.pos.push(p)});
  fxDirty=true;return true}
@@ -8438,7 +8478,7 @@ function fortunaCar(v){
  }
  g.userData.kind=v.id;return g}
 const FX_DUP={paint:['coins',1600],car:['coins',2000],plate:['gems',3]};
-const fxPct=it=>String(+(it.w/FX_TOTAL*100).toFixed(2));
+const fxPct=it=>String(+(it.w/FX_TOTAL*100).toFixed(3));
 function fxPlural(n,a,b,c){const m=n%100,d=n%10;return m>10&&m<20?c:d===1?a:d>1&&d<5?b:c}
 function fxInfo(it,en){
  if(it.t==='coin')return{name:it.n+(en?' coins':' '+fxPlural(it.n,'монета','монеты','монет')),color:'#ffd45e'};
@@ -8719,7 +8759,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v310:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v311:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10160,6 +10200,10 @@ const POOL=[[3,14.95,'gift'],[5,20,'gift'],[10,9,'gift'],[20,2.5,'gift'],[40,.5,
  ['pl_ny_ded',4,'plate'],['pl_ny_sneg',4,'plate'],['pl_ny_2027',2,'plate'],
  ['ny1',1,'ls'],['ny2',1,'ls'],['ny5',1,'ls'],['ny3',1,'ls'],['ny4',1,'ls'],['ny_ginger',.8,'car'],['ny_elka',.5,'car'],['ny_deer',.4,'car'],['ny_sleigh',.2,'car'],['ny_comet',.1,'car'],['ny_bolid',.05,'car']]
  .map(([id,w,k])=>({id,w,k,it:k==='gift'?{n:id,q:'limited'}:k==='pot'||k==='ls'?{id}:(k==='car'?nyVariants:k==='paint'?PAINTS:PLATES).find(x=>x.id===id)}));
+// Keep the total vehicle chance and all non-vehicle prizes unchanged.
+const carEntries=POOL.filter(e=>e.k==='car');
+const nyOdds=vehicleOdds(carEntries.map(e=>e.it),carEntries.reduce((sum,e)=>sum+e.w,0));
+for(const e of carEntries)e.w=nyOdds.get(e.it);
 // картинка приза-подарков
 function giftShot(cv,n){cv.width=320;cv.height=200;const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,0,200);g.addColorStop(0,'#17406b');g.addColorStop(1,'#0a1428');x.fillStyle=g;x.fillRect(0,0,320,200);x.textAlign='center';x.textBaseline='middle';x.font='92px serif';x.fillStyle='#fff';x.fillText('🎁',160,78);x.font='900 46px Arial,sans-serif';x.fillStyle='#ffd45e';x.fillText('+'+n,160,164)}
 // картинка машины для кейса: один общий рендер, результат кэшируется
@@ -10354,7 +10398,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v310';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v311';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3'] }));
@@ -11184,7 +11228,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v310</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v311</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -20742,6 +20786,11 @@ setInterval(()=>{potHud();if(Object.keys(POT).some(k=>!(POT[k]>Date.now()))){pot
 // ---------- реестр кейсов ----------
 const CN={openZhiguliCase:['РОССИЯ','RUSSIA',1500],openMotoCase:['МОТО','MOTO',3500],openJapanCase:['ЯПОНИЯ','JAPAN',7500],openUkCase:['ВЕЛИКОБРИТАНИЯ','UK',10000],openUsaCase:['США','USA',14000],openGermanyCase:['ГЕРМАНИЯ','GERMANY',24000],openRacingCase:['ГОНКИ','RACING',45000],openHeavyCase:['ТЯЖЕЛОВЕСЫ','HEAVYWEIGHTS',16000],openItalyCase:['ИТАЛИЯ','ITALY',26000],openFranceCase:['ФРАНЦИЯ','FRANCE',FR_PRICE]};
 const CASES={};
+for(const id of Object.keys(CN)){
+ const cars=previewCars(id);
+ catalogues.set(id,cars);
+ for(const [v,pct] of vehicleOdds(cars,100,id==='openRacingCase'))v.chance=pct;
+}
 for(const id in CN)CASES[id]={id,k:'car',n:[CN[id][0],CN[id][1]],price:CN[id][2],pool:()=>CASEPOOLS[id]||[]};
 CASES.openPlateCase={id:'openPlateCase',k:'plate',n:['НОМЕРА','PLATES'],gems:5};
 CASES.openPaintCase={id:'openPaintCase',k:'paint',n:['ОКРАС','PAINT'],price:PAINT_PRICE};
