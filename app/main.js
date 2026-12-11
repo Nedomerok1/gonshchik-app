@@ -1,5 +1,5 @@
 // Гонщик — Windows-приложение. Это только обёртка: игра = game/index.html (тот же HTML, что и в Edge).
-const { app, BrowserWindow, protocol, net, shell, Menu, session } = require('electron');
+const { app, BrowserWindow, protocol, net, shell, Menu, session, ipcMain } = require('electron');
 const path = require('path');
 const { pathToFileURL } = require('url');
 
@@ -64,7 +64,7 @@ function createWindow() {
     title: 'Гонщик',
     autoHideMenuBar: true,
     show: false,
-    webPreferences: { backgroundThrottling: false, contextIsolation: true, sandbox: true, spellcheck: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), backgroundThrottling: false, contextIsolation: true, sandbox: true, spellcheck: false }
   });
   Menu.setApplicationMenu(null);
   win.once('ready-to-show', () => win.show());
@@ -106,5 +106,7 @@ app.whenReady().then(() => {
   createWindow();
   win.webContents.once('did-finish-load', () => setTimeout(checkUpdate, 3000));
 });
+
+ipcMain.on('gonshchik-quit', () => app.quit());
 
 app.on('window-all-closed', () => app.quit());
