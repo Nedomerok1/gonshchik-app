@@ -330,7 +330,16 @@ ML.busy=false;window.__mapLoad=ML})();
 </div>
 <div id="menu"><div class="modal">
  <section id="mainPage" class="page active"><div class="titlePlate"><h1>ГОНЩИК</h1><div class="tag" style="margin:0;letter-spacing:1.5px;font-size:15px">СКОРОСТЬ — НЕ ПРЕДЕЛ</div></div><div class="coinbar"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> <span id="menuCoins">0</span> МОНЕТ</div><p class="desc">Покори ночные улицы, уворачивайся от машин и поставь свой рекорд!</p><div class="menuBtns">
- <button id="play">ИГРАТЬ</button><button class="secondary" id="eventBtn"><span class="evIco">🎄</span><span id="eventBtnTxt">ИВЕНТ</span></button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="bookBtn">КОЛЛЕКЦИЯ</button><button class="secondary" id="questBtn">ЗАДАНИЯ</button><button class="secondary" id="shopBtn">МАГАЗИН</button><button class="secondary" id="profileBtn">ПРОФИЛЬ</button><button class="secondary" id="settingsBtn">НАСТРОЙКИ</button><button class="secondary" id="marketBtn" style="grid-column:1/-1">РЫНОК</button><button class="secondary" id="devBtn">РАЗРАБОТЧИКИ</button></div></section>
+ <button id="play">ИГРАТЬ</button>
+ <button class="secondary" id="garageBtn">ГАРАЖ</button>
+ <button class="secondary" id="shopBtn">МАГАЗИН</button>
+ <button class="secondary" id="marketBtn">РЫНОК</button>
+ <button class="secondary" id="devBtn">РАЗРАБОТЧИКИ</button>
+ <button class="secondary" id="bookBtn">КОЛЛЕКЦИЯ</button>
+ <button class="secondary" id="questBtn">ЗАДАНИЯ</button>
+ <button class="secondary" id="profileBtn">ПРОФИЛЬ</button>
+ <button class="secondary" id="eventBtn"><span class="evIco">🎄</span><span id="eventBtnTxt">ИВЕНТ</span></button>
+ <button class="secondary" id="settingsBtn">НАСТРОЙКИ</button></div></section>
  <section id="profilePage" class="page"></section><section id="achPage" class="page"></section>
  <section id="mapPage" class="page"><h1 style="font-size:34px">ВЫБОР КАРТЫ</h1><p class="desc">Выбери место для заезда. Новые карты открываются за монеты.</p>
  <div class="diffBox"><div class="diffTitle">СЛОЖНОСТЬ</div><div class="segRow" id="diffRow"><button class="secondary diffBtn" data-d="easy">ЛЕГКО<small>×0.5</small></button><button class="secondary diffBtn" data-d="medium">СРЕДНИЙ<small>×1</small></button><button class="secondary diffBtn" data-d="hard">СЛОЖНО<small>×1.5</small></button></div><div class="diffInfo" data-for="easy">Меньше машин, они едут медленнее, пешеходные переходы реже, на манёвр больше запаса. Монеты за заезд ×0.5.</div><div class="diffInfo" data-for="medium">Плотный и быстрый трафик, переходы чаще, на манёвр почти нет запаса. Монеты за заезд ×1.</div><div class="diffInfo" data-for="hard">Очень плотный и быстрый трафик, встречные машины перестраиваются из ряда в ряд (следи за поворотниками), переходы очень часто, пробки гуще. Монеты за заезд ×1.5.</div></div>
@@ -12799,7 +12808,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v376';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v377';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -29000,15 +29009,27 @@ body.phone-mode #mainPage .menuBtns #play,body.phone-mode #mainPage .menuBtns #o
  grid-column:span 3!important;flex-direction:row!important;font-size:15px!important;letter-spacing:1px!important;gap:6px!important;
 }
 body.phone-mode #mainPage .menuBtns #play{font-style:italic!important}
-body.phone-mode #mainPage #garageBtn{order:1!important}
-body.phone-mode #mainPage #shopBtn{order:2!important}
-body.phone-mode #mainPage #devBtn{order:3!important}
-body.phone-mode #mainPage #bookBtn{order:4!important}
-body.phone-mode #mainPage #questBtn{order:5!important}
-body.phone-mode #mainPage #eventBtn{order:6!important}
-body.phone-mode #mainPage #profileBtn{order:7!important}
-body.phone-mode #mainPage #marketBtn{order:8!important}
-body.phone-mode #mainPage #settingsBtn{order:9!important}
+/* DOM order also determines keyboard and screen reader navigation.
+   Online is inserted directly after Play when networking initializes. */
+body.desktop-mode #mainPage .menuBtns{
+ grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:8px!important;
+ grid-template-rows:repeat(4,clamp(52px,8.5dvh,72px))!important
+}
+body.desktop-mode #mainPage .menuBtns>button{
+ grid-column:span 2!important;grid-row:auto!important;order:0!important;
+ margin:0!important;padding:4px!important;height:100%!important;min-height:0!important;min-width:0!important;
+ width:100%!important;letter-spacing:.3px!important;font-size:13px!important;
+}
+body.desktop-mode #mainPage .menuBtns>:is(#play,#onlineBtn){
+ grid-column:span 3!important;font-size:18px!important
+}
+body.desktop-mode #mainPage .menuBtns #eventBtn{
+ flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:4px!important
+}
+body.phone-mode #mainPage .menuBtns>button{order:0!important}
+body:is(.phone-mode,.desktop-mode) #mainPage .menuBtns #eventBtn[style*="display: none"]~#settingsBtn{grid-column:span 3!important}
+body:is(.phone-mode,.desktop-mode) #mainPage .menuBtns #profileBtn:has(~#eventBtn[style*="display: none"]){grid-column:span 3!important}
+body.desktop-mode #mainPage #eventBtn[style*="display: none"]{display:none!important}
 body.phone-mode #mainPage #eventBtn[style*="display: none"]{display:none!important}
 body.phone-mode #menu #wallet,body.phone-mode #menu #langBtn{top:calc(6px + var(--sat))!important;min-height:36px!important;height:36px!important; font-size:12px!important;padding:0 10px!important}
 body.phone-mode #menu #wallet{max-width:45vw!important;overflow:auto!important;right:calc(10px + var(--sar))!important;white-space:nowrap!important}

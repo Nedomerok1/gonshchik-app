@@ -49,3 +49,12 @@ test('Offline installation stores only one game and keeps unrelated caches',asyn
  assert.equal(files.filter(f=>f==='index.html'||f==='./').length,1);
  assert.deepEqual(deleted,['gonshchik-v1']);
 });
+
+test('Main menu keeps all eleven actions visible in keyboard order without a submenu',()=>{
+ const menu=html.slice(html.indexOf('<section id="mainPage"'),html.indexOf('<section id="profilePage"'));
+ const ids=[...menu.matchAll(/<button [^>]*id="(\w+)"/g)].map(m=>m[1]);
+ assert.match(html,/\$\('play'\)\.insertAdjacentElement\('afterend', btn\)/);
+ ids.splice(1,0,'onlineBtn');
+ assert.deepEqual(ids,['play','onlineBtn','garageBtn','shopBtn','marketBtn','devBtn','bookBtn','questBtn','profileBtn','eventBtn','settingsBtn']);
+ assert.ok(!html.includes('navMore'));
+});
