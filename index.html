@@ -3022,6 +3022,24 @@ let activeCaseName='РОССИЯ',caseSpinInterval=null;
    Турбо ×2,5 и ×2 платят лишь немного выше обычного (payFactor), чтобы не фармить деньги скоростью. */
 const ECON={payRate:.12,mileStep:500,mileBase:20,mileInc:4,mileCap:60,turboPay:.3,speedPay:.7};
 const PAY_RATE=ECON.payRate;
+function distancePay(meters,boost,mul){
+ return Math.floor((Math.floor(meters)+Math.floor(boost))*PAY_RATE*mul);
+}
+function milestonePay(mile){
+ return Math.min(ECON.mileCap,ECON.mileBase+ECON.mileInc*mile);
+}
+// No pickups, tuning, potions or quests. Never touch the live bonus remainder.
+function baselinePay(meters,mul){
+ let total=distancePay(meters,0,mul);
+ for(let i=1;i<=Math.floor(meters/ECON.mileStep);i++)
+  total+=Math.round(Math.max(1,milestonePay(i)*mul));
+ return total;
+}
+function caseShortfall(price,balance,mul,en){
+ const missing=Math.ceil(price-balance),runs=Math.ceil(missing/baselinePay(5000,mul));
+ return en?'Short by '+missing+' coins. 5 km runs at current difficulty (base rewards only): '+runs+'.':
+  'Не хватает '+missing+' монет. Заездов по 5 км на текущей сложности без бонусов — '+runs+'.';
+}
 function payFactor(){return typeof puT5!=='undefined'&&puT5>0?ECON.turboPay:typeof puT2!=='undefined'&&puT2>0?ECON.speedPay:1}
 const FR_PRICE=18000;
 // Only the paint case still uses mileage. Vehicles follow the visible preview order.
@@ -3484,7 +3502,7 @@ function showRunResult(reason,dist,earned,inRun,newRecord){
   if(k<1)requestAnimationFrame(step);else{tv.textContent='+'+total+unit;bal.textContent=(start+total)+unit;if(total>0&&audioCtx)try{coinSound()}catch(e){}}})(t0);
  goalsResult(el,en);showPage('overPage');
 }
-function finish(reason='Заезд завершён'){if(!running)return;qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(Math.floor((Math.floor(payDist)+Math.floor(boostDist))*PAY_RATE*dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));
+function finish(reason='Заезд завершён'){if(!running)return;qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(distancePay(payDist,boostDist,dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));
  recordCar(equippedUnit,distance,runStat.speed,!window.NET?.race&&selectedMap==='track'&&String(reason).startsWith('🏁')&&trkPlace===1);
  updateCoins();crashSound(reason);running=false;window.__wxSync&&__wxSync();$('controls').style.display='none';$('pause').style.display='none';showRunResult(reason,Math.floor(distance),earned,inRun,newRecord);showPage('overPage')}
 function spawnCar(opt){
@@ -8558,7 +8576,7 @@ function funTick(now){requestAnimationFrame(funTick);const dt=Math.min(.05,(now-
   h.forEach(b=>b.forEach((o,i)=>{const on=i===st;o.m.color.setHex(on?o.c:0x222222);if(!o.keep){o.m.opacity=op;o.gs.material.opacity=op}o.gs.visible=on&&op>.3}))}
  if(!running||paused){if(!running){combo=0;cbEl.style.opacity=0;if(puT5||puTc||puT2||puTm||puGrace||powerups.length)puClear()}return}
  if(combo>0){comboT-=dt;if(comboT<=0){combo=0;cbEl.style.opacity=0}else cbEl.style.opacity=document.body.classList.contains('phone-mode')?Math.max(0,Math.min(1,(comboT-2.3)*2.5)):Math.min(1,comboT)}
- const mile=Math.floor(payDist/ECON.mileStep);if(mile>lastMile){lastMile=mile;const b=dm(Math.min(ECON.mileCap,ECON.mileBase+ECON.mileInc*mile));coins+=b;updateCoins();flash('🏁 '+mile*500+(lang==='en'?' m!  +':' м!  +')+b);milestoneSound()}
+ const mile=Math.floor(payDist/ECON.mileStep);if(mile>lastMile){lastMile=mile;const b=dm(milestonePay(mile));coins+=b;updateCoins();flash('🏁 '+mile*500+(lang==='en'?' m!  +':' м!  +')+b);milestoneSound()}
  pickT-=dt;if(pickT<=0&&speed>15){pickT=2.6+Math.random()*2.4;const ln=[-4.25,0,4.25][Math.floor(Math.random()*3)];for(let i=0;i<5;i++)spawnCoin(ln,-112-i*6)}
  puTick(dt,speed/3.6*dt);const mv=speed/3.6*dt;gemTick(dt,mv);for(let i=pickups.length-1;i>=0;i--){const c=pickups[i];c.position.z+=mv;c.rotation.y+=dt*4;
   if(c.position.z>9){scene.remove(c);pickups.splice(i,1);continue}
@@ -13078,7 +13096,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v390';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v391';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -25062,7 +25080,7 @@ async function buy(id){const d=CASES[id];initAudio();const en=EN_();
  }
  const lt=caseLockText(id);if(lt){caseMsg(lt+(d.k==='car'?L(' · Получай XP за ступени достижений',' · Earn XP from achievement stages'):''),id);return}
  if(d.gems){if(gems<d.gems){caseMsg(en?'Not enough gems. Case costs '+d.gems+'. Earn gems with daily quests.':'Не хватает алмазов. Нужно '+d.gems+'. Их дают за ежедневные задания.',id);return}gems-=d.gems;saveGems();updateGems()}
- else{if(coins<d.price){caseMsg(en?'Not enough coins. The case costs '+d.price+' coins.':'Не хватает монет. Кейс стоит '+d.price+' монет.',id);return}coins-=d.price;updateCoins()}
+ else{if(coins<d.price){caseMsg(caseShortfall(d.price,coins,dcfg().mul,en),id);return}coins-=d.price;updateCoins()}
  INV.c[id]=(INV.c[id]||0)+1;invSave();try{$('caseResult').style.display='none'}catch(e){}
  try{rewardSound()}catch(e){}
  const b=$(id);if(b){b.classList.remove('invFly');void b.offsetWidth;b.classList.add('invFly')}

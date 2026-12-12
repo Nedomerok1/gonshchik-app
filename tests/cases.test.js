@@ -62,3 +62,28 @@ test('Appearance priority moves the selected group and keeps the within-group or
   assert.deepEqual(rows,['plate',2,1,'style',2,1,'paint',2,1]);
   assert.equal(groups[0].key,'style');
 });
+
+test('base race income and number of 5 km runs per coin case',()=>{
+ const section=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
+ const data=vm.runInNewContext(section('const ECON=','function payFactor(')+
+  section('const DIFFS=','let difficulty=')+
+  ['FR_PRICE','POT_PRICE','PAINT_PRICE'].map(k=>'const '+html.match(new RegExp(k+'=\\d+'))[0]+';').join('')+
+  section('const CN={','const CASES={')+'const CASES={},CASE_IDS=[];'+
+  section('for(const id in CN)CASES','const LS_CASE=')+
+  '({baselinePay,caseShortfall,DIFFS,CASES})');
+ const {baselinePay,caseShortfall,DIFFS,CASES}=data;
+ assert.equal(baselinePay(499,1),59);
+ assert.equal(baselinePay(500,1),84);
+ assert.equal(baselinePay(1000,1),172);
+ assert.equal(baselinePay(10000,1),2220);
+ for(const [mode,{mul}] of Object.entries(DIFFS)){
+  const pay=baselinePay(5000,mul);
+  assert.equal(pay,{easy:612,medium:1020,hard:1428}[mode]);
+  assert.match(caseShortfall(1500,1500-pay,mul,false),/— 1\.$/);
+  const cases=Object.values(CASES).filter(c=>c.price).sort((a,b)=>a.price-b.price);
+  assert.equal(cases.length,14);
+  console.log(mode,pay,cases.map(c=>c.n[1]+' '+Math.ceil(c.price/pay)).join(', '));
+  assert.equal(cases[0].price,1500);
+  assert.equal(cases.at(-1).price,45000);
+ }
+});
