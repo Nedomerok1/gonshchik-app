@@ -13119,7 +13119,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v392';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v393';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -30204,5 +30204,70 @@ html body #menu #eventPage #advent .adDays button[aria-pressed=true]{color:#0413
 #casePrev.paintPreview :is(#pvInfo,#pvList){display:none!important}
 body #casePrev.paintPreview .pvCard{display:flex!important;flex-direction:column!important;width:min(580px,96vw)!important;height:auto!important;gap:10px}
 body #casePrev.paintPreview #pvCanvas{width:100%!important;height:min(60vw,50dvh,290px)!important;flex:none!important}
+</style>
+<style id="menuTheme">
+/* Keep navigation and safe-area geometry in the existing layout rules. */
+:root{
+ --menu-surface:linear-gradient(145deg,#182f48,#0c192c 85%);
+ --menu-edge:#385572;
+ --menu-control:#162c44;
+ --menu-highlight:linear-gradient(105deg,#78f2df,#61caff);
+ --menu-radius:16px;
+ --control-radius:12px;
+}
+@layer mobileNavigation {
+ :is(#menu,#gxAcct,#invAsk,#casePrev,#purchaseWarning,#finishWarning,#winOverlay,#mdRes){
+  font-family:var(--gx-font)!important;
+  font-variant-numeric:tabular-nums;
+  scrollbar-color:#456887 #091523;
+ }
+ #menu :is(.page>h1,.acTop h2,#phHeader strong),:is(#gxAcct,#invAsk,#purchaseWarning,#finishWarning) h2{
+  color:#f3fbff!important;font-family:var(--gx-font)!important;font-style:italic!important;
+  font-weight:900!important;letter-spacing:.035em!important;
+  text-shadow:0 2px 0 #020916,0 0 18px #2fe3ff33!important;
+ }
+ #menu .page :is(.caseCard,.mapChoice,.mdCard,.olBox,.mdBox,.pgCard,.pgCell,.pgNext,.acSum,.acCard,.questRow,.evCard,.nyCase,.diffBox,.setting,.toggleRow,.garageEntry,.carItem,.tuneCard,.bookTools),
+ :is(#gxAcct .gxaCard,#invAsk .invAskCard,#casePrev .pvCard,#purchaseWarning,#finishWarning,#winOverlay .winCard){
+  background:var(--menu-surface)!important;border-radius:var(--menu-radius)!important;
+  box-shadow:inset 0 0 0 1px var(--menu-edge),inset 0 2px #ffffff0a,0 4px 12px #0002!important;
+ }
+ #menu .page :is(.mapChoice.active,.acCard.done,.questRow.claimed){
+  border-color:#57dbdd!important;box-shadow:inset 3px 0 #57dbdd,inset 0 0 0 1px #35757f!important;
+ }
+ #menu :is(.desc,.caseMeta,.olHint,.invAskSub,.pgCell small){color:#b6cce1!important}
+ #menu :is(.menuBtns>button,button.back,.phTabs button,#shopNav button,.acTab,.invTab,#phHeader button,#acBack,#pgBack),
+ :is(#gxAcct,#invAsk,#purchaseWarning,#finishWarning) button:not(.askExit){
+  font-family:var(--gx-font)!important;border-radius:var(--control-radius)!important;
+ }
+ #menu :is(button.back,#acBack,#pgBack,#phHeader button,.phTabs button,#shopNav button,.acTab,.invTab),
+ :is(#purchaseWarning,#finishWarning) button[value=cancel]{
+  color:var(--gx-txt)!important;background:var(--menu-control)!important;
+  border-color:var(--menu-edge)!important;box-shadow:inset 0 1px #ffffff12!important;
+ }
+ body #menu :is(.phTabs,#shopNav,.acTabs,#invTabs) button:is(.on,[aria-pressed=true]),
+ #menu .menuBtns :is(#play,#resume,#again),#purchaseWarning button[value=yes]{
+  background:var(--menu-highlight)!important;color:#041a28!important;border-color:#89eaff!important;
+  text-shadow:none!important;box-shadow:inset 0 -3px #0848763d!important;
+ }
+ :is(#menu,#gxAcct) :is(input[type=text],input[type=search],select,input:not([type])){
+  background:#09182a!important;border-color:var(--menu-edge)!important;border-radius:var(--control-radius)!important;
+  color:var(--gx-txt)!important;color-scheme:dark;
+ }
+ :is(#menu,#gxAcct,#invAsk,#casePrev,#purchaseWarning,#finishWarning,#winOverlay,#mdRes)
+ :is(button,input,select,summary,a,[tabindex]):focus-visible{
+  outline:3px solid #ffe07d!important;outline-offset:2px!important;
+ }
+ #purchaseWarning{max-height:90dvh;overflow:auto;overflow-wrap:anywhere}
+ #purchaseWarning p{font-variant-numeric:tabular-nums}
+ @media(hover:hover) and (pointer:fine){
+  #menu :is(.caseCard,.mapChoice,.mdCard):hover{border-color:var(--gx-cyan)!important}
+  #menu :is(button.back,.phTabs button,#shopNav button,.invTab,.acTab):enabled:hover{filter:brightness(1.2)!important}
+ }
+ @media(prefers-reduced-motion:reduce){
+  :is(#menu,#gxAcct,#invAsk,#purchaseWarning,#finishWarning) :is(button,.page.active>*,.caseCard,.mapChoice,.mdCard){
+   animation:none!important;transition:none!important;
+  }
+ }
+}
 </style>
 </body></html>
