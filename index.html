@@ -12668,7 +12668,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v370';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v371';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24800,10 +24800,6 @@ function styleTile(item){
  const row=document.createElement('div'),b=document.createElement('button');row.className='invBtns';
  b.textContent=styleUsed(item)?L('УПРАВЛЕНИЕ','MANAGE'):L('УСТАНОВИТЬ','EQUIP');
  b.onclick=()=>pickStyle(item);row.append(b);
- if(styleFree(item)){
-  const offer=document.createElement('button');offer.className='styleTrade';offer.textContent=L('ОБМЕН','TRADE');
-  offer.onclick=()=>window.GX_ACCT.tradeStyle(item.id);row.append(offer);
- }
  t.append(icon,name,count,info,row);return t;
 }
 function pickStyle(item){
@@ -25100,8 +25096,6 @@ const LSX=(()=>{const L=(r,e)=>lang==='en'?e:r,tile=c=>{const d=document.createE
    if(id!=='mix'&&id!=='ram'){
     t._count=count(id);
     const ct=document.createElement('span');ct.className='invCnt';ct.textContent='×'+t._count;t.append(ct);
-    const trade=document.createElement('button');trade.className='styleTrade';trade.textContent=L('ОБМЕН','TRADE');
-    trade.onclick=()=>window.GX_ACCT.tradeScreen(id);row.append(trade);
    }
    im.onclick=()=>preview(id);return t};
   const a=owned();out.push(mk('mix',L('Вперемешку','Shuffle'),L('Каждый раз случайный из твоих ('+a.length+')','A random one of yours each time ('+a.length+')'),a.slice(0,4).map(o=>o.th)));
@@ -28389,22 +28383,12 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   marketBox.onkeydown=e=>e.stopPropagation();
   marketBox.onclose=()=>{if($('invPage').classList.contains('active'))window.__inv.render()};
   $('marketBtn').onclick=()=>openMarket();
-  A.tradeScreen=id=>openMarket('ls:'+id);
-  A.tradeStyle=id=>openMarket('style:'+id);
-  function openMarket(part){
+  function openMarket(){
     ensureNet();
     if(!A.acct?.registered)return chipClick();
     state=null;tab='browse';offset=0;filter='';draft=[];target=null;review=false;outgoing=false;
     marketBox.showModal();
-    if(!part)return marketSend();
-    tab='sell';filter=part.split(':')[0];
-    marketSend('list',{},msg=>{
-      if(!msg.error){
-        if(msg.bag[part]>0)draft=[part];
-        else notice=T('Эта копия не подтверждена сервером. Открывай кейс в аккаунте онлайн.','This copy is unverified. Open cases while signed in online.');
-      }else notice=T(...(errors[msg.error]||errors.offline));
-      marketRender();
-    });
+    marketSend();
   };
 
   function chipClick() {
@@ -28693,9 +28677,6 @@ body.desktop-mode #garagePage.inStudio #srGridBox{grid-row:5;margin:0}
 #studio .partOption small{font-size:10px;color:inherit;opacity:.83}
 #studio .partOption b{overflow-wrap:anywhere}
 #studio .neonTitle{font-size:15px;margin-top:4px}
-#menu .invTile.style .invBtns{flex-direction:column}
-#menu .invTile.ls .invBtns{flex-direction:column}
-#menu .invTile:is(.ls,.style) .invBtns .styleTrade{background:#122b42;color:#8ef4da;border:1px solid #38737a}
 
 .styleTabs{clear:both}
 .styleChoices{border-top:1px solid #476584;padding-top:10px}
