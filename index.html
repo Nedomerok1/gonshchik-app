@@ -2158,14 +2158,19 @@ const categories=[
  ['flare','Арки','Flares',['Серия','Узкие','Широкие'],['Stock','Slim','Wide']],
  ['tint','Тонировка','Tint',['Серия','Лёгкая','Средняя','Тёмная'],['Stock','Light','Medium','Dark']],
  ['neon','Неон','Underglow'],
- ['ride','Подвеска','Ride height',['Серия','−75 мм','−35 мм','+85 мм'],['Stock','−75 mm','−35 mm','+85 mm']]
+ ['ride','Клиренс','Ride height',['Серия','−75 мм','−35 мм','+85 мм'],['Stock','−75 mm','−35 mm','+85 mm']]
 ];
 // A mounted part still belongs to the inventory, but cannot be used twice.
+// Chance per individual part in basis points. The 46 entries total 10,000.
+const styleGrades={tire:'012',rim:'0123',size:'012',brake:'001122334',lights:'001122334',
+ wing:'13',kit:'04',flare:'03',tint:'012',ride:'012',neon:'011234'};
 const styleDrops=categories.flatMap(([slot,ru,en,r,e])=>{
  const items=[];
  for(let n=slot==='neon'?4:1;n<=styleLimits[slot];n++){
   const color=styleColors[n-1];
-  items.push({slot,n,id:slot+'_'+n,name:ru+' · '+(r?r[n]:color[1]),en:en+' · '+(e?e[n]:color[2]),
+  const grade=+styleGrades[slot][items.length];
+  const q=['common','green','rare','epic','legend'][grade];
+  items.push({slot,n,q,weight:[400,250,150,75,25][grade],bonus:[.001,.002,.004,.007,.01][grade],id:slot+'_'+n,name:ru+' · '+(r?r[n]:color[1]),en:en+' · '+(e?e[n]:color[2]),
    color:r?['','#6ae6ff','#bc9aff','#ffc660','#71efc3'][n]:color[0]});
  }
  return items;
@@ -2611,6 +2616,76 @@ function styleCar(g,id,preview){
 }
 
 function modelOf(key){return String(key).split('~')[0]}
+function itemSortOptions(select,tab){
+ const option=(key,ru,en)=>select.add(new Option(lang==='en'?en:ru,key));
+ option('default','По умолчанию','Default');option('name','Название А–Я','Name A–Z');option('desc','Название Я–А','Name Z–A');
+ if(tab!=='ls')option('count','По количеству ↓','Quantity ↓');
+ if(['paint','plate','p','style'].includes(tab))option('rare','Сначала редкие','Rarity ↓');
+ if(tab==='p')option('time','Дольше действуют','Duration ↓');
+ if(tab==='ls')option('selected','Сначала выбранный','Selected first');
+}
+function orderedItems(items,mode){
+ const rows=items.slice();
+ const byName=(mode==='name'||mode==='desc')?new Intl.Collator(lang==='en'?'en':'ru',{numeric:true,sensitivity:'base'}):null;
+  if(mode!=='default')rows.sort((a,b)=>{
+   if(mode==='count')return b.count-a.count;
+   if(mode==='rare')return b.rank-a.rank;
+   if(mode==='time')return b.minutes-a.minutes;
+   if(mode==='selected')return b.selected-a.selected;
+   return byName.compare(a.name,b.name)*(mode==='desc'?-1:1);
+  });
+ return rows;
+}
+const techKey='gonshchikTech',techKinds=['engine','brakes','suspension'];
+const acquisition=new Map(),tech=Object.create(null);
+try{
+ const owned=new Set(['sport',...JSON.parse(localStorage.getItem('gonshchikOwnedCars')||'[]')]);
+ for(const [id,levels] of Object.entries(JSON.parse(localStorage.getItem(techKey)||'{}'))){
+  if(!owned.has(id))continue;
+  for(const k of techKinds){
+   const n=levels?.[k];
+   if(Number.isInteger(n)&&n>0&&n<=3)(tech[id]??={})[k]=n;
+  }
+ }
+}catch{}
+function techLevel(id,k){return tech[id]?.[k]||0}
+function activeLevel(k){return equippedCar===modelOf(equippedUnit)?techLevel(equippedUnit,k):0}
+function enginePower(){return [.76,.84,.92,1][activeLevel('engine')]}
+function stageSpeed(v,n){return Math.floor(v.maxSpeed*[.76,.84,.92,1][n])}
+function driveLimit(v){return stageSpeed(v,activeLevel('engine'))}
+function techSpeed(id,v){return stageSpeed(v,techLevel(id,'engine'))}
+function vehicleValue(id,v){
+ const model=modelOf(id);
+ if(model==='sport')return 2000;
+ // Compress the expected spend to keep intermediate levels affordable.
+ const expected=acquisition.get(model)??(3000000/Math.max(.1,v.chance||1));
+ return Math.round(110*Math.sqrt(expected));
+}
+function techPart(id,k,n){
+ const model=modelOf(id),v=id==='sport'?starterSpec:allVehicleVariants.find(v=>v.id===model);
+ if(!v||!techKinds.includes(k)||![1,2,3].includes(n))return null;
+ const value=vehicleValue(id,v),price=Math.round(Math.min(500000,value*1.5)*[0,1/6,13/30,1][n]);
+ return {id,model,k,n,price,code:model+'-'+['E','B','S'][techKinds.indexOf(k)]+n};
+}
+function buyTech(id,part){
+ if(!part||part.id!==id||id!=='sport'&&!carKeys.includes(id))return false;
+ const {k,n}=part,next=techPart(id,k,techLevel(id,k)+1);
+ if(!next||next.code!==part.code||next.n!==n||coins<next.price)return false;
+ const before=tech[id];
+ tech[id]={...before,[k]:n};
+ try{
+  localStorage.setItem(techKey,JSON.stringify(tech));
+  coins-=next.price;
+  try{updateCoins()}catch(err){coins+=next.price;throw err}
+ }catch{
+  if(before)tech[id]=before;else delete tech[id];
+  try{localStorage.setItem(techKey,JSON.stringify(tech))}catch{}
+  return false;
+ }
+ questAdd('upg',1);questAdd('upgSp',next.price);
+ return true;
+}
+
 function garageKeys(raw){
  try{
   const ids=JSON.parse(raw||'[]');
@@ -2631,7 +2706,7 @@ function copyTag(key){
 function garageGroups(){
  const groups=new Map();
  for(const key of carKeys){
-  const look=JSON.stringify([modelOf(key),carPaints[key]||null,carPlates[key]||null,typeof carStyles==="object"?carStyles[key]:null]);
+  const look=JSON.stringify([tech[key]?key:modelOf(key),carPaints[key]||null,carPlates[key]||null,typeof carStyles==="object"?carStyles[key]:null]);
   if(!groups.has(look))groups.set(look,{key,count:0});
   const group=groups.get(look);
   group.count++;
@@ -3122,7 +3197,7 @@ function refreshMapPicker(){{const u=desertUnlocked;$('desertMapChoice').classLi
 const TOD={day:{bg:0x91b6d2,h:1.35,s:1.25,sc:0xffedcf,hl:0,fog:1},dawn:{bg:0xe3a889,h:.95,s:.85,sc:0xffb98a,hl:.7,fog:.9},sunset:{bg:0xd9774a,h:.8,s:.9,sc:0xff8a4a,hl:.9,fog:.9},night:{bg:0x0b1424,h:.3,s:.16,sc:0x9db4ff,hl:2.4,fog:.7}};let currentTod='day';const headlight=new THREE.Group();headlight.userData.spots=[-.62,.62].map(x=>{const l=new THREE.SpotLight(0xfff1cf,0,42,.38,.6,1);l.position.set(x,.75,-1.9);const t=new THREE.Object3D();t.position.set(x*1.2,.1,-30);headlight.add(l,t);l.target=t;return l});player.add(headlight);window.__hl=headlight;
 function applyMap(){const village=selectedMap==='village';buildings.forEach(o=>o.visible=!village);props.forEach(o=>o.visible=!village);cityObjects.forEach(o=>o.visible=!village);bridges.forEach(o=>o.visible=!village);dashes.forEach(o=>o.visible=!village);curbs.forEach(o=>o.visible=!village);villageObjects.forEach(o=>o.visible=village);dirtShoulders.forEach(o=>o.visible=village);roughPatches.forEach(o=>o.visible=village);road.material.color.setHex(village?0x625b4d:0x303943);road.material.roughness=village?.98:.8;const T=TOD[currentTod],bg=currentTod==='day'?(village?0x9fba9b:0x91b6d2):T.bg;scene.background.setHex(bg);scene.fog.color.setHex(bg);scene.fog.near=(village?35:45)*T.fog;scene.fog.far=(village?155:190)*T.fog;hemi.intensity=T.h;sun.intensity=T.s;sun.color.setHex(T.sc);headlight.userData.spots.forEach(l=>l.intensity=T.hl);window.__night=currentTod==='night';if(window.applyNightFx)window.applyNightFx();}
 $('play').onclick=()=>{if(selectedMap==='winter'){selectedMap=savedRoadMap('gonshchikMapPrev');localStorage.setItem('gonshchikMap',selectedMap);try{applyMap()}catch(e){}}refreshMapPicker();showPage('mapPage');uiSound()};$('mapBack').onclick=()=>{showPage('mainPage');uiSound()};$('selectCityMap').onclick=()=>{selectedMap='city';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};$('unlockDesertMap').onclick=()=>{if(!desertUnlocked){if(coins<6000){uiSound();return}coins-=6000;desertUnlocked=true;localStorage.setItem('gonshchikDesertUnlocked','true');updateCoins()}selectedMap='desert';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};$('unlockVillageMap').onclick=()=>{if(!villageUnlocked){if(coins<3000){uiSound();return}coins-=3000;villageUnlocked=true;localStorage.setItem('gonshchikVillageUnlocked','true');updateCoins()}selectedMap='village';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};
-function start(){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();setTimeout(startSound,0);if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=upgEff('launch')*5;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
+function start(){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();setTimeout(startSound,0);if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=0;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
 $('viewToggle').onclick=()=>{firstPerson=!firstPerson;const ridingUral=isBikeId(equippedCar);cockpit.visible=firstPerson&&!ridingUral;bikeCockpit.visible=firstPerson&&ridingUral;if(player.children[0])player.children[0].visible=!firstPerson;$('viewToggle').textContent=firstPerson?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';uiSound()};
 $('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{window.__PF&&__PF.sweepSoon();running=false;paused=false;window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
 $('pause').onclick=()=>{if(!running)return;running=false;paused=true;stopEngineSound();window.__wxSync&&__wxSync();showPage('pausePage')};
@@ -3136,7 +3211,7 @@ function showRunResult(reason,dist,earned,inRun,newRecord){
  const h=document.createElement('div');h.textContent=reason;h.style.cssText='margin-bottom:8px;font-weight:900';el.append(h);
  row(en?'Distance':'Дистанция',dist+(en?' m':' м'));
  row((en?'For distance':'За дистанцию')+(mul===1?'':' (×'+mul+')'),'+'+earned);
- if(coinBoost()>1)row(en?'Plate + paint boost':'Буст номера и окраса','+'+Math.round((coinBoost()-1)*100)+'%','color:#7de3ff');
+ if(coinBoost()>1)row(en?'Tuning bonus':'Бонус тюнинга','+'+Math.round((coinBoost()-1)*10000)/100+'%','color:#7de3ff');
   if(inRun>0)row(en?'Run bonuses (combo, milestones, coins)':'Бонусы заезда (комбо, километры, монеты)','+'+inRun);
  const hr=document.createElement('div');hr.style.cssText='max-width:340px;margin:8px auto;border-top:1px solid #ffffff40';el.append(hr);
  const tv=row(en?'TOTAL':'ИТОГО','+0'+(en?' coins':' монет'),'font-size:1.15em;color:#ffe08a');
@@ -3148,7 +3223,7 @@ function showRunResult(reason,dist,earned,inRun,newRecord){
   if(k<1)requestAnimationFrame(step);else{tv.textContent='+'+total+unit;bal.textContent=(start+total)+unit;if(total>0&&audioCtx)try{coinSound()}catch(e){}}})(t0);
  goalsResult(el,en);showPage('overPage');
 }
-function finish(reason='Заезд завершён'){if(!running)return;qFinish();goalsEnd();stopEngineSound();const earned=Math.floor((Math.floor(payDist)+Math.floor(boostDist))*PAY_RATE*dcfg().mul*coinBoost());const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));updateCoins();crashSound(reason);running=false;window.__wxSync&&__wxSync();$('controls').style.display='none';$('pause').style.display='none';showRunResult(reason,Math.floor(distance),earned,inRun,newRecord);showPage('overPage')}
+function finish(reason='Заезд завершён'){if(!running)return;qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(Math.floor((Math.floor(payDist)+Math.floor(boostDist))*PAY_RATE*dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));updateCoins();crashSound(reason);running=false;window.__wxSync&&__wxSync();$('controls').style.display='none';$('pause').style.display='none';showRunResult(reason,Math.floor(distance),earned,inRun,newRecord);showPage('overPage')}
 function spawnCar(opt){
  const lanes=[-4.25,0,4.25];if(!opt)trafficSpawnCount++;const W=selectedMap==='winter',emergency=!opt&&!W&&trafficSpawnCount%31===0,isTruck=opt?!!opt.truck:(!emergency&&trafficSpawnCount%6===0),isBus=!opt&&!emergency&&!isTruck&&trafficSpawnCount%(W?9:13)===0;
  const spawnZ=-105-Math.random()*15;let lane=lanes[Math.floor(Math.random()*3)];for(let tries=0;tries<12;tries++){const candidate=lanes[Math.floor(Math.random()*3)];if(traffic.every(v=>Math.abs(v.position.x-candidate)>1.2||Math.abs(v.position.z-spawnZ)>18)){lane=candidate;break}}
@@ -3218,7 +3293,7 @@ function setGauge(id,value){
  if(el.textContent!==next)el.textContent=next;
 }
 let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
-if(running){if(deviceMode==='computer'){gas=pressedKeys.has(controlKeys.gas)||pressedKeys.has('KeyW');brake=pressedKeys.has(controlKeys.brake)||pressedKeys.has('KeyS');const left=pressedKeys.has(controlKeys.left)||pressedKeys.has('KeyA'),right=pressedKeys.has(controlKeys.right)||pressedKeys.has('KeyD');joy=(right?1:0)-(left?1:0)}if(audioCtx){if(audioCtx.state!=='running'&&audioCtx.state!=='closed'){try{var _rp2=audioCtx.resume();if(_rp2&&_rp2.catch)_rp2.catch(function(){})}catch(e){}}const t=audioCtx.currentTime;const rpm=engRpm(dt);const baseHz=rpm/60*2;window.engineLevel.gain.setTargetAtTime(.045+Math.min(1,speed/200)*.12+(gas?.05:0)-(brake?.015:0),t,.07);engineOsc.frequency.setTargetAtTime(baseHz,t,.075);engineFilter.frequency.setTargetAtTime(220+(rpm-800)*.09+(gas?250:0),t,.09);window.enginePost&&window.enginePost.frequency.setTargetAtTime(700+(rpm-800)*.12+(gas?300:0),t,.09);engineHarmonics.forEach(h=>h.o.frequency.setTargetAtTime(baseHz*h.ratio,t,.08));roadGain.gain.setTargetAtTime(Math.min(.13,speed/260*.13),t,.18);roadFilter.frequency.setTargetAtTime(Math.min(16000,250+speed*13),t,.15);brakeGain.gain.setTargetAtTime(brake&&speed>8?Math.min(.22,.04+speed/280*.2):0,t,.045);brakeFilter.frequency.setTargetAtTime(Math.min(16000,1500+speed*7),t,.06);brakeFilter.Q.value=2.5;}const activeSpec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;{const pm=spdMulF(),sCap=activeSpec.maxSpeed*pm*(1+(window.__draft||0)*.07),prev=speed;let acc=gas?realAccel(activeSpec,Math.min(prev,activeSpec.maxSpeed))*launchMul():brake?-70*brakeMul()*(1-.4*(window.__slip||0)):-5;if(gas)acc+=(window.__draft||0)*5;if(pm>1&&(gas||puT5>0))acc=Math.max(acc,sCap/(puT5>0?3:6));speed=THREE.MathUtils.clamp(prev+acc*dt,0,sCap);if(prev>sCap)speed=Math.max(sCap,prev-Math.max(140,(prev-sCap)*2.2)*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x+slipJoy(joy,dt)* (5.5+speed*.016)*handMul()*sensitivity()*dt,-5.35,5.35);const __vb=villageBump(dt);player.position.y=__vb.y+puLift;player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,__vb.p,dt*8);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-joy*.13,dt*7);const move=speed/3.6*dt;distance+=move*.8;{const pf=payFactor();payDist+=move*.8*pf;if(puTc>0)boostDist+=move*.8*pf}setGauge('speed',sv(speed));runStat.speed=Math.max(runStat.speed,Math.min(speed,activeSpec.maxSpeed));qTick(dt,move*.8);setGauge('distance',Math.floor(distance));$('distBar').style.width=((distance%500)/5)+'%';
+if(running){if(deviceMode==='computer'){gas=pressedKeys.has(controlKeys.gas)||pressedKeys.has('KeyW');brake=pressedKeys.has(controlKeys.brake)||pressedKeys.has('KeyS');const left=pressedKeys.has(controlKeys.left)||pressedKeys.has('KeyA'),right=pressedKeys.has(controlKeys.right)||pressedKeys.has('KeyD');joy=(right?1:0)-(left?1:0)}if(audioCtx){if(audioCtx.state!=='running'&&audioCtx.state!=='closed'){try{var _rp2=audioCtx.resume();if(_rp2&&_rp2.catch)_rp2.catch(function(){})}catch(e){}}const t=audioCtx.currentTime;const rpm=engRpm(dt);const baseHz=rpm/60*2;window.engineLevel.gain.setTargetAtTime(.045+Math.min(1,speed/200)*.12+(gas?.05:0)-(brake?.015:0),t,.07);engineOsc.frequency.setTargetAtTime(baseHz,t,.075);engineFilter.frequency.setTargetAtTime(220+(rpm-800)*.09+(gas?250:0),t,.09);window.enginePost&&window.enginePost.frequency.setTargetAtTime(700+(rpm-800)*.12+(gas?300:0),t,.09);engineHarmonics.forEach(h=>h.o.frequency.setTargetAtTime(baseHz*h.ratio,t,.08));roadGain.gain.setTargetAtTime(Math.min(.13,speed/260*.13),t,.18);roadFilter.frequency.setTargetAtTime(Math.min(16000,250+speed*13),t,.15);brakeGain.gain.setTargetAtTime(brake&&speed>8?Math.min(.22,.04+speed/280*.2):0,t,.045);brakeFilter.frequency.setTargetAtTime(Math.min(16000,1500+speed*7),t,.06);brakeFilter.Q.value=2.5;}const activeSpec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;{const pm=spdMulF(),sCap=driveLimit(activeSpec)*(activeLevel("engine")===3?pm:1),prev=speed;let acc=gas?realAccel(activeSpec,Math.min(prev,activeSpec.maxSpeed))*enginePower():brake?-34.2*brakeMul()*(1-.4*(window.__slip||0)):-5;if(gas)acc+=(window.__draft||0)*5;if(pm>1&&activeLevel("engine")<3&&gas)acc*=pm;if(pm>1&&activeLevel("engine")===3&&(gas||puT5>0))acc=Math.max(acc,sCap/(puT5>0?3:6));speed=THREE.MathUtils.clamp(prev+acc*dt,0,sCap);if(prev>sCap)speed=Math.max(sCap,prev-Math.max(140,(prev-sCap)*2.2)*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x+slipJoy(joy,dt)* (5.5+speed*.016)*handMul()*sensitivity()*dt,-5.35,5.35);const __vb=villageBump(dt);player.position.y=__vb.y+puLift;player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,__vb.p,dt*8);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-joy*.13,dt*7);const move=speed/3.6*dt;distance+=move*.8;{const pf=payFactor();payDist+=move*.8*pf;if(puTc>0)boostDist+=move*.8*pf}setGauge('speed',sv(speed));runStat.speed=Math.max(runStat.speed,Math.min(speed,activeSpec.maxSpeed));qTick(dt,move*.8);setGauge('distance',Math.floor(distance));$('distBar').style.width=((distance%500)/5)+'%';
 if(selectedMap!=='village') dashes.forEach(d=>{d.position.z+=move;if(d.position.z>15)d.position.z-=240});
 if(selectedMap==='village'){
  villageObjects.forEach(o=>{o.position.z+=move;if(o.position.z>25)o.position.z-=245});roughPatches.forEach(o=>{o.position.z+=move;if(o.position.z>18)o.position.z-=235});
@@ -4040,8 +4115,13 @@ function seriesArt(cv,p,w=512){
  paintTrim(cv,p.q);
 }
 
-const PLATE_BOOST={limited:.14,common:.01,green:.02,rare:.04,epic:.07,legend:.12,mythic:.20};
-function boostTxt(b,en){return '+'+Math.round(b*100)+'% '+(en?'coins':'монет')}
+const PLATE_BOOST={limited:0.007,common:0.0005,green:0.001,rare:0.002,epic:0.0035,legend:0.006,mythic:0.01};
+function partInfo(it){
+ const q=it.data?.q||it.q,en=lang==='en';
+ const b=it.data?(it.slot==='paint'?PAINT_BOOST:PLATE_BOOST)[q]:it.bonus;
+ return PQN[q][+en]+' · '+boostTxt(b,en);
+}
+function boostTxt(b,en){return '+'+Math.round(b*10000)/100+'% '+(en?'coins':'монет')}
 const PSTY={limited:['#0b2a4a','#bff3ff'],common:['#f4f4f0','#111'],green:['#d8f5dd','#0d7a30'],rare:['#f4f4f0','#1b4fb0'],epic:['#f2c94c','#2a2008'],legend:['#101114','#ffd45e'],mythic:['#2a0808','#ff3b3b']};
 const PQN={limited:['Лимитированный','Limited'],common:['Обычный','Common'],green:['Необычный','Uncommon'],rare:['Редкий','Rare'],epic:['Эпический','Epic'],legend:['Легендарный','Legendary'],mythic:['Мифический','Mythic']};
 try{ownedPlates=JSON.parse(localStorage.getItem('gonshchikPlates')||'[]')}catch(e){}try{carPlates=JSON.parse(localStorage.getItem('gonshchikCarPlates')||'{}')}catch(e){carPlates={}}
@@ -9807,7 +9887,7 @@ const PAINTS=[
  ];
 PAINTS.push(...seriesItems(false));
 const paintDeck=dailyDeck(PAINTS,1341);
-const PAINT_BOOST={limited:.16,common:.02,green:.03,rare:.05,epic:.08,legend:.14,mythic:.22};
+const PAINT_BOOST={limited:0.008,common:0.001,green:0.0015,rare:0.0025,epic:0.004,legend:0.007,mythic:0.011};
 const PAINT_PRICE=4000,PAINT_REFUND=1600,PQC={limited:'#7df9ff',common:'#b6c4d6',green:'#4ade80',rare:'#4aa3ff',epic:'#c36bff',legend:'#ffd45e',mythic:'#ff3b3b'};
 let ownedPaints=[],carPaints={};
 try{ownedPaints=JSON.parse(localStorage.getItem('gonshchikPaints')||'[]')}catch(e){}
@@ -10059,11 +10139,35 @@ let difficulty=localStorage.getItem('gonshchikDiff');if(!DIFFS[difficulty])diffi
 function dcfg(){return DIFFS[difficulty]}
 const DIFFN={easy:['ЛЕГКО','EASY','#4ade80'],medium:['СРЕДНИЙ','MEDIUM','#facc15'],hard:['СЛОЖНО','HARD','#f87171']};
 function showDiffToast(){let el=$('diffToast');if(!el){el=document.createElement('div');el.id='diffToast';document.body.append(el)}
- const en=lang==='en',n=DIFFN[difficulty];el.textContent=(en?'DIFFICULTY: ':'СЛОЖНОСТЬ: ')+n[en?1:0]+' · '+(en?'coins':'монеты')+' ×'+dcfg().mul+(coinBoost()>1?' · '+(en?'boost':'буст')+' +'+Math.round((coinBoost()-1)*100)+'%':'');el.style.color=n[2];el.style.opacity=1;clearTimeout(showDiffToast.t);showDiffToast.t=setTimeout(()=>el.style.opacity=0,2600)}
-// Буст монет: номер + окрас на выбранной машине (по редкости). Действует на монеты заезда: дистанция, комбо, километры, подбор монет.
-function boostParts(){let p=0,n=0;try{const pl=PLATES.find(x=>x.id===carPlates[equippedUnit]);if(pl)p=PLATE_BOOST[pl.q]||0}catch(e){}try{const pn=PAINTS.find(x=>x.id===carPaints[equippedUnit]);if(pn)n=PAINT_BOOST[pn.q]||0}catch(e){}return{plate:p,paint:n}}
-function coinBoost(){const b=boostParts();return 1+b.plate+b.paint}
-function dm(n){return Math.max(1,Math.round(n*dcfg().mul*coinBoost()*(puTc>0?2:1)))}
+ const en=lang==='en',n=DIFFN[difficulty];el.textContent=(en?'DIFFICULTY: ':'СЛОЖНОСТЬ: ')+n[en?1:0]+' · '+(en?'coins':'монеты')+' ×'+dcfg().mul+(coinBoost()>1?' · '+(en?'boost':'буст')+' +'+Math.round((coinBoost()-1)*10000)/100+'%':'');el.style.color=n[2];el.style.opacity=1;clearTimeout(showDiffToast.t);showDiffToast.t=setTimeout(()=>el.style.opacity=0,2600)}
+// Only installed parts on this copy count. A preview never changes rewards.
+function tuningReward(id){
+ const plate=PLATES.find(x=>x.id===carPlates[id]),paint=PAINTS.find(x=>x.id===carPaints[id]);
+ const finish=(PLATE_BOOST[plate?.q]||0)+(PAINT_BOOST[paint?.q]||0);
+ let extra=0,filled=Number(!!plate)+Number(!!paint),total=2;
+ for(const [slot] of categories){
+  if(!styleFits(id,slot))continue;
+  total++;
+  const n=carStyles[id]?.[slot],item=n&&stylePart(slot,n);
+  if(item){filled++;extra+=item.bonus}
+ }
+ let levels=0;
+ for(const k of techKinds)levels+=techLevel(id,k);
+ extra+=levels*.0025;
+ const complete=filled===total&&levels===9;
+ return {filled,total,complete,bonus:finish+extra*(complete?4:1)};
+}
+function coinBoost(){return 1+tuningReward(equippedUnit).bonus}
+// Carry sub-coin rewards across pickups, including small paint bonuses.
+let bonusRemainder=0;
+function tunedCoins(base,mult=coinBoost()){
+ const whole=Math.max(0,Math.round(base));
+ bonusRemainder+=whole*Math.round((mult-1)*10000);
+ const extra=Math.floor(bonusRemainder/10000);
+ bonusRemainder-=extra*10000;
+ return whole+extra;
+}
+function dm(n){return tunedCoins(Math.max(1,n*dcfg().mul*(puTc>0?2:1)))}
 function paintDiff(){document.querySelectorAll('.diffBtn').forEach(b=>b.classList.toggle('on',b.dataset.d===difficulty));document.querySelectorAll('.diffInfo').forEach(e=>e.classList.toggle('show',e.dataset.for===difficulty))}
 document.querySelectorAll('.diffBtn').forEach(b=>b.addEventListener('click',()=>{difficulty=b.dataset.d;localStorage.setItem('gonshchikDiff',difficulty);uiSound();paintDiff()}));paintDiff();
 Object.assign(EN,{'Новый рекорд!':'New record!','ОТКРЫТЬ БЕСПЛАТНО':'OPEN FOR FREE','СЛОЖНОСТЬ':'DIFFICULTY','ЛЕГКО':'EASY','СРЕДНИЙ':'MEDIUM','СЛОЖНО':'HARD',
@@ -11037,10 +11141,9 @@ $('again').onclick=function(){cleanup();start()};
 
 
 // ===== ТЮНИНГ: прокачка машины (уровни 1–10) =====
-var UPG_KEY='gonshchikUpg',UPG_S={magnet:0,brake:0,handling:0,launch:0,luck:0,charge:0};
+var UPG_KEY='gonshchikUpg',UPG_S={magnet:0,luck:0,charge:0};
 const UPG_MAX=10,UPG_PRICE=[3000,5000,7000,8500,10000,20000,35000,60000,110000,200000,260000,330000,420000,520000,650000,800000,1000000,1250000,1550000,1900000];
-// v283: тормоза и управляемость — до 20 уровней
-const UPG_BIG={brake:1,handling:1};function upgMax(k){return UPG_BIG[k]?20:UPG_MAX}
+function upgMax(k){return Object.hasOwn(UPG_S,k)?UPG_MAX:0}
 // после 5 уровня каждый следующий даёт 40% прежней прибавки
 function upgPow(l){return l<=5?l:l<=10?5+(l-5)*.4:7+(l-10)*.4}
 function upgEff(k){return upgPow(window.__potLvl?__potLvl(k,upgLvl(k)):upgLvl(k))}
@@ -11048,12 +11151,12 @@ function chargeMul(){return 1+.025*upgEff('charge')}
 function luckMul(){return 1-.03*upgEff('luck')}
 function luckPct(l){return Math.round((1/(1-.03*upgPow(l))-1)*100)}
 (function(){try{const u=JSON.parse(localStorage.getItem(UPG_KEY)||'{}');for(const k in UPG_S){const n=Math.floor(Number(u[k]));UPG_S[k]=n>0?Math.min(upgMax(k),n):0}}catch(e){}})();
-function upgSave(){try{localStorage.setItem(UPG_KEY,JSON.stringify(UPG_S))}catch(e){}}
+function upgSave(){try{const old=JSON.parse(localStorage.getItem(UPG_KEY)||'{}');localStorage.setItem(UPG_KEY,JSON.stringify({...old,...UPG_S}))}catch(e){}}
 function upgLvl(k){return UPG_S[k]||0}
-function brakeMul(){return 1+.12*upgEff('brake')}
-function handMul(){const e=upgEff('handling'),b=.07*Math.min(e,7)+.02*Math.max(0,e-7);return 1+b*(1-.45*Math.min(1,(typeof speed==='number'?speed:0)/250))}
-function handSlip(){return Math.max(0,1-.1*upgEff('handling'))}window.__upg={max:k=>upgMax(k),cost:k=>upgCost(k),hm:()=>handMul(),hs:()=>handSlip(),bm:()=>brakeMul(),S:UPG_S,render:()=>renderTune(),coins:v=>{coins=v}};
-function launchMul(){const l=upgEff('launch');if(!l)return 1;return 1+.22*l*Math.max(0,1-runStat.time/(2.5+l*.9))}
+function brakeMul(){return .76+.08*activeLevel('brakes')}
+function handMul(){return .85+.05*activeLevel('suspension')}
+function handSlip(){return 1-.06*activeLevel('suspension')}
+window.__upg={max:k=>upgMax(k),cost:k=>upgCost(k),hm:()=>handMul(),hs:()=>handSlip(),bm:()=>brakeMul(),S:UPG_S,render:()=>renderTune(),coins:v=>{coins=v}};
 const MAG_R=[12,16,21,27,34,42,45,48,51,54,58];
 function magnetR(){return MAG_R[window.__potLvl?__potLvl('magnet',upgLvl('magnet')):upgLvl('magnet')]||12}
 function magnetK(){return 6+.5*upgEff('magnet')}
@@ -11061,12 +11164,6 @@ function magnetDur(){return 1+.06*upgEff('magnet')}
 const UPG_DEF=[
  {k:'magnet',e:'🧲',n:['Магнит (бустер)','Magnet booster'],d:['Усиливает бустер «Магнит» 🧲: он действует дольше, сильнее притягивает, а его радиус растёт с каждым уровнем (в начале совсем маленький). Без самого бустера машина магнитом не становится.','Upgrades the Magnet booster 🧲: it lasts longer, pulls harder and its radius grows with each level (tiny at the start). Without the booster your car is not a magnet.'],
   fx:(l,en)=>(en?'booster radius '+magnetR2(l)+' m now · ':'радиус бустера сейчас '+magnetR2(l)+' м · ')+(l?(en?'booster +'+Math.round(6*upgPow(l))+'% longer, pull +'+Math.round(8*upgPow(l))+'%':'бустер дольше на '+Math.round(6*upgPow(l))+'%, сила +'+Math.round(8*upgPow(l))+'%'):(en?'no bonus':'без бонуса'))},
- {k:'brake',e:'🛑',n:['Тормоза','Brakes'],d:['Сильнее торможение: проще успеть перед пешеходным переходом и пробкой.','Stronger braking: easier to stop before a crossing or a traffic jam.'],
-  fx:(l,en)=>l?(en?'+'+Math.round(12*upgPow(l))+'% braking force':'+'+Math.round(12*upgPow(l))+'% к тормозной силе'):(en?'stock':'стандарт')},
- {k:'handling',e:'🎯',n:['Управляемость','Handling'],d:['Руль отзывчивее, а на мокрой дороге и в лужах машину меньше сносит.','Sharper steering and less sliding on wet roads and puddles.'],
-  fx:(l,en)=>l?(en?'+'+Math.round(7*upgPow(l))+'% steering, −'+Math.min(100,Math.round(10*upgPow(l)))+'% wet-road slip':'+'+Math.round(7*upgPow(l))+'% к отклику руля, −'+Math.min(100,Math.round(10*upgPow(l)))+'% заноса на мокрой'):(en?'stock':'стандарт')},
- {k:'launch',e:'🚀',n:['Стартовый рывок','Launch boost'],d:['Мощный разгон в первые секунды заезда и стартовая скорость: быстрее уходишь от трафика.','Strong acceleration in the first seconds and a rolling start: get away from traffic faster.'],
-  fx:(l,en)=>l?(en?'start +'+sv(Math.round(5*upgPow(l)))+' '+su(true)+', accel ×'+(1+.22*upgPow(l)).toFixed(2)+' for '+(2.5+upgPow(l)*.9).toFixed(1)+' s':'старт +'+sv(Math.round(5*upgPow(l)))+' '+su(false)+', разгон ×'+(1+.22*upgPow(l)).toFixed(2)+' первые '+(2.5+upgPow(l)*.9).toFixed(1)+' с'):(en?'stock':'стандарт')},
  {k:'luck',e:'🍀',n:['Удача','Luck'],d:['Бустеры на дороге появляются чуть чаще.','Boosters show up on the road a bit more often.'],
   fx:(l,en)=>l?(en?'boosters ~'+luckPct(l)+'% more often':'бустеры чаще примерно на '+luckPct(l)+'%'):(en?'stock':'стандарт')},
  {k:'charge',e:'🔋',n:['Аккумулятор бустеров','Booster battery'],d:['Подобранные бустеры действуют немного дольше.','Picked up boosters last a bit longer.'],
@@ -11133,7 +11230,7 @@ function goalsRoll(){
  const spec=(allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec),pool=GOAL_DEFS.slice();RG=[];
  const n=2+(Math.random()<.5?1:0);
  while(RG.length<n&&pool.length){const d=pool.splice(Math.random()*pool.length|0,1)[0],tier=Math.random()<.35?1:0;let [need,rw]=d.t[tier];
-  if(d.sp)need=Math.max(60,Math.round(spec.maxSpeed*need/10)*10);
+  if(d.sp)need=Math.max(60,Math.round(driveLimit(spec)*need/10)*10);
   RG.push({d,need,rw:Math.round(rw*dcfg().mul*coinBoost()),done:false,sig:''})}
  goalsRender();
  goalsToast.innerHTML='<b>'+(lang==='en'?'RUN GOALS':'ЦЕЛИ ЗАЕЗДА')+'</b>'+RG.map(g=>'<div>🎯 '+goalText(g)+' <span>+'+g.rw+'</span></div>').join('');
@@ -11357,7 +11454,7 @@ function trkDrive(b,dt,all,spec){
  if(b.err>0)cap*=.88;
  if(trkFz>0)cap*=.5;
  // разгон по той же физике, что и у машины игрока
- if(cap>b.s){const a=realAccel(spec,Math.min(b.s,spec.maxSpeed*.96))*p.acc*boost*(.93+.13*hard)*(1+.6*(launchMul()-1));b.s=Math.min(cap,b.s+a*dt);b.braking=false}
+ if(cap>b.s){const a=realAccel(spec,Math.min(b.s,spec.maxSpeed*.96))*p.acc*boost*(.93+.13*hard);b.s=Math.min(cap,b.s+a*dt);b.braking=false}
  else{const dec=Math.min((b.s-cap)*1.6+2,62);b.s=Math.max(cap,b.s-dec*dt);b.braking=dec>9}
  // плавная перестройка с инерцией
  const want=Math.max(-1,Math.min(1,(b.tx-b.x)*.9))*(2.6+2*p.agg)*Math.min(1,b.s/45);
@@ -12472,7 +12569,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v363';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v364';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -12522,8 +12619,8 @@ render();setInterval(render,500);
   }
   /** Характеристики выбранной машины: сервер не хранит список машин, их описывает сама игра. Новая машина из обновления работает без правок сервера. */
   function myStats() {
-    const sp = carSpec(equippedCar) || starterSpec, o = { maxSpeed: Math.round(sp.maxSpeed) };
-    if (Number.isFinite(sp.accel)) o.accel = Math.round(sp.accel * 10) / 10;
+    const sp = carSpec(equippedCar) || starterSpec, o = { maxSpeed: techSpeed(equippedUnit,sp) };
+    if (Number.isFinite(sp.accel)) o.accel = Math.round(sp.accel * enginePower() * 10) / 10;
     return o;
   }
   function syncEquip() {
@@ -12658,7 +12755,7 @@ render();setInterval(render,500);
     return ids;
   }
   function carOptionsHtml() {
-    return carIds().map((id) => { const sp = carSpec(modelOf(id)); return `<option value="${esc(id)}"${id === equippedUnit ? ' selected' : ''}>${esc(carName(modelOf(id))+groupTag(id)+(copyTag(id)?" · "+copyLook(id):""))}${sp ? ' · ' + T('до ', 'up to ') + sv(sp.maxSpeed) + ' ' + su(false) : ''}</option>`; }).join('');
+    return carIds().map((id) => { const sp = carSpec(modelOf(id)); return `<option value="${esc(id)}"${id === equippedUnit ? ' selected' : ''}>${esc(carName(modelOf(id))+groupTag(id)+(copyTag(id)?" · "+copyLook(id):""))}${sp ? ' · ' + T('до ', 'up to ') + sv(techSpeed(id,sp)) + ' ' + su(false) : ''}</option>`; }).join('');
   }
   $('olCar').onchange = () => pickCar($('olCar').value);
   $('olLink').onclick = () => {
@@ -16637,7 +16734,7 @@ if($('openHeavyCase'))$('openHeavyCase').onclick=()=>openVehicleCase(hvCasePool,
 /* ---------- гараж: значок класса и карточка характеристик ---------- */
 const hvClsName=v=>v.cls==='pickup'?hvT('ПИКАП','PICKUP'):v.cls==='truck'?hvT(v.offroad?'ВЕЗДЕХОД':'ГРУЗОВИК',v.offroad?'OFF-ROAD TRUCK':'TRUCK'):hvT('МОНСТР-ТРАК','MONSTER TRUCK');
 function hvBars(v){const C=HV_CLS[v.cls],Q=HV_SUSP[v.cls];return[
- [hvT('Скорость','Top speed'),v.maxSpeed/380,sv(v.maxSpeed)+''],
+ [hvT('Предел III','Stage III'),v.maxSpeed/380,sv(v.maxSpeed)+''],
  [hvT('Разгон','Launch'),v.accel/62,''+v.accel],
  [hvT('Масса','Mass'),v.mass/10,v.mass.toFixed(1)+hvT(' т',' t')],
  [hvT('Ход подвески','Susp. travel'),Q.travel/.45,Math.round(Q.travel*200)+hvT(' см',' cm')],
@@ -21562,7 +21659,7 @@ try{const b=$('openItalyCase'),c=b&&b.closest('.caseCard');if(c&&!c.querySelecto
 const IT_SPEC={it_panda:{t100:'16',drive:['полный Steyr-Puch','4WD Steyr-Puch'],hp:48,kg:750},it_delta:{t100:'5,7',drive:['полный, турбо','AWD, turbo'],hp:215,kg:1340},it_500:{t100:'13,5',drive:['задний, мотор сзади','RWD, rear engine'],hp:30,kg:600},it_f8:{t100:'2,9',drive:['задний, мотор посередине','RWD, mid engine'],hp:720,kg:1435},it_svj:{t100:'2,8',drive:['полный, V12 посередине','AWD, mid V12'],hp:770,kg:1525}};
 function itInfoFor(id){let el=$('itInfo');if(!el){el=document.createElement('div');el.id='itInfo';const t=$('garageSelectedName');if(!t)return;t.after(el)}
  const v=italyVariants.find(x=>x.id===id),S=v&&IT_SPEC[id];if(!v){el.style.display='none';return}const en=typeof lang!=='undefined'&&lang==='en';
- const rows=[[en?'Top speed':'Скорость',v.maxSpeed/380,sv(v.maxSpeed)+''],[en?'0–100 km/h':'0–100 км/ч',Math.min(1,3/parseFloat(S.t100.replace(',','.'))),S.t100+(en?' s':' с')],[en?'Power':'Мощность',S.hp/800,S.hp+(en?' hp':' л.с.')],[en?'Weight':'Масса',S.kg/2000,S.kg+(en?' kg':' кг')]];
+ const rows=[[en?'Stage III':'Предел III',v.maxSpeed/380,sv(v.maxSpeed)+''],[en?'0–100 km/h':'0–100 км/ч',Math.min(1,3/parseFloat(S.t100.replace(',','.'))),S.t100+(en?' s':' с')],[en?'Power':'Мощность',S.hp/800,S.hp+(en?' hp':' л.с.')],[en?'Weight':'Масса',S.kg/2000,S.kg+(en?' kg':' кг')]];
  el.innerHTML=`<b>🇮🇹 ${en?'Italy':'Италия'}</b> · ${en?S.drive[1]:S.drive[0]}<div class="d">${en?v.enD:v.ru}</div>`+rows.map(([n,k,t])=>`<div class="r"><span>${n}</span><span class="bar"><i style="width:${Math.round(Math.min(1,k)*100)}%"></i></span><span>${t}</span></div>`).join('');el.style.display='block'}
 {const _sg=showGarageCar;showGarageCar=function(id){_sg(id);try{itInfoFor(modelOf(id))}catch(e){console.error(e)}}}
 Object.assign(EN,{'КЕЙС «ИТАЛИЯ»':'CASE “ITALY”','ИТАЛИЯ':'ITALY','Fiat 500 Abarth, Panda 4x4, Lancia Delta Integrale, Ferrari F8 и Lamborghini SVJ: свои салоны и характер':'Fiat 500 Abarth, Panda 4x4, Lancia Delta Integrale, Ferrari F8 and Lamborghini SVJ: own cabins and character'});
@@ -22155,7 +22252,7 @@ const CAR_SPEC={
   if(!v&&id==='sport')v={id,name:'Стартовая машина',maxSpeed:80};if(!S||!v){el.style.display='none';return}
   const en=typeof lang!=='undefined'&&lang==='en';let g=grp(id);const [t100,hp,kg,dr,drE,ru,enD]=S,dRu=ru||v.ru||'',dEn=enD||v.enD||dRu;
   const lab=x=>Array.isArray(x)?(en?x[2]:x[1]):null,val=x=>Array.isArray(x)?x[0]:x,tt=parseFloat(String(t100).replace(',','.'));
-  const rows=[[en?'Top speed':'Скорость',v.maxSpeed/380,sv(v.maxSpeed)+''],
+  const rows=[[en?'Stage III':'Предел III',v.maxSpeed/380,sv(v.maxSpeed)+''],
    [en?'0–100 km/h':'0–100 км/ч',isFinite(tt)?Math.min(1,2.6/tt):0,isFinite(tt)?t100+(en?' s':' с'):(en?'never':'не успеет')],
    [en?'Power':'Мощность',val(hp)/800,lab(hp)||num(hp)+(en?' hp':' л.с.')],[en?'Weight':'Масса',val(kg)/2000,lab(kg)||num(kg)+(en?' kg':' кг')]];
   if(!g&&id==='sport')g=['st',0,'Старт','Starter',''];EM.st='🚗';const flag=g?(g[4]?`<span class="fl" style="background:${g[4]}"></span>`:(EM[g[0]]||'')+' '):'';
@@ -23616,7 +23713,7 @@ function startRide(){const lmD=lmBy(S.pass.dest),cp=lmD?{T:lmD.T,len:Math.max(12
  {const p=S.pass,run=S.run,g=GREET[Math.floor(Math.random()*GREET.length)];say('🚕 Ты',g);setTimeout(()=>{if(S.run===run&&S.pass===p&&S.phase==='ride')say(p.e+' '+p.n,p.hi[Math.floor(Math.random()*p.hi.length)])},1500)}}
 function finishRide(){if(TX.net)return netDrop();const st=S.elapsed<=S.tlim*.6?3:S.elapsed<=S.tlim*.82?2:1,mult=[0,.5,1,1.5][st];
  let boost=1;try{boost=coinBoost()}catch(e){}
- const base=Math.round(30+S.rideLen*.4),pay=Math.round(base*mult*boost),tip=S.mood>=2?Math.round(pay*.15):0,total=pay+tip;
+ const base=Math.round(30+S.rideLen*.4),pay=tunedCoins(base*mult,boost),tip=S.mood>=2?Math.round(pay*.15):0,total=pay+tip;
  coins=Math.min(99999999,coins+total);updateCoins();try{localStorage.setItem('gonshchikTaxiStats',JSON.stringify({rides:(stats().rides||0)+1,best:Math.max(stats().best||0,S.rides+1),coins:(stats().coins||0)+total}))}catch(e){}
  S.rides++;S.earned+=total;S.stars+=st;try{coinSound()}catch(e){}
  say(S.pass.e+' '+S.pass.n,S.pass.bye[st-1]);
@@ -23819,8 +23916,8 @@ function playerStep(dt){const k=S.keys,ph=isPhone(),ck=controlKeys;
  S.inG=gas;S.inB=brk;
  const tgt=joyM&&!S.lock?gi.j:(Rr?1:0)-(L?1:0);const hm=window.__upg?__upg.hm():1,bm=window.__upg?__upg.bm():1;S.steer+=Math.max(-dt*4*hm,Math.min(dt*4*hm,tgt-S.steer));if(!tgt&&Math.abs(S.steer)<.05)S.steer=0;
  const kmh=Math.abs(S.v)*3.6;let a=0;
- if(gas){if(S.v<-.3)a=10;else{let acc=6;try{acc=realAccel(S.spec,Math.min(kmh,S.spec.maxSpeed))/3.6}catch(e){}a=Math.min(acc,12)}}
- else if(brk){if(S.v>.3)a=-Math.min(24,11*bm);else a=S.v>-7?-5:0}
+ if(gas){if(S.v<-.3)a=10;else{let acc=6;try{acc=realAccel(S.spec,Math.min(kmh,S.spec.maxSpeed))/3.6}catch(e){}a=Math.min(acc*enginePower(),12)}}
+ else if(brk){if(S.v>.3)a=-9.5*bm;else a=S.v>-7?-5:0}
  else a=-Math.sign(S.v)*(.7+.0012*S.v*S.v);
  if(gas&&S.v>=0&&S.v>=S.vmax)a=Math.min(a,0);
  const pv=S.v;S.v+=a*dt;if(!gas&&!brk&&pv*S.v<0)S.v=0;if(S.v>S.vmax)S.v=S.vmax;
@@ -23954,7 +24051,7 @@ function giInit(){giClear();GI.t=0;GI.coinT=0;GI.acc=0;GI.earned=0;GI.dodges=0;G
  hud.toast(isPhone()?'Монстр-траки вышли на охоту!\nУворачивайся как можно дольше':'Монстр-траки вышли на охоту!\nУворачивайся как можно дольше · '+keyLabel(controlKeys.map||'KeyM')+' — карта')}
 function giFlush(){if(GI.acc>0){coins=Math.min(99999999,coins+GI.acc);GI.acc=0;try{updateCoins()}catch(e){}}}
 function giClear(){for(const g of GI.list)try{TX.scene.remove(g.m)}catch(e){}GI.list=[];GI.shake=0;giFlush()}
-function giAdd(n){let b=1;try{b=coinBoost()}catch(e){}const v=Math.max(1,Math.round(n*b));GI.acc+=v;GI.earned+=v;S.earned=GI.earned;return v}
+function giAdd(n){let b=1;try{b=coinBoost()}catch(e){}const v=tunedCoins(Math.max(1,n),b);GI.acc+=v;GI.earned+=v;S.earned=GI.earned;return v}
 function giTick(dt){if(S.crashed)return;GI.t+=dt;
  // сколько гигантов: 2 в начале, +1 каждые 25 с
  const want=Math.min(giMax(),2+Math.floor(GI.t/25));GI.next-=dt;if(GI.list.length<want&&GI.next<=0){giSpawn();GI.next=GI.list.length<2?1.5:4;if(GI.list.length>2)hud.toast('🛻 Ещё один монстр-трак!')}
@@ -23984,7 +24081,7 @@ function giSum(){const s=Math.floor(GI.t),b=giBest();if(s>b)try{localStorage.set
 TX.GI=GI;
 TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.start(opt));return}try{
  if(!TX.built)buildScene();buildHud();resetState();S.giants=!!(opt&&opt.giants);TX.lastOpt=S.giants?{giants:true}:undefined;treesReset();flInit();
- const spec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;S.spec=spec;S.vmax=Math.min(spec.maxSpeed||120,210)/3.6;
+ const spec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;S.spec=spec;S.vmax=Math.min(driveLimit(spec),210)/3.6;
  // старт — на случайной улице
  const e=C.edges[Math.floor(Math.random()*C.edges.length)],dir=1,p=laneP(e.id,dir,e.len/2);S.x=p.x;S.z=p.z;S.th=Math.atan2(-p.dx,-p.dz);if(opt&&opt.slot){S.x=opt.slot.x;S.z=opt.slot.z;S.th=opt.slot.yaw}
  // машина игрока — та же модель, что в гараже (с окрасом и номером) + шашка TAXI на крыше
@@ -24251,19 +24348,20 @@ function potSave(){const now=Date.now();for(const k of Object.keys(POT))if(!(POT
 
 // ---------- зелья ----------
 const POT_T=[
- {k:'t_magnet',e:'🧲',c:'#ff5a6e',w:11,n:['Зелье магнита','Magnet potion'],d:['Тюнинг «Магнит» на максимуме','Magnet tuning at max']},
- {k:'t_brake',e:'🛑',c:'#ff8a3d',w:11,n:['Зелье тормозов','Brake potion'],d:['Тормоза на максимуме (20 ур.)','Brakes at max (lvl 20)']},
- {k:'t_handling',e:'🎯',c:'#3dd6ff',w:11,n:['Зелье управляемости','Handling potion'],d:['Управляемость на максимуме (20 ур.)','Handling at max (lvl 20)']},
- {k:'t_launch',e:'🚀',c:'#ffd23b',w:11,n:['Зелье рывка','Launch potion'],d:['Стартовый рывок на максимуме','Launch boost at max']},
- {k:'t_luck',e:'🍀',c:'#4ade80',w:11,n:['Зелье удачи','Luck potion'],d:['Удача на максимуме','Luck at max']},
- {k:'t_charge',e:'🔋',c:'#a3e635',w:11,n:['Зелье аккумулятора','Battery potion'],d:['Аккумулятор бустеров на максимуме','Booster battery at max']},
- {k:'t_all',e:'✨',c:'#f0abfc',w:4,n:['Эликсир мастера','Master elixir'],d:['ВЕСЬ тюнинг на максимуме','ALL tuning at max']},
+ {k:'t_magnet',e:'🧲',c:'#ff5a6e',w:22,n:['Зелье магнита','Magnet potion'],d:['Тюнинг «Магнит» на максимуме','Magnet tuning at max']},
+ {k:'t_luck',e:'🍀',c:'#4ade80',w:22,n:['Зелье удачи','Luck potion'],d:['Удача на максимуме','Luck at max']},
+ {k:'t_charge',e:'🔋',c:'#a3e635',w:22,n:['Зелье аккумулятора','Battery potion'],d:['Аккумулятор бустеров на максимуме','Booster battery at max']},
+ {k:'t_all',e:'✨',c:'#f0abfc',w:4,n:['Эликсир мастера','Master elixir'],d:['Магнит, удача и аккумулятор на максимуме','Max magnet, luck and battery']},
  {k:'spd',e:'⚡',c:'#60a5fa',w:12,n:['Зелье скорости ×2','Speed ×2 potion'],d:['Скорость ×2 (Обгон и Гонка, не онлайн)','Speed ×2 (Overtake & Race, not online)']},
  {k:'coin',e:'💰',c:'#facc15',w:10,n:['Зелье монет ×2','Coins ×2 potion'],d:['Все монеты ×2','All coins ×2']},
  {k:'gem',e:'💎',c:'#67e8f9',w:8,n:['Зелье алмазов ×2','Gems ×2 potion'],d:['Все алмазы ×2','All gems ×2']},
  {k:'gift',e:'🎁',c:'#f87171',w:0,n:['Зелье подарков ×2','Gifts ×2 potion'],d:['Подарки с дороги и за задания ×2','Road & quest gifts ×2']}];
 const POT_D=[{m:2,w:60,q:'green'},{m:7,w:30,q:'rare'},{m:15,w:10,q:'legend'}];
 const POT_ITEMS=[];POT_T.forEach(t=>POT_D.forEach(d=>POT_ITEMS.push({id:t.k+'_'+d.m,t,d,c:+(t.w*d.w/100).toFixed(2)})));
+// Existing potion IDs remain usable and tradable after retirement.
+for(const [old,key] of [['t_brake','t_magnet'],['t_handling','t_luck'],['t_launch','t_charge']]){
+ for(const d of POT_D)POT_ITEMS.push({id:old+'_'+d.m,t:POT_T.find(t=>t.k===key),d,c:0});
+}
 const potItem=id=>POT_ITEMS.find(x=>x.id===id);
 const potOn=k=>(POT[k]||0)>Date.now();
 const netBusy=()=>!!((window.NET&&NET.race)||(window.KOTH&&KOTH.active));
@@ -24305,10 +24403,24 @@ setInterval(()=>{potHud();if(Object.keys(POT).some(k=>!(POT[k]>Date.now()))){pot
 // ---------- реестр кейсов ----------
 const CN={openZhiguliCase:['РОССИЯ','RUSSIA',1500],openMotoCase:['МОТО','MOTO',3500],openJapanCase:['ЯПОНИЯ','JAPAN',7500],openUkCase:['ВЕЛИКОБРИТАНИЯ','UK',10000],openUsaCase:['США','USA',14000],openGermanyCase:['ГЕРМАНИЯ','GERMANY',24000],openRacingCase:['ГОНКИ','RACING',45000],openHeavyCase:['ТЯЖЕЛОВЕСЫ','HEAVYWEIGHTS',16000],openItalyCase:['ИТАЛИЯ','ITALY',26000],openFranceCase:['ФРАНЦИЯ','FRANCE',FR_PRICE]};
 const CASES={};
+// Non-coin draws are valued at 30,000 coins per seasonal case or 3,000 per wheel spin.
+for(const prize of window.__NYC?.POOL||[])if(prize.k==='car')acquisition.set(prize.id,3000000/prize.w);
+// Average over all three-car rotations, including those where the model is absent.
+const wheelOdds=new Map();
+let rotations=0;
+for(let i=0;i<fortunaVariants.length;i++)for(let j=i+1;j<fortunaVariants.length;j++)for(let k=j+1;k<fortunaVariants.length;k++){
+ rotations++;
+ for(const [v,pct] of vehicleOdds([fortunaVariants[i],fortunaVariants[j],fortunaVariants[k]],9))
+  wheelOdds.set(v.id,(wheelOdds.get(v.id)||0)+pct);
+}
+for(const [id,pct] of wheelOdds)acquisition.set(id,300000*rotations/pct);
 for(const id of Object.keys(CN)){
  const cars=previewCars(id);
  catalogues.set(id,cars);
- for(const [v,pct] of vehicleOdds(cars,100,id==='openRacingCase'))v.chance=pct;
+ for(const [v,pct] of vehicleOdds(cars,100,id==='openRacingCase')){
+   v.chance=pct;
+   if(pct>0)acquisition.set(v.id,Math.min(acquisition.get(v.id)??Infinity,CN[id][2]*100/pct));
+ }
 }
 for(const id in CN)CASES[id]={id,k:'car',n:[CN[id][0],CN[id][1]],price:CN[id][2],pool:()=>CASEPOOLS[id]||[]};
 CASES.openPlateCase={id:'openPlateCase',k:'plate',n:['НОМЕРА','PLATES'],gems:5};
@@ -24377,18 +24489,10 @@ const orderSelect=$('invSort'),orderKey=()=>'gonshchikInvSort.'+tab;
 let sections=[];
 function sortInventory(){
  const mode=orderSelect.value;
- const byName=(mode==='name'||mode==='desc')?new Intl.Collator(EN_()?'en':'ru',{numeric:true,sensitivity:'base'}):null;
  const frag=document.createDocumentFragment();
  for(const {heading,items} of sections){
   if(heading)frag.append(heading);
-  const rows=items.slice();
-  if(mode!=='default')rows.sort((a,b)=>{
-   if(mode==='count')return b.count-a.count;
-   if(mode==='rare')return b.rank-a.rank;
-   if(mode==='time')return b.minutes-a.minutes;
-   if(mode==='selected')return b.selected-a.selected;
-   return byName.compare(a.name,b.name)*(mode==='desc'?-1:1);
-  });
+  const rows=orderedItems(items,mode);
   for(const row of rows)frag.append(row.node);
  }
  if(sections.length)$('invGrid').replaceChildren(frag);
@@ -24401,12 +24505,7 @@ orderSelect.onchange=()=>{
 function setupOrder(){
  orderSelect.previousElementSibling.textContent=L('Сортировка','Sort by');
  orderSelect.disabled=!!busy;orderSelect.replaceChildren();
- const option=(key,ru,en)=>orderSelect.add(new Option(L(ru,en),key));
- option('default','По умолчанию','Default');option('name','Название А–Я','Name A–Z');option('desc','Название Я–А','Name Z–A');
- if(tab!=='ls')option('count','По количеству ↓','Quantity ↓');
- if(['paint','plate','p'].includes(tab))option('rare','Сначала редкие','Rarity ↓');
- if(tab==='p')option('time','Дольше действуют','Duration ↓');
- if(tab==='ls')option('selected','Сначала выбранный','Selected first');
+ itemSortOptions(orderSelect,tab);
  try{const key=localStorage.getItem(orderKey());if(key&&[...orderSelect.options].some(o=>o.value===key))orderSelect.value=key}catch(e){}
 }
 mainBtn.onclick=()=>{initAudio();uiSound();openInv()};
@@ -24420,6 +24519,8 @@ window.addEventListener('storage',e=>{
 function applyMarket(d){
  coins=Number(d.gonshchikCoins);updateCoins();
  carKeys=garageKeys(d.gonshchikOwnedCars);
+ for(const id of Object.keys(tech))if(id!=='sport'&&!carKeys.includes(id))delete tech[id];
+ localStorage.setItem(techKey,JSON.stringify(tech));
  for(const id of Object.keys(carStyles))if(id!=='sport'&&!carKeys.includes(id))delete carStyles[id];
  localStorage.setItem(styleKey,JSON.stringify(carStyles));ownedCars=[...new Set(carKeys.map(modelOf))];
  ownedPaints=JSON.parse(d.gonshchikPaints||'[]');
@@ -24523,11 +24624,11 @@ function carList(){return [{id:'sport',name:L('Стартовая машина',
 function carNm(v){return EN_()&&v.en?v.en:v.name}
 function styleTile(item){
  const t=tile('style'),icon=document.createElement('canvas'),name=document.createElement('b');
- t.dataset.part=item.id;t._count=styleStock[item.id];t.style.setProperty('--q',item.color);
+ t.dataset.part=item.id;t._quality=item.q;t._count=styleStock[item.id];t.style.setProperty('--q',item.color);
  styleChip(icon,item);name.textContent=L(item.name,item.en);
  const count=document.createElement('span');count.className='invCnt';count.textContent='×'+t._count;
  const info=document.createElement('small');
- info.textContent=L('Свободно ','Free ')+styleFree(item)+L(' · Установлено ',' · Fitted ')+styleUsed(item);
+ info.textContent=partInfo(item)+' · '+L('Свободно ','Free ')+styleFree(item);
  const row=document.createElement('div'),b=document.createElement('button');row.className='invBtns';
  b.textContent=styleUsed(item)?L('УПРАВЛЕНИЕ','MANAGE'):L('УСТАНОВИТЬ','EQUIP');
  b.onclick=()=>pickStyle(item);row.append(b);
@@ -24631,7 +24732,7 @@ async function openCases(id,k){
   INV.c[id]-=k-drops.length;
   // Commit local rewards with the case debit, before animations or navigation.
   if(d.k==='style')while(drops.length<k){
-   const item=styleDrops[Math.floor(Math.random()*styleDrops.length)];
+   const item=pickBy(styleDrops,'weight');
    styleStock[item.id]=(styleStock[item.id]||0)+1;drops.push(item.id);
   }
   invSave();
@@ -24667,7 +24768,7 @@ function flick(d,box,j,credited,signal){return new Promise(resolve=>{const en=EN
  else if(d.k==='plate'){src=plateDeck();drawF=drawPlate;win=pickBy(src,'c')}
  else if(d.k==='style'){src=styleDrops;drawF=styleChip;win=src.find(x=>x.id===credited)}
  else if(d.k==='ls'){src=LS_CASE;drawF=(c,it)=>window.__lsDrawNY(c,it);win=pickBy(LS_CASE,'c')}
- else{src=POT_ITEMS;drawF=(c,it)=>drawPotion(c,it,true);win=pickBy(POT_ITEMS,'c')}
+ else{src=POT_ITEMS.filter(it=>it.c);drawF=(c,it)=>drawPotion(c,it,true);win=pickBy(src,'c')}
  let n=j*3;const iv=setInterval(()=>{drawF(cv,src[((n++)*(d.k==="paint"||d.k==="plate"||d.k==="ny"?17:1))%src.length]);if(j===0)try{if(sfxEnabled&&audioCtx)tickSound(n)}catch(e){}},90);
  const finish=setTimeout(()=>{clearInterval(iv);drawF(cv,win);cell.classList.add('done');
   let dup=false;
@@ -24686,7 +24787,7 @@ function flick(d,box,j,credited,signal){return new Promise(resolve=>{const en=EN
   else if(d.k==='plate'){dup=ownedPlates.includes(win.id);ownedPlates.push(win.id);savePlates();cell.style.setProperty('--q',PQC[win.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=PQC[win.q];b.textContent=win.t+' '+win.r;info.append(b,document.createElement('br'),document.createTextNode(PQN[win.q][en?1:0]+' · '+boostTxt(PLATE_BOOST[win.q],en)))}
   else if(d.k==='style'){
    cell.style.setProperty('--q',win.color);
-   info.textContent=L(win.name,win.en)+' · ×'+styleStock[win.id];
+   info.textContent=L(win.name,win.en)+' · '+partInfo(win)+' · ×'+styleStock[win.id];
   }
   else if(d.k==='ls'){const comp=Math.round(d.price/2);dup=LSX.has(win.id);if(dup){coins+=comp;updateCoins()}else LSX.add(win.id);const q=win.c<7?'#c084fc':'#7df9ff';cell.style.setProperty('--q',q);info.innerHTML='';const b=document.createElement('b');b.style.color=q;b.textContent=LSX.nm(LSX.get(win.id));info.append(b,document.createElement('br'),document.createTextNode(L('шанс ','chance ')+win.c+'% · '+(dup?L('повтор +'+comp+' 💰','duplicate +'+comp+' 💰'):L('НОВЫЙ экран!','NEW screen!'))))}
   else{INV.p[win.id]=(INV.p[win.id]||0)+1;invSave();cell.style.setProperty('--q',PQC[win.d.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=win.t.c;b.textContent=L(win.t.n[0],win.t.n[1]);info.append(b,document.createElement('br'),document.createTextNode(win.d.m+L(' мин · ',' min · ')+L(win.t.d[0],win.t.d[1])+' · '+L('шанс ','chance ')+win.c+'%'))}
@@ -24751,9 +24852,9 @@ function styleChip(cv,it){
  list.scrollTop=0;pv.querySelector('.pvCard').scrollTop=0;
  $('pvTitle').textContent=caseName(CASES[id]);$('pvCanvas').style.display='none';big.style.display='block';big.style.width='220px';
  for(const it of styleDrops){
-  const r=document.createElement('button');r.className='pvRow';r.style.color=it.color;
-  r.textContent=L(it.name,it.en)+' · 1/'+styleDrops.length+(styleStock[it.id]?' ✓':'');
-  r.onclick=()=>{styleChip(big,it);$('pvInfo').textContent=L(it.name,it.en)};
+  const r=document.createElement('button');r.className='pvRow';r.style.color=PQC[it.q];
+  r.textContent=L(it.name,it.en)+' · '+partInfo(it)+' · '+it.weight/100+'%'+(styleStock[it.id]?' ✓':'');
+  r.onclick=()=>{styleChip(big,it);$('pvInfo').textContent=L(it.name,it.en)+' · '+partInfo(it)};
   list.append(r);
  }
  const note=document.createElement('div');note.className='caseMeta';
@@ -24825,7 +24926,7 @@ let SR=null;    // {list, idx, slots:Map(id->{i,g,model,plate,ring}), camX, tgtX
 function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 function carList(){return ['sport',...groupedKeys().filter(id=>allVehicleVariants.some(v=>v.id===modelOf(id)))]}
 function carNm(id){if(id==='sport')return L('Стартовая машина','Starter car');const v=allVehicleVariants.find(x=>x.id===modelOf(id));return v?(lang==='en'&&v.en?v.en:v.name)+groupTag(id):id}
-function nameTex(id,on){const v=allVehicleVariants.find(x=>x.id===modelOf(id));return canvasTex(512,96,(x,w,h)=>{x.fillStyle=on?'rgba(14,40,64,.92)':'rgba(10,18,30,.85)';x.beginPath();x.roundRect?x.roundRect(4,4,w-8,h-8,18):x.rect(4,4,w-8,h-8);x.fill();x.strokeStyle=on?'#7dd3fc':'#ffffff33';x.lineWidth=4;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';let fs=38;x.font='900 '+fs+'px Arial,sans-serif';const t=carNm(id);while(x.measureText(t).width>w-40&&fs>16){fs-=2;x.font='900 '+fs+'px Arial,sans-serif'}x.fillText(t,w/2,h/2-(v?8:0));if(v){x.font='700 20px Arial,sans-serif';x.fillStyle='#9fc6e6';x.fillText(L('до ','up to ')+sv(v.maxSpeed)+' '+su(lang==='en'),w/2,h/2+24)}})}
+function nameTex(id,on){const v=allVehicleVariants.find(x=>x.id===modelOf(id));return canvasTex(512,96,(x,w,h)=>{x.fillStyle=on?'rgba(14,40,64,.92)':'rgba(10,18,30,.85)';x.beginPath();x.roundRect?x.roundRect(4,4,w-8,h-8,18):x.rect(4,4,w-8,h-8);x.fill();x.strokeStyle=on?'#7dd3fc':'#ffffff33';x.lineWidth=4;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';let fs=38;x.font='900 '+fs+'px Arial,sans-serif';const t=carNm(id);while(x.measureText(t).width>w-40&&fs>16){fs-=2;x.font='900 '+fs+'px Arial,sans-serif'}x.fillText(t,w/2,h/2-(v?8:0));if(v){x.font='700 20px Arial,sans-serif';x.fillStyle='#9fc6e6';x.fillText(L('до ','up to ')+sv(techSpeed(id,v))+' '+su(lang==='en'),w/2,h/2+24)}})}
 function build(){
  const c=$('garagePreview');
  garagePreviewRenderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:false});
@@ -24948,6 +25049,57 @@ const styleNav=document.createElement('div'),studio=document.createElement('sect
 styleNav.id='styleNav';studio.id='studio';studio.hidden=true;
 styleNav.innerHTML='<button id="allCars"></button><button id="styling"></button>';
 box.prepend(studio);wrap.after(styleNav);
+function drawTech(id,make){
+ const v=spec(id)||starterSpec,en=lang==='en';
+ const head=make('div','partTop','');
+ make('h3','sectionTitle',L('Улучшение машины','Vehicle upgrades'),head);
+ make('span','techCash','● '+Math.floor(coins).toLocaleString(),head);
+ const labels=[L('Двигатель','Engine'),L('Тормоза','Brakes'),L('Подвеска','Suspension')];
+ const effects=[n=>sv(stageSpeed(v,n))+' '+su(en),n=>(76+8*n)+'% '+L('силы','force'),n=>(85+5*n)+'% '+L('отклика','response')];
+ const panel=make('div','techPanel','');
+ techKinds.forEach((k,i)=>{
+  const n=techLevel(id,k),next=techPart(id,k,n+1);
+  const row=make('div','techRow','',panel),text=make('div','','',row);
+  make('b','',labels[i]+' · '+n+'/3',text);
+  make('small','',effects[i](n)+(next?' → '+effects[i](n+1):'')+' · '+boostTxt(n*.0025,en),text);
+  const b=make('button','techBuy',next?'● '+next.price.toLocaleString():L('Максимум','Max'),row);
+  b.disabled=!next||coins<next.price;
+  b.dataset.kind=k;
+  if(next){
+   b.dataset.part=next.code;
+   b.title=carNm(id)+' · '+labels[i]+' '+next.n+' · '+next.code;
+   b.setAttribute('aria-label',b.title+' · '+next.price);
+   make('small','',next.code.toUpperCase(),b);
+   b.onclick=()=>{
+    if(id!==SR.cur||!buyTech(id,next))return;
+    refresh();navUi();drawStudio();try{rewardSound()}catch{}
+   };
+  }
+ });
+ const reward=tuningReward(id);
+ make('small','techHint',L('За уровень +0,25% · ','Per level +0.25% · ')+L('Всего ','Total ')+boostTxt(reward.bonus,en));
+ make('small','techHint',L('Внешность ','Appearance ')+reward.filled+'/'+reward.total+' · '+
+  (reward.complete?L('Комплект собран · бонус деталей ×4','Full set · parts bonus ×4'):
+  L('Заполни все слоты и улучши три узла до III для бонуса деталей ×4','Fill all slots and reach III on all three upgrades for ×4 parts bonus')));
+
+}
+function finishSort(finish,make){
+ const key='gonshchikInvSort.'+slot;
+ const label=make('label','partTop',L('Сортировка','Sort by'));
+ const select=make('select','finishSort','',label);
+ itemSortOptions(select,slot);
+ try{select.value=localStorage.getItem(key)||'default'}catch{}
+ if(!select.value)select.value='default';
+ select.onchange=()=>{try{localStorage.setItem(key,select.value)}catch{}drawStudio()};
+ const counts=new Map(),rank=Object.keys(PQN),byId=new Map(finish.items.map(it=>[it.id,it]));
+ for(const id of finish.owned)if(byId.has(id))counts.set(id,(counts.get(id)||0)+1);
+ const rows=Array.from(counts,([id,count])=>{
+  const it=byId.get(id);
+  return {it,count,rank:rank.indexOf(it.data.q),name:L(it.name,it.en)};
+ });
+ finish.items=orderedItems(rows,select.value).map(row=>row.it);
+}
+
 let slot='paint',trial=null;
 const finishes=[['paint','Окрас','Paint'],['plate','Номера','Plates']];
 function finishOptions(key){
@@ -24993,9 +25145,12 @@ function drawStudio(){
   const node=document.createElement(tag);node.className=cls;node.textContent=label;parent.append(node);return node;
  }
  const top=make('div','partTop','');
- make('strong','',carNm(id)+copyTag(id),top);
+ make('strong','',carNm(id),top);
+ drawTech(id,make);
+ const appearance=make('div','partTop','');
+ make('h3','sectionTitle',L('Внешность','Appearance'),appearance);
  if(Object.keys(installed).length){
-  const reset=make('button','styleReset',L('Снять детали','Remove parts'),top);
+  const reset=make('button','styleReset',L('Снять детали','Remove parts'),appearance);
   reset.onclick=()=>{if(fitStyle(id,null,true))showGarageCar(id)};
  }
  const tabs=make('div','partTabs','');
@@ -25021,6 +25176,7 @@ function drawStudio(){
   status.textContent=L('Установлено','Installed');
   make('button','removePart',L('Снять','Remove'),actions).onclick=()=>{const result=apply(current,true);if(result){showGarageCar(id);facePart()}else if(result===false)status.textContent=L('Ошибка сохранения','Save failed')};
  }
+ if(finish)finishSort(finish,make);
  const choices=make('div','partCards','');
  if(finish){
   choices.classList.add('finishCards');
@@ -25033,14 +25189,11 @@ function drawStudio(){
   const icon=make('canvas','','',b);
   if(finish)finish.draw(icon,it.data);else window.__inv.styleChip(icon,it);
   make('b','',L(it.name,it.en).split(' · ').pop(),b);
+  make('small','',partInfo(it),b).style.color=PQC[it.data?.q||it.q];
   make('small','',on?L('На авто','Fitted'):count>0?'×'+count:finish||styleStock[it.id]?L('Занято','In use'):L('Примерить','Preview'),b);
   b.onclick=()=>{showGarageCar(id,on?null:it);facePart()};
  }
- const destination=finish?finish.items.length?slot:'c':'style';
- const link={paint:L('ОКРАСЫ','PAINTS'),plate:L('НОМЕРА','PLATES'),c:L('КЕЙСЫ','CASES'),style:L('СТАЙЛИНГ','STYLING')};
- make('button','openParts',L('ИНВЕНТАРЬ → ','INVENTORY → ')+link[destination]).onclick=()=>{
-  if(trial)showGarageCar(id);window.__inv.open(destination);
- };
+
 }
 drawStudio();$('allCars').setAttribute('aria-pressed','true');
 
@@ -25071,12 +25224,12 @@ function grid(){const g=$('srGrid');if(!g)return;io?.disconnect();snQ.length=0;g
  box.querySelector('.srGridT').textContent=L('ВСЕ МАШИНЫ','ALL CARS')+' · '+(1+carKeys.length);box.querySelector('.srSortL span').textContent=L('СОРТИРОВКА:','SORT:');
  sel.innerHTML='';SORTS.forEach(([k,r,e])=>{const o=document.createElement('option');o.value=k;o.textContent=en?e:r;sel.append(o)});sel.value=sk;
  let ids=carList().map((id,i)=>({id,i,v:spec(id)}));
- const sp=x=>x.v?x.v.maxSpeed:80,ch=x=>x.v&&x.v.chance!=null?x.v.chance:100;
+ const sp=x=>techSpeed(x.id,x.v||starterSpec),ch=x=>x.v&&x.v.chance!=null?x.v.chance:100;
  if(sk==='spD')ids.sort((a,b)=>sp(b)-sp(a)||a.i-b.i);else if(sk==='spA')ids.sort((a,b)=>sp(a)-sp(b)||a.i-b.i);else if(sk==='rD')ids.sort((a,b)=>ch(a)-ch(b)||a.i-b.i);else if(sk==='rA')ids.sort((a,b)=>ch(b)-ch(a)||a.i-b.i);else if(sk==='nm')ids.sort((a,b)=>carNm(a.id).localeCompare(carNm(b.id),'ru'));
  ids.forEach(({id,v})=>{const c=document.createElement('button');c.className='secondary srCard'+(id===equippedUnit?' eq':'')+(SR&&id===SR.cur?' cur':'');const rr=rar(v&&v.chance);c.style.setProperty('--q',rr[0]);
   const img=document.createElement('img');img.alt='';img.dataset.id=id;const k=lookKey(id);img.dataset.k=k;if(SN.get(k))img.src=SN.get(k);else if(io)io.observe(img);c.append(img);
   const nm=document.createElement('b');nm.textContent=carNm(id);c.append(nm);
-  const sm=document.createElement('small');sm.textContent=L('до ','up to ')+sv(v?v.maxSpeed:80)+' '+su(en)+(rr[1]?' · '+(en?rr[2]:rr[1]):'');c.append(sm);
+  const sm=document.createElement('small');sm.textContent=L('до ','up to ')+sv(techSpeed(id,v||starterSpec))+' '+su(en)+(rr[1]?' · '+(en?rr[2]:rr[1]):'');c.append(sm);
   if(copyTag(id)){const look=document.createElement('small');look.textContent=copyLook(id);look.title=look.textContent;c.append(look)}
   if(id===equippedUnit){const t=document.createElement('i');t.className='srEq';t.textContent=L('✓ ВЫБРАНА','✓ EQUIPPED');c.append(t)}
   c.onclick=()=>{try{uiSound()}catch(e){}showGarageCar(id);const w=$('srWrap');if(w?.parentNode.querySelector('.phCars'))w.parentNode.querySelector('.phCars').scrollTop=0;else if(w)w.scrollIntoView({behavior:'smooth',block:'center'})};g.append(c)})}
@@ -27230,7 +27383,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
 
   /* ---------- какие ключи localStorage — это прогресс игрока (остальное — настройки устройства) ---------- */
   var SYNC = ['gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
-    'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates', 'gonshchikStyles',
+    'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikTech', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates', 'gonshchikStyles',
     'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikCircusUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
     'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
   var SYNC_SET = {}; SYNC.forEach(function (k) { SYNC_SET[k] = 1; });
@@ -28239,7 +28392,19 @@ body.desktop-mode #garagePage.inStudio #srGridBox{grid-row:5;margin:0}
 #studio strong{line-height:38px}
 #studio .mountedPart{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0}
 #menu #garagePage #studio .mountedPart button{flex:none}
-#menu #garagePage #studio .openParts{width:100%!important;margin-top:10px!important;color:#80f6de!important}
+#studio .partTop>*{min-width:0;overflow-wrap:anywhere}
+#studio .techPanel,#studio .partTabs,#studio .partCards{min-width:0;max-width:100%;box-sizing:border-box}
+#studio .sectionTitle{font:800 17px system-ui;text-align:left;color:#edfaff;margin:10px 0 6px}
+#studio .techCash{font:700 14px system-ui;color:#ffdc78}
+#studio .techPanel{border:1px solid #3d6589;border-radius:14px;background:linear-gradient(120deg,#193957,#101d32);padding:0 10px}
+#studio .techRow{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:7px 0;text-align:left;font:700 14px system-ui}
+#studio .techRow+.techRow{border-top:1px solid #ffffff20}
+#studio .techRow small,#studio .techHint{display:block;font:500 12px/1.4 system-ui;margin-top:3px}
+#menu #garagePage #studio .techBuy{flex:0 0 auto;width:auto!important;min-width:94px!important;margin:0!important;font:800 13px system-ui!important;padding:8px!important;background:#87edd9!important;color:#09233a!important;border-radius:10px!important}
+#menu #garagePage #studio .techBuy:disabled{background:#253f56!important;color:#c4d6e8!important;opacity:1!important}
+#menu #garagePage #studio .techBuy small{font:600 10px system-ui;color:inherit;letter-spacing:.4px}
+#studio .finishSort{font:500 16px system-ui;max-width:65%;margin-left:auto;padding:6px;color:white;background:#112d47;border:1px solid #5782a6;border-radius:9px}
+
 #studio small{color:#aac6e4}
 #studio .partTop{display:flex;align-items:center;gap:6px;min-height:40px}
 #studio .partTop>:first-child{flex:1;line-height:1.25}
