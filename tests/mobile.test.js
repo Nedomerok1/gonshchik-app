@@ -58,3 +58,14 @@ test('Main menu keeps all eleven actions visible in keyboard order without a sub
  assert.deepEqual(ids,['play','onlineBtn','garageBtn','shopBtn','marketBtn','devBtn','bookBtn','questBtn','profileBtn','eventBtn','settingsBtn']);
  assert.ok(!html.includes('navMore'));
 });
+
+test('light startup on constrained phones and complete loading screen assets',()=>{
+ const light=vm.runInNewContext(html.slice(html.indexOf('function constrainedPhone('),html.indexOf(' PF.lightStart='))+'constrainedPhone');
+ for(const nav of [{deviceMemory:4},{hardwareConcurrency:2},{connection:{saveData:true}}])assert.ok(light(nav));
+ assert.ok(!light({})&&!light({deviceMemory:8,hardwareConcurrency:8}));
+ const pics=vm.runInNewContext(html.slice(html.indexOf('const LS_IMG='),html.indexOf('const LS_VID='))+';LS_IMG');
+ for(const [key,src] of Object.entries(pics)){
+  assert.match(src,/^data:image\/(webp|jpeg);base64,/);
+  if(key.endsWith('_t')&&key!=='fx1_t')assert.ok(pics[key.slice(0,-2)]);
+ }
+});
