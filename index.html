@@ -10949,16 +10949,41 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
   const SNC=new Map(),SNKEY='v326:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
-  setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
-   rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
-    if(k.indexOf(SNKEY)!==0||k===SNKEY+'fx_tub')c.delete();else{const id=k===SNKEY+'fx_tub:2'?'fx_tub':k.slice(SNKEY.length),bl=c.value;
-     if(window.createImageBitmap&&bl)createImageBitmap(bl).then(bm=>{if(!SNC.has(id)&&bm.width===SNW&&bm.height===SNH)SNC.set(id,bm)}).catch(()=>{})}
-    c.continue()}}catch(e){}}),1200);
+  // Read just the current pool. Never decode the entire garage during startup.
+  const loadingShots=new Set();
+  const shotKey=id=>SNKEY+(id==='fx_tub'?'fx_tub:2':id);
+  function keepShot(id,image){
+   if(SNC.has(id)){image.close?.();return}
+   if(SNC.size>=12){
+    const oldest=SNC.keys().next().value;
+    SNC.get(oldest).close?.();SNC.delete(oldest);
+   }
+   SNC.set(id,image);
+  }
+  function preloadShots(pool){
+   if(!window.createImageBitmap)return;
+   snDB(db=>{
+    for(const {id} of pool){
+     if(SNC.has(id)||SNAP.has(lang+id)||loadingShots.has(id))continue;
+     const req=db.transaction('s').objectStore('s').get(shotKey(id));
+     loadingShots.add(id);
+     req.onerror=()=>loadingShots.delete(id);
+     req.onsuccess=async()=>{
+      try{
+       if(!req.result)return;
+       const image=await createImageBitmap(req.result);
+       if(image.width===SNW&&image.height===SNH)keepShot(id,image);
+       else image.close();
+      }catch{}finally{loadingShots.delete(id)}
+     };
+    }
+   });
+  }
   const disposeTree=o=>{o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{if(m.map&&m.map.dispose)m.map.dispose();m.dispose()})}})};
   function snapCar(v){
    {const c=SNC.get(v.id);if(c)return c}
    const out=snapCar0(v);
-   if(out){SNC.set(v.id,out);try{snDB(db=>{out.toBlob(bl=>{if(!bl)return;try{db.transaction('s','readwrite').objectStore('s').put(bl,SNKEY+(v.id==='fx_tub'?'fx_tub:2':v.id))}catch(e){}},'image/png')})}catch(e){}}
+   if(out){keepShot(v.id,out);try{snDB(db=>{out.toBlob(bl=>{if(!bl)return;try{db.transaction('s','readwrite').objectStore('s').put(bl,shotKey(v.id))}catch(e){}},'image/png')})}catch(e){}}
    return out}
   function snapCar0(v){
    if(!snInit())return null;
@@ -11000,8 +11025,8 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
   // ---------- заранее готовим карточки в простое (при наведении на кейс) ----------
   const warmQ=[];let warmOn=false;
   const sched=fn=>('requestIdleCallback' in window)?requestIdleCallback(fn,{timeout:500}):setTimeout(fn,90);
-  function warmPump(){setTimeout(()=>sched(()=>{let v=warmQ.shift();while(v&&SNAP.has(lang+v.id))v=warmQ.shift();if(v){try{cardTex(v)}catch(e){}}if(warmQ.length)warmPump();else warmOn=false}),SNC.size?40:160)}
-  function warm(pool){if(!pool)return;pool.forEach(v=>{if(!SNAP.has(lang+v.id)&&warmQ.indexOf(v)<0)warmQ.push(v)});if(!warmOn&&warmQ.length){warmOn=true;warmPump()}}
+  function warmPump(){setTimeout(()=>sched(()=>{if(running||document.hidden){warmOn=false;warmQ.length=0;return}let v=warmQ.shift();while(v&&SNAP.has(lang+v.id))v=warmQ.shift();if(v){try{cardTex(v)}catch(e){}}if(warmQ.length)warmPump();else warmOn=false}),SNC.size?40:160)}
+  function warm(pool){if(!pool||running||document.hidden)return;preloadShots(pool);pool.forEach(v=>{if(!SNAP.has(lang+v.id)&&warmQ.indexOf(v)<0)warmQ.push(v)});if(!warmOn&&warmQ.length){warmOn=true;warmPump()}}
   try{document.querySelectorAll('#shopPage .caseCard').forEach(card=>{const b=card.querySelector('button[id^="open"]');if(!b)return;
    const go=()=>{clearTimeout(card.__wt);try{if(typeof CASEPOOLS!=='undefined'&&CASEPOOLS[b.id])warm(CASEPOOLS[b.id])}catch(e){}};
    card.addEventListener('pointerenter',()=>{clearTimeout(card.__wt);card.__wt=setTimeout(go,650)});card.addEventListener('pointerleave',()=>clearTimeout(card.__wt));card.addEventListener('pointerdown',go)})}catch(e){}
@@ -11053,6 +11078,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    if(cm){cm.root.position.set(0,-.1,.8);cm.root.scale.setScalar(1.55);cm.root.visible=true;sc.add(cm.root);disp.push({dispose(){disposeTree(cm.root)}})}
    // карточки машин, которых ещё нет в кэше, готовим порциями, пока играет вступление
    const pending=[],seen=new Set();seq.forEach(v=>{if(!SNAP.has(lang+v.id)&&!seen.has(v.id)){seen.add(v.id);pending.push(v)}});
+   preloadShots(pending.slice());
    const t0=performance.now();let openAt=-1,revAt=-1,lastIdx=-1,tk=0,fa=0,fn=0,prev=t0,burstInit=false;
    function frame(now){
     if(API.stopped)return;
@@ -11060,7 +11086,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
     try{
      const dt=Math.min(.05,(now-prev)/1000);prev=now;const el=now-t0;
      fa+=dt;fn++;if(fn>=24){if(fa/fn>.029&&q>.55)q=Math.max(.55,q*.82);fa=0;fn=0}
-     if(pending.length){const b=performance.now();do{cardTex(pending.pop())}while(pending.length&&performance.now()-b<7)}
+     if(pending.length&&el>=90){const b=performance.now();do{cardTex(pending.pop())}while(pending.length&&performance.now()-b<7)}
      if(openAt<0&&!pending.length&&el>=700){openAt=el;items.forEach(it=>{it.mat.map=cardTex(it.v);it.mat.needsUpdate=true});if(sndOn())try{tone(160,.35,'sawtooth',.05,640)}catch(e){}}
      const reelAt=openAt<0?-1:openAt+420,rt=reelAt<0?0:clamp((el-reelAt)/duration,0,1),e=1-Math.pow(1-rt,4.2),x=X1*e;
      if(reelAt>=0&&rt>=1&&revAt<0)revAt=el;
@@ -12749,7 +12775,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v372';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v373';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -25541,7 +25567,15 @@ function snPump(){while(snQ.length&&!snQ[0].img.isConnected)snQ.shift();
  if(!snQ.length){snOn=false;return}
  if(!$('garagePage').classList.contains('active')&&!$('bookPage').classList.contains('active')){snOn=false;for(const it of snQ)io?.observe(it.img);snQ.length=0;return}
  snOn=true;const it=snQ.shift();const k=lookKey(it.id);
- dbGet(k).then(u=>{if(!u){try{u=snap(it.id)}catch(e){u=''}if(u)dbPut(k,u)}SN.set(k,u);if(u&&it.img.dataset.k===k)it.img.src=u;setTimeout(snPump,u?30:10)})}
+ dbGet(k).then(u=>{
+  if(!it.img.isConnected||it.img.dataset.k!==k||running){setTimeout(snPump,10);return}
+  if(!u){try{u=snap(it.id)}catch(e){u=''}if(u)dbPut(k,u)}
+  if(u){
+   if(SN.size>=64)SN.delete(SN.keys().next().value);
+   SN.set(k,u);it.img.src=u;
+  }
+  setTimeout(snPump,u?30:10)
+ })}
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const img=e.target;snQ.push({id:img.dataset.id,img});if(!snOn)snPump()}),{rootMargin:'200px'}):null;
 function grid(){const g=$('srGrid');if(!g)return;io?.disconnect();snQ.length=0;g.innerHTML='';const en=lang==='en';
  box.querySelector('.srGridT').textContent=L('ВСЕ МАШИНЫ','ALL CARS')+' · '+(1+carKeys.length);box.querySelector('.srSortL span').textContent=L('СОРТИРОВКА:','SORT:');
