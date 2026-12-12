@@ -2777,6 +2777,25 @@ function copyLook(key){
  const p=PAINTS.find(x=>x.id===carPaints[key]),n=PLATES.find(x=>x.id===carPlates[key]);
  return [p&&pName(p,lang==='en'),n&&n.t+' '+n.r,typeof carStyles==='object'&&carStyles[key]&&(lang==='en'?'Tuned':'Тюнинг')].filter(Boolean).join(' · ')||(lang==='en'?'Stock':'Без оформления');
 }
+// Offline and cloud saves share the same copy keys. Never invent pre-update history.
+function passports(){
+ try{
+  const data=JSON.parse(localStorage.getItem('gonshchikPassports'));
+  if(data&&typeof data==='object'&&!Array.isArray(data))return data;
+ }catch{}
+ return {};
+}
+function recordCar(unit,meters,top,win=false,fresh=false){
+ try{
+  const docs=passports(),old=fresh?null:docs[unit];
+  const row=old||{born:fresh?Date.now():0,first:fresh?(localStorage.getItem('gonshchikOnlineName')||''):'',owners:1};
+  row.m=(row.m||0)+Math.max(0,Math.floor(meters||0));
+  row.s=Math.max(row.s||0,Math.round(top||0));
+  row.w=(row.w||0)+(win?1:0);
+  docs[unit]=row;
+  localStorage.setItem('gonshchikPassports',JSON.stringify(docs));
+ }catch(e){console.warn('passport',e)}
+}
 function grantCar(model){
  let key=model;
  for(let n=2;carKeys.includes(key);n++)key=model+'~'+n;
@@ -2785,6 +2804,7 @@ function grantCar(model){
  let legacy=[];
  try{legacy=JSON.parse(localStorage.getItem('gonshchikOwnedCars')||'[]').filter(retiredCar)}catch{}
  localStorage.setItem('gonshchikOwnedCars',JSON.stringify([...carKeys,...legacy]));
+ recordCar(key,0,0,false,true);
  return key;
 }
 window.__ownRaw=ownedCars.slice();window.__eqRaw=equippedUnit;ownedCars=ownedCars.filter(id=>allVehicleVariants.some(v=>v.id===id));
@@ -3279,7 +3299,9 @@ function showRunResult(reason,dist,earned,inRun,newRecord){
   if(k<1)requestAnimationFrame(step);else{tv.textContent='+'+total+unit;bal.textContent=(start+total)+unit;if(total>0&&audioCtx)try{coinSound()}catch(e){}}})(t0);
  goalsResult(el,en);showPage('overPage');
 }
-function finish(reason='Заезд завершён'){if(!running)return;qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(Math.floor((Math.floor(payDist)+Math.floor(boostDist))*PAY_RATE*dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));updateCoins();crashSound(reason);running=false;window.__wxSync&&__wxSync();$('controls').style.display='none';$('pause').style.display='none';showRunResult(reason,Math.floor(distance),earned,inRun,newRecord);showPage('overPage')}
+function finish(reason='Заезд завершён'){if(!running)return;qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(Math.floor((Math.floor(payDist)+Math.floor(boostDist))*PAY_RATE*dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));
+ recordCar(equippedUnit,distance,runStat.speed,!window.NET?.race&&selectedMap==='track'&&String(reason).startsWith('🏁')&&trkPlace===1);
+ updateCoins();crashSound(reason);running=false;window.__wxSync&&__wxSync();$('controls').style.display='none';$('pause').style.display='none';showRunResult(reason,Math.floor(distance),earned,inRun,newRecord);showPage('overPage')}
 function spawnCar(opt){
  const lanes=[-4.25,0,4.25];if(!opt)trafficSpawnCount++;const W=selectedMap==='winter',emergency=!opt&&!W&&trafficSpawnCount%31===0,isTruck=opt?!!opt.truck:(!emergency&&trafficSpawnCount%6===0),isBus=!opt&&!emergency&&!isTruck&&trafficSpawnCount%(W?9:13)===0;
  const spawnZ=-105-Math.random()*15;let lane=lanes[Math.floor(Math.random()*3)];for(let tries=0;tries<12;tries++){const candidate=lanes[Math.floor(Math.random()*3)];if(traffic.every(v=>Math.abs(v.position.x-candidate)>1.2||Math.abs(v.position.z-spawnZ)>18)){lane=candidate;break}}
@@ -12808,7 +12830,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v377';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v378';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -13115,6 +13137,7 @@ render();setInterval(render,500);
   }
   function onResult(m) {
     if (!R || m.raceId !== R.id) return;
+    if(!R.result&&m.results.some(r=>r.id===R.me&&r.place===1&&!r.dnf))recordCar(equippedUnit,0,0,true);
     R.result = m.results; R.rewardsVoid = m.rewardsVoid;
     if (!R.finished && running) { forceFinishLocal(); }
     refreshOver();
@@ -14229,7 +14252,7 @@ render();setInterval(render,500);
       try { prog = window.PG && PG.netRun ? PG.netRun({ dist, best: 1e9, map: G.map, diff: G.diff, place: 0, run: 'net:' + m.raceId }) : null; } catch (e) { console.error(e); }
       try { window.ACHV && ACHV.netRun && ACHV.netRun({ dist, spd, pass: runStat.pass, pu: runStat.pu, time: dur, real: dur > 12 || dist > 150, map: G.map, diff: G.diff, place: 0, best: 1e9, coins: 0 }); } catch (e) { console.error(e); }
       try { const d0 = distance; distance = dist; qFinish(); distance = d0; } catch (e) { console.error(e); }
-      try { addTotalDist(dist); } catch (e) { console.error(e); }
+      try { addTotalDist(dist); recordCar(equippedUnit,dist,spd); } catch (e) { console.error(e); }
       return prog || { xp: 0, level: 0 };
     } catch (e) { console.error('commitProgress', e); return null; }
   }
@@ -14313,6 +14336,10 @@ render();setInterval(render,500);
       const me = NET.me, mine = m.rows.find((r) => r.id === me);
       const [hd, sub] = headline(m);
       const vd = verdict(m, mine), V = VD[vd];
+      if(vd==='win'&&m.raceId&&mdState.lastPassportWin!==m.raceId){
+        mdState.lastPassportWin=m.raceId;
+        recordCar(equippedUnit,0,0,true);
+      }
       let html = `<div class="cd"><div class="kick">${modeName(m.mode)}</div><div class="vd ${vd}"><span class="vi">${V[0]}</span><b>${T(V[1], V[2])}</b></div><h2>${hd}</h2><div class="sub">${sub}</div>`;
       if (m.mode === 'coop' && m.outcome === 'success' && m.summary) html += `<div class="stars">${[1, 2, 3].map((i) => `<i class="${i <= m.summary.stars ? 'on' : ''}">★</i>`).join('')}</div>`;
       html += `<div class="chips">${chips(m)}</div>`;
@@ -24235,6 +24262,8 @@ function playerStep(dt){const k=S.keys,ph=isPhone(),ck=controlKeys;
   if(Math.abs(S.v)*3.6>8){treeFall(t,-Math.sin(S.th)*Math.sign(S.v),-Math.cos(S.th)*Math.sign(S.v));S.v*=.6}else{hit='tree';break}}}}
  if(hit){const sp=Math.abs(S.v)*3.6;
   S.x=ox;S.z=oz;S.th=oth;S.v=-S.v*.25;if(sp>8&&S.bumpCd<=0){S.bumpCd=3;try{tone(90,.12,'square',.12,50)}catch(e){}if(S.pass&&S.phase==='ride'){S.mood-=1;say(S.pass.e+' '+S.pass.n,S.pass.bump)}}}
+ S.passMeters+=Math.hypot(S.x-ox,S.z-oz);
+ S.passTop=Math.max(S.passTop,Math.abs(S.v)*3.6);
  // машины
  const fx=-Math.sin(S.th),fz=-Math.cos(S.th),pB=TX.cbb,pr=pB?Math.min(1.25,Math.max(.8,(pB.max.x-pB.min.x)/2)):1,pe=pB?Math.max(.6,(pB.max.z-pB.min.z)/2-pr):1.3,pa=pe>2.2?[pe,pe/3,-pe/3,-pe]:[pe,-pe];
  for(const c of traffic){if(Math.abs(c.x-S.x)>16||Math.abs(c.z-S.z)>16)continue;const cfx=-Math.sin(c.th),cfz=-Math.cos(c.th),cr=Math.min(1.3,c.hw||1),ce=Math.max(0,(c.hl||2)-cr),cb=ce>2.4?[ce,ce/3,-ce/3,-ce]:[ce,-ce],rr=(pr+cr)*(pr+cr);
@@ -24387,7 +24416,7 @@ function giSum(){const s=Math.floor(GI.t),b=giBest();if(s>b)try{localStorage.set
 TX.GI=GI;
 TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.start(opt));return}try{
  if(!TX.built)buildScene();buildHud();resetState();S.giants=!!(opt&&opt.giants);TX.lastOpt=S.giants?{giants:true}:undefined;treesReset();flInit();
- const spec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;S.spec=spec;S.vmax=Math.min(driveLimit(spec),210)/3.6;
+ const spec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;S.passUnit=equippedUnit;S.passMeters=0;S.passTop=0;S.spec=spec;S.vmax=Math.min(driveLimit(spec),210)/3.6;
  // старт — на случайной улице
  const e=C.edges[Math.floor(Math.random()*C.edges.length)],dir=1,p=laneP(e.id,dir,e.len/2);S.x=p.x;S.z=p.z;S.th=Math.atan2(-p.dx,-p.dz);if(opt&&opt.slot){S.x=opt.slot.x;S.z=opt.slot.z;S.th=opt.slot.yaw}
  // машина игрока — та же модель, что в гараже (с окрасом и номером) + шашка TAXI на крыше
@@ -24407,7 +24436,8 @@ TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.st
  camPos.set(0,0,0);camLook.set(S.x,1,S.z);lastT=performance.now();TX.on=true;document.body.classList.add('txOn');buildSpd();applyCtl();try{S.fp=!!firstPerson}catch(e){S.fp=false}document.getElementById('txView').textContent=S.fp?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';S.run=Math.random();S.phase='free';hud.state.innerHTML='🚕 <b>Свободен</b> · ждём первый вызов...';if(S.giants)giInit();else if(!TX.net){const run=S.run;setTimeout(()=>{if(S.run===run)newPickup()},2500)}
  txHint();if(!TX.net&&!S.giants)hud.toast(isPhone()?'Подбери пассажира 🟢\nКарта — нажми на мини-карту':'Подбери пассажира 🟢\n'+keyLabel(controlKeys.map||'KeyM')+' — карта города');
 }catch(err){console.error('taxi start',err);TX.exit()}};
-TX.exit=function(again){window.__PF&&__PF.sweepSoon();if(TX.net&&!again&&!TX.net.over){netLeave();return}fpOff();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
+TX.exit=function(again){window.__PF&&__PF.sweepSoon();if(TX.net&&!again&&!TX.net.over){netLeave();return}if(TX.on&&S.passMeters>0)recordCar(S.passUnit,S.passMeters,S.passTop);
+ fpOff();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
  if(pmesh){TX.scene.remove(pmesh);pmesh=null}if(S.pm){TX.scene.remove(S.pm);S.pm=null}if(S.lv){TX.scene.remove(S.lv.pm);S.lv=null}
  giClear();traffic.forEach(c=>TX.scene&&TX.scene.remove(c.m));traffic=[];PEDS.forEach(p=>{p.pm.visible=false;if(p.lod)p.lod.visible=false});if(C.nodes)C.nodes.forEach(n=>{n.occ=[];n.from=null});
  if(hud.root)hud.root.style.display='none';
@@ -25388,11 +25418,50 @@ addEventListener('resize',()=>{try{resizeGaragePreview()}catch(e){}});
 const wrap=document.createElement('div');wrap.id='srWrap';const cv=$('garagePreview');cv.before(wrap);wrap.append(cv);
 const mk=(cls,txt)=>{const b=document.createElement('button');b.className='srBtn '+cls;b.textContent=txt;wrap.append(b);return b};
 const bl=mk('srL','‹'),br=mk('srR','›'),bs=mk('srSel',''),cnt=document.createElement('div');cnt.className='srCnt';wrap.append(cnt);
+const passport=document.createElement('dialog');
+passport.id='carPassport';
+passport.setAttribute('aria-labelledby','passName');
+document.body.append(passport);
+function showPassport(unit){
+ const en=lang==='en',model=modelOf(unit),v=spec(unit)||starterSpec;
+ const copies=model==='sport'?['sport']:carKeys.filter(k=>modelOf(k)===model);
+ const doc=passports()[unit]||{},unknown=L('Нет данных','Unknown');
+ passport.replaceChildren();
+ function part(tag,text,parent=passport){
+  const el=document.createElement(tag);el.textContent=text;parent.append(el);return el;
+ }
+ const head=part('header',L('ПАСПОРТ АВТОМОБИЛЯ','VEHICLE PASSPORT'));
+ head.append(carBadge(v,en));
+ part('h2',(en&&v.en)||v.name||carNm(model)).id='passName';
+ if(copies.length>1){
+  const select=part('select','');select.setAttribute('aria-label',L('Экземпляр','Copy'));
+  for(const key of copies){
+   const opt=part('option',L('Экземпляр','Copy')+copyTag(key)+' · '+copyLook(key),select);
+   opt.value=key;opt.selected=key===unit;
+  }
+  select.onchange=()=>{showPassport(select.value);passport.querySelector('select').focus()};
+ }
+ const list=part('dl','');
+ const fmt=n=>n.toLocaleString(en?'en-US':'ru-RU');
+ function row(name,val){part('dt',name,list);part('dd',val,list)}
+ row(L('Дата получения','First acquired'),doc.born?new Date(doc.born).toLocaleDateString(en?'en-GB':'ru-RU'):unknown);
+ row(L('Первый владелец','First owner'),doc.first||(doc.born?L('Гость','Guest'):unknown));
+ row(L('Владельцев','Owners'),(doc.born?'':'≥ ')+(doc.owners||1));
+ row(L('Пробег','Distance'),fmt(Math.round((doc.m||0)/10)/100)+L(' км',' km'));
+ row(L('Побед','Wins'),fmt(doc.w||0));
+ row(L('Рекорд скорости','Top recorded speed'),sv(doc.s||0)+' '+su(en));
+ row(L('Оценка','Estimated value'),fmt(vehicleValue(unit,v))+L(' монет',' coins'));
+ part('small',L('Статистика с v378. Оценка рассчитана по стоимости и шансу получения.','Stats since v378. Value estimated from acquisition cost and odds.'));
+ const close=part('button',L('ЗАКРЫТЬ','CLOSE'));close.onclick=()=>passport.close();
+ if(!passport.open)passport.showModal();
+}
+const passportBtn=mk('passBtn','');
+passportBtn.onclick=()=>showPassport(SR?.cur||equippedUnit);
 const go=d=>{if(!SR)return;const l=SR.list,i=l.indexOf(SR.cur)+d;if(i<0||i>=l.length)return;try{uiSound()}catch(e){}showGarageCar(l[i])};
 bl.onclick=()=>go(-1);br.onclick=()=>go(1);
 bs.onclick=()=>{if(!SR||SR.cur===equippedUnit)return;selectUnit(SR.cur);applyPlayerCar();try{uiSound()}catch(e){}renderGarage();showGarageCar(SR.cur)};
 addEventListener('keydown',e=>{if(!$('garagePage').classList.contains('active')||running)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
-function navUi(){if(!SR)return;const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
+function navUi(){if(!SR)return;passportBtn.textContent=L('Паспорт','Passport');const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
 // ---------- снизу: все машины в маленьком масштабе (вместо старых списков) ----------
 ['garageList','plateTitle','plateList','paintTitle','paintList','sortCars','sortPlates','sortPaints'].forEach(i=>{const e=$(i);if(e)e.classList.add('srHide')});
 const box=document.createElement('div');box.id='srGridBox';box.innerHTML='<div class="srGridTop"><b class="srGridT"></b><label class="srSortL"><span></span><select id="srSort"></select></label></div><div id="srGrid"></div>';
@@ -27781,7 +27850,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- какие ключи localStorage — это прогресс игрока (остальное — настройки устройства) ---------- */
-  var SYNC = ['gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
+  var SYNC = ['gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
     'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikTech', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates', 'gonshchikStyles',
     'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikCircusUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
     'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
@@ -28481,7 +28550,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
           req.finish?.({error:'stale'});marketBox.close();applyWhenIdle(msg.save,'synced');return;
         }
         const d=msg.save.data;
-        for(const k of ['gonshchikCoins','gonshchikOwnedCars','gonshchikPaints','gonshchikPlates','gonshchikInv','gonshchikLS'])
+        for(const k of ['gonshchikPassports','gonshchikCoins','gonshchikOwnedCars','gonshchikPaints','gonshchikPlates','gonshchikInv','gonshchikLS'])
           if(d[k]!=null)lsSet(k,d[k]);
         setMark({id:A.id,rev:msg.rev,dirty:false});
         window.__inv.applyMarket(d);
@@ -28760,6 +28829,17 @@ body.phone-mode #potHud:not(.race){top:auto;bottom:74px;left:8px}
 body.desktop-mode #srWrap{grid-column:1/-1;grid-row:3}
 #srWrap>#garagePreview{background:#0a1220;margin:6px 0}
 body.desktop-mode #srWrap>#garagePreview{height:clamp(300px,50vh,480px)}
+#menu #garagePage #srWrap .passBtn{top:8px;right:8px;width:auto!important;min-height:36px!important;padding:6px 12px!important;background:#0a1a2eee!important;border:1px solid #69cfef80!important;color:#9aeaff!important;font-size:12px!important}
+#carPassport{width:min(410px,94vw);max-height:90dvh;overflow:auto;padding:22px;color:white;border:1px solid #5bb9dc80;background:linear-gradient(150deg,#173850,#081626 70%);border-radius:19px;box-shadow:0 18px 62px #000b}
+#carPassport::backdrop{background:#010814cb}
+#carPassport header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:#98dfff;font-weight:900;letter-spacing:1px}
+#carPassport h2{font-size:23px;margin:14px 0}
+#carPassport dl{display:grid;grid-template-columns:1fr 1fr}
+#carPassport :is(dt,dd){margin:0;padding:10px 0;border-bottom:1px solid #8dc0fa29;font-size:14px}
+#carPassport dt,#carPassport small{color:#aac6db}
+#carPassport dd{text-align:right;font-weight:800;overflow-wrap:anywhere}
+#carPassport select{width:100%;padding:10px;background:#13263e;color:white;border:1px solid #8dc0fa55;border-radius:9px}
+#carPassport button{display:block;width:100%;margin-top:16px}
 .srBtn{position:absolute;z-index:9;margin:0!important}
 .srL,.srR{top:50%;transform:translateY(-50%);width:46px!important;height:64px;padding:0!important;border-radius:14px;font:900 34px/1 Arial,sans-serif;background:#0b1424c9!important;color:#cfeaff!important;border:1px solid #7dd3fc55!important;box-shadow:none!important}
 .srL{left:10px}.srR{right:10px}
