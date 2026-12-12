@@ -10911,11 +10911,11 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v335';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v336';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
-    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4'] }));
+    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4', 'territory'] }));
     net.on('state', (s) => { NET.st = s; renderStatus(); netBannerUpdate(); });
     net.on('welcome', onWelcome);
     net.on('profile.update', (m) => { NET.profile = m.profile; if (NET.profile.equipped === equippedCar) NET.equipErr = null; renderRoom(); });
@@ -11482,6 +11482,9 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     race: { ico: '🏁', ru: 'ГОНКА', en: 'RACE', road: false, min: 2, max: 6, def: 4, noDiff: true, c: ['#ffffff', '#9aa7b8'],
       d: ['Классическая гонка на трассе: кто первым доедет до финиша, тот и победил.', 'A classic race on the track: first to the finish wins.'],
       r: ['Места по времени финиша. Награда за места: 400 / 200 / 100 монет и алмазы.', 'Places by finishing time. Rewards: 400 / 200 / 100 coins and gems.'] },
+    territory: { ico:'⬢', ru:'ЗАХВАТ ТЕРРИТОРИЙ', en:'TERRITORY CAPTURE', min:2, max:8, def:8, bots:true, noDiff:true, feat:'territory', isNew:true, c:['#40eace','#637aff'],
+      d:['Обведи участок и вернись на свой цвет. Пересеки след соперника, чтобы выбить его!', 'Loop back to your colour to claim land. Cut a rival’s trail to knock them out!'],
+      r:['Свой полупрозрачный след пересекать нельзя. Чужую землю можно захватить. Потеря последней клетки тоже выбивает игрока. На время — возврат через 3 с с одной клеткой. До первого выбывания — сразу финиш. Побеждает тот, у кого больше клеток. Вид из салона — C или кнопка камеры.', 'Avoid your own translucent trail. Rival land can be captured. Losing your last cell knocks you out. Timed games give you a fresh cell after 3 s. First out ends on the first elimination. Most cells wins. Press C or tap the camera button.'] },
     cliff: { ico:'🌉', ru:'НА КРАЮ', en:'ON THE EDGE', min:2, max:3, def:3, bots:true, noDiff:true, feat:'cliff4', isNew:true, c:['#c596ff','#ff496f'],
       d:['Каждый заезд — новый мост. Пройди 60 испытаний. Зелёные огни отмечают проходы в подвижных воротах.','A new bridge every race. Beat 60 trials. Green lights mark openings in moving gates.'],
       r:['Удар или падение — проигрыш. Проезжай, как только откроется проход между пилами. Монстр тянется к остановившейся машине и хватает её через 10 секунд. При поражении появится скример. Камера — кнопкой или C. Лимит 5 минут, после первого финиша — до 45 секунд.', 'One hit or fall ends your run. Slip past the saws as soon as a gap opens. Stop and the creature reaches for you, catching you at 10 seconds. A brief jump scare plays on defeat. Change view with C or the camera button. Five minutes, up to 45 seconds after the first finish.'] },
@@ -11492,12 +11495,13 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
       d: ['Свободно ездите по выбранной карте: вместе, исследуя дорогу, устраивая свои соревнования и проверяя машины. Соревноваться не обязательно.', 'Drive freely on the map: together, exploring, staging your own contests and testing cars. No competition required.'],
       r: ['Быстрые сообщения — кнопка 💬. Кнопка 🏁 запускает общий заезд на 90 секунд. Хост завершает заезд, остальные могут выйти в любой момент.', 'Quick messages — the 💬 button. The 🏁 button starts a shared 90 s dash. The host ends the ride, everyone may leave any time.'] },
   };
-  const MODE_KEYS = ['cliff', 'ice', 'koth', 'taxi', 'race', 'free'];
+  const MODE_KEYS = ['territory', 'cliff', 'ice', 'koth', 'taxi', 'race', 'free'];
   const LENN = { 120: ['2 минуты', '2 minutes'], 180: ['3 минуты', '3 minutes'], 240: ['4 минуты', '4 minutes'] };
   /** Имя игрока: у ботов приходит парой [рус, англ]. */
   const pname = (n) => (Array.isArray(n) ? T(n[0], n[1]) : String(n == null ? '' : n));
   /* Картинки режимов: маленькие векторные сцены (быстро грузятся, чёткие на любом экране). */
   const ART = {
+    territory: '<svg viewBox="0 0 160 90"><defs><pattern id="hxGrid" width="24" height="14" patternUnits="userSpaceOnUse"><path d="M4 0h8l4 7-4 7H4L0 7zM16 7h8" stroke="#a6bad3" fill="none"/></pattern></defs><path fill="#eff6ff" d="M0 0h160v90H0z"/><path fill="#16d2b1" d="M0 12l35 3 14 20 23 1 13 19-28 35H0z"/><path fill="#6252ff" d="M160 4l-31 3-16 22 12 22 35 6z"/><path d="M57 46L75 16l25 3 10 20-17 28-36 2" fill="none" stroke="#0bc7aa" opacity=".46" stroke-width="13"/><path fill="url(#hxGrid)" d="M0 0h160v90H0z"/><g transform="translate(78 68) rotate(83)"><rect x="-10" y="-16" width="20" height="32" rx="6" fill="#12354b"/><rect x="-8" y="-16" width="16" height="30" rx="4" fill="#02ecc7"/><path fill="#143151" d="M-7-9H7L5-2H-5zM-5 6H5l2 5H-7z"/></g></svg>',
     taxi: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#1b2a3f"/><rect x="0" y="20" width="26" height="48" fill="#c9714a"/><rect x="30" y="8" width="30" height="60" fill="#4f9a94"/><rect x="104" y="14" width="28" height="54" fill="#6b9ccf"/><rect x="136" y="26" width="24" height="42" fill="#e08b7a"/><g fill="#ffe08a" opacity=".85"><rect x="35" y="14" width="6" height="7"/><rect x="47" y="14" width="6" height="7"/><rect x="35" y="28" width="6" height="7"/><rect x="47" y="42" width="6" height="7"/><rect x="109" y="22" width="6" height="7"/><rect x="121" y="36" width="6" height="7"/><rect x="5" y="30" width="5" height="6"/></g><rect y="66" width="160" height="24" fill="#3a4350"/><path d="M0 78 H160" stroke="#fff" stroke-width="1.5" stroke-dasharray="8 7" opacity=".7"/><g transform="translate(58 58)"><rect x="0" y="8" width="44" height="13" rx="4" fill="#ffd21f"/><path d="M8 8 l6 -8 h16 l6 8z" fill="#ffd21f"/><path d="M11 8 l4 -6 h6 v6z M23 2 h6 l4 6 h-10z" fill="#8fd0ff"/><rect x="15" y="-5" width="14" height="5" rx="1.5" fill="#222"/><text x="22" y="-1" font-size="4.2" font-weight="900" fill="#ffd21f" text-anchor="middle" font-family="sans-serif">TAXI</text><circle cx="10" cy="21" r="4.5" fill="#111"/><circle cx="34" cy="21" r="4.5" fill="#111"/><g fill="#111"><rect x="2" y="13" width="4" height="4"/><rect x="10" y="13" width="4" height="4"/><rect x="18" y="13" width="4" height="4"/><rect x="26" y="13" width="4" height="4"/><rect x="34" y="13" width="4" height="4"/></g></g><g transform="translate(128 52)"><circle r="3.2" cy="-10" fill="#e6b996"/><rect x="-3" y="-7" width="6" height="11" rx="2" fill="#d8262b"/><path d="M3 -6 l6 -7" stroke="#d8262b" stroke-width="2.4" stroke-linecap="round"/></g></svg>',
     koth: '<svg viewBox="0 0 160 90"><defs><linearGradient id="akS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a3d"/><stop offset="1" stop-color="#5b2a86"/></linearGradient></defs><rect width="160" height="90" fill="url(#akS)"/><circle cx="128" cy="22" r="10" fill="#ffe08a" opacity=".9"/><path d="M0 90 L42 58 L62 66 L80 30 L98 66 L118 56 L160 90Z" fill="#2a1a3d"/><path d="M68 44 L80 30 L92 44Z" fill="#ffd45e"/><path d="M71 26 l3 -8 l6 6 l6 -6 l3 8z" fill="#ffd45e" stroke="#8a5a00" stroke-width="1"/><rect x="44" y="70" width="12" height="6" rx="2" fill="#22d3ee"/><rect x="104" y="68" width="12" height="6" rx="2" fill="#ff5a7a"/><rect x="74" y="36" width="12" height="6" rx="2" fill="#7dff8a"/></svg>',
     race: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#13324d"/><path d="M-10 90 C40 40 120 70 170 18" stroke="#3a4a5a" stroke-width="26" fill="none"/><path d="M-10 90 C40 40 120 70 170 18" stroke="#fff" stroke-width="2" stroke-dasharray="8 8" fill="none" opacity=".7"/><g transform="translate(108 10)"><rect width="34" height="22" fill="#fff"/><path d="M0 0h8v6H0zM16 0h8v6h-8zM8 6h8v5H8zM24 6h8v5h-8zM0 11h8v5H0zM16 11h8v5h-8zM8 16h8v6H8zM24 16h8v6h-8z" fill="#111"/><rect x="-3" y="0" width="3" height="46" fill="#ddd"/></g><rect x="30" y="56" width="16" height="8" rx="3" fill="#ffd45e"/><rect x="56" y="50" width="16" height="8" rx="3" fill="#22d3ee"/></svg>',
@@ -11768,6 +11772,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     if (M.road) h += `<div class="mdRow"><label>${T('Карта', 'Map')}</label><select data-o="map"${dis}>${ROAD_MAPS.map((m) => `<option value="${m}"${o.map === m ? ' selected' : ''}>${T(MAPN[m][0], MAPN[m][1])}</option>`).join('')}</select></div>`;
     if (M.maps) h += `<div class="mdRow"><label>${T('Карта', 'Map')}</label><select data-o="map"${dis}>${M.maps.map((m) => `<option value="${m}"${o.map === m || M.maps.length === 1 ? ' selected' : ''}>${T(MAPN[m][0], MAPN[m][1])}</option>`).join('')}<option disabled>${T('скоро — новые карты', 'more maps soon')}</option></select></div>`;
     if (mode === 'koth') h += `<div class="mdRow"><label>${T('Длительность', 'Length')}</label><select data-o="len"${dis}>${[120, 180, 240].map((n) => `<option value="${n}"${Number(o.len) === n ? ' selected' : ''}>${T(LENN[n][0], LENN[n][1])}</option>`).join('')}</select></div>`;
+    if (mode === 'territory') h += `<div class="mdRow"><label>${T('Финиш','Finish')}</label><select data-o="len"${dis}>${[0,120,180,240].map(n=>`<option value="${n}"${o.len===n?' selected':''}>${n?T(...LENN[n]):T('До первого выбывания','First elimination')}</option>`).join('')}</select></div>`;
     if (mode === 'ice') h += `<div class="mdRow"><label>${T('Ножи','Knives')}</label><select data-o="knives"${dis}>${[0,1,2,3].map(n=>`<option value="${n}"${n === o.knives ? ' selected' : ''}>${n || T('Авто','Auto')}</option>`).join('')}</select></div>`;
     const botsOk = mode === 'koth' || !NET.serverInfo || srvHas(mode === 'ice' ? 'ice-bots' : 'bots-all');
     if (botsOk) h += `<div class="mdRow"><label>${T('Боты', 'Bots')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="bots"${o.bots ? ' checked' : ''}${dis}> ${mode === 'koth' ? T('добавить ботов до 8 машин', 'fill up to 8 cars with bots') : T('боты займут свободные места', 'bots fill the free slots')}</label></div>`;
@@ -11797,6 +11802,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
       const o = L.opts, msg = { t: 'room.create', mode, max: o.max, diff: o.diff, opts: { bots: !!o.bots } };
       if (MODES[mode].road) msg.map = o.map;
       if (MODES[mode].maps) msg.map = MODES[mode].maps.includes(o.map) ? o.map : MODES[mode].maps[0];
+      if (mode === 'territory') msg.opts.len = o.len;
       if (mode === 'ice') msg.opts.knives = o.knives;
       if (mode === 'free') msg.opts.traffic = o.traffic !== false;
       if (mode === 'koth') { delete msg.max; msg.opts.len = o.len || 180; }
@@ -11826,7 +11832,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     const teamsOk = rm.mode !== 'team' || (rm.players.some((p) => p.team === 0) && rm.players.some((p) => p.team === 1));
     const can = host && rm.phase === 'lobby' && rm.players.length >= (rm.minPlayers || 2) && others.every((p) => p.ready) && rm.players.every((p) => p.online) && teamsOk;
     const stTxt = kothBots && rm.players.length >= (rm.minPlayers || 1) && others.every((p) => p.ready) && teamsOk ? T('СТАРТ', 'START') + ' · ' + rm.players.length + (kothBots ? ' + ' + kothBots + ' 🤖' : '') : rm.players.length < (rm.minPlayers || 2) ? T('ЖДЁМ ИГРОКОВ…', 'WAITING FOR PLAYERS…') : !others.every((p) => p.ready) ? T('ЖДЁМ ГОТОВНОСТИ…', 'WAITING FOR READY…') : !teamsOk ? T('НУЖНЫ ОБЕ КОМАНДЫ', 'BOTH TEAMS NEEDED') : T('СТАРТ', 'START');
-    const o = { map: rm.map, diff: rm.diff, max: rm.max, knives: rm.opts?.knives || 0, objective: (rm.opts && rm.opts.objective) || 'distance', traffic: !rm.opts || rm.opts.traffic !== false, len: (rm.opts && rm.opts.len) || 180, bots: !!(rm.opts && rm.opts.bots) };
+    const o = { map: rm.map, diff: rm.diff, max: rm.max, knives: rm.opts?.knives || 0, objective: (rm.opts && rm.opts.objective) || 'distance', traffic: !rm.opts || rm.opts.traffic !== false, len: rm.opts?.len ?? 180, bots: !!(rm.opts && rm.opts.bots) };
     $('mdRoom').innerHTML = `<div class="mdBox setupHead" style="--c1:${M.c[0]};--c2:${M.c[1]}"><div class="hcArt">${ART[rm.mode] || ''}</div><div style="text-align:center;font-weight:1000;color:#ffe08a;margin-top:6px">${M.ico} ${T(M.ru, M.en)}${rm.pub ? ` <span class="pubTag">${T('открытая', 'public')}</span>` : ''}</div>
       <div class="mdHint">${T('Код комнаты (нажми, чтобы скопировать)', 'Room code (tap to copy)')}</div><div class="mdCode" id="mdCode">${esc(rm.code)}</div>
       <div class="mdHint">${T(M.r[0], M.r[1])}</div></div>
@@ -11892,7 +11898,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
 
   net.on('mode.start', (m) => {
     if (m.mode === 'team') return;
-    if (m.mode === 'cliff' || m.mode === 'ice' || m.mode === 'koth') { if (G) endRoad(); hideResult(); if (window.KOTH) KOTH.start(m); else toast(T('Обнови игру, чтобы играть в «Царь горы»', 'Update the game to play King of the Hill')); return; }
+    if (m.mode === 'territory' || m.mode === 'cliff' || m.mode === 'ice' || m.mode === 'koth') { if (G) endRoad(); hideResult(); if (window.KOTH) KOTH.start(m); else toast(T('Обнови игру, чтобы играть в «Царь горы»', 'Update the game to play King of the Hill')); return; }
     if (m.mode === 'taxi') { if (G) endRoad(); hideResult(); if (window.KOTH && KOTH.active) KOTH.stop(); if (window.__TX && __TX.startNet) __TX.startNet(m); else toast(T('Обнови игру, чтобы играть в «Таксистов»', 'Update the game to play Taxi Rivals')); return; }
     if (window.KOTH && KOTH.active) KOTH.stop();
     onModeStart(m);
@@ -12342,6 +12348,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     const tx = (a, b) => T(a, b);
     switch (m.mode) {
       case 'cliff': return [m.winner?'🏆 '+esc(pname(m.rows[0].name)):tx('Никто не сбежал','No escape'),tx('На краю · ','On the edge · ')+(m.summary?.total||60)+tx(' испытаний',' trials')];
+      case 'territory': return [m.winner?'🏆 '+esc(pname(m.rows[0].name)):tx('Ничья','Draw'),tx('Захват территорий','Territory capture')];
       case 'ice': return [m.winner ? '🏆 '+esc(pname(m.rows[0].name)) : tx('Ничья','Draw'), m.winner ? tx('Последний на льду','Last on the ice') : tx('На льду никого не осталось','No survivors')];
       case 'koth': { const w = m.rows[0]; return w ? ['👑 ' + tx('ЦАРЬ ГОРЫ: ', 'KING OF THE HILL: ') + esc(pname(w.name)) + (w.bot ? ' 🤖' : ''), (m.ot ? tx('Решил доп. раунд · ', 'Decided in overtime · ') : '') + w.score + ' ' + tx('очков', 'points')] : ['👑 ' + tx('МАТЧ ЗАВЕРШЁН', 'MATCH OVER'), '']; }
       case 'team': return m.outcome === 'draw' ? ['🏁 ' + tx('НИЧЬЯ!', 'DRAW!'), tx('Команды набрали поровну', 'Teams scored the same')]
@@ -12369,6 +12376,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     switch (m.mode) {
       case 'team': return (r.status === 'finished' ? r.time + T(' с', ' s') : T(STATUS[r.status][0], STATUS[r.status][1])) + (r.score ? ` · ${r.score} ${T('очк.', 'pts')}` : '');
       case 'cliff': return (r.status==='out'?cliffCause(r.reason)+' · ':'')+(r.time!=null?r.time.toFixed(2)+T(' с',' s'):r.passed+'/'+(m.summary?.total||60))+' · '+T('Удары','Hits')+' '+r.crashes;
+      case 'territory': return '⬢ '+r.score+(r.status==='out'?T(' · Выбыл',' · Out'):r.status==='left'?T(' · Вышел',' · Left'):'');
       case 'ice': return fmtT(r.time) + ' · ' + (r.status === 'survivor' ? T('Победа','Winner') : r.status === 'left' ? T('Вышел','Left') : T('Выбыл','Out'));
       case 'koth': return `<span style="color:#ffe08a;font-weight:900">${r.score} ${T('очк.', 'pts')}</span> · 👑 ${fmtT(r.time || 0)}${r.status === 'left' ? ' · ' + T('вышел', 'left') : ''}${r.stats && r.stats.falls ? ' · ↓' + r.stats.falls : ''}`;
       case 'coop': return `${r.score} ${T('очк.', 'pts')} · ${Math.round(r.share * 100)}% ${T('вклада', 'share')} · ${r.dist} ${T('м', 'm')}${r.stats && r.stats.coins ? ' · ' + r.stats.coins + '💰' : ''}`;
@@ -12384,6 +12392,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     switch (m.mode) {
       case 'team': { if (m.outcome === 'draw') return 'draw'; const t = m.teams && m.teams[mine.team]; return t && t.place === 1 ? 'win' : 'lose'; }
       case 'cliff': return mine.status==='out'?'lose':!m.winner?'draw':m.winner===mine.id?'win':'lose';
+      case 'territory':
       case 'ice': return m.winner === mine.id ? 'win' : !m.winner && mine.place === 1 ? 'draw' : 'lose';
       case 'koth': return left ? 'lose' : mine.place === 1 ? 'win' : 'lose';
       case 'taxi': return left ? 'lose' : mine.place === 1 ? 'win' : 'lose';
@@ -13177,6 +13186,31 @@ function motion(g,t) {
       box(scene,j-8.5,.04,-rules.finish+k+.5,1,.06,1,(j+k)%2?dark:mat(0xffffff));
     for(const s of [-1,1]) box(scene,9*s,4,-rules.finish,.54,8,.54,cyan);
     box(scene,0,8,-rules.finish,18,.48,.55,cyan);
+    const dashboard=driverDash(scene,cam);
+    return {scene,cam,sun,hemi,previous,dashboard,moon,stalker,scare,traps,sections,shadows:false};
+  }
+
+  function trialText(g,v,now){
+    if(!g) return T('К обрыву!','To the edge!');
+    const dist=Math.max(0,Math.round(g.d+v.z));
+    const label={slider:T('Сдвижные ворота','Sliding gate'),slalom:T('Змейка','Chicane')+(g.dir>0?' ↗ ↖':' ↖ ↗'),
+      jaws:T('Тиски','Closing walls')+(g.dir>0?' ↗':' ↖'),drums:T('Барабаны','Drums'),saw:T('Ряд пил','Saw row'),giant:T('Гигантская пила','Giant saw'),laser:T('Вращающийся лазер','Rotating laser'),hammer:T('Маятник','Pendulum'),press:T('Пресс','Crusher'),
+      rotor:T('Лезвия','Blades'),logs:T('Завал','Log pile'),gap:T('Обрыв','Drop'),beam:T('Узкий мост','Narrow bridge'),
+      split:T('Развилка','Fork'),wind:T('Боковой ветер','Crosswind')+(g.dir>0?' →':' ←')}[g.type];
+    const side=['gap','beam','logs','press','hammer','rotor'].includes(g.type)&&g.x?(g.x>0?' ↗':' ↖'):'';
+    return label+side+' · '+dist+T(' м',' m');
+  }
+  const cabSwitch=document.createElement('button');
+  cabSwitch.style.cssText='display:none;pointer-events:auto;padding:7px 11px;width:auto;font:bold 12px system-ui;background:#102136df;color:white;border:1px solid #8fbac9;border-radius:12px';
+  hud.querySelector('.kInfo').appendChild(cabSwitch);
+  function driverDash(scene,cam){
+    const cube=new THREE.BoxGeometry(),mat=color=>new THREE.MeshBasicMaterial({color}),gold=mat(0xffbf32);
+    function mesh(parent,geometry,material,x,y,z){
+      const o=new THREE.Mesh(geometry,material);o.position.set(x,y,z);parent.add(o);return o;
+    }
+    function box(parent,x,y,z,w,h,d,m){
+      const o=mesh(parent,cube,m,x,y,z);o.scale.set(w,h,d);return o;
+    }
     scene.add(cam);
     const cab=new THREE.Group();cam.add(cab);cab.visible=false;
     const dash=mat(0x090e17),leather=mat(0x131623),rim=mat(0x59616a);
@@ -13209,24 +13243,10 @@ function motion(g,t) {
       g.font='20px sans-serif';g.fillText(suU(),225,63);
       g.fillRect(10,82,Math.min(236,kmh*2.65),6);dial.needsUpdate=true;
     }
-    return {scene,cam,sun,hemi,previous,dashboard,moon,stalker,scare,traps,sections,shadows:false};
+    return dashboard;
   }
-
-  function trialText(g,v,now){
-    if(!g) return T('К обрыву!','To the edge!');
-    const dist=Math.max(0,Math.round(g.d+v.z));
-    const label={slider:T('Сдвижные ворота','Sliding gate'),slalom:T('Змейка','Chicane')+(g.dir>0?' ↗ ↖':' ↖ ↗'),
-      jaws:T('Тиски','Closing walls')+(g.dir>0?' ↗':' ↖'),drums:T('Барабаны','Drums'),saw:T('Ряд пил','Saw row'),giant:T('Гигантская пила','Giant saw'),laser:T('Вращающийся лазер','Rotating laser'),hammer:T('Маятник','Pendulum'),press:T('Пресс','Crusher'),
-      rotor:T('Лезвия','Blades'),logs:T('Завал','Log pile'),gap:T('Обрыв','Drop'),beam:T('Узкий мост','Narrow bridge'),
-      split:T('Развилка','Fork'),wind:T('Боковой ветер','Crosswind')+(g.dir>0?' →':' ←')}[g.type];
-    const side=['gap','beam','logs','press','hammer','rotor'].includes(g.type)&&g.x?(g.x>0?' ↗':' ↖'):'';
-    return label+side+' · '+dist+T(' м',' m');
-  }
-  const cabSwitch=document.createElement('button');
-  cabSwitch.style.cssText='display:none;pointer-events:auto;padding:7px 11px;width:auto;font:bold 12px system-ui;background:#102136df;color:white;border:1px solid #8fbac9;border-radius:12px';
-  hud.querySelector('.kInfo').appendChild(cabSwitch);
   function toggleCab(){
-    if(!K?.cliff||K.over) return;
+    if(!(K?.cliff||K?.territory)||K.over||K.me.outAt) return;
     K.cab=!K.cab;
     cabSwitch.textContent=K.cab?T('Вид сзади','Chase view'):T('Из салона','Driver view');
     cabSwitch.blur();
@@ -13355,6 +13375,103 @@ function motion(g,t) {
       o.rotation.x=-Math.PI/2; W.scene.add(o); return o;
     }
   }
+  function territoryArena({radius:R,side},previous){
+    const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(64,innerWidth/innerHeight,.1,500);
+    const sun=new THREE.DirectionalLight(0xfff2dc,.94), hemi=new THREE.HemisphereLight(0xe6f6ff,0x8895bb,.79);
+    sun.position.set(-40,72,34); scene.add(sun,hemi);
+    scene.background=new THREE.Color(0xb9dbf1);
+    scene.fog=new THREE.Fog(0xb9dbf1,65,250);
+    const cells=[],width=side*Math.sqrt(3);
+    for(let r=-R;r<=R;r++) for(let q=Math.max(-R,-R-r);q<=Math.min(R,R-r);q++)
+      cells.push({x:width*(q+r/2),z:1.5*side*r,edge:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))===R});
+    const matrix=new THREE.Matrix4();
+    function layer(scale,y,opacity){
+      const geo=new THREE.CircleGeometry(side*scale,6,Math.PI/6).rotateX(-Math.PI/2);
+      const mat=new THREE.MeshBasicMaterial({transparent:opacity<1,opacity,depthWrite:opacity===1});
+      const obj=new THREE.InstancedMesh(geo,mat,cells.length);
+      obj.frustumCulled=false;
+      cells.forEach((c,i)=>{
+        obj.setMatrixAt(i,matrix.makeTranslation(c.x,y,c.z));
+        obj.setColorAt(i,new THREE.Color(y===0?(c.edge?0x294575:0xb2c4d7):0xffffff));
+      });
+      scene.add(obj);
+      return obj;
+    }
+    layer(1.001,0,1);
+    const land=layer(.967,.006,1),trail=layer(.84,.014,.54);
+    trail.count=0;
+    const mini=document.createElement('canvas');
+    mini.width=mini.height=mapCv.width;
+    const g=mini.getContext('2d'),k=(mini.width/2-5)/(width*(R+1));
+    g.translate(mini.width/2,mini.height/2);
+    const hex=new Path2D();
+    for(let j=0;j<6;j++){
+      const a=j*Math.PI/3+Math.PI/6;
+      hex.lineTo(Math.cos(a)*side*k*1.19,Math.sin(a)*side*k*1.19);
+    }
+    function update(st){
+      if(!st || (st.land===K.land && st.trail===K.trail)) return;
+      const colors=[new THREE.Color(0xffffff),...[...K.cars.values()].map(v=>new THREE.Color(v.color))];
+      let count=0;
+      cells.forEach(({x,z},i)=>{
+        const owner=+st.land[i],line=+st.trail[i];
+        if(line){
+          trail.setMatrixAt(count,matrix.makeTranslation(x,.014,z));
+          trail.setColorAt(count++,colors[line]);
+        }
+        if(st.land[i]===K.land?.[i] && st.trail[i]===K.trail?.[i]) return;
+        land.setColorAt(i,colors[owner]);
+        g.fillStyle=line||owner?'#'+colors[line||owner].getHexString():'#dce8f5';
+        g.save();g.translate(x*k,z*k);
+        if(line){g.fillStyle='#fff';g.fill(hex);g.fillStyle='#'+colors[line].getHexString();g.globalAlpha=.64;}
+        g.fill(hex);g.restore();
+      });
+      land.instanceColor.needsUpdate=trail.instanceColor.needsUpdate=trail.instanceMatrix.needsUpdate=true;
+      trail.count=count;
+      K.land=st.land;K.trail=st.trail;
+    }
+    function map(){
+      const g=mapG,s=mapCv.width;
+      g.clearRect(0,0,s,s);g.drawImage(mini,0,0);g.save();g.translate(s/2,s/2);
+      for(const v of K.cars.values()) if(!v.outAt){
+        g.save();g.translate(v.x*k,v.z*k);g.rotate(-v.yaw);
+        g.fillStyle=hex6(v.color);g.strokeStyle='#0b1830';g.lineWidth=1.6;g.beginPath();
+        if(v.mine){g.moveTo(0,-7);g.lineTo(5,5);g.lineTo(0,3);g.lineTo(-5,5);g.closePath();}
+        else g.arc(0,0,3.4,0,7);
+        g.fill();g.stroke();g.restore();
+      }
+      g.restore();
+    }
+    const shade=canvasTex(64,64,g=>{
+      const fade=g.createRadialGradient(32,32,6,32,32,32);
+      fade.addColorStop(0,'#10172b88');fade.addColorStop(1,'#10172b00');
+      g.fillStyle=fade;g.fillRect(0,0,64,64);
+    });
+    function contactShadow(){
+      const oval=new THREE.Mesh(new THREE.PlaneGeometry(4,6.4),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));
+      oval.rotation.x=-Math.PI/2;oval.renderOrder=1;scene.add(oval);return oval;
+    }
+    return {scene,cam,sun,hemi,previous,contactShadow,update,map,shadows:false,dashboard:driverDash(scene,cam)};
+  }
+  function territoryHud(){
+    const cars=[...K.cars.values()],st=K.st;
+    W.update(st);
+    const left=K.endAt?(K.endAt-Math.max(K.goAt,NET.net.serverNow()))/1000:0;
+    $('kTime').textContent=K.endAt?fmtT(left):T('До выбывания','First out');
+    $('kTime').classList.toggle('low',!!K.endAt && left<=10);
+    $('kOt').style.display='none';$('kMe').style.opacity=0;
+    const exposed=st?.trail.includes(String(cars.indexOf(K.me)+1));
+    $('kKing').className='kKing'+(exposed?' war':'');
+    $('kKing').textContent=K.me.outAt?(K.endAt?T('Возвращение через 3 с','Respawning in 3 s'):T('Выбыл','Out')):
+      exposed?T('Замкни контур на своей земле','Return to your land'):T('Обведи участок и вернись','Drive out and loop back');
+    $('kNet').style.display=NET.st==='online'?'none':'block';
+    $('kNet').textContent=T('Нет связи','Offline');
+    $('kBoardT').textContent=T('КЛЕТКИ','CELLS');
+    cars.forEach((v,i)=>v.pts=st?.scores[i]??1);
+    $('kCount').textContent='⬢ '+K.me.pts+' / '+(st?.land.length||'…');
+    const html=cars.sort((a,b)=>b.pts-a.pts).map(v=>`<div class="kRow${v.mine?' me':''}${v.outAt?' left':''}"><span class="c" style="background:${hex6(v.color)}"></span><span class="n">${v.bot?'🤖 ':''}${v.mine?T('Ты','You'):esc(pname(v.name))}</span>${v.pts}</div>`).join('');
+    if(K.lastRows!==html){$('kRows').innerHTML=html;K.lastRows=html;}
+  }
   function iceArena(rules, previous) {
     const sc = new THREE.Scene(), R = rules.size;
     sc.background = new THREE.Color(0xb4dafa);
@@ -13468,7 +13585,7 @@ function motion(g,t) {
     g.restore();
   }
   function iceFrame(now,dt,t) {
-    const me=K.me, cam=W.cam, inp=input(), knives=K.st?.knives || K.rules.knives;
+    const me=K.me, cam=W.cam, inp=input(), knives=K.st?.knives || K.rules.knives || [];
     cdEl.style.display=t<0?'flex':'none';
     if(t<0) cdEl.textContent=Math.ceil(-t);
     const blend=1-Math.exp(-19*dt);
@@ -13481,7 +13598,7 @@ function motion(g,t) {
       }
       const u=v.outAt?clamp((now-v.outAt)/1050,0,1):0;
       if(!v.shadow) v.shadow=W.contactShadow();
-      v.shadow.position.set(v.x,.02,v.z);
+      v.shadow.visible=true;v.shadow.position.set(v.x,.02,v.z);
       v.shadow.rotation.z=v.yaw;
       v.shadow.scale.setScalar(1-u);
       v.root.visible=u<1;
@@ -13504,12 +13621,26 @@ function motion(g,t) {
     cam.position.lerp(want,K.camInit?1-Math.exp(-8*dt):1); K.camInit=true;
     cam.lookAt(target.x+f.x*5,1,target.z+f.z*5);
     KOTH.speedKmh=me.s*3.6;
+    if(K.territory){
+      const first=K.cab&&!me.outAt;
+      if(first){
+        me.root.visible=me.shadow.visible=false;
+        cam.position.set(me.x+.32*f.x,1.68,me.z+.32*f.z);
+        cam.lookAt(me.x+12*f.x,.1,me.z+12*f.z);
+        K.camInit=false;
+      }
+      if(me.outAt) KOTH.speedKmh=0;
+      const reading=sv(KOTH.speedKmh),unit=suU();
+      if(K.reading!==reading){$('speed').textContent=reading;K.reading=reading;}
+      if(K.unit!==unit){$('speedUnitLbl').textContent=unit;K.unit=unit;}
+      W.dashboard(first,inp.s,KOTH.speedKmh);
+    }
     if (audioCtx && window.engineLevel && engineOsc && !K.over && !me.outAt && t>=0) {
       const rpm=Math.min(1,me.s/25);
       window.engineLevel.gain.setTargetAtTime(.04+.12*rpm,audioCtx.currentTime,.07);
       engineOsc.frequency.setTargetAtTime(27+153*rpm,audioCtx.currentTime,.075);
     }
-    if(now-K.lastMap>90){ iceMap(knives); K.lastMap=now; }
+    if(now-K.lastMap>90){ if(K.territory) W.map(); else iceMap(knives); K.lastMap=now; }
     const asp=innerWidth/Math.max(1,innerHeight);
     if(cam.aspect!==asp){cam.aspect=asp;cam.updateProjectionMatrix();}
     renderer.render(W.scene,cam);
@@ -13695,20 +13826,36 @@ function motion(g,t) {
     }
     if (K) stop(true);
     if (NET.race) return;
-    const cliff=m.mode==='cliff', ice=m.mode==='ice', remote=ice||cliff;
+    const cliff=m.mode==='cliff', ice=m.mode==='ice', territory=m.mode==='territory', remote=ice||cliff||territory;
     if (cliff) W=cliffArena(m.rules,W);
+    else if (territory) W=territoryArena(m.rules,W);
     else if (ice) W = iceArena(m.rules, W);
     else buildArena();
-    hud.querySelector('.kTitle b').textContent = cliff ? T('НА КРАЮ','ON THE EDGE') : ice ? T('❄ ЛЕДОВАЯ АРЕНА','❄ ICE ARENA') : T('👑 ЦАРЬ ГОРЫ','👑 KING OF THE HILL');
+    hud.querySelector('.kTitle b').textContent = territory ? T('ЗАХВАТ ТЕРРИТОРИЙ','TERRITORY CAPTURE') : cliff ? T('НА КРАЮ','ON THE EDGE') : ice ? T('❄ ЛЕДОВАЯ АРЕНА','❄ ICE ARENA') : T('👑 ЦАРЬ ГОРЫ','👑 KING OF THE HILL');
     const me = NET.me, grid = m.grid || [];
     const tod = ['day', 'sunset', 'dawn'][Math.abs(m.seed || 0) % 3], sk = SKY[tod];
     if (!remote) { W.scene.background.setHex(sk[0]); W.scene.fog.color.setHex(sk[0]); W.sun.color.setHex(sk[1]); W.sun.intensity = sk[2]; W.hemi.intensity = sk[3]; }
-    K = { ice, cliff, remote, id: m.raceId, goAt: m.goAt, endAt: m.endAt, rules: m.rules || {}, diff: m.diff, me: null, cars: new Map(), order: grid.map((g) => g.id), st: null, king: null, contested: false, ot: false, otEnd: 0,
+    K = { territory, ice, cliff, remote, id: m.raceId, goAt: m.goAt, endAt: m.endAt, rules: m.rules || {}, diff: m.diff, me: null, cars: new Map(), order: grid.map((g) => g.id), st: null, king: null, contested: false, ot: false, otEnd: 0,
       lastF: performance.now(), lastSend: 0, lastHud: 0, lastMap: 0, q: 0, keys: new Set(), base: null, bs: [], camPos: new THREE.Vector3(), camLook: new THREE.Vector3(), camInit: false, fall: 0, over: false, result: null, resAt: 0,
       prevZone: false, bumpT: 0, tod };
     grid.forEach((g, i) => {
-      const v = makeCarView(g, PALETTE[i % PALETTE.length], g.id === me);
-      K.cars.set(g.id, v); if (ice && g.out) v.outAt = -2000;
+      let color=PALETTE[i % PALETTE.length];
+      if(territory && !g.bot){
+        const paint=PAINTS.find(p=>p.id===g.look?.paint);
+        const base=paint?.a??API.carSpec(g.car)?.color;
+        if(base!=null) color=new THREE.Color(base).getHex();
+      }
+      if(territory){
+        const used=[...K.cars.values()].map(v=>v.color);
+        const distinct=c=>[0,8,16].some(b=>((c>>b)&255)<220) && used.every(u=>Math.hypot(...[0,8,16].map(b=>((u>>b)&255)-((c>>b)&255)))>55);
+        if(!distinct(color)){
+          // Keep the paint hue where possible, including pearl and chrome on white ground.
+          const shades=[.72,.48].map(f=>new THREE.Color(color).multiplyScalar(f).getHex());
+          color=shades.find(distinct)??PALETTE.find(distinct)??color;
+        }
+      }
+      const v = makeCarView(g,color,g.id===me);
+      K.cars.set(g.id, v); if ((ice||territory) && g.out) v.outAt = -2000;
       if (g.id === me) {
         const sp = API.carSpec(g.car) || { maxSpeed: 150, accel: 30 };
         const st = P.carStats(sp.maxSpeed, sp.accel);
@@ -13718,7 +13865,7 @@ function motion(g,t) {
       } else { v.root.position.set(g.x, P.H(g.x, g.z), g.z); v.root.rotation.y = g.yaw || 0; }
     });
     if (!K.me) { console.warn('koth: меня нет в сетке'); K = null; return; }
-    if (cliff) {
+    if (cliff||territory) {
       K.cab=true;toggleCab();cabSwitch.style.display='block';KOTH.maxKmh=86.4;
     }
     if (remote) {
@@ -13752,7 +13899,7 @@ function motion(g,t) {
     for (const v of K.cars.values()) dropCar(v);
     hpClear();
     if (K.remote) {
-      if(K.cliff) cabSwitch.style.display='none';
+      if(K.cliff||K.territory) cabSwitch.style.display='none';
       W.scene.background?.dispose?.();
       clearInterval(K.iceTimer);
       // Release the arena immediately, including instancing buffers and bump maps.
@@ -13799,6 +13946,14 @@ function motion(g,t) {
             K.scareAt=performance.now()+(v.reason==='capture'?1200:680);
           v.done=true;cabSwitch.style.display='none';$('controls').style.display='none';
           if(v.caught) banner(T('ПОРАЖЕНИЕ · ','OUT · ')+cliffCause(v.reason),620);
+        }
+      } else if(K.territory){
+        if((v.flags&1) && !v.outAt){
+          v.outAt=performance.now();
+          feed(pname(v.name)+T(' выбывает',' is out'),'#ff6688');
+        }else if(!(v.flags&1) && v.outAt){
+          v.outAt=0;v.seen=false;
+          if(v.mine) K.camInit=false;
         }
       } else if (K.ice) {
         if ((v.flags & 1) && !v.outAt) {
@@ -13894,7 +14049,7 @@ function motion(g,t) {
       e.preventDefault(); e.stopImmediatePropagation(); return;
     }
     if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
-    if(K.cliff && e.code==='KeyC' && !e.repeat){toggleCab();e.preventDefault();e.stopImmediatePropagation();return;}
+    if((K.cliff||K.territory) && e.code==='KeyC' && !e.repeat){toggleCab();e.preventDefault();e.stopImmediatePropagation();return;}
     K.keys.add(e.code);
     if (Object.values(controlKeys).includes(e.code) || /^(Key[WASD]|Space|Arrow)/.test(e.code)) e.preventDefault();
     e.stopImmediatePropagation();
@@ -13918,7 +14073,7 @@ function motion(g,t) {
   $('pause').onclick = function () { if (K && !K.over) { showLeave(); return; } return prevPause && prevPause.apply(this, arguments); };
   function showLeave() {
     const ld = $('mdLeave'); if (!ld) return;
-    $('mdLeaveTxt').innerHTML = K.cliff ? T('Покинуть заезд «На краю»?', 'Leave On the Edge?') : K.ice ? T('Покинуть ледовую арену?', 'Leave the ice arena?') : T('Покинуть «Царь горы»?<br><small style="font-weight:600;color:#8fa3b8">Матч продолжится без тебя, награды не будет</small>', 'Leave King of the Hill?<br><small style="font-weight:600;color:#8fa3b8">The match goes on without you, no reward</small>');
+    $('mdLeaveTxt').innerHTML = K.territory ? T('Покинуть захват территорий?', 'Leave territory capture?') : K.cliff ? T('Покинуть заезд «На краю»?', 'Leave On the Edge?') : K.ice ? T('Покинуть ледовую арену?', 'Leave the ice arena?') : T('Покинуть «Царь горы»?<br><small style="font-weight:600;color:#8fa3b8">Матч продолжится без тебя, награды не будет</small>', 'Leave King of the Hill?<br><small style="font-weight:600;color:#8fa3b8">The match goes on without you, no reward</small>');
     $('mdLeaveYes').textContent = T('ПОКИНУТЬ', 'LEAVE'); $('mdLeaveNo').textContent = T('ПРОДОЛЖИТЬ', 'CONTINUE'); ld.style.display = 'grid';
   }
   { const y = $('mdLeaveYes'), prevY = y && y.onclick;
@@ -13938,7 +14093,7 @@ function motion(g,t) {
     if (K.showingResult) { const r = $('mdRes'); if (!r || r.style.display === 'none') { stop(); return; } }
     if (K.showingResult && K.remote) return;
     if (K.cliff) return cliffFrame(nowP,dt,t);
-    if (K.ice) return iceFrame(nowP,dt,t);
+    if (K.ice||K.territory) return iceFrame(nowP,dt,t);
     // ---- отсчёт
     if (t < 0) {
       const n = Math.ceil(-t); cdEl.style.display = 'flex';
@@ -14050,6 +14205,7 @@ function motion(g,t) {
   function renderHud(force) {
     if (!K) return;
     if (K.cliff) return cliffHud();
+    if (K.territory) return territoryHud();
     if (K.ice) return iceHud();
     const st = K.st, sNow = NET.net.serverNow();
     const left = st ? Math.max(0, st.left - (Date.now() - (K.stAtL || Date.now())) / 1000) : Math.max(0, ((K.endAt || K.goAt) - Math.max(sNow, K.goAt)) / 1000);
