@@ -35,3 +35,55 @@ test('Cliff stick respects sensitivity, server limits and headroom against fans'
   c.K.cliff=false;
   assert.equal(c.input().s,-.4*1.15);
 });
+
+const road=html.slice(html.indexOf('function roadSteerSpeed('),html.indexOf('\n}',html.indexOf('function roadCamera('))+2);
+const {driveCliff,roadCamera}=require('node:vm').runInNewContext(road+source.slice(source.indexOf('  function cliffSteer('))+
+  ';({driveCliff,roadCamera})',{
+    THREE:require('../three.min.js'),clamp:(x,a,b)=>Math.max(a,Math.min(x,b)),
+    handMul:()=>.85,sensitivity:()=>1
+  });
+
+test('Local movement matches Overtake across reversals and releases with delayed snapshots',()=>{
+  for(const latency of [0,60,160,300]){
+    const v={x:0,z:0,roll:0,last:{x:0,z:0,vz:-24,inputTime:0}};
+    const positions=[0];
+    for(let frame=1;frame<=100;frame++){
+      const axis=frame<=12?1:frame<=22?0:frame<=40?-1:frame<=50?.5:0;
+      const end=frame*20;
+      const acknowledged=frame-1-latency/20;
+      if(frame%3===0 && acknowledged>=0){
+        v.last={x:positions[acknowledged],z:-24*acknowledged*.02,vz:-24,inputTime:acknowledged*20};
+      }
+      driveCliff(v,{axis,t:1},null,end,.02);
+      positions.push(positions.at(-1)+axis*(5.5+86.4*.016)*.85*.02);
+      assert.ok(Math.abs(v.x-positions[frame])<1e-8);
+      assert.ok(Math.abs(v.z+24*frame*.02)<1e-8);
+    }
+    assert.ok(v.drive.moves.length<20);
+  }
+});
+
+test('Throttle, brake and steering respond without another snapshot',()=>{
+  const v={x:0,z:0,roll:0,last:{x:0,z:0,vz:0,inputTime:0}};
+  driveCliff(v,{axis:1,t:1},null,20,.02);
+  assert.ok(v.s>0&&v.x>0&&v.z<0&&v.roll<0);
+  const x=v.x;
+  driveCliff(v,{axis:0,t:-1},null,40,.02);
+  assert.equal(v.s,0);
+  assert.equal(v.x,x);
+});
+
+test('Chase camera follows Overtake and keeps the car in portrait view',()=>{
+  const THREE=require('../three.min.js');
+  const cam=new THREE.PerspectiveCamera(62,16/9,.12,310);
+  roadCamera(cam,3,-10,.02,true);
+  assert.deepEqual(cam.position.toArray(),[3*.28*.04,7.2,-2]);
+  cam.aspect=.46;
+  cam.updateProjectionMatrix();
+  for(const x of [-9,9]){
+    roadCamera(cam,x,-10,.02,true);
+    cam.updateMatrixWorld();
+    const pos=new THREE.Vector3(x,1,-10).project(cam);
+    assert.ok(Math.abs(pos.x)<.75);
+  }
+});

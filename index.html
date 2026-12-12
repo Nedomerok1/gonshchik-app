@@ -3264,6 +3264,16 @@ document.addEventListener('keyup',e=>pressedKeys.delete(e.code));window.addEvent
 function bindPedal(id,type){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);if(type==='gas')gas=true;else brake=true;el.classList.add('down')});const up=()=>{if(type==='gas')gas=false;else brake=false;el.classList.remove('down')};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}bindPedal('gas','gas');bindPedal('brake','brake');
 const sensitivity=()=>$('sensitivity').value/100;
 function roadSteerSpeed(kmh){return (5.5+kmh*.016)*handMul()*sensitivity()}
+function roadDelta(axis,kmh,dt){return axis*roadSteerSpeed(kmh)*dt}
+function roadRoll(roll,axis,dt){return THREE.MathUtils.lerp(roll,-axis*.13,dt*7)}
+function roadCamera(cam,x,z,dt,bridge=false){
+ const follow=THREE.MathUtils.lerp(cam.position.x,x*.28,dt*2);
+ // На широком мосту оставляем запас для кузова на узких экранах.
+ const room=Math.max(0,5.6*cam.aspect-1.6);
+ const shift=bridge?THREE.MathUtils.clamp(x-follow,-room,room)-(x-follow):0;
+ cam.position.set(follow-shift,7.2,z+8);
+ cam.lookAt(x*.18-shift,0,z-17);
+}
 
 // ===== Деревня: мягкая тряска и небольшие ямы на дороге =====
 const potholes=[];
@@ -3294,7 +3304,7 @@ function setGauge(id,value){
  if(el.textContent!==next)el.textContent=next;
 }
 let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
-if(running){if(deviceMode==='computer'){gas=pressedKeys.has(controlKeys.gas)||pressedKeys.has('KeyW');brake=pressedKeys.has(controlKeys.brake)||pressedKeys.has('KeyS');const left=pressedKeys.has(controlKeys.left)||pressedKeys.has('KeyA'),right=pressedKeys.has(controlKeys.right)||pressedKeys.has('KeyD');joy=(right?1:0)-(left?1:0)}if(audioCtx){if(audioCtx.state!=='running'&&audioCtx.state!=='closed'){try{var _rp2=audioCtx.resume();if(_rp2&&_rp2.catch)_rp2.catch(function(){})}catch(e){}}const t=audioCtx.currentTime;const rpm=engRpm(dt);const baseHz=rpm/60*2;window.engineLevel.gain.setTargetAtTime(.045+Math.min(1,speed/200)*.12+(gas?.05:0)-(brake?.015:0),t,.07);engineOsc.frequency.setTargetAtTime(baseHz,t,.075);engineFilter.frequency.setTargetAtTime(220+(rpm-800)*.09+(gas?250:0),t,.09);window.enginePost&&window.enginePost.frequency.setTargetAtTime(700+(rpm-800)*.12+(gas?300:0),t,.09);engineHarmonics.forEach(h=>h.o.frequency.setTargetAtTime(baseHz*h.ratio,t,.08));roadGain.gain.setTargetAtTime(Math.min(.13,speed/260*.13),t,.18);roadFilter.frequency.setTargetAtTime(Math.min(16000,250+speed*13),t,.15);brakeGain.gain.setTargetAtTime(brake&&speed>8?Math.min(.22,.04+speed/280*.2):0,t,.045);brakeFilter.frequency.setTargetAtTime(Math.min(16000,1500+speed*7),t,.06);brakeFilter.Q.value=2.5;}const activeSpec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;{const pm=spdMulF(),sCap=driveLimit(activeSpec)*(activeLevel("engine")===3?pm:1),prev=speed;let acc=gas?realAccel(activeSpec,Math.min(prev,activeSpec.maxSpeed))*enginePower():brake?-34.2*brakeMul()*(1-.4*(window.__slip||0)):-5;if(gas)acc+=(window.__draft||0)*5;if(pm>1&&activeLevel("engine")<3&&gas)acc*=pm;if(pm>1&&activeLevel("engine")===3&&(gas||puT5>0))acc=Math.max(acc,sCap/(puT5>0?3:6));speed=THREE.MathUtils.clamp(prev+acc*dt,0,sCap);if(prev>sCap)speed=Math.max(sCap,prev-Math.max(140,(prev-sCap)*2.2)*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x+slipJoy(joy,dt)*roadSteerSpeed(speed)*dt,-5.35,5.35);const __vb=villageBump(dt);player.position.y=__vb.y+puLift;player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,__vb.p,dt*8);player.rotation.z=THREE.MathUtils.lerp(player.rotation.z,-joy*.13,dt*7);const move=speed/3.6*dt;distance+=move*.8;{const pf=payFactor();payDist+=move*.8*pf;if(puTc>0)boostDist+=move*.8*pf}setGauge('speed',sv(speed));runStat.speed=Math.max(runStat.speed,Math.min(speed,activeSpec.maxSpeed));qTick(dt,move*.8);setGauge('distance',Math.floor(distance));$('distBar').style.width=((distance%500)/5)+'%';
+if(running){if(deviceMode==='computer'){gas=pressedKeys.has(controlKeys.gas)||pressedKeys.has('KeyW');brake=pressedKeys.has(controlKeys.brake)||pressedKeys.has('KeyS');const left=pressedKeys.has(controlKeys.left)||pressedKeys.has('KeyA'),right=pressedKeys.has(controlKeys.right)||pressedKeys.has('KeyD');joy=(right?1:0)-(left?1:0)}if(audioCtx){if(audioCtx.state!=='running'&&audioCtx.state!=='closed'){try{var _rp2=audioCtx.resume();if(_rp2&&_rp2.catch)_rp2.catch(function(){})}catch(e){}}const t=audioCtx.currentTime;const rpm=engRpm(dt);const baseHz=rpm/60*2;window.engineLevel.gain.setTargetAtTime(.045+Math.min(1,speed/200)*.12+(gas?.05:0)-(brake?.015:0),t,.07);engineOsc.frequency.setTargetAtTime(baseHz,t,.075);engineFilter.frequency.setTargetAtTime(220+(rpm-800)*.09+(gas?250:0),t,.09);window.enginePost&&window.enginePost.frequency.setTargetAtTime(700+(rpm-800)*.12+(gas?300:0),t,.09);engineHarmonics.forEach(h=>h.o.frequency.setTargetAtTime(baseHz*h.ratio,t,.08));roadGain.gain.setTargetAtTime(Math.min(.13,speed/260*.13),t,.18);roadFilter.frequency.setTargetAtTime(Math.min(16000,250+speed*13),t,.15);brakeGain.gain.setTargetAtTime(brake&&speed>8?Math.min(.22,.04+speed/280*.2):0,t,.045);brakeFilter.frequency.setTargetAtTime(Math.min(16000,1500+speed*7),t,.06);brakeFilter.Q.value=2.5;}const activeSpec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;{const pm=spdMulF(),sCap=driveLimit(activeSpec)*(activeLevel("engine")===3?pm:1),prev=speed;let acc=gas?realAccel(activeSpec,Math.min(prev,activeSpec.maxSpeed))*enginePower():brake?-34.2*brakeMul()*(1-.4*(window.__slip||0)):-5;if(gas)acc+=(window.__draft||0)*5;if(pm>1&&activeLevel("engine")<3&&gas)acc*=pm;if(pm>1&&activeLevel("engine")===3&&(gas||puT5>0))acc=Math.max(acc,sCap/(puT5>0?3:6));speed=THREE.MathUtils.clamp(prev+acc*dt,0,sCap);if(prev>sCap)speed=Math.max(sCap,prev-Math.max(140,(prev-sCap)*2.2)*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x+roadDelta(slipJoy(joy,dt),speed,dt),-5.35,5.35);const __vb=villageBump(dt);player.position.y=__vb.y+puLift;player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,__vb.p,dt*8);player.rotation.z=roadRoll(player.rotation.z,joy,dt);const move=speed/3.6*dt;distance+=move*.8;{const pf=payFactor();payDist+=move*.8*pf;if(puTc>0)boostDist+=move*.8*pf}setGauge('speed',sv(speed));runStat.speed=Math.max(runStat.speed,Math.min(speed,activeSpec.maxSpeed));qTick(dt,move*.8);setGauge('distance',Math.floor(distance));$('distBar').style.width=((distance%500)/5)+'%';
 if(selectedMap!=='village') dashes.forEach(d=>{d.position.z+=move;if(d.position.z>15)d.position.z-=240});
 if(selectedMap==='village'){
  villageObjects.forEach(o=>{o.position.z+=move;if(o.position.z>25)o.position.z-=245});roughPatches.forEach(o=>{o.position.z+=move;if(o.position.z>18)o.position.z-=235});
@@ -3360,9 +3370,7 @@ if(firstPerson){
 }else{
  player.children.forEach(o=>{o.visible=o===vlShield?!!vlShield.userData.on:true});
  cockpit.visible=false;bikeCockpit.visible=false;fCockpit.visible=false;fxCk.visible=false;
- {camera.position.x=THREE.MathUtils.lerp(camera.position.x,player.position.x*.28,dt*2);
- camera.position.y=7.2;camera.position.z=13;
- camera.lookAt(player.position.x*.18,0,-12);}
+ roadCamera(camera,player.position.x,5,dt);
 }}
 if(firstPerson&&running&&!isBikeId(equippedCar)&&!isFormulaId(equippedCar))ckMirrorPass();
 if(!running&&!paused&&!window.__TX?.on&&(WHL.a||WHL.was))wheelieTick(dt,0,false,false);
@@ -12571,7 +12579,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v366';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v367';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -14297,7 +14305,7 @@ function motion(g,t) {
 }
   // На краю — мост над каньоном. Геометрию ворот и фазу ловушек задаёт сервер.
   function cliffArena(rules,previous) {
-    const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(61,innerWidth/innerHeight,.12,310);
+    const scene=new THREE.Scene(), cam=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.12,310);
     const sun=new THREE.DirectionalLight(0x93addd,.95), hemi=new THREE.HemisphereLight(0x8c9cca,0x71334b,.71);
     sun.position.set(-35,42,-24); scene.add(sun,hemi);
     window.__PF?.skipHidden(scene);
@@ -14943,23 +14951,64 @@ function motion(g,t) {
     if(!limit||againstWind) return axis;
     return axis*Math.min(1,roadSteerSpeed(speed*3.6)/limit);
   }
+  // Применяем ввод в текущем кадре. К серверной позиции добавляем только
+  // перемещения после предполагаемого момента обработки ввода на сервере.
+  function driveCliff(v,inp,gate,now,dt){
+    const l=v.last;
+    if(!v.drive) v.drive={moves:[],speed:-l.vz,dx:0,dz:0};
+    const d=v.drive;
+    if(d.snap!==l){
+      d.snap=l;
+      d.speed=-l.vz;
+      let x=l.x,z=l.z;
+      while(d.moves.length && d.moves[0].end<=l.inputTime) d.moves.shift();
+      for(const m of d.moves){
+        const span=Math.min(m.dt,(m.end-l.inputTime)/1000);
+        x+=m.dx*span/m.dt;
+        d.speed=clamp(d.speed+m.acc*span,0,24);
+        z-=d.speed*span;
+      }
+      d.dx=x-v.x; d.dz=z-v.z;
+    }
+    const acc=inp.t<0?-32:inp.t>0?12:-9;
+    d.speed=clamp(d.speed+acc*dt,0,24);
+    const limit=Math.min(11,d.speed*1.3);
+    let dx=clamp(roadDelta(inp.axis,d.speed*3.6,dt),-limit*dt,limit*dt);
+    if(gate?.type==='wind' && Math.abs(gate.d+v.z)<gate.len/2){
+      const wind=gate.dir*(8.6+6.8*Math.cos((gate.d+v.z)*Math.PI/10)**2);
+      if(inp.axis*wind<0) dx=inp.axis*limit*dt;
+      dx+=wind*Math.min(1,d.speed/5)*dt;
+    }
+    d.moves.push({end:now,dt,dx,acc});
+    const k=1-Math.exp(-10*dt);
+    v.x=clamp(v.x+dx+d.dx*k,-9.3,9.3);
+    v.z+=-d.speed*dt+d.dz*k;
+    d.dx*=1-k; d.dz*=1-k;
+    v.s=d.speed; v.yaw=0;
+    v.roll=roadRoll(v.roll,inp.axis,dt);
+  }
   function cliffFrame(now,dt,t){
     const cam=W.cam, me=K.me, blend=1-Math.exp(-22*dt);
+    const inp=input();
     cdEl.style.display=t<0?'flex':'none';
     if(t<0 && K.countdown!==Math.ceil(-t)) cdEl.innerHTML=(K.countdown=Math.ceil(-t))+'<small>'+T('Жми газ · захват через 10 секунд остановки','Accelerate · captured after 10 seconds idle')+'</small>';
     for(const v of K.cars.values()){
       const l=v.last;
-      if(l){
+      const local=v.mine && l && t>=0 && !K.over && !v.done && !v.left &&
+        NET.net.online && now-l.received<500;
+      if(local){
+        driveCliff(v,inp,K.rules.gates[v.passed||0],now,dt);
+      }else if(l){
+        v.drive=null;
         const age=clamp((Date.now()-l.t)/1000,0,.1);
         const x=clamp(l.x+l.vx*age,-9.3,9.3);
-        // Свою машину показываем сразу, соперников сглаживаем между снимками.
-        v.x=v.mine?x:v.x+(x-v.x)*blend;
+        v.x+=(x-v.x)*blend;
         v.z+=(l.z+l.vz*age-v.z)*blend;
         v.s=-l.vz; v.yaw+=(-l.vx*.018-v.yaw)*blend;
       }
       const u=v.finish?Math.max(0,t-v.finish):0;
       v.root.visible=!v.left && u<2.5 && (!v.caught||NET.net.serverNow()-v.caught<2200);
-      placeCar(v,v.x,3*u-8*u*u,v.z-21*u,v.yaw,v.s,dt,true,-v.yaw*4);
+      placeCar(v,v.x,3*u-8*u*u,v.z-21*u,v.yaw,v.s,dt,true,local?inp.axis:-v.yaw*4);
       v.root.rotation.x=-u*.85;
       if(!v.stalker){
         const i=K.order.indexOf(v.id);
@@ -14986,7 +15035,9 @@ function motion(g,t) {
     if(first){
       me.root.visible=me.shadow.visible=false;
       cam.position.set(me.x,1.64+.009*Math.sin(me.z*4),me.z-.34);
-      cam.lookAt(me.x-6*me.yaw,.06,me.z-13);
+      cam.lookAt(me.x+inp.axis*.35,1.3,me.z-34);
+    }else if(target===me&&!me.finish&&!me.caught){
+      roadCamera(cam,me.x,me.z,dt,true);
     }else{
       cam.position.set(target.x*.79,7.2+jump*3,target.z+(asp<1?15:11)-jump*9);
       cam.lookAt(target.x*.79+(target.root.position.x-target.x)*taken,1-12*jump+target.root.position.y*taken,target.z-10);
@@ -14996,7 +15047,7 @@ function motion(g,t) {
     const reading=sv(KOTH.speedKmh),unit=suU();
     if(K.reading!==reading){$('speed').textContent=reading;K.reading=reading;}
     if(K.unit!==unit){$('speedUnitLbl').textContent=unit;K.unit=unit;}
-    W.dashboard(first,input().s,KOTH.speedKmh);
+    W.dashboard(first,inp.axis,KOTH.speedKmh);
     const wind=K.rules.gates[target.passed];
     if(wind?.type==='wind'&&!target.caught&&Math.abs(target.z+wind.d)<wind.len/2){
       const gust=Math.cos((target.z+wind.d)*Math.PI/10)**2;
@@ -15835,6 +15886,13 @@ function motion(g,t) {
         v.armed = !!(v.flags & 2);
       } else if (v.mine) continue;
       v.last = { t: nowL - (arr - K.base), x: e[1], z: e[2], s: e[3], y: e[8], yaw: e[9], vx: e[10], vz: e[11] };
+      if(K.cliff && v.mine){
+        const received=performance.now();
+        if(received-v.received>500) v.drive=null;
+        v.received=v.last.received=received;
+        const rtt=NET.net.rtt??NET.rtt??0;
+        v.last.inputTime=received-clamp(rtt+arr-K.base,0,450);
+      }
       if (!v.seen) { v.seen = true; v.x = e[1]; v.z = e[2]; v.y = e[8]; v.yaw = e[9]; }
     }
   });
@@ -15931,7 +15989,7 @@ function motion(g,t) {
   document.addEventListener('keyup', (e) => { if (K) K.keys.delete(e.code); }, true);
   addEventListener('blur', () => { if (K) K.keys.clear(); });
   function input() {
-    if (!K || K.over) return { t: 0, s: 0 };
+    if (!K || K.over) return { t: 0, s: 0, axis: 0 };
     let t = 0, s = 0;
     if (!isPhone()) {
       const k = K.keys, ck = controlKeys;
@@ -15940,7 +15998,7 @@ function motion(g,t) {
       t = (up ? 1 : 0) - (dn ? 1 : 0); s = (r ? 1 : 0) - (l ? 1 : 0);
       if (k.has('Space')) t = -1;
     } else { t = (gas ? 1 : 0) - (brake ? 1 : 0); s = clamp(K.cliff ? joy : joy * 1.15, -1, 1); }
-    if(K.cliff) s=cliffSteer(s,K.me,K.rules.gates[K.me.passed||0]);
+    if(K.cliff) return {t,axis:s,s:cliffSteer(s,K.me,K.rules.gates[K.me.passed||0])};
     return { t, s };
   }
   // пауза: в сетевом матче мир не останавливается — спрашиваем, выйти ли
