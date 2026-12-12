@@ -6664,7 +6664,42 @@ function openPrev(id){const en=lang==='en',list=$('pvList');list.innerHTML='';pv
  if(id==='openPlateCase'){$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';const sel=pl=>{drawPlate(big,pl);$('pvInfo').textContent=pl.t+' '+pl.r+' · '+PQN[pl.q][en?1:0]+' · '+boostTxt(PLATE_BOOST[pl.q],en)};$('pvTitle').textContent+=en?' · 50 · Daily 00:00 UTC':' · 50 · Ежедневно 00:00 UTC';plateDeck().slice().sort((a,b)=>b.c-a.c).forEach((pl,i)=>{const r=document.createElement('button');r.className='pvRow';const cv=document.createElement('canvas');cv.style.cssText='width:96px;border-radius:4px';drawPlate(cv,pl);const b=document.createElement('b');b.textContent=pl.c+'%';const t=document.createElement('span');t.textContent=PQN[pl.q][en?1:0]+' · '+boostTxt(PLATE_BOOST[pl.q],en);r.append(cv,t,b);r.onclick=()=>sel(pl);list.append(r);if(!i)sel(pl)});return}
  $('pvPlate').style.display='none';const cv=$('pvCanvas');cv.style.display='block';if(!pvR)pvInit();const w=Math.max(280,cv.clientWidth||400);pvR.setSize(w,220,false);pvCam.aspect=w/220;pvCam.updateProjectionMatrix();
  const pool=previewCars(id);pool.forEach((v,i)=>{const r=document.createElement('button');r.className='pvRow';{const q=pvRar(v.chance);r.innerHTML='<span style="color:'+q.h+';font-weight:900">'+v.name+(ownedCars.includes(v.id)?'<i class="pvOwn" title="'+(en?'In garage':'В гараже')+'">✓</i>':'')+'</span><b style="color:'+q.h+'">'+q.n[en?1:0]+' · '+(en?'chance ':'шанс ')+v.chance+'%</b>'}r.onclick=()=>{list.querySelectorAll('.pvRow').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');pvShow(v)};list.append(r);if(!i){r.classList.add('sel');pvShow(v)}});pvLoop()}
-function closePrev(){pvOpen=false;pv.classList.remove('show');$('pvInfo').style.color=''}
+function fitPaintPreview(){
+ if(!pv.classList.contains('paintPreview'))return;
+ const cv=$('pvCanvas'),w=cv.clientWidth,h=cv.clientHeight;
+ if(!w||!h)return;
+ pvR.setSize(w,h,false);
+ pvCam.aspect=w/h;pvCam.updateProjectionMatrix();
+ pvTurn.scale.setScalar(Math.min(1,pvCam.aspect*.91));
+}
+function previewPaint(p){
+ const id=equippedCar,v=allVehicleVariants.find(it=>it.id===id);
+ const model=v?ownedModelCar(v):car(0x16c7df,'sport');
+ attachPlate(model,id,p);
+ const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
+ const group=new THREE.Group();
+ model.position.sub(new THREE.Vector3(center.x,box.min.y,center.z));
+ group.add(model);
+ group.scale.setScalar(3.9/Math.max(size.x,size.z,size.y*1.55));
+ $('pvList').replaceChildren();
+ $('pvPlate').style.display='none';
+ $('pvCanvas').style.display='block';
+ $('pvTitle').textContent=pName(p,lang==='en');
+ $('pvInfo').textContent='';
+ pv.classList.add('paintPreview','show');
+ if(!pvR)pvInit();
+ pvTurn.clear();pvTurn.add(group);pvTurn.rotation.y=1.05;
+ fitPaintPreview();
+ window.addEventListener('resize',fitPaintPreview);
+ pvOpen=true;pvLoop();
+}
+function closePrev(){
+ if(pv.classList.contains('paintPreview')){
+  window.removeEventListener('resize',fitPaintPreview);
+  pv.classList.remove('paintPreview');
+  pvTurn.clear();pvTurn.scale.setScalar(1);
+ }
+ pvOpen=false;pv.classList.remove('show');$('pvInfo').style.color=''}
 $('pvClose').onclick=closePrev;pv.addEventListener('click',e=>{if(e.target===pv)closePrev()});
 document.querySelectorAll('.caseCard').forEach(c=>{const b=c.querySelector('button[id^="open"]');if(!b)return;const i=document.createElement('button');i.className='infoBtn';i.textContent='i';i.setAttribute('aria-label','Состав кейса');i.onclick=e=>{e.stopPropagation();uiSound();openPrev(b.id)};c.style.position='relative';c.append(i)});
 Object.assign(EN,{'КЕЙС «МОТО»':'CASE “MOTO”','Мотоциклы с водителями: от советской классики до суперспорта':'Motorcycles with riders: from Soviet classics to superbikes','ЗАКРЫТЬ':'CLOSE','СОСТАВ КЕЙСА':'CASE CONTENTS'});
@@ -9266,7 +9301,7 @@ function applyPaint(root,carId,forced){const p=forced||PAINTS.find(x=>x.id===car
    }
    o.material=nm}
   else if(h===dk&&dk!==base){let nm=cache.get(m);if(!nm){nm=m.clone();nm.color.setHex(p.a).multiplyScalar(.55);nm.metalness=.4;nm.roughness=.5;cache.set(m,nm)}o.material=nm}})}
-const __apPaint=attachPlate;attachPlate=function(g,id){__apPaint(g,id);try{applyPaint(g,id)}catch(e){console.error('paint',e)}};
+const __apPaint=attachPlate;attachPlate=function(g,id,preview){__apPaint(g,id);try{applyPaint(g,id,preview)}catch(e){console.error('paint',e)}};
 // фикс: при загрузке машина строилась ДО подключения окраса (запись есть, внешне нет) — чистим устаревшие id и пересобираем машину
 try{let ch=0;Object.keys(carPaints).forEach(k=>{if(!PAINTS.some(x=>x.id===carPaints[k])){delete carPaints[k];ch=1}});if(ch)savePaints()}catch(e){console.error('paint fix',e)}
 function drawSwatch(cv,p){
@@ -11723,7 +11758,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v346';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v347';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -21396,14 +21431,14 @@ body.desktop-mode #eventPage.active>#eventBack{grid-column:1/-1;grid-row:7;justi
  const rc=new THREE.Raycaster(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
  const hits=(g,skip,o,d,far)=>{rc.set(o,d);rc.far=far||6;return rc.intersectObject(g,true).filter(h=>h.object.visible!==false&&!skip.includes(h.object)&&!h.object.isSprite&&!(h.object.material&&h.object.material.blending===THREE.AdditiveBlending))};
  const _ap=attachPlate;
- attachPlate=function(g,id){
+ attachPlate=function(g,id,preview){
   const ud=g&&g.userData,PA=ud&&ud.plateAt,fx=PFIX[id]||(ud&&PFIX[ud.kind]);
   let sv=null;
   try{if(PA&&fx){if(fx.ry!=null)PA.ry=fx.ry;if(fx.fy!=null&&PA.fy==null)PA.fy=fx.fy}
    if(PA&&PA.fy!=null&&PA.fz==null){sv=[g.position.clone(),g.quaternion.clone(),g.scale.clone()];g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1);g.updateMatrixWorld(true);
     let z=null;for(const x of [-.25,0,.25]){const h=hits(g,[],V(x,PA.fy,-9),V(0,0,1),20)[0];if(h&&(z==null||h.point.z<z))z=h.point.z}
     if(z!=null)PA.fz=z-.006}}catch(e){console.error('plate pre',e)}
-  const n0=g.children.length;_ap(g,id);
+  const n0=g.children.length;_ap(g,id,preview);
   try{const pls=g.children.slice(n0).filter(isPl);if(!pls.length){if(sv){g.position.copy(sv[0]);g.quaternion.copy(sv[1]);g.scale.copy(sv[2])}return}
    if(!sv){sv=[g.position.clone(),g.quaternion.clone(),g.scale.clone()];g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1)}
    g.updateMatrixWorld(true);
@@ -23680,6 +23715,10 @@ function potTile(it){const t=tile('pot');t._count=INV.p[it.id];t._quality=it.d.q
  const act=potOn(it.t.k);const b=document.createElement('button');b.textContent=act?L('ВЫПИТЬ (+'+it.d.m+' мин)','DRINK (+'+it.d.m+' min)'):L('ВЫПИТЬ','DRINK');b.onclick=()=>{if(busy)return;potDrink(it.id);t.classList.add('drunk');setTimeout(render,450)};
  const row=document.createElement('div');row.className='invBtns';row.append(b);t.append(row);return t}
 function paintTile(p){const en=EN_(),t=tile('paint');t._quality=p.q;t.style.setProperty('--q',PQC[p.q]);const cv=document.createElement('canvas');cv.className='invSw';drawSwatch(cv,p);t.append(cv);
+ const ib=document.createElement('button');
+ ib.type='button';ib.className='infoBtn invInfo';ib.textContent='i';
+ ib.title=L('Примерить окрас','Preview paint');ib.setAttribute('aria-label',ib.title+' · '+pName(p,en));
+ ib.onclick=e=>{e.stopPropagation();uiSound();previewPaint(p)};t.append(ib);
  const nm=document.createElement('b');nm.style.color=PQC[p.q];nm.textContent=pName(p,en);t.append(nm);
  const s=document.createElement('small');s.textContent=PQN[p.q][en?1:0]+' · '+boostTxt(PAINT_BOOST[p.q],en);t.append(s);
  const tot=cntOf(ownedPaints,p.id),used=Object.keys(carPaints).filter(k=>carPaints[k]===p.id).length;
@@ -27174,5 +27213,12 @@ html body #menu #eventPage #advent .adDays button[aria-pressed=true]{color:#0413
 #advent [role=status]{text-align:center;color:#b8ff89;margin-top:4px}
 #advent p{color:#a9c6da;font:500 13px/1.45 system-ui;margin:10px 2px}
 @media(min-width:650px){#advent .adItems{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
+<style>
+@layer mobileNavigation {
+#menu .invTile.paint .invSw{margin-top:30px;max-width:100%}
+#casePrev.paintPreview :is(#pvInfo,#pvList){display:none!important}
+body #casePrev.paintPreview .pvCard{display:flex!important;flex-direction:column!important;width:min(580px,96vw)!important;height:auto!important;gap:10px}
+body #casePrev.paintPreview #pvCanvas{width:100%!important;height:min(60vw,50dvh,290px)!important;flex:none!important}
 </style>
 </body></html>
