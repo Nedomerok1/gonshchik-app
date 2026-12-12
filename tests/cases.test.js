@@ -29,3 +29,36 @@ test('Market selection has no single-case opening action',()=>{
   assert.doesNotMatch(html,/marketSend\(['"]open['"]/);
   assert.match(html,/A\.openCars=async/);
 });
+
+test('Market cooldown overlaps the case lookup and still serializes requests',()=>{
+  const src=html.slice(html.indexOf('let nextMarketSend='),html.indexOf('A.needsStyleSync='));
+  let now=0;
+  const sent=[],timers=[];
+  const context={
+    A:{id:'test'},mark:()=>({id:'test',rev:1}),frozen:false,putBusy:false,changes:0,
+    tab:'browse',filter:'',offset:0,outgoing:false,
+    net:()=>({online:true,welcome:{features:['barter']},send:m=>sent.push([m.op,now])}),
+    performance:{now:()=>now},setTimeout:(fn,ms)=>{if(ms<13000)timers.push({fn,ms})}
+  };
+  const send=vm.runInNewContext('let pending,selected,notice;'+src+
+    ';op=>{pending=null;marketSend(op,{},()=>{})}',context);
+  send('list');
+  assert.deepEqual(sent,[['list',0]]);
+  now=80;send('open');
+  assert.equal(timers.length,1);
+  now+=timers[0].ms;timers[0].fn();
+  assert.deepEqual(sent[1],['open',230]);
+  now=700;send('list');
+  assert.deepEqual(sent[2],['list',700]);
+});
+
+test('Appearance priority moves the selected group and keeps the within-group order',()=>{
+  const src=html.slice(html.indexOf('function sortInventory()'),html.indexOf('orderSelect.onchange='));
+  const rows=[],groups=['style','paint','plate'].map(key=>({key,heading:key,items:[{node:1},{node:2}]}));
+  const context={sections:groups,tab:'look',priority:{value:'plate'},orderSelect:{value:'count'},
+    orderedItems:(items,mode)=>mode==='count'?items.slice().reverse():items,
+    document:{createDocumentFragment:()=>({append:x=>rows.push(x)})},$:()=>({replaceChildren(){}})};
+  vm.runInNewContext(src+';sortInventory()',context);
+  assert.deepEqual(rows,['plate',2,1,'style',2,1,'paint',2,1]);
+  assert.equal(groups[0].key,'style');
+});

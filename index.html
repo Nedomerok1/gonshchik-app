@@ -2664,7 +2664,7 @@ function itemSortOptions(select,tab){
   option('cheap','Сначала дешёвые','Lowest price');
   option('price','Сначала дорогие','Highest price');
  }
- if(['paint','plate','style','p'].includes(tab)){
+ if(['paint','plate','style','look','p'].includes(tab)){
   option('rare','Сначала редкие','Rarest first');option('common','Сначала обычные','Common first');
   if(tab==='p'){
    option('time','Дольше действуют','Longest duration');option('short','Короче действуют','Shortest duration');
@@ -4561,8 +4561,8 @@ function buildGarage(){
  for(const [x,z] of [[-3.8,5.6],[-2.9,6.1],[3.8,6]]){cy(.04,.17,.5,M(0xf27a1a,.5,.1),x,.28,z,14);cy(.075,.1,.1,M(0xf4f4f4,.5,.1),x,.3,z,14);bx(.4,.03,.4,dark,x,.02,z)}
  bx(.9,.14,.3,M(0xc43a1a,.5,.4),-4.3,.17,4.5);cy(.05,.05,.3,steel,-4.1,.35,4.5,8);bx(.9,.04,.04,dark,-4.7,.3,4.5).rotation.z=.5;
  // --- свет
- G.add(new THREE.HemisphereLight(0xcfe0ff,0x2a313a,.48));
- const k=new THREE.DirectionalLight(0xfff0dc,.55);k.position.set(4,7,6);G.add(k);const r=new THREE.DirectionalLight(0x4aa8ff,.38);r.position.set(-6,3,-5);G.add(r);
+ G.add(new THREE.HemisphereLight(0xf5f9ff,0x515765,.88));
+ const k=new THREE.DirectionalLight(0xfff9ef,.89);k.position.set(4,7,6);G.add(k);const r=new THREE.DirectionalLight(0x4aa8ff,.38);r.position.set(-6,3,-5);G.add(r);
  for(const z of [2,-3]){const l=new THREE.PointLight(0xfff0d0,.4,18);l.position.set(0,5,z);G.add(l)}
  const sp=new THREE.SpotLight(0xfff2dc,.62,16,.62,.6,1.2);sp.position.set(0,5.4,1.8);sp.target.position.set(0,.5,0);G.add(sp,sp.target);
  const wl=new THREE.PointLight(0xffc070,.42,8);wl.position.set(-5.2,3,-4.3);G.add(wl);const cl=new THREE.PointLight(0x4aa8ff,.32,12);cl.position.set(-5.5,3.8,0);G.add(cl);
@@ -4658,7 +4658,12 @@ function garageFrame(){
 function garageOrRender(){const m=$('menu');
  // На телефоне подменю полностью закрывает фон, в том числе во время паузы.
  if(deviceMode==='phone'&&m.style.display!=='none'&&m.classList.contains('sub'))return;
- if(m.style.display!=='none'&&!$('pausePage').classList.contains('active'))garageFrame();else{nightUpdate();renderer.render(scene,camera)}}
+ if(m.style.display!=='none'&&!$('pausePage').classList.contains('active')){
+  // Keep the last frame behind inventory, market and the separate showroom.
+  if(garageScene&&!window.__gd&&garageSize===innerWidth+'x'+innerHeight&&
+    ($('invPage')?.classList.contains('active')||$('garagePage').classList.contains('active')||$('marketBox')?.open))return;
+  garageFrame();
+ }else{nightUpdate();renderer.render(scene,camera)}}
 // ===== Интерактивный гараж: тыкай по машине, воротам, магнитоле и ящику; свет, подсветка, камера =====
 (function(){
  const SK='gonshchikGarageFx3',T=(a,b)=>lang==='en'?b:a;
@@ -11117,7 +11122,9 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    snS.remove(grp);try{disposeTree(grp)}catch(e){}
    return out}
   function cardTex(v){
-   let t=SNAP.get(lang+v.id);if(t)return t;
+   const key=lang+v.id;
+   let t=SNAP.get(key);
+   if(t){SNAP.delete(key);SNAP.set(key,t);return t}
    const tier=carRarity(v),en=lang==='en',cv=document.createElement('canvas');cv.width=CWD;cv.height=CHT;const x=cv.getContext('2d');
    const rr=(x0,y0,w,h,r)=>{x.beginPath();x.moveTo(x0+r,y0);x.arcTo(x0+w,y0,x0+w,y0+h,r);x.arcTo(x0+w,y0+h,x0,y0+h,r);x.arcTo(x0,y0+h,x0,y0,r);x.arcTo(x0,y0,x0+w,y0,r);x.closePath()};
    rr(4,4,CWD-8,CHT-8,20);let g=x.createLinearGradient(0,0,0,CHT);g.addColorStop(0,'#243e5b');g.addColorStop(1,'#0b1625');x.fillStyle=g;x.fill();
@@ -11136,7 +11143,12 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
     rr(14,14,w,22,8);x.fillStyle=tier.h;x.fill();x.fillStyle='#07101a';x.fillText(lab,23,30)}
    rr(4,4,CWD-8,CHT-8,20);x.lineWidth=4;x.strokeStyle=tier.h;x.stroke();
    rr(9,9,CWD-18,CHT-18,16);x.lineWidth=1.5;x.strokeStyle='rgba(255,255,255,.22)';x.stroke();
-   t=mkTex(cv);SNAP.set(lang+v.id,t);return t}
+   // Keep enough cards for a full reel (34) plus nearby cases.
+   if(SNAP.size>=48){
+    const oldest=SNAP.keys().next().value;
+    SNAP.get(oldest).dispose();SNAP.delete(oldest);
+   }
+   t=mkTex(cv);SNAP.set(key,t);return t}
   // ---------- заранее готовим карточки в простое (при наведении на кейс) ----------
   const warmQ=[];let warmOn=false;
   const sched=fn=>('requestIdleCallback' in window)?requestIdleCallback(fn,{timeout:500}):setTimeout(fn,90);
@@ -11193,7 +11205,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    if(cm){cm.root.position.set(0,-.1,.8);cm.root.scale.setScalar(1.55);cm.root.visible=true;sc.add(cm.root);disp.push({dispose(){disposeTree(cm.root)}})}
    // карточки машин, которых ещё нет в кэше, готовим порциями, пока играет вступление
    const pending=[],seen=new Set();seq.forEach(v=>{if(!SNAP.has(lang+v.id)&&!seen.has(v.id)){seen.add(v.id);pending.push(v)}});
-   preloadShots(pending.slice());
+   preloadShots(pending.slice());pending.reverse();
    const t0=performance.now();let openAt=-1,revAt=-1,lastIdx=-1,tk=0,fa=0,fn=0,prev=t0,burstInit=false;
    function frame(now){
     if(API.stopped)return;
@@ -11201,28 +11213,27 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
     try{
      const dt=Math.min(.05,(now-prev)/1000);prev=now;const el=now-t0;
      fa+=dt;fn++;if(fn>=24){if(fa/fn>.029&&q>.55)q=Math.max(.55,q*.82);fa=0;fn=0}
-     if(pending.length&&el>=90){const b=performance.now();do{cardTex(pending.pop())}while(pending.length&&performance.now()-b<7)}
-     if(openAt<0&&!pending.length&&el>=700){openAt=el;items.forEach(it=>{it.mat.map=cardTex(it.v);it.mat.needsUpdate=true});if(sndOn())try{tone(160,.35,'sawtooth',.05,640)}catch(e){}}
-     const reelAt=openAt<0?-1:openAt+420,rt=reelAt<0?0:clamp((el-reelAt)/duration,0,1),e=1-Math.pow(1-rt,4.2),x=X1*e;
-     if(reelAt>=0&&rt>=1&&revAt<0)revAt=el;
-     const rv=revAt<0?0:clamp((el-revAt)/1300,0,1),st=openAt<0?-1:el-openAt;
-     // --- вступление: кейс трясётся, открывается и уходит вниз ---
+     if(pending.length&&openAt>=0){const b=performance.now();do{cardTex(pending.pop())}while(pending.length&&performance.now()-b<7)}
+     if(openAt<0){openAt=el;if(sndOn())try{tone(160,.35,'sawtooth',.05,640)}catch(e){}}
+     const reelAt=openAt+420,rt=clamp((el-reelAt)/duration,0,1),e=1-Math.pow(1-rt,4.2),x=X1*e;
+     if(rt>=1&&revAt<0)revAt=el;
+     const rv=revAt<0?0:clamp((el-revAt)/1300,0,1),st=el-openAt;
+     // --- вступление: кейс открывается и уходит вниз ---
      if(cm){
-      if(openAt<0){const k=clamp(el/700,0,1);cm.root.rotation.z=Math.sin(el*.05)*(.02+.05*k);cm.root.position.set(0,-.1+Math.sin(el*.018)*.03,.8);cm.G.rotation.y=.55*(1-k);
-       cm.seamMat.opacity=.35+.6*k;cm.glowMat.opacity=.3+.5*k;cm.pivot.rotation.x=-.04*Math.sin(el*.06)*k}
-      else{const p=clamp(st/450,0,1);cm.open=eob(p);cm.pivot.rotation.x=-cm.open*1.65;cm.G.rotation.y=0;cm.root.rotation.z*=.8;
+      const p=clamp(st/450,0,1);cm.open=eob(p);cm.pivot.rotation.x=-cm.open*1.65;cm.G.rotation.y=0;cm.root.rotation.z*=.8;
        cm.beamMat.opacity=.55*Math.sin(Math.min(1,p*1.2)*Math.PI*.5)*(1-clamp((st-450)/300,0,1));cm.glowMat.opacity=.9;cm.seamMat.opacity=1;
-       const s=clamp((st-300)/450,0,1),es=s*s;cm.root.position.y=-.1-1.9*es;cm.root.scale.setScalar(1.55-.55*es);if(st>800)cm.root.visible=false}}
-     flashMat.opacity=st<0?0:Math.sin(clamp(st/380,0,1)*Math.PI)*.75;
+       const s=clamp((st-300)/450,0,1),es=s*s;cm.root.position.y=-.1-1.9*es;cm.root.scale.setScalar(1.55-.55*es);if(st>800)cm.root.visible=false}
+     flashMat.opacity=Math.sin(clamp(st/380,0,1)*Math.PI)*.75;
      // --- лента ---
      strip.position.x=-x;
      const near=clamp(Math.round(x/STEP),0,items.length-1);
      if(near!==lastIdx){lastIdx=near;if(rt>0&&rt<1&&sndOn())try{tickSound(tk++)}catch(er){}glowMat.color.setHex(items[near].tier.c)}
      for(let i=0;i<items.length;i++){
       const it=items[i],m=it.m,d=it.x-x,ad=Math.abs(d);
-      if(st<0||ad>6.7){m.visible=false;continue}
+      if(ad>6.7){m.visible=false;continue}
       const pp=eob((st-Math.min(ad,6)*38)/380);
       if(pp<=0){m.visible=false;continue}
+      if(!it.mat.map){it.mat.map=cardTex(it.v);it.mat.needsUpdate=true}
       m.visible=true;
       const f=Math.exp(-d*d/2.6),isW=it===win;
       let s=(.84+.2*f)*(.35+.65*pp),y=.06*f,z=-Math.min(d*d*.07,3)+.45*f,br=.5+.5*f;
@@ -11230,7 +11241,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
       m.position.set(it.x,y,z);m.rotation.y=-clamp(d*.13,-.75,.75)*(1-.7*f);m.scale.setScalar(s);
       it.mat.opacity=Math.min(1,pp*2.5);it.mat.color.setRGB(br,br,br)}
      // --- свет и эффекты ---
-     glowMat.opacity=st<0?0:.5*clamp(st/400,0,1)+.3*rv;glow.scale.set(5.4+1.2*rv,3.8+.8*rv,1);
+     glowMat.opacity=.5*clamp(st/400,0,1)+.3*rv;glow.scale.set(5.4+1.2*rv,3.8+.8*rv,1);
      raysMat.opacity=rv*(.12+.05*wt.k);rays.rotation.z=el*.0006;rays.scale.setScalar(6+2.5*rv);
      beamMat.opacity=Math.min(1,rv*3)*.4*(1-.4*rv);
      shockMat.opacity=rv>0?(1-rv)*.9:0;shock.scale.setScalar(1+rv*3.2);
@@ -12568,15 +12579,16 @@ function winterPool(){return fixedPrizes}
 // картинка приза-подарков
 function giftShot(cv,n){cv.width=320;cv.height=200;const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,0,200);g.addColorStop(0,'#17406b');g.addColorStop(1,'#0a1428');x.fillStyle=g;x.fillRect(0,0,320,200);x.textAlign='center';x.textBaseline='middle';x.font='92px serif';x.fillStyle='#fff';x.fillText('🎁',160,78);x.font='900 46px Arial,sans-serif';x.fillStyle='#ffd45e';x.fillText('+'+n,160,164)}
 // картинка машины для кейса: один общий рендер, результат кэшируется
-const carShots={};let shotR=null;
+const carShots=new Map();let shotR=null;
 function carShot(v){
- if(carShots[v.id])return carShots[v.id];
+ if(carShots.has(v.id))return carShots.get(v.id);
  const out=document.createElement('canvas');out.width=320;out.height=200;const x=out.getContext('2d');
  try{
   if(!shotR){shotR=new THREE.WebGLRenderer({antialias:true,alpha:true});shotR.setSize(320,200,false)}
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(34,1.6,.1,60),m=ownedModelCar(v),box=new THREE.Box3().setFromObject(m),c=box.getCenter(new THREE.Vector3()),z=box.getSize(new THREE.Vector3()),d=Math.max(z.x,z.y,z.z);
   sc.add(m,new THREE.HemisphereLight(0xe4f4ff,0x263344,1.8));const key=new THREE.DirectionalLight(0xffffff,1.8);key.position.set(-4,8,-5);sc.add(key);
-  cam.position.set(c.x-d*1.05,c.y+d*.6,c.z-d*1.15);cam.lookAt(c);shotR.render(sc,cam);x.drawImage(shotR.domElement,0,0,320,200);carShots[v.id]=out;window.__PF?.forgetScene(sc);
+  cam.position.set(c.x-d*1.05,c.y+d*.6,c.z-d*1.15);cam.lookAt(c);shotR.render(sc,cam);x.drawImage(shotR.domElement,0,0,320,200);if(carShots.size>=32)carShots.delete(carShots.keys().next().value);
+  carShots.set(v.id,out);window.__PF?.forgetScene(sc);
  }catch(e){console.error('ny shot',e);x.font='90px serif';x.textAlign='center';x.textBaseline='middle';x.fillText('🚗',160,100)}
  return out}
 const $$=id=>document.getElementById(id);let sig='',busy=false;
@@ -12890,7 +12902,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v383';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v384';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24877,14 +24889,25 @@ $('devBack').onclick=()=>{uiSound();showPage(devFromSet?'settingsPage':'mainPage
 const invPage=document.createElement('section');invPage.id='invPage';invPage.className='page';
 invPage.innerHTML='<h1 style="font-size:34px">ИНВЕНТАРЬ</h1><div class="invTabs" id="invTabs"></div><label class="invOrder"><span></span><select id="invSort"></select></label><div id="invStage"></div><div id="invGrid"></div><button class="back secondary" id="invBack">НАЗАД</button>';
 $('devPage').before(invPage);
-const TABS=[['all','ВСЁ','ALL'],['c','КЕЙСЫ','CASES'],['style','СТАЙЛИНГ','STYLING'],['paint','ОКРАСЫ','PAINTS'],['plate','НОМЕРА','PLATES'],['p','ЗЕЛЬЯ','POTIONS'],['ls','ЗАГРУЗОЧНЫЕ ЭКРАНЫ','LOADING SCREENS']];
+const TABS=[['all','ВСЁ','ALL'],['c','КЕЙСЫ','CASES'],['look','ВНЕШНОСТЬ МАШИНЫ','CAR APPEARANCE'],['p','ЗЕЛЬЯ','POTIONS'],['ls','ЗАГРУЗОЧНЫЕ ЭКРАНЫ','LOADING SCREENS']];
+const looks=[['style','СТАЙЛИНГ','STYLING'],['paint','ОКРАСЫ','PAINTS'],['plate','НОМЕРА','PLATES']];
+const priority=document.createElement('select');
+priority.id='invPriority';
+const priorityLabel=document.createElement('label');
+priorityLabel.className='invOrder';
+priorityLabel.append(document.createElement('span'),priority);
+priority.onchange=()=>{
+ try{localStorage.setItem('gonshchikLookFirst',priority.value)}catch{}
+ sortInventory();
+};
 let tab='all',busy=0;
 const orderSelect=$('invSort'),orderKey=()=>'gonshchikInvSort.'+tab;
 let sections=[];
 function sortInventory(){
  const mode=orderSelect.value;
  const frag=document.createDocumentFragment();
- for(const {heading,items} of sections){
+ const groups=tab==='look'?sections.slice().sort((a,b)=>Number(b.key===priority.value)-Number(a.key===priority.value)):sections;
+ for(const {heading,items} of groups){
   if(heading)frag.append(heading);
   const rows=orderedItems(items,mode);
   for(const row of rows)frag.append(row.node);
@@ -24897,6 +24920,14 @@ orderSelect.onchange=()=>{
  sortInventory();
 };
 function setupOrder(){
+ priorityLabel.hidden=tab!=='look';
+ if(tab==='look'){
+  priorityLabel.firstChild.textContent=L('Сначала','Show first');
+  priority.replaceChildren(...looks.map(([id,r,e])=>new Option(L(r,e),id)));
+  try{const id=localStorage.getItem('gonshchikLookFirst');if(looks.some(t=>t[0]===id))priority.value=id}catch{}
+ }
+ priority.disabled=!!busy;
+
  orderSelect.previousElementSibling.textContent=L('Сортировка','Sort by');
  orderSelect.disabled=!!busy;orderSelect.replaceChildren();
  itemSortOptions(orderSelect,tab);
@@ -24905,8 +24936,9 @@ function setupOrder(){
 mainBtn.onclick=()=>{initAudio();uiSound();openInv()};
 $('invBack').onclick=()=>{if(busy)return;uiSound();$('invStage').innerHTML='';showPage('mainPage')};
 const logBtn=document.createElement('button');
-logBtn.className='secondary';logBtn.id='dropLog';logBtn.style.cssText='margin:0 auto 10px;display:block;font-size:13px;min-height:36px';
-$('invTabs').before(logBtn);
+logBtn.className='secondary';logBtn.id='dropLog';
+const invTools=document.createElement('div');invTools.id='invTools';
+$('invTabs').after(invTools);invTools.append(logBtn,orderSelect.parentElement,priorityLabel);
 logBtn.onclick=()=>{
  if(busy)return;
  const dlg=document.createElement('dialog');
@@ -24926,7 +24958,7 @@ logBtn.onclick=()=>{
  if(dlg.children.length===2)dlg.append(L('Пока нет выпадений','No car drops yet'));
  document.body.append(dlg);dlg.showModal();
 };
-function openInv(t){if(t)tab=t;$('invStage').innerHTML='';showPage('invPage');render();try{invPage.scrollTop=0;$('menu').scrollTop=0}catch(e){}}
+function openInv(t){if(t)tab=looks.some(a=>a[0]===t)?'look':t;$('invStage').innerHTML='';showPage('invPage');render();try{invPage.scrollTop=0;$('menu').scrollTop=0}catch(e){}}
 window.addEventListener('storage',e=>{
  if(e.key!==INV_KEY||!e.newValue)return;
  const data=JSON.parse(e.newValue);
@@ -24946,7 +24978,7 @@ function applyMarket(d){
  if(saved.style)readStyleStock(saved);
  if(d.gonshchikLS)LSX.readScreens(d.gonshchikLS);
  invBadge();
- renderGarage();
+ if($('garagePage').classList.contains('active'))renderGarage();
 }
 window.__inv={carRarity,carRarities,tech,vehicleValue,carBadge,styleDrops,styleChip,applyMarket,copyTag,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
 
@@ -24954,9 +24986,9 @@ function tile(cls){const d=document.createElement('div');d.className='invTile '+
 function cntOf(arr,id){return ownCnt(arr,id)}
 function render(){
  const en=EN_();invPage.querySelector('h1').textContent=L('ИНВЕНТАРЬ','INVENTORY');$('invBack').textContent=L('НАЗАД','BACK');
- logBtn.textContent=L('История выпадений','Car drop history');logBtn.disabled=!!busy;
+ logBtn.textContent=L('История выпадений','Car drop history');logBtn.disabled=!!busy;logBtn.hidden=tab!=='c';
  const tb=$('invTabs');tb.innerHTML='';
- const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),style:Object.values(styleStock).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:1+LSX.st.own.length};counts.all=counts.style+counts.c+counts.paint+counts.plate+counts.p+counts.ls;
+ const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),style:Object.values(styleStock).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:1+LSX.st.own.length};counts.look=counts.style+counts.paint+counts.plate;counts.all=counts.style+counts.c+counts.paint+counts.plate+counts.p+counts.ls;
  TABS.forEach(([k,r,e])=>{const b=document.createElement('button');b.className='secondary invTab'+(tab===k?' on':'');b.innerHTML='';b.append(document.createTextNode(en?e:r));if(counts[k]){const s=document.createElement('small');s.textContent=counts[k];b.append(s)}b.onclick=()=>{if(busy)return;uiSound();tab=k;render()};tb.append(b)});
  const g=$('invGrid');g.innerHTML='';
  setupOrder();sections=[];
@@ -24964,26 +24996,26 @@ function render(){
  function section(key,nodes){
   if(!nodes.length)return;
   let heading=null;
-  if(tab==='all'){
+  if(tab==='all'||tab==='look'){
    heading=document.createElement('div');heading.className='invSec';
-   heading.textContent=TABS.find(t=>t[0]===key)[en?2:1];
+   heading.textContent=TABS.concat(looks).find(t=>t[0]===key)[en?2:1];
   }
   const items=nodes.map(node=>({node,...node._order,
    count:node._count||1,rank:qualities.indexOf(node._quality),minutes:node._minutes||0,selected:+node.classList.contains('on')}));
-  sections.push({heading,items});
+  sections.push({key,heading,items});
  }
  if(tab==='all'||tab==='c'){
   const ids=ORDER.filter(id=>INV.c[id]>0).concat(Object.keys(INV.c).filter(id=>INV.c[id]>0&&!ORDER.includes(id)&&CASES[id]));
   section('c',ids.map(caseTile));
  }
- if(tab==='all'||tab==='style')section('style',styleDrops.filter(it=>styleStock[it.id]).map(styleTile));
+ if(tab==='all'||tab==='look')section('style',styleDrops.filter(it=>styleStock[it.id]).map(styleTile));
  if(tab==='all'||tab==='p')section('p',POT_ITEMS.filter(it=>INV.p[it.id]>0).map(potTile));
- if(tab==='all'||tab==='paint')section('paint',[...new Set(ownedPaints)].map(id=>PAINTS.find(p=>p.id===id)).filter(Boolean).map(paintTile));
- if(tab==='all'||tab==='plate')section('plate',[...new Set(ownedPlates)].map(id=>PLATES.find(p=>p.id===id)).filter(Boolean).map(plateTile));
+ if(tab==='all'||tab==='look')section('paint',[...new Set(ownedPaints)].map(id=>PAINTS.find(p=>p.id===id)).filter(Boolean).map(paintTile));
+ if(tab==='all'||tab==='look')section('plate',[...new Set(ownedPlates)].map(id=>PLATES.find(p=>p.id===id)).filter(Boolean).map(plateTile));
  if(tab==='all'||tab==='ls')section('ls',LSX.tiles());
  sortInventory();
  const any=sections.length>0;
- if(!any){const d=document.createElement('div');d.className='invEmpty';d.textContent=({style:L('Открой кейс «СТАЙЛИНГ» или обменяйся деталями на рынке.','Open a Styling case or trade parts on the market.'),all:L('Инвентарь пуст. Купи кейсы в магазине — они появятся здесь.','Inventory is empty. Buy cases in the shop and they will appear here.'),c:L('Кейсов нет. Купи их в магазине.','No cases. Buy some in the shop.'),paint:L('Окрасов нет. Открой кейс «Окрас».','No paints. Open a Paint case.'),plate:L('Номеров нет. Открой кейс «Номера».','No plates. Open a Plates case.'),p:L('Зелий нет. Открой кейс «Зелья».','No potions. Open a Potions case.')})[tab];g.append(d);
+ if(!any){const d=document.createElement('div');d.className='invEmpty';d.textContent=({look:L('Здесь появятся детали стайлинга, окрасы и номера.','Styling parts, paints and plates will appear here.'),style:L('Открой кейс «СТАЙЛИНГ» или обменяйся деталями на рынке.','Open a Styling case or trade parts on the market.'),all:L('Инвентарь пуст. Купи кейсы в магазине — они появятся здесь.','Inventory is empty. Buy cases in the shop and they will appear here.'),c:L('Кейсов нет. Купи их в магазине.','No cases. Buy some in the shop.'),paint:L('Окрасов нет. Открой кейс «Окрас».','No paints. Open a Paint case.'),plate:L('Номеров нет. Открой кейс «Номера».','No plates. Open a Plates case.'),p:L('Зелий нет. Открой кейс «Зелья».','No potions. Open a Potions case.')})[tab];g.append(d);
   const b=document.createElement('button');b.textContent=L('В МАГАЗИН','TO SHOP');b.className='invShopBtn';b.onclick=()=>{uiSound();$('shopBtn').click()};g.append(b)}
  invBadge()}
 function caseTile(id){const d=CASES[id],n=INV.c[id],t=tile('case');t._count=n;
@@ -25161,7 +25193,11 @@ async function openCases(id,k){
  const st=$('invStage');st.replaceChildren();
  const close=document.createElement('button');close.id='caseExit';close.className='secondary';
  close.textContent='×';close.setAttribute('aria-label',L('Закрыть','Close'));close.onclick=leaveCase;st.append(close);
- st.scrollIntoView({block:'nearest'});
+ const head=document.createElement('div');head.className='invStageHead';head.textContent=(k>1?L('ОТКРЫТИЕ ×'+k+' · ','OPENING ×'+k+' · '):L('ОТКРЫТИЕ · ','OPENING · '))+caseName(d);st.append(head);
+ const preview=document.createElement('img');preview.className='invCaseImg openingPreview';
+ preview.alt='';preview.src=caseImg(id)||'';st.append(preview);
+ st.style.scrollMarginTop=$('invTabs').offsetHeight+10+'px';st.scrollIntoView({behavior:'instant',block:'start'});
+ logBtn.disabled=orderSelect.disabled=priority.disabled=true;
  invPage.querySelectorAll('.invTile button,.invTab').forEach(b=>b.disabled=true);
  let drops=[];
  if(['car','style','ls'].includes(d.k)&&window.GX_ACCT?.openCars){
@@ -25179,9 +25215,7 @@ async function openCases(id,k){
   }
   invSave();
  }
- const head=document.createElement('div');head.className='invStageHead';head.textContent=(k>1?L('ОТКРЫТИЕ ×'+k+' · ','OPENING ×'+k+' · '):L('ОТКРЫТИЕ · ','OPENING · '))+caseName(d);st.append(head);
- render();invPage.querySelectorAll('.invTile button,.invTab').forEach(b=>b.disabled=true);
- st.style.scrollMarginTop='70px';st.scrollIntoView({behavior:'smooth',block:'start'});
+ preview.remove();
  const skip=document.createElement('button');skip.className='secondary';skip.id='skipRoll';
  skip.textContent=L('Пропустить','Skip');head.after(skip);
  skip.onclick=()=>{skip.disabled=true;controller.signal.dispatchEvent(new Event('skip'))};
@@ -25203,10 +25237,10 @@ async function openCases(id,k){
   if(d.k==='ny'&&r.it?.k==='car')rememberCar(r.it.it,caseName(d),r.it.w);
  }
  busy=0;
- if(controller.signal.aborted){if(d.k==='car')renderGarage();render();return}
+ if(controller.signal.aborted){render();return}
  if(d.k==='car'){
-  if(k===1&&res[0]){const r=res[0];selectUnit(r.unit);applyPlayerCar();try{renderGarage()}catch(e){}winQueue.push({v:r.v,unit:r.unit,name:d.n[+EN_()]});showNextWin()}
-  else{try{renderGarage()}catch(e){}summary(d,res)}
+  if(k===1&&res[0]){const r=res[0];selectUnit(r.unit);applyPlayerCar();winQueue.push({v:r.v,unit:r.unit,name:d.n[+EN_()]});showNextWin()}
+  else{summary(d,res)}
  }else if(k>1)summary(d,res);
  render();try{rewardSound()}catch(e){}
 }
@@ -25537,6 +25571,8 @@ addEventListener('resize',()=>{try{resizeGaragePreview()}catch(e){}});
 // стрелки и кнопка «ВЫБРАТЬ» поверх шоурума
 const wrap=document.createElement('div');wrap.id='srWrap';const cv=$('garagePreview');cv.before(wrap);wrap.append(cv);
 const mk=(cls,txt)=>{const b=document.createElement('button');b.className='srBtn '+cls;b.textContent=txt;wrap.append(b);return b};
+const exitGarage=mk('srExit','×');
+exitGarage.onclick=()=>$('garageBack').click();
 const bl=mk('srL','‹'),br=mk('srR','›'),bs=mk('srSel',''),cnt=document.createElement('div');cnt.className='srCnt';wrap.append(cnt);
 const passport=document.createElement('dialog');
 passport.id='carPassport';
@@ -25564,6 +25600,9 @@ function showPassport(unit){
  const list=part('dl','');
  const fmt=n=>n.toLocaleString(en?'en-US':'ru-RU');
  function row(name,val){part('dt',name,list);part('dd',val,list)}
+ const drive=driveLayout(v);
+ const names={FWD:L('передний привод','front-wheel drive'),RWD:L('задний привод','rear-wheel drive'),AWD:L('полный привод','all-wheel drive')};
+ if(drive)row(L('Привод','Drivetrain'),drive+' ('+names[drive]+')');
  row(L('Дата получения','First acquired'),doc.born?new Date(doc.born).toLocaleDateString(en?'en-GB':'ru-RU'):unknown);
  row(L('Первый владелец','First owner'),doc.first||(doc.born?L('Гость','Guest'):unknown));
  row(L('Владельцев','Owners'),(doc.born?'':'≥ ')+(doc.owners||1));
@@ -25581,7 +25620,7 @@ const go=d=>{if(!SR)return;const l=SR.list,i=l.indexOf(SR.cur)+d;if(i<0||i>=l.le
 bl.onclick=()=>go(-1);br.onclick=()=>go(1);
 bs.onclick=()=>{if(!SR||SR.cur===equippedUnit)return;selectUnit(SR.cur);applyPlayerCar();try{uiSound()}catch(e){}renderGarage();showGarageCar(SR.cur)};
 addEventListener('keydown',e=>{if(!$('garagePage').classList.contains('active')||running)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
-function navUi(){if(!SR)return;passportBtn.textContent=L('Паспорт','Passport');const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
+function navUi(){if(!SR)return;exitGarage.setAttribute('aria-label',L('Закрыть гараж','Close garage'));passportBtn.textContent=L('Паспорт','Passport');const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
 // ---------- снизу: все машины в маленьком масштабе (вместо старых списков) ----------
 ['garageList','plateTitle','plateList','paintTitle','paintList','sortCars','sortPlates','sortPaints'].forEach(i=>{const e=$(i);if(e)e.classList.add('srHide')});
 const box=document.createElement('div');box.id='srGridBox';box.innerHTML='<div class="srGridTop"><b class="srGridT"></b><label class="srSortL"><span></span><select id="srSort"></select></label></div><div id="srGrid"></div>';
@@ -26953,7 +26992,7 @@ html body .value,html body #speed,html body #distance,html body .pcChip b,html b
 
 /* ---------- фон меню ---------- */
 html body #menu{background:radial-gradient(120% 90% at 50% 0%,rgba(47,227,255,.07),transparent 55%),radial-gradient(90% 70% at 100% 100%,rgba(255,61,106,.06),transparent 60%),linear-gradient(rgba(4,8,16,.62),rgba(4,8,16,.9))}
-html body #menu:not(.sub){background:radial-gradient(80% 60% at 70% 50%,transparent,rgba(3,6,12,.35))}
+html body #menu:not(.sub){background:radial-gradient(85% 70% at 36% 50%,transparent 42%,rgba(3,6,12,.32))}
 
 /* ---------- панели (модальные окна) ---------- */
 html body #menu .modal{border-color:var(--gx-line2)}
@@ -28655,7 +28694,9 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
         const tier=api.carRarity(v).k;
         if(!v||tier>=5||group.length<5||!Object.values(api.CASES).some(d=>d.k==='car'&&d.pool().some(x=>x.id===id)))continue;
         const items=group.slice(-5),card=add(grid,'article');
-        add(card,'b',marketItem(group[0])+' × 5 → '+api.carRarities[tier+1].n[+en()],'mGold');
+        const image=add(card,'div','','mImage');
+        card.style.borderColor=api.carRarity(v).h;
+        add(card,'b',marketItem(group[0],image)+' × 5 → '+api.carRarities[tier+1].n[+en()],'mGold');
         add(card,'p',items.map(k=>api.copyTag(k.slice(4))).join(', '));
         if(selected===id){
           add(card,'p',T('Эти пять машин и их паспорта исчезнут навсегда.','These five cars and their passports will be permanently removed.'));
@@ -28805,9 +28846,34 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     }
     pages(state.total);
   }
+  function revealUpgrade(source,result){
+    const stage=document.createElement('section');
+    stage.className='upgradeStage';
+    const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const copies=document.createElement('div');copies.className='burnRow';
+    copies.setAttribute('aria-hidden','true');
+    for(let i=0;motion&&i<5;i++){
+      const cell=document.createElement('div');
+      cell.style.setProperty('--delay',i*80+'ms');
+      marketItem(source,cell);
+      copies.append(cell);
+    }
+    const prize=document.createElement('div');prize.className='upgradePrize';
+    const name=document.createElement('strong');
+    name.textContent=marketItem(result,prize);
+    prize.append(name);
+    const v=window.__inv.allVehicleVariants.find(v=>v.id===result.split(':')[1]?.split('~')[0]);
+    if(v)stage.style.setProperty('--tier',window.__inv.carRarity(v).h);
+    stage.append(copies,prize);
+    marketBox.querySelector('header').after(stage);
+    copies.addEventListener('animationend',e=>{
+      if(e.target===copies.lastChild&&e.animationName==='consumeCar')copies.remove();
+    });
+    if(!motion)copies.remove();
+  }
   function marketReply(msg){
     if(!pending||pending.ref!==msg.ref)return;
-    const req=pending;pending=null;
+    const req=pending;pending=null;clearTimeout(req.timer);
     if(req.user!==A.id){req.finish?.({error:'login'});return marketBox.close()}
     if(!msg.error&&!msg.save&&msg.rev!==req.base)msg.error='stale';
     if(msg.error){
@@ -28835,7 +28901,9 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(messages[req.op])notice=T(...messages[req.op]);
     }
     marketRender();marketBox.scrollTop=0;
+    if(req.op==='upgrade'&&!msg.error&&msg.result&&marketBox.open)revealUpgrade(req.source,msg.result);
   }
+  let nextMarketSend=0;
   function marketSend(op='list',args={},finish){
     if(pending)return finish?.({error:'busy'});
     if(!finish&&op!=='list'){
@@ -28844,10 +28912,10 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(op==='sell')tab='browse';
       draft=[];target=null;review=false;
     }
-    const req=pending={ref:'m'+Date.now(),user:A.id,finish,op};
+    const req=pending={ref:'m'+Date.now(),user:A.id,finish,op,source:args.items?.[0]};
     selected=null;notice='';if(!finish)marketRender();
     const fail=error=>marketReply({ref:req.ref,error});
-    setTimeout(()=>fail('offline'),13000);
+    req.timer=setTimeout(()=>fail('offline'),13000);
     function send(){
       if(pending!==req)return;
       const n=net(),m=mark();
@@ -28858,10 +28926,14 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(putBusy)return setTimeout(send,100);
       if(m.dirty)return flushNow(ok=>ok?send():fail('stale'));
       if(!m.rev){dirty();return setTimeout(send,100)}
+      // Server cooldown is 200 ms. Include time spent waiting for the previous response.
+      const now=performance.now();
+      if(now<nextMarketSend)return setTimeout(send,Math.ceil(nextMarketSend-now));
+      nextMarketSend=now+230;
       req.at=changes;req.base=m.rev;
       n.send({t:'market',ref:req.ref,op,base:m.rev,bundles:true,styling:true,screens:true,history:tab==='history',outgoing,filter,offset,...args});
     }
-    setTimeout(send,230);
+    send();
   }
   A.needsStyleSync=()=>A.acct?.registered&&net()?.online&&mark()?.dirty;
   A.syncStyleWallet=()=>new Promise((resolve,reject)=>{
@@ -29016,6 +29088,32 @@ body #mainPage #devBtn.invMain{color:#ffe7a3!important}
 .invShopBtn{grid-column:1/-1;justify-self:center;width:auto!important;min-width:200px}
 #invPage .invOrder{display:flex;align-items:center;justify-content:flex-end;gap:10px;grid-column:1/-1;margin:4px 0 12px;color:#bcd6ee;font-size:13px}
 #invPage #invSort{min-width:0;max-width:65%;font-size:16px;color:#fff;background:#10283d;border:1px solid #54c8ef88;border-radius:12px;padding:8px;min-height:44px}
+
+#menu #garagePage #srWrap .srExit{top:7px;left:7px;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border:1px solid #87dcff88!important;border-radius:12px!important;background:#08192dee!important;color:white!important;font:400 30px/1 Arial!important}
+#invTools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 16px;margin-bottom:10px}
+#invTools [hidden]{display:none!important}
+#menu #invTools #dropLog{width:auto!important;margin:0 auto 0 0!important;padding:8px 12px!important;min-height:44px!important;font-size:13px!important}
+#invPage #invTools .invOrder{margin:0;min-width:0;max-width:100%}
+#invPage #invPriority{min-width:0;font-size:16px;color:white;background:#10283d;border:1px solid #54c8ef88;border-radius:12px;padding:8px;min-height:44px}
+#invPage .invTab{overflow-wrap:anywhere}
+@media(max-width:649px){
+ body.phone-mode #menu #invTabs .invTab:last-child{grid-column:span 2}
+}
+.openingPreview{display:block;margin:auto;animation:caseReady .42s ease-in-out infinite alternate}
+@keyframes caseReady{to{transform:translateY(-6px) rotate(4deg) scale(1.06)}}
+#marketBox .upgradeStage{--tier:#70e8ff;isolation:isolate;position:relative;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at center,color-mix(in srgb,var(--tier) 30%,#112338),#071322 75%);border-block:1px solid var(--tier);padding:12px}
+.upgradePrize{display:flex;flex-direction:column;align-items:center;color:var(--tier);text-align:center;animation:revealCar .65s 1.02s cubic-bezier(.18,.84,.3,1.2) both}
+.upgradePrize canvas{width:min(68vw,300px);height:min(36vw,155px);object-fit:contain}
+.upgradePrize strong{margin-top:5px;font-size:18px}
+.burnRow{position:absolute;display:flex;align-items:center;width:min(96%,780px)}
+.burnRow>div{position:relative;width:20%;animation:consumeCar .85s var(--delay) ease-in both}
+.burnRow canvas{width:100%}
+.burnRow .carBadge{display:none}
+.burnRow>div:after{content:"";position:absolute;inset:-50% 0 0;background:linear-gradient(0deg,#fff9ac 5%,#ffb200 32%,#ff4200 61%,#ff300000);clip-path:polygon(0 100%,3% 43%,19% 64%,31% 8%,46% 54%,61% 0,73% 60%,93% 23%,100% 100%);animation:ignite .82s var(--delay) both}
+@keyframes ignite{0%,18%{transform:translateY(44%) scaleY(.1);opacity:0}50%{opacity:1}80%{transform:translateY(-13%) scaleY(1.24)}100%{opacity:0;transform:translateY(-55%)}}
+@keyframes consumeCar{0%,35%{opacity:1;transform:none}70%{transform:scale(1.08)}100%{opacity:0;transform:translateY(-28px) scale(.38)}}
+@keyframes revealCar{from{opacity:0;transform:translateY(30px) scale(.45)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.openingPreview,.upgradePrize,.burnRow>div,.burnRow>div:after{animation:none}}
 #invStage:empty{display:none}
 #winOverlay #winExit,#menu #invStage #caseExit,#menu #nyCase #nyExit{display:block;position:absolute;top:6px;right:6px;z-index:4;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;margin:0!important;border:1px solid #6190af;background:#203956;color:white;border-radius:12px;font:400 29px/1 system-ui!important}
 #winOverlay #winExit{position:fixed;top:calc(8px + var(--sat,0px));right:calc(8px + var(--sar,0px))}
@@ -29514,7 +29612,7 @@ body.phone-mode #menu #questList .questHead{min-height:44px!important;font-size:
 body.phone-mode #menu #questPage[data-tab="0"] .questSec:nth-child(2),body.phone-mode #menu #questPage[data-tab="1"] .questSec:first-child{display:none!important}
 body.phone-mode #menu #settingsPage:not([data-tab="2"]) :is(#gxFxRow,#gxSkyRow,#gxReflRow){display:none!important}
 @media(min-width:650px){
- body.phone-mode #menu #invTabs{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+ body.phone-mode #menu #invTabs{grid-template-columns:1fr 1fr 1.55fr 1fr 1.6fr!important}
  body.phone-mode #menu #questList .questSec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
  body.phone-mode #menu .questHead{grid-column:1/-1}
 }
