@@ -2957,13 +2957,49 @@ function buildGarage(){
  const skirt=M(0x262d35,.7,.3),ystr=M(0xe8b923,.5,.2);
  for(const sx of [-1,1]){bx(4.6,1.1,.12,skirt,sx*5.7,.55,-5.79);bx(4.6,.06,.13,ystr,sx*5.7,1.13,-5.79);bx(.12,1.1,14,skirt,sx*7.29,.55,1);bx(.13,.06,14,ystr,sx*7.29,1.13,1)}
  // --- ворота, портал, маячки
- bx(6.2,3.9,.1,M(0x77838e,.5,.4),0,1.95,-5.8);for(let i=0;i<9;i++)bx(6.2,.06,.14,M(0x56616b,.5,.4),0,.35+i*.42,-5.74);
+ // Полотно движется вместе с окнами, крепежом и штампованными панелями.
+ const shutter=tex(1024,644,(g,w,h)=>{
+  g.fillStyle='#243442';g.fillRect(0,0,w,h);
+  for(let i=0;i<10;i++){
+   const y=17+i*69.35,paint=g.createLinearGradient(0,y,0,y+62);
+   paint.addColorStop(0,'#526879');paint.addColorStop(.16,'#a8b9c4');paint.addColorStop(1,'#718698');
+   g.fillStyle=paint;g.fillRect(0,y,w,62);
+   for(let j=0;j<4;j++){
+    const x=35+j*242;
+    g.fillStyle='#c3ced5';g.fillRect(x,y+9,228,46);
+    g.fillStyle='#344856';g.fillRect(x,y+8,228,44);
+    g.fillStyle=paint;g.fillRect(x+3,y+12,222,38);
+    if(i===2){
+     g.fillStyle='#101c27';g.fillRect(x+2,y+10,224,42);
+     g.fillStyle='#365977';g.fillRect(x+7,y+15,214,32);
+     g.fillStyle='#9de6ff';g.fillRect(x+7,y+15,214,3);
+     g.fillStyle='#7196ac';g.beginPath();g.moveTo(x+52,y+18);g.lineTo(x+94,y+18);
+     g.lineTo(x+69,y+47);g.lineTo(x+27,y+47);g.fill();
+    }
+   }
+   for(const x of [12,266,508,750,1004]){
+    g.fillStyle='#283744';g.fillRect(x-4,y+6,16,48);
+    g.fillStyle='#cad6dd';for(const dy of [11,41])g.fillRect(x,y+dy,7,6);
+   }
+  }
+ });
+ bx(6.2,3.9,.1,new THREE.MeshStandardMaterial({map:shutter,roughness:.48,metalness:.3}),0,1.95,-5.8);for(let i=0;i<9;i++)bx(6.2,.06,.14,M(0x56616b,.5,.4),0,.35+i*.42,-5.74);
  bx(.25,4,.18,ystr,-3.2,2,-5.75);bx(.25,4,.18,ystr,3.2,2,-5.75);bx(6.65,.25,.18,ystr,0,4.0,-5.75);
  bx(7.2,.7,.5,M(0x39434d,.55,.5),0,4.5,-5.6);
  const hz=tex(256,32,(x,w,h)=>{x.fillStyle='#e8b923';x.fillRect(0,0,w,h);x.fillStyle='#14181d';for(let i=-2;i<14;i++){x.beginPath();x.moveTo(i*24,h);x.lineTo(i*24+14,h);x.lineTo(i*24+30,0);x.lineTo(i*24+16,0);x.fill()}});
  add(new THREE.PlaneGeometry(7,.2),new THREE.MeshBasicMaterial({map:hz,color:0xbbbbbb}),0,4.32,-5.34);
  const bR=BAS(0xff3030),bG=BAS(0x35e05a);anim.bR=bR;anim.bG=bG;
  for(const [sx,m] of [[-1,bR],[1,bG]]){add(new THREE.SphereGeometry(.14,12,10),m,sx*3.9,4.5,-5.32);cy(.18,.18,.06,dark,sx*3.9,4.5,-5.4,12).rotation.x=Math.PI/2}
+ // Направляющие, габаритные огни и защитные отбойники.
+ const edgeLight=BAS(0x99edff),warning=new THREE.MeshBasicMaterial({map:hz});
+ for(const sign of [-1,1]){
+  const x=sign*3.2;
+  bx(.19,3.88,.12,dark,x,1.94,-5.61);
+  bx(.055,2.56,.03,edgeLight,x,2.48,-5.54);
+  bx(.32,1.1,.32,dark,x,.55,-5.46);
+  add(new THREE.PlaneGeometry(1,.27),warning,x,.56,-5.29).rotation.z=Math.PI/2;
+  bx(.45,.09,.48,steel,x,.045,-5.46);
+ }
  // --- плакаты
  function poster(fn,z,w,h){bx(.04,h+.12,w+.12,M(0x14181d,.6,.3),-7.34,2.6,z);add(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex(256,Math.round(256*h/w),fn),color:0xd0d0d0}),-7.31,2.6,z).rotation.y=Math.PI/2}
  poster((x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#2b1b5a');g.addColorStop(.55,'#ff7a3a');g.addColorStop(1,'#ffd36b');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='#ffe7a6';x.beginPath();x.arc(w*.62,h*.55,34,0,7);x.fill();x.fillStyle='#151820';x.fillRect(0,h*.78,w,h*.22);x.fillStyle='#0b0d12';x.beginPath();x.moveTo(30,h*.78);x.lineTo(50,h*.64);x.lineTo(120,h*.6);x.lineTo(150,h*.5);x.lineTo(205,h*.54);x.lineTo(232,h*.66);x.lineTo(232,h*.78);x.fill();x.beginPath();x.arc(78,h*.78,16,0,7);x.arc(190,h*.78,16,0,7);x.fill()},1.3,1.3,1.8);
@@ -3069,6 +3105,17 @@ function buildGarage(){
  garageTurn=new THREE.Group();G.add(garageTurn);
  add(new THREE.CylinderGeometry(3,3.1,.14,48),mat(0x1b2229,.4,.5),0,.07,0);const ring=add(new THREE.TorusGeometry(3.05,.035,8,64),BAS(0x22d3ee),0,.15,0);ring.rotation.x=Math.PI/2;anim.ring=ring;
  const discT=tex(512,512,(x,w,h)=>{x.fillStyle='#232c35';x.fillRect(0,0,w,h);x.translate(256,256);x.strokeStyle='#0c1015';x.lineWidth=3;for(let i=0;i<24;i++){x.rotate(Math.PI/12);x.beginPath();x.moveTo(60,0);x.lineTo(250,0);x.stroke()}x.strokeStyle='#2fd8ee';x.lineWidth=5;for(const r of [236,150]){x.beginPath();x.arc(0,0,r,0,7);x.stroke()}x.strokeStyle='#e8b923';x.lineWidth=14;for(let i=0;i<4;i++){x.rotate(Math.PI/2);x.beginPath();x.arc(0,0,196,-.22,.22);x.stroke()}x.fillStyle='#10161c';x.beginPath();x.arc(0,0,48,0,7);x.fill()});
+ // Шкала поворотного круга и утопленные болты на ободе.
+ const dial=discT.image.getContext('2d');
+ for(let i=0;i<120;i++){
+  dial.rotate(Math.PI/60);
+  dial.fillStyle=i%5?'#8195a4':'#e0edf3';
+  dial.fillRect(-1,215,2,i%5?6:14);
+  if(i%5===0){
+   dial.fillStyle='#090e14';dial.beginPath();dial.arc(0,245,5,0,7);dial.fill();
+   dial.fillStyle='#abbac4';dial.fillRect(-2,242,4,4);
+  }
+ }
  const disc=add(new THREE.CircleGeometry(2.96,48),new THREE.MeshStandardMaterial({map:discT,roughness:.45,metalness:.5}),0,.146,0,garageTurn);disc.rotation.x=-Math.PI/2;
  const sh=new THREE.Mesh(new THREE.CircleGeometry(2.4,32),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.y=.152;garageTurn.add(sh);
  anim.leds=[];for(let i=0;i<40;i++){const a=i/40*Math.PI*2,l=bx(.14,.05,.07,BAS(0x22d3ee),Math.cos(a)*3.35,.06,Math.sin(a)*3.35);l.rotation.y=-a;anim.leds.push(l)}
@@ -3141,12 +3188,12 @@ function garageOrRender(){const m=$('menu');if(m.style.display!=='none'&&!$('pau
  const ACT={
   car(){const k=X.carTap++%3;X.bv=-1.5;if(k===0)honk();else if(k===1)rev();else drift()},
   neon(){S.hue=(S.hue+1)%(HUES.length+1);save();X.neonFlick=1.3;X.neonDirty=true;burst(V3(0,4.5,-5.2),18,0);snd(()=>{noiseHit(.25,'highpass',3000,6000,.05);tone(1400,.08,'square',.03,700)});toast(T('Неон: цвет сменён','Neon colour changed'))},
-  lamp(){X.lampOn=!X.lampOn;snd(()=>{tone(X.lampOn?520:300,.07,'square',.05);noiseHit(.05,'highpass',4000,0,.05)});toast(X.lampOn?T('Верхний свет: вкл','Ceiling lights: on'):T('Верхний свет: выкл','Ceiling lights: off'))},
+  lamp(){X.lampBright=!X.lampBright;snd(()=>{tone(X.lampBright?520:300,.07,'square',.05);noiseHit(.05,'highpass',4000,0,.05)});toast(X.lampBright?T('Верхний свет: 100%','Ceiling lights: 100%'):T('Верхний свет: 60%','Ceiling lights: 60%'))},
   gate(){X.gateOpen=!X.gateOpen;snd(()=>{noiseHit(1.5,'bandpass',500,1500,.07,0,2);tone(90,.2,'square',.05,60);tone(80,.2,'square',.05,50,1.4)});toast(X.gateOpen?(window.__nyEventOn&&window.__nyEventOn()?T('Ворота открыты · зима и Новый год ❄️','Gate open · winter & New Year ❄️'):T('Ворота открыты · ночной город','Gate open · night city')):T('Ворота закрыты','Gate closed'))},
   cart(){X.drawOpen=!X.drawOpen;X.drawT=performance.now();for(let i=0;i<3;i++)snd(()=>{noiseHit(.18,'bandpass',900,400,.08,i*.12,3);tone(260+i*40,.05,'triangle',.04,0,i*.12+.15)});toast(X.drawOpen?T('Ящики выдвинуты','Drawers open'):T('Ящики задвинуты','Drawers closed'))},
   radio(){window.__gRadio=!window.__gRadio;snd(()=>{tone(660,.05,'square',.04);tone(990,.06,'square',.04,0,.06)});toast(window.__gRadio?T('📻 Радио: драйв!','📻 Radio: drive!'):T('📻 Радио выключено','📻 Radio off'))},
   disc(){S.hue=(S.hue+1)%(HUES.length+1);save();X.neonDirty=true;const h=hueNow(performance.now()/1000);for(let i=0;i<70;i++){const a=i/70*6.283;emit(Math.cos(a)*2.9,.25,Math.sin(a)*2.9,Math.cos(a)*1.4,.6+Math.random(),Math.sin(a)*1.4,1.1,...hsl(h))}snd(()=>{tone(440,.12,'triangle',.05,880);tone(880,.12,'triangle',.04,1320,.08)});toast(T('Подсветка платформы','Platform lighting'))}};
- const TIPS={car:['Машина: гудок · мотор · дрифт','Car: horn · engine · drift'],neon:['Неоновая вывеска','Neon sign'],lamp:['Верхний свет','Ceiling lights'],gate:['Ворота','Gate'],cart:['Ящик с инструментами','Toolbox'],radio:['Магнитола','Radio'],disc:['Платформа: подсветка','Platform lights']};
+ const TIPS={car:['Машина: гудок · мотор · дрифт','Car: horn · engine · drift'],neon:['Неоновая вывеска','Neon sign'],lamp:['Яркость ламп · 60 / 100%','Lamp brightness · 60 / 100%'],gate:['Ворота','Gate'],cart:['Ящик с инструментами','Toolbox'],radio:['Магнитола','Radio'],disc:['Платформа: подсветка','Platform lights']};
  function honk(){X.flash=1;snd(()=>{tone(392,.17,'square',.07);tone(494,.17,'square',.06);tone(392,.22,'square',.07,0,.24);tone(494,.22,'square',.06,0,.24)})}
  function rev(){X.shk=1.2;X.revT=1.1;snd(()=>{tone(70,.9,'sawtooth',.09,200);tone(105,.9,'square',.04,300);noiseHit(.9,'lowpass',600,1900,.09);tone(200,.5,'sawtooth',.07,70,.9)})}
  function drift(){X.sv=9;X.shk=.5;snd(()=>{noiseHit(1.2,'bandpass',2600,1100,.08,0,5);tone(120,.5,'sawtooth',.05,260)});const h=hueNow(performance.now()/1000);for(let i=0;i<40;i++){const a=Math.random()*6.283;emit(Math.cos(a)*1.9,.2,Math.sin(a)*1.9,Math.cos(a+1.6)*3,.3+Math.random()*.8,Math.sin(a+1.6)*3,.9,1,.8,.4)}}
@@ -3164,7 +3211,7 @@ function garageOrRender(){const m=$('menu');if(m.style.display!=='none'&&!$('pau
   if(X||!garageScene||!garageCam)return;
   const G=garageScene,B=THREE.BoxGeometry,Cy=THREE.CylinderGeometry;
   X={t:0,last:performance.now(),root:new THREE.Group(),lights:[],leds:[],ring:null,carRef:null,carTap:0,b:0,bv:0,shk:0,sv:0,flash:0,revT:0,
-   lampOn:true,lk:1,gateOpen:false,gk:0,drawOpen:false,dk:0,drawT:0,neonFlick:0,neonDirty:true,neonHue:-1,view:0,vk:0,px:0,py:0,pxs:0,pys:0,
+   lampBright:true,lk:1,gateOpen:false,gk:0,drawOpen:false,dk:0,drawT:0,neonFlick:0,neonDirty:true,neonHue:-1,view:0,vk:0,px:0,py:0,pxs:0,pys:0,
    cp:null,cl:null,moodK:null,bgc:new THREE.Color(G.background.getHex()),tmpA:new THREE.Color(),tmpB:new THREE.Color(),rc:new THREE.Raycaster(),ndc:new THREE.Vector2(),gate:[],hinted:false,eq:[],spk:[],hoverPend:false,lastHue:-1};
   G.add(X.root);const pts=new THREE.Points(pg,new THREE.PointsMaterial({size:.12,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));pts.frustumCulled=false;G.add(pts);
   G.traverse(o=>{
@@ -3214,14 +3261,22 @@ function garageOrRender(){const m=$('menu');if(m.style.display!=='none'&&!$('pau
 
   // подвесные лампы
   X.lamps=[];
+  const pool=new THREE.MeshBasicMaterial({map:glowTex(255,200,119),transparent:true,
+   depthWrite:false,blending:THREE.AdditiveBlending});
+  X.lampPool=pool;
+  const lens=glowTex(255,214,150);
   for(const x of [-3.6,0,3.6]){
    const g=new THREE.Group();g.position.set(x,0,-3.8);g.userData.act='lamp';X.root.add(g);
    const metal=M(0x2e3a44,.45,.6);
    add(g,new Cy(.008,.008,1.9,6),metal,0,4.8,0);add(g,new Cy(.045,.045,.16,10),metal,0,3.92,0);
    add(g,new Cy(.1,.42,.3,28),M(0x24303a,.45,.55),0,3.6,0);add(g,new THREE.TorusGeometry(.42,.014,6,30),M(0xe0a020,.4,.5),0,3.45,0).rotation.x=Math.PI/2;
+   add(g,new THREE.TorusGeometry(.27,.018,6,28),metal,0,3.6,0).rotation.x=Math.PI/2;
+   add(g,new Cy(.13,.13,.09,16),M(0xca831c,.4,.4),0,3.78,0);
+   const spot=add(X.root,new THREE.PlaneGeometry(3.6,3.6),pool,x,.009,-3.8);
+   spot.rotation.x=-Math.PI/2;
    const disc=add(g,new THREE.CircleGeometry(.4,28),BAS(0xffe6b0),0,3.447,0);disc.rotation.x=Math.PI/2;
    const bulb=add(g,new THREE.SphereGeometry(.09,14,10),BAS(0xfff2c8),0,3.42,0);
-   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(255,214,150),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(2.6,2.6,1);sp.position.set(0,3.25,0);g.add(sp);
+   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:lens,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));sp.scale.set(2.6,2.6,1);sp.position.set(0,3.25,0);g.add(sp);
    const shaft=add(g,new Cy(.4,1.55,3.1,32,1,true),new THREE.MeshBasicMaterial({color:0xffe2a8,transparent:true,opacity:.05,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}),0,1.9,0);
    sp.raycast=function(){};shaft.raycast=function(){};X.lamps.push({disc,bulb,sp,shaft})}
 
@@ -3317,11 +3372,12 @@ function garageOrRender(){const m=$('menu');if(m.style.display!=='none'&&!$('pau
   const on=$('mainPage').classList.contains('active')&&!running&&$('menu').style.display!=='none';
   if(garageCar&&X.carRef!==garageCar)setupCar();
   // свет и настроение
-  const M=MOODS[S.mood],lk=X.lampOn?1:.22,kk=1-Math.exp(-dt*4);
+  const M=MOODS[S.mood],lk=X.lampBright?1:.6,kk=1-Math.exp(-dt*4);
   X.lights.forEach((l,i)=>{const tgt=l.userData.i0*M.m*(l.isHemisphereLight?(.5+.5*lk):lk);l.intensity+=(tgt-l.intensity)*kk;
    X.tmpA.setHex(l.userData.c0);if(M.k&&M.t.length)X.tmpA.lerp(X.tmpB.setHex(M.t[i%M.t.length]),M.k);l.color.lerp(X.tmpA,kk)});
   X.bgc.lerp(X.tmpA.setHex(M.bg),kk);garageScene.background.copy(X.bgc);if(garageScene.fog)garageScene.fog.color.copy(X.bgc);
-  X.lk+=((X.lampOn?1:0)-X.lk)*(1-Math.exp(-dt*7));
+  X.lk+=(lk-X.lk)*(1-Math.exp(-dt*7));
+  X.lampPool.opacity=.32*X.lk;
   X.lamps.forEach(L=>{const k=X.lk;L.bulb.material.color.setRGB(.25+.75*k,.22+.74*k,.18+.64*k);L.disc.material.color.setRGB(.12+.88*k,.1+.78*k,.08+.6*k);L.sp.material.opacity=.55*k;L.shaft.material.opacity=.032*k});
   // подсветка платформы
   const hu=hueNow(t),c=new THREE.Color().setHSL(hu,1,.5);
@@ -10546,7 +10602,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v332';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v333';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
