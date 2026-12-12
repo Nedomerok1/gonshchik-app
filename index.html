@@ -2148,10 +2148,20 @@ const styleColors=[
 ];
 const styleDrops=styleColors.slice(3);
 const styleLimits={rim:4,size:3,neon:9,wing:2,kit:2,flare:2,tint:3,ride:3,lights:9,brake:9};
+// The first three finishes are free for paintable parts only.
+function ownsNeon(i){
+ if(!Number.isInteger(i)||i<=3||i>styleColors.length)return false;
+ // The initial player model is built before the inventory module starts.
+ try{
+  const inv=window.__inv?.INV||JSON.parse(localStorage.getItem('gonshchikInv')||'{}');
+  return Array.isArray(inv.palette)&&inv.palette.includes(i);
+ }catch{return false}
+}
 function cleanStyle(raw){
  const out={};
  for(const [key,max] of Object.entries(styleLimits)){
   const n=raw?.[key];
+  if(key==='neon'&&!ownsNeon(n))continue;
   if(Number.isInteger(n)&&n>0&&n<=max)out[key]=n;
  }
  return Object.keys(out).length?out:null;
@@ -2165,12 +2175,87 @@ try{
 }catch(e){console.warn('Garage styles',e)}
 function styleColor(n){return styleColors[n-1]?.[0]}
 let mergeStyle,styleGlow,styleReady=false;
+// Sample solid lower body panels in local coordinates. Exclude wheels, lights,
+ // roof accessories and transparent effects from the ground footprint.
+function neonFootprint(root,hubs){
+ const T=THREE,parts=[],bounds=new T.Box3(),p=new T.Vector3();
+ root.updateMatrixWorld(true);
+ const inv=root.matrixWorld.clone().invert();
+ function collect(o){
+  if(!o.visible||hubs.includes(o))return;
+  if(o.isMesh&&o.geometry.attributes.position&&!o.material.transparent){
+   const geo=o.geometry,m=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
+   if(!geo.boundingBox)geo.computeBoundingBox();
+   bounds.union(geo.boundingBox.clone().applyMatrix4(m));
+   parts.push([geo.attributes.position,m]);
+  }
+  for(const child of o.children)collect(child);
+ }
+ collect(root);
+ if(bounds.isEmpty())bounds.setFromObject(root);
+ const min=bounds.min,max=bounds.max;
+ let front=min.z,rear=max.z;
+ if(hubs.length>=4){
+  const axles=hubs.map(h=>h.position.z);
+  const a=Math.min(...axles),b=Math.max(...axles);
+  if(b-a>.4){front=a;rear=b}
+ }else{
+  const inset=(rear-front)*.19;
+  front+=inset;rear-=inset;
+ }
+ const span=Math.max(.3,rear-front),rows=9;
+ const edges=Array.from({length:rows},()=>[Infinity,-Infinity]);
+ const ceiling=min.y+(max.y-min.y)*.52;
+ for(const [vertices,matrix] of parts){
+  for(let j=0;j<vertices.count;j++){
+   p.fromBufferAttribute(vertices,j).applyMatrix4(matrix);
+   if(p.y>ceiling||p.z<front-span*.12||p.z>rear+span*.12)continue;
+   const row=edges[T.MathUtils.clamp(Math.round((p.z-front)/span*(rows-1)),0,rows-1)];
+   row[0]=Math.min(row[0],p.x);row[1]=Math.max(row[1],p.x);
+  }
+ }
+ const track=Math.max(0,...hubs.map(h=>Math.abs(h.position.x)));
+ const half=Math.max(.18,track||Math.min((max.x-min.x)*.4,span*.54));
+ return edges.map(([l,r],i)=>{
+  const z=front+span*i/(rows-1);
+  if(r-l<half*.65)return {x:0,z,w:half};
+  return {x:T.MathUtils.clamp((l+r)/2,-half*.32,half*.32),z,
+   w:T.MathUtils.clamp((r-l)/2,half*.65,half*1.18)};
+ });
+}
+function neonGeometry(profile){
+ const T=THREE,n=profile.length-1;
+ const geo=new T.PlaneGeometry(1,1,1,n+2),pos=geo.attributes.position;
+ const step=(profile[n].z-profile[0].z)/n;
+ for(let i=0;i<=n+2;i++){
+  const k=T.MathUtils.clamp(i-1,0,n),row=profile[k];
+  const near=[profile[Math.max(k-1,0)],row,profile[Math.min(k+1,n)]];
+  const w=near.reduce((sum,v)=>sum+v.w,0)/3;
+  const spread=w+Math.min(.62,w*.76);
+  const z=row.z+(i-1-k)*step*1.65;
+  pos.setXYZ(i*2,row.x-spread,0,z);pos.setXYZ(i*2+1,row.x+spread,0,z);
+ }
+ geo.computeVertexNormals();
+ return geo;
+}
+// Cancel suspension pitch, bike wheelies and body roll without losing yaw.
+function groundNeon(player,model){
+ const glow=model?.children.find(o=>o.name==='hvGroundGlow');
+ if(!glow)return;
+ const lift=player.position.y;
+ glow.quaternion.multiplyQuaternions(player.quaternion,model.quaternion).invert();
+ const offsetY=glow.position.copy(model.position).applyQuaternion(player.quaternion).y;
+ glow.position.set(0,.018-lift-offsetY,0).applyQuaternion(glow.quaternion);
+ glow.rotateY(player.rotation.y+model.rotation.y);
+ glow.material.opacity=1-THREE.MathUtils.smoothstep(lift,.08,.52);
+}
 function styleCar(g,id){
  const s=carStyles[id];if(!s||!styleReady)return;
  const T=THREE,ud=g.userData,W=ud.wheels||[],heavy=ud.hvd;
  const body=heavy?.body||g,box=new T.Box3().setFromObject(g),length=box.max.z-box.min.z;
  const center=(box.max.z+box.min.z)/2;
  const hubs=W.map((w,i)=>heavy?heavy.hubs[i]:w.t);
+ const footprint=s.neon&&ownsNeon(s.neon)?neonFootprint(g,hubs):null;
  const width=hubs.length?Math.max(...hubs.map(h=>Math.abs(h.position.x)))*2+.24:box.max.x*1.8;
  const dy=[0,-.075,-.035,.085][s.ride||0];
  const surface=(color,metalness=.45)=>new T.MeshStandardMaterial({color,metalness,roughness:.32});
@@ -2285,19 +2370,25 @@ function styleCar(g,id){
   if(s.wing===2)for(const side of [-1,1])bar(addOns,carbon,side*span/2,y,z,.026,.17,.31);
  }
  mergeStyle(addOns);
- if(s.neon){
+ if(footprint){
   const color=styleColor(s.neon);
   if(!styleGlow){
    const canvas=document.createElement('canvas');canvas.width=canvas.height=128;const ctx=canvas.getContext('2d');
-   const grad=ctx.createRadialGradient(64,64,0,64,64,64);
-   grad.addColorStop(0,'white');grad.addColorStop(.52,'#ffffffaa');grad.addColorStop(1,'#ffffff00');ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
+   // Soft transverse falloff with the strongest light just inside the sills.
+   const pixels=ctx.createImageData(128,128);
+   for(let j=0;j<128;j++)for(let i=0;i<128;i++){
+    const x=Math.abs(i/63.5-1),z=Math.abs(j/63.5-1);
+    const along=1-T.MathUtils.smoothstep(z,.48,1);
+    const cross=(.52+.48*Math.exp(-((x-.49)**2)/.046))*(1-T.MathUtils.smoothstep(x,.5,1));
+    pixels.data.set([255,255,255,Math.round(255*along*cross)],(j*128+i)*4);
+   }
+   ctx.putImageData(pixels,0,0);
    styleGlow=new T.CanvasTexture(canvas);
   }
   const glow=new T.MeshBasicMaterial({map:styleGlow,color,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
-  for(const side of [-1,1]){
-   mesh(g,new T.PlaneGeometry(width*.98,length*.96).rotateX(-Math.PI/2),glow,side*width*.43,.029,center);
-   bar(addOns,new T.MeshBasicMaterial({color}),side*width*.465,level-.084,center,.036,.022,length*.43);
-  }
+  const pool=mesh(g,neonGeometry(footprint),glow,0,.018,0);
+  pool.name='hvGroundGlow';pool.renderOrder=2;
+  if(heavy)heavy.groundGlow=pool;
  }
 }
 
@@ -2902,7 +2993,7 @@ function villageBump(dt){
 // Зона столкновения = реальные габариты кузова игрока + габариты машины потока (раньше она была меньше видимой, и можно было заехать в машину).
 // Проверка «сквозь кадр» (swept): на большой скорости машина не может перескочить зону между двумя кадрами.
 let __phFor=null,__ph={x:.95,z:1.95};
-function playerHalf(){const pm=player.children[0];if(!pm)return __ph;if(pm!==__phFor){__phFor=pm;try{player.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(player.matrixWorld).invert(),bx=new THREE.Box3(),tmp=new THREE.Box3();pm.traverse(o=>{if(!o.isMesh||!o.geometry)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tmp.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().copy(inv).multiply(o.matrixWorld));bx.union(tmp)});if(!bx.isEmpty())__ph={x:THREE.MathUtils.clamp((bx.max.x-bx.min.x)/2,.45,1.3),z:THREE.MathUtils.clamp((bx.max.z-bx.min.z)/2,1,2.7)}}catch(e){}}return __ph}
+function playerHalf(){const pm=player.children[0];if(!pm)return __ph;if(pm!==__phFor){__phFor=pm;try{player.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(player.matrixWorld).invert(),bx=new THREE.Box3(),tmp=new THREE.Box3();pm.traverse(o=>{if(!o.isMesh||!o.geometry||o.name==='hvGroundGlow')return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tmp.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().copy(inv).multiply(o.matrixWorld));bx.union(tmp)});if(!bx.isEmpty())__ph={x:THREE.MathUtils.clamp((bx.max.x-bx.min.x)/2,.45,1.3),z:THREE.MathUtils.clamp((bx.max.z-bx.min.z)/2,1,2.7)}}catch(e){}}return __ph}
 function trafficHit(c,z0){const ph=playerHalf(),k=1,hz=(c.userData.hitLength||4)*.5+ph.z*k,hx=(c.userData.hitWidth||2)*.5+ph.x*k,z1=c.position.z,pz=player.position.z;return Math.abs(c.position.x-player.position.x)<hx&&pz>Math.min(z0,z1)-hz&&pz<Math.max(z0,z1)+hz}
 function setGauge(id,value){
  const el=$(id),next=String(value);
@@ -2981,6 +3072,7 @@ if(firstPerson){
 }}
 if(firstPerson&&running&&!isBikeId(equippedCar)&&!isFormulaId(equippedCar))ckMirrorPass();
 if(!running&&!paused&&!window.__TX?.on&&(WHL.a||WHL.was))wheelieTick(dt,0,false,false);
+if(!window.__TX?.on&&!window.HVA?.active)groundNeon(player,player.children[0]);
 try{v2Tick(dt)}catch(e){}
 garageOrRender()}
 requestAnimationFrame(animate);
@@ -4636,7 +4728,7 @@ function wheelieTick(dt,kmh,throttle,stopping){
  const g=throttle&&!stopping;
  if(g&&!WHL.was)WHL.armed=kmh<100;if(!g)WHL.armed=false;WHL.was=g;
  const want=WHL.armed&&g&&kmh>100?.42:0;WHL.a+=(want-WHL.a)*Math.min(1,dt*(want>WHL.a?2.6:6));if(WHL.a<.002&&!want)WHL.a=0;
- const u=bk.userData;if(u.whZ==null){bk.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(bk.matrixWorld).invert(),M4=new THREE.Matrix4(),bb=new THREE.Box3(),tb=new THREE.Box3();bk.traverse(o=>{if(!o.isMesh||!o.geometry||!o.visible)return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();M4.multiplyMatrices(inv,o.matrixWorld);tb.copy(o.geometry.boundingBox).applyMatrix4(M4);bb.union(tb)});u.whZ=Math.max(.4,bb.isEmpty()?.7:bb.max.z-.33);u.whY0=bk.position.y;u.whZ0=bk.position.z}
+ const u=bk.userData;if(u.whZ==null){bk.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(bk.matrixWorld).invert(),M4=new THREE.Matrix4(),bb=new THREE.Box3(),tb=new THREE.Box3();bk.traverse(o=>{if(!o.isMesh||!o.geometry||!o.visible||o.name==='hvGroundGlow')return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();M4.multiplyMatrices(inv,o.matrixWorld);tb.copy(o.geometry.boundingBox).applyMatrix4(M4);bb.union(tb)});u.whZ=Math.max(.4,bb.isEmpty()?.7:bb.max.z-.33);u.whY0=bk.position.y;u.whZ0=bk.position.z}
  const a=WHL.a+Math.sin(performance.now()*.004)*.025*Math.min(1,WHL.a/.15),zr=u.whZ;
  WHL.pitch=a;
  bk.rotation.x=a;bk.position.y=u.whY0+zr*Math.sin(a);bk.position.z=u.whZ0+zr-zr*Math.cos(a)}
@@ -12071,7 +12163,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v359';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v360';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -16110,6 +16202,7 @@ function hvTick(m,v,dt,steer){
  // монстр «дышит» на холостых, тягач дрожит от дизеля
  const idle=H.v.cls==='truck'?Math.sin(S.t*38)*.004:Math.sin(S.t*21)*.006*(1+(S.rev>0?3:0));
  hvPose(m,S.h+hN+idle+(air?S.dr*.15:0),S.p+pN,S.r+rN,S.dr,S.N);
+ if(H.groundGlow)H.groundGlow.visible=!air;
  if(hvIsMine(m))hvFx(m,H,S,dt,v);
 }
 /** Дым из труб тягача и пламя из выхлопов «Пламени» (только у своей машины и в гараже — экономим кадры). */
@@ -24327,7 +24420,7 @@ function slotFor(id,i){let s=SR.slots.get(id);if(s){if(s.i!==i){s.i=i;s.g.positi
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.9,2.4,12),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1.2;hit.userData.sid=id;g.add(hit);
  const nt=nameTex(id,false),nm=new THREE.Mesh(G.name,new THREE.MeshBasicMaterial({map:nt,transparent:true,depthWrite:false}));nm.position.set(0,.22,3.55);nm.rotation.x=-1.1;g.add(nm);
  garagePreviewScene.add(g);s={i,g,ring,pool,sh,hit,nm,model:null,built:false,on:false};SR.slots.set(id,s);return s}
-function vbox(m){m.updateMatrixWorld(true);const B=new THREE.Box3(),t=new THREE.Box3(),sz=new THREE.Vector3();m.traverse(o=>{if(!o.isMesh||!o.geometry)return;let v=true;for(let p=o;p&&p!==m.parent;p=p.parent)if(!p.visible){v=false;break}if(!v||(o.material&&o.material.visible===false))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);t.getSize(sz);if(sz.x>14||sz.y>14||sz.z>14)return;B.union(t)});if(B.isEmpty())B.setFromObject(m);return B}
+function vbox(m){m.updateMatrixWorld(true);const B=new THREE.Box3(),t=new THREE.Box3(),sz=new THREE.Vector3();m.traverse(o=>{if(!o.isMesh||!o.geometry||o.name==='hvGroundGlow')return;let v=true;for(let p=o;p&&p!==m.parent;p=p.parent)if(!p.visible){v=false;break}if(!v||(o.material&&o.material.visible===false))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);t.getSize(sz);if(sz.x>14||sz.y>14||sz.z>14)return;B.union(t)});if(B.isEmpty())B.setFromObject(m);return B}
 function fit(m,s){const b=vbox(m),z=b.getSize(new THREE.Vector3());const L=Math.max(z.x,z.z);if(L>5.3){m.scale.multiplyScalar(5.3/L);vbox(m).getSize(z)}if(s){s.sh.scale.set(Math.max(z.x,z.z)*.62+.6,Math.max(z.x,z.z)*.62+.6,1)}}
 function buildParked(id,s){const v=allVehicleVariants.find(x=>x.id===modelOf(id));let m;try{m=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(m,id);styleCar(m,id)}catch(e){console.warn('showroom',id,e);return}
  if(m.userData.hvd){const c0=m.userData.hvd.v.cls;m.scale.setScalar(c0==='truck'?.6:c0==='pickup'?.8:.74)}
@@ -24344,7 +24437,7 @@ function refresh(){
  const want=list.filter((id,i)=>Math.abs(i-SR.idx)<=4&&id!==SR.cur).sort((a,b)=>Math.abs(list.indexOf(a)-SR.idx)-Math.abs(list.indexOf(b)-SR.idx));
  SR.slots.forEach((s,id)=>{if(s.built&&Math.abs(s.i-SR.idx)>6)dropParked(s)});
  q=want.filter(id=>!SR.slots.get(id).built);if(!qOn)pump();
- SR.slots.forEach((s,id)=>{const on=id===SR.cur;if(s.on!==on){s.on=on;s.pool.material=on?SR.mat.neon:SR.mat.pool;s.ring.material=on?SR.mat.ringOn:SR.mat.ringOff;s.nm.material.map.dispose();s.nm.material.map=nameTex(id,on);s.nm.material.needsUpdate=true}});
+ SR.slots.forEach((s,id)=>{const on=id===SR.cur;if(s.on!==on){s.on=on;s.pool.visible=true;s.pool.material=on?SR.mat.neon:SR.mat.pool;s.ring.material=on?SR.mat.ringOn:SR.mat.ringOff;s.nm.material.map.dispose();s.nm.material.map=nameTex(id,on);s.nm.material.needsUpdate=true}});
  navUi()}
 function tick(){const now=performance.now(),dt=Math.min(.05,(now-(SR.lt||now))/1000);SR.lt=now;
  const tx=SR.idx*SP;SR.camX+=(tx-SR.camX)*Math.min(1,dt*4.5);
@@ -24358,7 +24451,8 @@ function tick(){const now=performance.now(),dt=Math.min(.05,(now-(SR.lt||now))/1
  if(garagePreviewObject)garagePreviewObject.rotation.y+=(now>window.__spin.g?.006:0);
  // спокойное «дыхание» света на выбранном подиуме
  const s=SR.slots.get(SR.cur);if(s){const pulse=Math.sin(now*.00145);
-  s.pool.rotation.z=now*.00022;
+  s.pool.visible=false;
+
   SR.mat.neon.opacity=.81+.14*pulse;
   SR.mat.neon.color.setHSL(.59+.075*Math.sin(now*.00085),1,.56);
   SR.rim.color.copy(SR.mat.neon.color).lerp(SR.deco.ceil.color,.42);SR.rim.intensity=1.05+.13*pulse;
@@ -24397,7 +24491,7 @@ box.prepend(studio);wrap.after(styleNav);
 const categories=[
  ['rim','Диски','Rims',['Серия','Пять лучей','Турбина','Двойные','Десять лучей'],['Stock','Five spoke','Turbine','Twin spoke','Ten spoke']],
  ['size','Размер','Size',['Серия','S','L','XL'],['Stock','S','L','XL']],
- ['brake','Суппорты','Calipers'],['neon','Неон','Underglow'],['lights','Фары','Lights'],
+ ['brake','Суппорты','Calipers'],['lights','Фары','Lights'],
  ['wing','Спойлер','Spoiler',['Нет','Лип','GT'],['None','Lip','GT']],
  ['kit','Обвес','Body kit',['Нет','Спорт','Трек'],['None','Sport','Track']],
  ['flare','Арки','Flares',['Нет','Узкие','Широкие'],['None','Slim','Wide']],
@@ -24420,8 +24514,8 @@ function drawStudio(){
  $('allCars').textContent=L('МАШИНЫ','CARS');$('styling').textContent=L('ТЮНИНГ','TUNING');
  if(studio.hidden||!SR?.cur)return;
  const id=SR.cur,s=carStyles[id]||{},en=lang==='en',full=garagePreviewObject?.userData.wheels?.length>=4&&!id.startsWith('fx_');
- const list=categories.filter(([k])=>full?!(k==='tint'&&modelOf(id)==='mt_dino'):k==='neon');
- if(!list.some(row=>row[0]===category))category=list[0][0];
+ const list=full?categories.filter(([k])=>!(k==='tint'&&modelOf(id)==='mt_dino')):[];
+ if(full&&!list.some(row=>row[0]===category))category=list[0][0];
  studio.replaceChildren();
  const make=(tag,cls,label)=>{const node=document.createElement(tag);node.className=cls;node.textContent=label;studio.append(node);return node};
  make('strong','',carNm(id)+copyTag(id));
@@ -24436,23 +24530,35 @@ function drawStudio(){
   uiSound();
  }
  const reset=make('button','styleReset',L('Сбросить','Reset'));reset.disabled=!carStyles[id];reset.onclick=()=>change({});
- const tabs=make('div','styleTabs','');
+
  function option(host,name,on,click){
   const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(on));b.onclick=click;host.append(b);return b;
  }
- for(const [k,ru,eng] of list)option(tabs,L(ru,eng),category===k,()=>{category=k;
-   garagePreviewObject.rotation.y=k==='lights'?Math.PI+.96:k==='wing'?-.45:1.84;
-   window.__spin.g=performance.now()+4200;drawStudio()});
- const choices=make('div','styleChoices',''),row=list.find(r=>r[0]===category),labels=row[en?4:3];
- const names=labels||[category==='neon'?L('Выкл.','Off'):L('Серия','Stock'),...styleColors.map(c=>c[en?2:1])];
- names.forEach((name,i)=>{
-  if(!labels&&i>3&&s[category]!==i&&!window.__inv?.INV.palette?.includes(i))return;
-  const b=option(choices,name,(s[category]||0)===i,()=>change({...s,[category]:i}));
-  if(!labels&&i){const dot=document.createElement('i');dot.style.background=styleColor(i);b.prepend(dot)}
- });
- make('small','',!full?L('Для этой модели доступна подсветка днища.','Underglow is available for this model.'):
-  labels?L('Сохраняется сразу для этой машины.','Automatically saved for this car.'):
-  L('Дополнительные цвета в кейсе «СТАЙЛИНГ».','More colors in the Styling case.'));
+ if(full){
+  const tabs=make('div','styleTabs','');
+  for(const [k,ru,eng] of list)option(tabs,L(ru,eng),category===k,()=>{category=k;
+    garagePreviewObject.rotation.y=k==='lights'?Math.PI+.96:k==='wing'?-.45:1.84;
+    window.__spin.g=performance.now()+4200;drawStudio()});
+  const choices=make('div','styleChoices',''),row=list.find(r=>r[0]===category),labels=row[en?4:3];
+  const names=labels||[L('Серия','Stock'),...styleColors.map(c=>c[en?2:1])];
+  names.forEach((name,i)=>{
+   if(!labels&&i>3&&s[category]!==i&&!window.__inv?.INV.palette?.includes(i))return;
+   const b=option(choices,name,(s[category]||0)===i,()=>change({...s,[category]:i}));
+   if(!labels&&i){const dot=document.createElement('i');dot.style.background=styleColor(i);b.prepend(dot)}
+  });
+ }
+ make('h3','neonTitle',L('Неон','Underglow'));
+ const unlocked=styleColors.map((_,i)=>i+1).filter(ownsNeon);
+ if(!unlocked.length){
+  make('small','',L('Открой кейс «СТАЙЛИНГ», чтобы получить первый цвет подсветки.','Open a Styling case to unlock your first underglow color.'));
+  return;
+ }
+ const neon=make('div','styleChoices neonColors','');
+ option(neon,L('Выкл.','Off'),!s.neon,()=>change({...s,neon:0}));
+ for(const i of unlocked){
+  const b=option(neon,styleColors[i-1][en?2:1],s.neon===i,()=>change({...s,neon:i}));
+  const dot=document.createElement('i');dot.style.background=styleColor(i);b.prepend(dot);
+ }
 }
 drawStudio();$('allCars').setAttribute('aria-pressed','true');
 
@@ -24463,7 +24569,7 @@ const spec=id=>allVehicleVariants.find(x=>x.id===modelOf(id));
 const rar=c=>c==null?['#9fb6cc','',''] :c>=30?['#9fb6cc','Обычная','Common']:c>=15?['#4da3ff','Редкая','Rare']:c>=5?['#b565ff','Эпическая','Epic']:['#ffb938','Легендарная','Legendary'];
 // мини-снимки машин: один невидимый рендерер, по одной машине за раз, кэш в памяти и IndexedDB
 const SN=new Map();let snR=null,snS=null,snC=null,snQ=[],snOn=false,db=null;
-const lookKey=id=>id+'|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
+const lookKey=id=>id+'|360|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
 try{const r=indexedDB.open('gonshchikGarSnaps',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result}}catch(e){}
 const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
 const dbPut=(k,v)=>{try{db&&db.transaction('s','readwrite').objectStore('s').put(v,k)}catch(e){}};
@@ -27616,6 +27722,10 @@ body.desktop-mode #garagePage.inStudio #srGridBox{grid-row:5;margin:0}
 .styleReset{float:right}
 .styleTabs{clear:both}
 .styleChoices{border-top:1px solid #476584;padding-top:10px}
+.neonTitle{clear:both;margin:12px 0 5px;padding-top:10px;border-top:1px solid #476584;font:700 16px/1.3 system-ui;color:#e3efff;text-align:left;letter-spacing:0}
+body.phone-mode #menu #garagePage #studio .styleTabs button{padding:6px!important;font-size:13px!important}
+body.phone-mode #studio .neonTitle{padding-top:6px;margin:6px 0 2px}
+.styleChoices.neonColors{padding:0;border:0;margin:6px 0}
 .styleChoices i{display:inline-block;vertical-align:middle;width:16px;height:16px;border:1px solid #fff9;border-radius:50%;margin-right:6px}
 
 #srGridBox{margin:14px 0 10px}

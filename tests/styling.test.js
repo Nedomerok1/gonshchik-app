@@ -3,13 +3,13 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const THREE=require('../three.min.js');
 const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
-function garage(styles){
- const save={gonshchikOwnedCars:'["brown","brown~2"]',gonshchikStyles:JSON.stringify(styles)};
+function garage(styles,palette=[]){
+ const save={gonshchikInv:JSON.stringify({palette}),gonshchikOwnedCars:'["brown","brown~2"]',gonshchikStyles:JSON.stringify(styles)};
  const source=html.slice(html.indexOf("const styleKey='gonshchikStyles'"),html.indexOf('function applyPlayerCar()'));
  const merge=html.slice(html.indexOf('function hvMerge(group)'),html.indexOf('/* ---------- колёса ---------- */',html.indexOf('function hvMerge(group)')));
  return vm.runInNewContext(source+merge+`
  mergeStyle=hvMerge;styleReady=true;
- ({carStyles,styleCar,cleanStyle,groupedKeys,styleDrops})
+ ({carStyles,styleCar,cleanStyle,groupedKeys,styleDrops,neonFootprint,neonGeometry,groundNeon})
  `,{window:{},THREE,localStorage:{getItem:k=>save[k]},allVehicleVariants:[{id:'brown'}],carPaints:{},carPlates:{}});
 }
 test('Styling belongs to one copy and ignores invalid or obsolete values',()=>{
@@ -42,4 +42,48 @@ test('Suspension moves the body, wheels stay grounded and shared glass stays int
   assert.equal(t.children.length,2);
  }
  assert.ok(Number.isFinite(new THREE.Box3().setFromObject(car).max.y));
+});
+
+test('Only case colors can light the underbody, including after a v359 reload',()=>{
+ const styles={sport:{neon:1,tint:2},brown:{neon:6},'brown~2':{neon:5}};
+ const fresh=garage(styles);
+ assert.equal(JSON.stringify(fresh.carStyles),'{"sport":{"tint":2}}');
+ const earned=garage(styles,[6]);
+ assert.equal(earned.carStyles.brown.neon,6);
+ assert.equal(earned.carStyles.sport.neon,undefined);
+ assert.equal(earned.carStyles['brown~2'],undefined);
+ assert.equal(earned.cleanStyle({neon:0}),null);
+ assert.equal(earned.cleanStyle({neon:4}),null);
+ assert.equal(earned.cleanStyle({neon:6}).neon,6);
+ assert.match(html,/make\('h3','neonTitle'/);
+});
+test('Light follows the wheelbase and lower panels, independent of roof and suspension',()=>{
+ const g=garage({});
+ function footprint(width,front,rear){
+  const car=new THREE.Group();
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(width,.4,rear-front));
+  panel.position.set(0,.5,(front+rear)/2);car.add(panel);
+  const roof=new THREE.Mesh(new THREE.BoxGeometry(5,.1,8));roof.position.y=2;car.add(roof);
+  const hubs=[front,rear].flatMap(z=>[-1,1].map(d=>({position:new THREE.Vector3(d*width*.45,.3,z)})));
+  const geometry=g.neonGeometry(g.neonFootprint(car,hubs));
+  geometry.computeBoundingBox();
+  assert.equal(geometry.attributes.normal.getY(0),1);
+  return geometry.boundingBox;
+ }
+ const mini=footprint(1.3,-1,.8),truck=footprint(2.2,-2,3);
+ assert.ok(truck.max.x>mini.max.x);
+ assert.ok(mini.max.x<1.5);
+ assert.ok(Math.abs(truck.getCenter(new THREE.Vector3()).z-.5)<1e-5);
+ assert.equal(mini.max.y,0);
+});
+test('Ground glow stays level on bumps and disappears while flying',()=>{
+ const g=garage({}),player=new THREE.Group(),bike=new THREE.Group(),pool=new THREE.Mesh();
+ pool.name='hvGroundGlow';player.add(bike);bike.add(pool);
+ player.rotation.set(.04,.3,.1);player.position.y=.05;
+ bike.rotation.x=.42;bike.position.y=.3;
+ g.groundNeon(player,bike);
+ assert.ok(Math.abs(pool.getWorldPosition(new THREE.Vector3()).y-.018)<1e-6);
+ const up=new THREE.Vector3(0,1,0).applyQuaternion(pool.getWorldQuaternion(new THREE.Quaternion()));
+ assert.ok(Math.abs(up.y-1)<1e-6);
+ player.position.y=6;g.groundNeon(player,bike);assert.equal(pool.material.opacity,0);
 });
