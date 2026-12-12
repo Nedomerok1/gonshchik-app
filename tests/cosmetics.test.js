@@ -2,7 +2,7 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const read=name=>fs.readFileSync(require('node:path').join(__dirname,'..',name),'utf8');
-const html=read('index.html'),catalog=read('catalog-v342.html');
+const html=read('index.html'),catalog=read('catalog-v343.html');
 const between=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const data=vm.runInNewContext('const '+between("PLATES=[{id:'pl_a'",'function seriesPlate(')
  +between('const PAINTS=[','const PAINT_BOOST=')
@@ -62,8 +62,8 @@ test('2027 retains fixed rewards and rotates every limited cosmetic',()=>{
  }
  assert.deepEqual(seen,new Set([...data.PLATES,...data.PAINTS].filter(p=>p.q==='limited').map(p=>p.id)));
 });
-test('v342 catalog uses the released series and drawings',()=>{
- if(JSON.parse(read('version.json')).build!==342)return;
+test('v343 catalog uses the released series and drawings',()=>{
+ if(JSON.parse(read('version.json')).build!==343)return;
  for(const [a,b] of [["PLATES=[{id:'pl_a'",'try{ownedPlates='],['function drawPlate(cv,pl)','function bikeTailOf'],['const PAINTS=[','let ownedPaints='],['function drawSwatch(cv,p)','const pName='],['const NP=[','// шансы, %']]){
   const part=between(a,b);
   assert.ok(part.length&&catalog.includes(part));

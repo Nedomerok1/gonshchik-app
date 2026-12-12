@@ -215,6 +215,18 @@ Chromium, SwiftShader, сенсорное окно 844 × 390, DPR 3, чисты
     git commit -m "v341 — возврат к v339"
     git push origin main
 
+## Оформление v343
+
+[Сравнить три редкости](https://nedomerok1.github.io/gonshchik-app/catalog-v343.html) в одной палитре. Эпические предметы отмечены фиолетовыми насечками, легендарные — золотой короной, мифические — малиновыми разрядами и кристаллами на номерах. Вероятности, состав и ID остались прежними.
+
+Для отката сразу после v343 опубликуйте прежний клиент с новым номером сборки.
+
+    git show rollback-before-rarity-v342:index.html | sed "s/GAME_BUILD = 'v342'/GAME_BUILD = 'v344'/" > /tmp/gonshchik_v344.html
+    node publish.js /tmp/gonshchik_v344.html
+    git add index.html version.json
+    git commit -m "v344 — возврат оформления v342"
+    git push origin main
+
 ## Кейсы v342
 
 [Все номера и окрасы](https://nedomerok1.github.io/gonshchik-app/catalog-v342.html) · [216 новых цифровых номеров](https://nedomerok1.github.io/gonshchik-app/catalog-v342.html#numbers)
