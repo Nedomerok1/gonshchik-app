@@ -73,3 +73,15 @@ test('Full set requires all compatible slots and final levels, paint and plate s
  delete state.carStyles.volga.rim;
  assert.equal(state.reward().complete,false);
 });
+test('Technical upgrades have distinct localized names and three embedded WebP renders',()=>{
+ for(const lang of [0,1]){
+  const {techIcons,techName}=vm.runInNewContext(part('const techIcons=','function drawTech(')+'({techIcons,techName})',{L:(...labels)=>labels[lang]});
+  const kinds=['engine','brakes','suspension'];
+  assert.equal(new Set(kinds.flatMap(k=>[1,2,3].map(n=>techName(k,n)))).size,9);
+  assert.equal(new Set(kinds.map(k=>techIcons[k])).size,3);
+  for(const k of kinds){
+   const data=Buffer.from(techIcons[k].split(',')[1],'base64');
+   assert.equal(data.toString('ascii',8,12),'WEBP');
+  }
+ }
+});
