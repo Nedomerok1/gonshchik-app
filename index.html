@@ -180,6 +180,21 @@ window.GONSHCHIK_CONFIG = Object.assign({ server: 'wss://gonshchik-server.onrend
 #marketBox .mBottom{justify-content:center;padding:0 10px 12px}
 @media(max-width:480px){#marketBox .mGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}#marketBox article{padding:8px}#marketBox header{padding:10px}#marketBox button,#marketBox select{padding:9px 8px;font-size:12px}}
 @media(max-height:460px){#marketBox header{position:static}}
+#marketBox .mGrid.mWide{grid-template-columns:repeat(auto-fill,minmax(min(245px,100%),1fr))}
+#marketBox .mSub{margin:12px}
+#marketBox .mDraft{margin-top:9px;border-top:1px solid #36516d;padding-top:9px}
+#marketBox .mDraft b{margin-right:auto;color:#6de3fa}
+#marketBox .mPicked{border-color:#6de3fa;background:#16354c}
+#marketBox .mQty{text-align:center}
+#marketBox .mQty button{font-size:18px;width:40px;padding:6px}
+#marketBox button:disabled{cursor:default;opacity:.45}
+#marketBox .mSummary{max-width:510px;margin:12px auto}
+#marketBox .mPiece{display:flex;gap:10px;align-items:center;padding:4px 0;font-size:13px}
+#marketBox .mThumb{flex:0 0 66px;background:#0b1828;border-radius:8px}
+#marketBox .mThumb>*{display:block;width:66px;height:43px;object-fit:contain}
+#marketBox .mBundle{flex:1}
+#marketBox .mBundle+.mGold{border-top:1px solid #34516b;padding-top:8px}
+@media(max-width:550px){#marketBox .mSummary{margin:8px}#marketBox .mDraft{font-size:12px}}
 </style>
 </head>
 <body>
@@ -11889,7 +11904,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v356';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v357';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -26814,6 +26829,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   marketBox.id='marketBox';
   document.body.append(marketBox);
   let tab='buy', filter='', offset=0, state=null, pending=null, notice='', selected=null;
+  let draft=[],target=null,review=false,price='',swapOnly=false,outgoing=false;
   const money=n=>n.toLocaleString(en()?'en-US':'ru-RU')+' 🪙';
   const errors={
     drain:['Рынок закрывается. Сними лоты и забери выручку','Market closing. Withdraw your listings and collect proceeds'],
@@ -26821,7 +26837,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     busy:['Выйди из комнаты или повтори чуть позже','Leave the room or try again shortly'],
     price:['Цена от 1 до 10 000 000 монет','Price must be between 1 and 10,000,000 coins'],
     funds:['Не хватает подтверждённых монет','Not enough verified coins'],
-    duplicate:['Такая машина уже есть в гараже или на продаже','You already own or listed this car'],
+    exists:['Ты уже предложил обмен. Отзови его в исходящих, чтобы изменить.','Withdraw your existing offer before sending another one.'],
     limit:['Достигнут лимит лотов или баланса','Listing or balance limit reached'],
     owner:['Сделка недоступна','Trade unavailable'],login:['Войди в аккаунт','Sign in to trade'],
     pending:['Запись задерживается. Обнови рынок перед следующей сделкой','Save delayed. Refresh before trading again'],
@@ -26867,58 +26883,175 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     const head=add(box,'header'), row=add(head,'div','','mRow');
     add(row,'strong',T('РЫНОК','MARKET'));
     if(state)add(row,'span',money(state.coins),'mGold');
-    btn(row,'↻',()=>marketSend()).ariaLabel=T('Обновить','Refresh');
+    btn(row,'↻',()=>{draft=[];target=null;review=false;offset=0;marketSend()}).ariaLabel=T('Обновить','Refresh');
     btn(row,'✕',()=>box.close()).ariaLabel=T('Закрыть','Close');
     const tabs=add(head,'div','','mRow');tabs.style.marginTop='9px';
-    for(const [k,label] of [['buy',T('Купить','Buy')],['sell',T('Продать','Sell')],['mine',T('Мои лоты','My listings')]]){
-      btn(tabs,label,()=>{tab=k;offset=0;marketSend()},tab===k);
+    const badge=n=>n?' · '+n:'';
+    function resetDraft(){
+      target=null; draft=[]; review=false; price=''; swapOnly=false; selected=null;
     }
-    const select=add(tabs,'select');select.ariaLabel=T('Категория','Category');select.disabled=!!pending;
-    for(const [k,n] of Object.entries({'':T('Все','All'),car:T('Машины','Cars'),paint:T('Окрасы','Paints'),plate:T('Номера','Plates'),p:T('Зелья','Potions'),c:T('Кейсы','Cases')})){
-      select.add(new Option(n,k,false,k===filter));
+    function go(next){
+      resetDraft();tab=next;offset=0;filter='';outgoing=false;marketSend();
     }
-    select.onchange=()=>{filter=select.value;offset=0;marketSend()};
+    function redraw(top=false){
+      const y=box.scrollTop;
+      marketRender();box.scrollTop=top?0:y;
+    }
+    const composing=tab==='sell'||!!target;
+    for(const [k,label] of [['buy',T('Купить','Buy')],['sell',T('Продать','Sell')],['mine',T('Мои лоты','My listings')],['offers',T('Предложения','Offers')+badge((state?.incoming||0)+(state?.ready||0))]]){
+      btn(tabs,label,()=>go(k),tab===k);
+    }
+    if(tab!=='offers'&&!review){
+      const select=add(tabs,'select');select.ariaLabel=T('Категория','Category');select.disabled=!!pending;
+      for(const [k,n] of Object.entries({'':T('Все','All'),car:T('Машины','Cars'),paint:T('Окрасы','Paints'),plate:T('Номера','Plates'),p:T('Зелья','Potions'),c:T('Кейсы','Cases')})){
+        select.add(new Option(n,k,false,k===filter));
+      }
+      select.onchange=()=>{filter=select.value;offset=0;selected=null;composing?redraw(true):marketSend()};
+    }
     if(pending||notice)add(box,'p',pending?T('Синхронизация…','Syncing…'):notice,'mGold').role='status';
     if(!state||pending)return;
+    const baseKey=k=>k.startsWith('car:')?k.split('~')[0]:k;
+    // Identical bare cars share one tile. Keep individual keys in the draft.
+    function grouped(keys){
+      const groups=new Map();
+      for(const key of keys){
+        const base=baseKey(key);
+        if(!groups.has(base))groups.set(base,[]);
+        groups.get(base).push(key);
+      }
+      return [...groups.values()];
+    }
+    function bundle(parent,keys,label){
+      if(label)add(parent,'small',label+' · '+keys.length,'mGold');
+      const stack=add(parent,'div','','mBundle');
+      for(const group of grouped(keys)){
+        const line=add(stack,'div','','mPiece');
+        const title=marketItem(group[0],add(line,'div','','mThumb'));
+        add(line,'span',title+(group.length>1?' ×'+group.length:''));
+      }
+    }
+    function pages(total){
+      const nav=add(box,'div','','mRow mBottom');
+      function page(n){offset=n;selected=null;composing?redraw(true):marketSend()}
+      if(offset)btn(nav,'←',()=>page(offset-30));
+      if(total>30)add(nav,'span',(offset/30+1)+' / '+Math.ceil(total/30));
+      if(offset+30<total)btn(nav,'→',()=>page(offset+30));
+    }
+    function action(card,code,id,text,primary=false){
+      const active=selected===code+id;
+      if(active){
+        btn(card,T('Подтвердить','Confirm')+' · '+text,()=>marketSend(code,{id}),true);
+        btn(card,T('Назад','Back'),()=>{selected=null;redraw()});
+      }else if(!selected||!selected.endsWith(id)){
+        btn(card,text,()=>{selected=code+id;redraw()},primary);
+      }
+    }
+    const only=T('Только обмен','Trade only');
+    if(tab==='offers'){
+      const sub=add(box,'div','','mRow mSub');
+      for(const [sent,label] of [[false,T('Входящие','Incoming')+badge(state.incoming)],[true,T('Исходящие','Outgoing')+badge(state.ready)]]){
+        btn(sub,label,()=>{offset=0;outgoing=sent;marketSend()},sent===outgoing);
+      }
+      if(!state.offers.length)add(box,'p',T('Предложений пока нет','No offers yet'));
+      const grid=add(box,'div','','mGrid mWide');
+      const statuses={pending:T('На рассмотрении','Pending'),accepted:T('Обмен принят','Accepted'),declined:T('Отказ','Declined'),closed:T('Лот закрыт','Listing closed')};
+      for(const o of state.offers){
+        const card=add(grid,'article');
+        add(card,'b',o.peer+' · '+statuses[o.state]);
+        bundle(card,outgoing?o.give:o.want,T('Отдаёшь','You give'));
+        bundle(card,outgoing?o.want:o.give,T('Получаешь','You get'));
+        if(!outgoing){
+          action(card,'accept',o.id,T('Принять','Accept'),true);
+          action(card,'decline',o.id,T('Отказаться','Decline'));
+        }else if(o.state==='pending')action(card,'withdraw',o.id,T('Отозвать','Withdraw'));
+        else{
+          const accepted=o.state==='accepted';
+          add(card,'small',accepted?T('Вещи перешли к тебе','Items are yours'):T('Обмен не состоялся. Забери свои вещи.','Trade cancelled. Reclaim your items.'));
+          btn(card,accepted?T('Получить','Collect'):T('Вернуть вещи','Reclaim'),()=>marketSend('collect',{id:o.id}),true);
+        }
+      }
+      pages(state.offerTotal);return;
+    }
+    if(composing){
+      const bar=add(head,'div','','mRow mDraft');
+      add(bar,'b',(target?T('Предлагаю','Offering'):T('Мой лот','My listing'))+' · '+draft.length+' / 9');
+      if(!review){
+        btn(bar,T('Очистить','Clear'),()=>{draft=[];redraw()}).disabled=!draft.length;
+        btn(bar,T('Далее','Next'),()=>{review=true;redraw(true)},true).disabled=!draft.length;
+      }else btn(bar,T('Изменить','Edit'),()=>{review=false;redraw(true)});
+      if(target){
+        const want=add(box,'article','','mSummary');
+        bundle(want,target.items,T('За лот игрока ','For listing by ')+target.seller);
+        if(!review)btn(want,T('К лотам','Back to market'),()=>go('buy'));
+      }
+      if(review){
+        const card=add(box,'article','','mSummary');
+        bundle(card,draft,target?T('Ты предлагаешь','You offer'):T('Весь лот','Entire listing'));
+        add(card,'small',T('Все выбранные вещи уйдут в резерв. Обмен проходит без доплаты.','All selected items will be reserved. Trades involve no coins.'));
+        if(target){
+          btn(card,T('Отправить предложение','Send offer'),()=>marketSend('offer',{id:target.id,items:draft}),true);
+        }else{
+          const modes=add(card,'div','','mRow');
+          btn(modes,T('Монеты или обмен','Coins or trade'),()=>{swapOnly=false;redraw()},!swapOnly);
+          btn(modes,only,()=>{swapOnly=true;redraw()},swapOnly);
+          let input;
+          if(!swapOnly){
+            input=add(card,'input');input.placeholder=T('Цена за весь лот','Price for entire listing');
+            input.ariaLabel=input.placeholder;input.inputMode='numeric';input.maxLength=8;input.value=price;
+            input.oninput=()=>{price=input.value;input.setCustomValidity('')};
+          }
+          btn(card,T('Выставить лот','List items'),()=>{
+            if(input&&(!/^\d+$/.test(price)||+price<1||+price>1e7)){
+              input.setCustomValidity(T(...errors.price));input.reportValidity();return;
+            }
+            marketSend('sell',{items:draft,exchangeOnly:swapOnly,price:swapOnly?null:+price});
+          },true);
+        }
+        return;
+      }
+      const groups=grouped(Object.keys(state.bag).filter(k=>state.bag[k]>0&&(!filter||k.startsWith(filter+':'))));
+      add(box,'p',T('Выбери до 9 подтверждённых вещей. Можно смешивать категории. Для продажи машины смени её и сними оформление.','Choose up to 9 verified items across categories. Cars must be inactive and free of cosmetics.'));
+      if(!groups.length)add(box,'p',T('Нет доступных вещей','No available items'));
+      const grid=add(box,'div','','mGrid');
+      for(const keys of groups.slice(offset,offset+30)){
+        const key=keys[0],count=keys.reduce((n,k)=>n+state.bag[k],0);
+        const picked=draft.filter(k=>keys.includes(k)).length;
+        const card=add(grid,'article','',picked?'mPicked':'');
+        add(card,'b',marketItem(key,add(card,'div','','mImage')));
+        add(card,'small',T('Доступно · ','Available · ')+count);
+        const controls=add(card,'div','','mRow mQty');
+        btn(controls,'−',()=>{draft.splice(draft.findIndex(k=>keys.includes(k)),1);redraw()}).disabled=!picked;
+        add(controls,'b',String(picked));
+        btn(controls,'+',()=>{
+          const next=keys.find(k=>draft.filter(x=>x===k).length<state.bag[k]);
+          if(next&&draft.length<9){draft.push(next);redraw()}
+        },true).disabled=draft.length>=9||picked>=count;
+        if(!target&&!draft.length&&key.startsWith('c:')&&!['c:openScreenCase','c:nyOpen'].includes(key))
+          btn(card,T('Открыть 1','Open one'),()=>marketSend('open',{key}));
+      }
+      pages(groups.length);return;
+    }
     if(tab==='mine'){
       const pay=add(box,'p');
       btn(pay,T('Забрать выручку · ','Collect proceeds · ')+money(state.proceeds),()=>marketSend('claim'),true).disabled=!state.proceeds;
-    }else add(box,'p',tab==='sell'?T('Здесь только подтверждённые вещи. Сними окрасы и номера, смени активную машину. Подтверждённые автокейсы можно открывать и в инвентаре онлайн.','Verified items only. Unequip cars and cosmetics first. Verified car cases also work in your inventory online.'):T('Доступны подтверждённые монеты. Пополняй баланс в онлайн-заездах. Выручка ждёт в «Моих лотах».','Use verified coins from online races. Collect proceeds in My listings.'));
-    const bag=Object.entries(state.bag).filter(([k,n])=>n>0&&(!filter||k.startsWith(filter+':')));
-    const total=tab==='sell'?bag.length:state.total;
-    const entries=tab==='sell'?bag.slice(offset,offset+30).map(([key,n])=>({key,n})):state.lots;
-    if(!entries.length)add(box,'p',tab==='sell'?T('Нет доступных вещей','No available items'):T('Здесь пока нет лотов','No listings here yet'));
-    const grid=add(box,'div','','mGrid');
-    for(const lot of entries){
-      const card=add(grid,'article'), id=lot.id||lot.key;
-      const title=marketItem(lot.key,add(card,'div','','mImage'))+(lot.n&&lot.key.startsWith('car:')?window.__inv.copyTag(lot.key.slice(4)):'');
-      add(card,'b',title);
-      add(card,'small',lot.n?'× '+lot.n:lot.own?T('Твой лот','Your listing'):lot.seller);
-      if(lot.price)add(card,'span',money(lot.price),'mGold');
-      const op=lot.n?'sell':lot.own?'cancel':'buy';
-      if(selected===id){
-        let input;
-        if(lot.n){
-          input=add(card,'input');input.inputMode='numeric';input.placeholder=T('Цена за 1','Unit price');input.maxLength=8;
-          input.ariaLabel=input.placeholder;
-        }
-        btn(card,T('Подтвердить','Confirm'),()=>{
-          if(input&&(!/^\d+$/.test(input.value)||+input.value<1||+input.value>1e7)){
-            input.setCustomValidity(T(...errors.price));input.reportValidity();input.oninput=()=>input.setCustomValidity('');return;
-          }
-          marketSend(op,{id:lot.id,key:lot.key,price:input?+input.value:undefined});
-        },true);
-        btn(card,T('Назад','Back'),()=>{selected=null;marketRender()});
-      }else{
-        btn(card,lot.n?T('Выставить','List item'):lot.own?T('Снять','Withdraw'):T('Купить','Buy'),()=>{selected=id;marketRender()},!lot.own);
-        if(lot.n&&lot.key.startsWith('c:')&&!['c:openScreenCase','c:nyOpen'].includes(lot.key))
-          btn(card,T('Открыть 1','Open one'),()=>marketSend('open',{key:lot.key}));
+    }else add(box,'p',T('Цена указана за весь лот. Вместо монет можно предложить свои вещи.','Prices cover the entire listing. You can also offer items.'));
+    if(!state.lots.length)add(box,'p',T('Здесь пока нет лотов','No listings here yet'));
+    const grid=add(box,'div','','mGrid mWide');
+    for(const lot of state.lots){
+      const card=add(grid,'article');
+      add(card,'small',(lot.own?T('Твой лот','Your listing'):lot.seller)+' · '+lot.items.length+' / 9');
+      if(lot.items.length===1)add(card,'b',marketItem(lot.key,add(card,'div','','mImage')));
+      else bundle(card,lot.items);
+      add(card,'span',lot.price?money(lot.price):only,'mGold');
+      if(lot.own)action(card,'cancel',lot.id,T('Снять','Withdraw'));
+      else{
+        if(lot.price)action(card,'buy',lot.id,T('Купить','Buy'),true);
+        if(selected!=='buy'+lot.id)btn(card,T('Предложить обмен','Make offer'),()=>{
+          resetDraft();target=lot;offset=0;filter='';notice='';redraw(true);
+        },!lot.price);
       }
     }
-    const nav=add(box,'div','','mRow mBottom');
-    if(offset)btn(nav,'←',()=>{offset-=30;marketSend()});
-    if(total>30)add(nav,'span',(offset/30+1)+' / '+Math.ceil(total/30));
-    if(offset+30<total)btn(nav,'→',()=>{offset+=30;marketSend()});
+    pages(state.total);
   }
   function marketReply(msg){
     if(!pending||pending.ref!==msg.ref)return;
@@ -26945,11 +27078,21 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       notice=msg.result?T('Получено · ','Received · ')+marketItem(msg.result):msg.save?T('Готово','Done'):'';
     }
     if(req.finish)return req.finish(msg);
+    if(!msg.error){
+      const messages={offer:['Предложение отправлено','Offer sent'],sell:['Лот выставлен','Listing published'],accept:['Обмен завершён. Вещи добавлены.','Trade complete. Items received.'],decline:['Предложение отклонено','Offer declined'],withdraw:['Вещи возвращены','Items returned']};
+      if(messages[req.op])notice=T(...messages[req.op]);
+    }
     marketRender();marketBox.scrollTop=0;
   }
   function marketSend(op='list',args={},finish){
     if(pending)return finish?.({error:'busy'});
-    const req=pending={ref:'m'+Date.now(),user:A.id,finish};
+    if(!finish&&op!=='list'){
+      offset=0;filter='';
+      if(op==='offer'){tab='offers';outgoing=true}
+      if(op==='sell')tab='mine';
+      draft=[];target=null;review=false;price='';swapOnly=false;
+    }
+    const req=pending={ref:'m'+Date.now(),user:A.id,finish,op};
     selected=null;notice='';if(!finish)marketRender();
     const fail=error=>marketReply({ref:req.ref,error});
     setTimeout(()=>fail('offline'),13000);
@@ -26957,13 +27100,13 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(pending!==req)return;
       const n=net(),m=mark();
       if(!n?.online)return fail('offline');
-      if(!n.welcome?.features?.includes('market'))return fail('version');
+      if(!n.welcome?.features?.includes('barter'))return fail('version');
       if(!m||m.id!==A.id||A.id!==req.user||frozen||A.saveBlocked)return fail('stale');
       if(putBusy)return setTimeout(send,100);
       if(m.dirty)return flushNow(ok=>ok?send():fail('stale'));
       if(!m.rev){dirty();return setTimeout(send,100)}
       req.at=changes;req.base=m.rev;
-      n.send({t:'market',ref:req.ref,op,base:m.rev,filter,offset,mine:tab==='mine',...args});
+      n.send({t:'market',ref:req.ref,op,base:m.rev,bundles:true,outgoing,filter,offset,mine:tab==='mine',...args});
     }
     setTimeout(send,230);
   }
@@ -26985,7 +27128,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   $('marketBtn').onclick=()=>{
     ensureNet();
     if(!A.acct?.registered)return chipClick();
-    state=null;tab='buy';offset=0;filter='';
+    state=null;tab='buy';offset=0;filter='';draft=[];target=null;review=false;price='';swapOnly=false;outgoing=false;
     marketBox.showModal();marketSend();
   };
 
