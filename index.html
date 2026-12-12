@@ -12668,7 +12668,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v369';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v370';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -25116,15 +25116,6 @@ const LSX=(()=>{const L=(r,e)=>lang==='en'?e:r,tile=c=>{const d=document.createE
   cv.dataset.lsId=o.id;const d=()=>{if(cv.dataset.lsId!==o.id)return;x.fillStyle='#0a1220';x.fillRect(0,0,320,180);try{x.drawImage(i,0,0,320,180)}catch(e){}x.strokeStyle='#7df9ff';x.lineWidth=4;x.strokeRect(2,2,316,176)};if(i.complete)d();else i.addEventListener('load',d,{once:true})};
  return{has,add,count,readScreens,choose,owned,tiles,apply,LIST,st,get,nm,preview,vsrc,mkVid}})();
 window.__ls=LSX;
-{
- const splash=$('introSplash');
- if(splash){
-  const chosen=LSX.choose(),art=chosen.vid?LSX.mkVid():new Image();
-  art.alt='';art.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48;pointer-events:none';
-  art.src=chosen.vid?LSX.vsrc(chosen):chosen.src;splash.prepend(art);
-  if(chosen.vid){art.play().catch(()=>{});splash.addEventListener('transitionend',()=>art.pause(),{once:true})}
- }
-}
 
 
 // ===== v286: ГАРАЖ-ШОУРУМ — все свои машины стоят на подиумах в зале =====
