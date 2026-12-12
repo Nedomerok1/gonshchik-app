@@ -125,3 +125,20 @@ test('paint frame keeps equal scale across panels and follows the car',()=>{
   }
  }
 });
+
+test('mixed body groups preserve glass, trim shade and the shared originals',()=>{
+ const THREE=require('../three.min.js');
+ const paint=vm.runInNewContext(between('function seriesFrame(','// Preserve the original procedural')+
+  between('function applyPaint(','const __apPaint')+'applyPaint',
+  {THREE,allVehicleVariants:[],premium:()=>false});
+ const root=new THREE.Group(),body=new THREE.MeshStandardMaterial({color:0x16c7df});
+ const glass=body.clone(),trim=new THREE.MeshStandardMaterial();
+ glass.transparent=true;trim.userData.bodyShade=.5;
+ const mesh=new THREE.Mesh(new THREE.BoxGeometry(),[body,glass,trim]);
+ root.add(mesh);
+ paint(root,'sport',{mode:0,a:0xff0000,r:.3,m:.5});
+ assert.equal(mesh.material[0].color.getHex(),0xff0000);
+ assert.equal(mesh.material[1],glass);
+ assert.equal(mesh.material[2].color.r,.5);
+ assert.equal(body.color.getHex(),0x16c7df);
+});

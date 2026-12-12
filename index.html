@@ -10380,10 +10380,18 @@ function wrapTexture(cv){
  return tex;
 }
 const panelUV=`
- vec2 panelUV(vec3 pos){
+ // Blend projections across fenders and sloped body panels.
+ vec3 panelWeights(vec3 pos){
   vec3 n=abs(cross(dFdx(pos),dFdy(pos)));
-  vec2 plane=n.y>max(n.x,n.z)?pos.zx:(n.x>n.z?pos.zy:pos.xy);
-  return .5+plane*vec2(1.,4.);
+  n/=max(max(n.x,n.y),max(n.z,1e-18));
+  n*=n;n*=n;n*=n;
+  return n/max(dot(n,vec3(1.)),1e-8);
+ }
+ vec2 panelCoord(vec2 plane){return .5+plane*vec2(1.,4.);}
+ vec4 panelSample(sampler2D art,vec3 pos,vec3 w){
+  return texture2D(art,panelCoord(pos.zy))*w.x+
+         texture2D(art,panelCoord(pos.zx))*w.y+
+         texture2D(art,panelCoord(pos.xy))*w.z;
  }`;
 const seriesTextures=new Map();
 function seriesTexture(p){
@@ -10412,8 +10420,9 @@ function seriesShader(m,p,rel){
    uniform vec3 uEdge;
    ${panelUV}
    vec3 glow;`).replace('#include <color_fragment>',`#include <color_fragment>
-   vec2 uv=panelUV(vBody);
-   vec3 art=texture2D(uArt,uv).rgb;
+   vec3 weights=panelWeights(vBody);
+   vec2 uv=panelCoord(vBody.zy*weights.x+vBody.zx*weights.y+vBody.xy*weights.z);
+   vec3 art=panelSample(uArt,vBody,weights).rgb;
    float rim=pow(1.-clamp(abs(dot(normalize(vNormal),normalize(vViewPosition))),0.,1.),2.);
    glow=art*.065;
    if(uTier>=3.){
@@ -10439,7 +10448,9 @@ function seriesShader(m,p,rel){
 function seriesFrame(root,inv,base){
  const box=new THREE.Box3();
  root.traverse(o=>{
-  if(!o.isMesh||!o.material?.isMeshStandardMaterial||o.material.transparent||o.material.color.getHex()!==base)return;
+  if(!o.isMesh)return;
+  const body=m=>m?.isMeshStandardMaterial&&!m.transparent&&m.color.getHex()===base;
+  if(!(Array.isArray(o.material)?o.material.some(body):body(o.material)))return;
   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
   box.union(o.geometry.boundingBox.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(inv,o.matrixWorld)));
  });
@@ -10466,8 +10477,7 @@ function addLegacyTrim(m,p,projection){
    .replace('#include <begin_vertex>','#include <begin_vertex>\nvPanel=(uFrame*vec4(position,1.)).xyz;');
   sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPanel;uniform sampler2D uTrim;'+panelUV)
    .replace('#include <roughnessmap_fragment>',`
-    vec2 coord=panelUV(vPanel);
-    vec4 trimColor=texture2D(uTrim,coord);
+    vec4 trimColor=panelSample(uTrim,vPanel,panelWeights(vPanel));
     diffuseColor.rgb=mix(diffuseColor.rgb,trimColor.rgb,trimColor.a);
     #include <roughnessmap_fragment>`);
  };
@@ -10477,15 +10487,31 @@ function patchPaint(m,p,rel){if(p.mode===15)return seriesShader(m,p,rel);m.onBef
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPP;\nuniform mat4 uRel;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPP=(uRel*vec4(position,1.0)).xyz;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPP;\nuniform float uMode;uniform float uT;uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;\nvec3 gEmi;\n'+PGLSL_N+PGLSL_R).replace('#include <color_fragment>','#include <color_fragment>\n'+PGLSL_B).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gEmi;');m.userData.sh=sh};m.customProgramCacheKey=()=>'gpaintfx2'}
 function applyPaint(root,carId,forced){const p=forced||PAINTS.find(x=>x.id===carPaints[carId]);if(!p)return;const v=allVehicleVariants.find(x=>x.id===modelOf(carId)),base=v?v.color:0x16c7df,dk=new THREE.Color(base).multiplyScalar(.6).getHex();root.updateMatrixWorld(true);let inv=new THREE.Matrix4().copy(root.matrixWorld).invert();const cache=new Map();const legacy=p.mode!==15&&premium(p.q),frame=legacy?seriesFrame(root,inv,base):null;if(p.mode===15)inv=seriesFrame(root,inv,base);
- root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material;if(!m||!m.isMeshStandardMaterial||m.transparent)return;const h=m.color.getHex();
+ root.traverse(o=>{if(!o.isMesh)return;
+  const repaint=m=>{
+  if(!m?.isMeshStandardMaterial||m.transparent)return m;
+  const h=m.color.getHex();
   if(h===base){let nm;if(p.mode===0){nm=cache.get(m);if(!nm){nm=m.clone();nm.color.setHex(p.a);nm.metalness=p.m;nm.roughness=p.r;if(p.emi){nm.emissive.setHex(p.a);nm.emissiveIntensity=p.emi}if(p.env){nm.envMap=getPaintEnv();nm.envMapIntensity=1.3;nm.emissive.setHex(p.a);nm.emissiveIntensity=.2}cache.set(m,nm)}}
-   else{nm=m.clone();nm.color.setHex(p.a);nm.metalness=p.m;nm.roughness=p.r;patchPaint(nm,p,new THREE.Matrix4().copy(inv).multiply(o.matrixWorld));if(p.mode>=5&&(p.mode!==15||p.tier>=4))o.onBeforeRender=function(){const s=nm.userData.sh;if(s)s.uniforms.uT.value=performance.now()/1000}}
+   else{nm=m.clone();nm.color.setHex(p.a);nm.metalness=p.m;nm.roughness=p.r;patchPaint(nm,p,new THREE.Matrix4().copy(inv).multiply(o.matrixWorld));if(p.mode>=5&&(p.mode!==15||p.tier>=4))o.onBeforeRender=updatePaintTime}
    if(legacy){
     if(p.mode===0)nm=nm.clone();
     addLegacyTrim(nm,p,new THREE.Matrix4().multiplyMatrices(frame,o.matrixWorld));
    }
-   o.material=nm}
-  else if(h===dk&&dk!==base){let nm=cache.get(m);if(!nm){nm=m.clone();nm.color.setHex(p.a).multiplyScalar(.55);nm.metalness=.4;nm.roughness=.5;cache.set(m,nm)}o.material=nm}})}
+   return nm}
+  const shade=m.userData.bodyShade||(h===dk&&dk!==base ? .55:0);
+  if(!shade)return m;
+  if(!cache.has(m)){
+   const nm=m.clone();nm.color.setHex(p.a).multiplyScalar(shade);cache.set(m,nm);
+  }
+  return cache.get(m);
+  };
+  o.material=Array.isArray(o.material)?o.material.map(repaint):repaint(o.material);
+ });
+}
+function updatePaintTime(renderer,scene,camera,geometry,material){
+ const time=material.userData.sh?.uniforms.uT;
+ if(time)time.value=performance.now()/1000;
+}
 const __apPaint=attachPlate;attachPlate=function(g,id,preview,plate){__apPaint(g,id,plate);try{applyPaint(g,id,preview)}catch(e){console.error('paint',e)}};
 // фикс: при загрузке машина строилась ДО подключения окраса (запись есть, внешне нет) — чистим устаревшие id и пересобираем машину
 try{let ch=0;Object.keys(carPaints).forEach(k=>{if(!PAINTS.some(x=>x.id===carPaints[k])){delete carPaints[k];ch=1}});if(ch)savePaints()}catch(e){console.error('paint fix',e)}
@@ -13045,7 +13071,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v388';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v389';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -16762,7 +16788,10 @@ window.__HV={variants:heavyVariants,cls:HV_CLS};
 /* ---------- материалы и геометрия (общие для всех копий: мало памяти и вызовов отрисовки) ---------- */
 const HVMAT={};
 let hvEnv=null;try{hvEnv=ckEnv}catch(e){}
-function hvM(key,o){if(HVMAT[key])return HVMAT[key];const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.6,metalness:.1},o));if(hvEnv&&m.metalness>=.4){m.envMap=hvEnv;m.envMapIntensity=m.metalness>.85?1.1:.55}return HVMAT[key]=m}
+function hvM(key,o){if(HVMAT[key])return HVMAT[key];const m=new THREE.MeshStandardMaterial(Object.assign({roughness:.6,metalness:.1},o));if(hvEnv&&m.metalness>=.4){m.envMap=hvEnv;m.envMapIntensity=m.metalness>.85?1.1:.55}const shades={usLineMu:.5,usLineCh:.55,cvShade:.62,cvLine:.35,itShade:.55,p9Hdl:.75};
+ const prefix=String(key).match(/^[a-zA-Z]+/)?.[0];
+ if(Object.hasOwnProperty.call(shades,prefix))m.userData.bodyShade=shades[prefix];
+ return HVMAT[key]=m}
 const hvPaint=(c)=>hvM('paint'+c,{color:c,roughness:.32,metalness:.45});
 const hvStd={
  chrome:()=>hvM('chrome',{color:0xd8e0e6,roughness:.16,metalness:.95}),
