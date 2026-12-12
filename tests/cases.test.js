@@ -87,3 +87,24 @@ test('base race income and number of 5 km runs per coin case',()=>{
   assert.equal(cases.at(-1).price,45000);
  }
 });
+
+test('purchase limit, cancellation, concurrent requests and stale balances',async()=>{
+ let dlg;
+ const document={getElementById:()=>dlg,body:{append:d=>dlg=d},createElement:()=>({
+  setAttribute(){},querySelector:()=>({}),showModal(){},remove(){dlg=null}
+ })};
+ const ask=vm.runInNewContext(html.slice(html.indexOf('const PURCHASE_LIMIT='),html.indexOf('function confirmFinish('))+'approvePurchase',{document,lang:'ru'});
+ let balance=5000;
+ const read=()=>balance;
+ assert.ok(await ask('A',2999,read));
+ assert.equal(await ask('A',5001,read),false);
+ for(const [currency,price] of [['coins',3000],['gems',5],['gifts',20]]){
+  for(const result of ['cancel','yes','changed']){
+   const request=ask('A',price,read,currency);
+   assert.equal(await ask('A',price,read,currency),false);
+   if(result==='changed')balance--;
+   dlg.returnValue=result==='cancel'?'cancel':'yes';dlg.onclose();
+   assert.equal(await request,result==='yes');
+  }
+ }
+});
