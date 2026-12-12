@@ -108,3 +108,20 @@ test('only today is claimable, including on return from an inactive tab',()=>{
  assert.equal(adventState(-1,-1,false),'locked');
  assert.equal(adventState(35,35,false),'locked');
 });
+
+test('paint frame keeps equal scale across panels and follows the car',()=>{
+ const THREE=require('../three.min.js');
+ const frame=vm.runInNewContext(between('function seriesFrame(', '// Preserve the original procedural')+'seriesFrame',{THREE});
+ for(const [w,h,l] of [[2,1,4],[2,2.5,6],[1,.8,2]]){
+  const root=new THREE.Group();
+  root.rotation.y=.8;root.scale.setScalar(2);
+  const panel=new THREE.Mesh(new THREE.BoxGeometry(w,h,l),new THREE.MeshStandardMaterial());
+  panel.position.set(1,2,3);root.add(panel);root.updateMatrixWorld(true);
+  const m=frame(root,root.matrixWorld.clone().invert(),0xffffff).multiply(panel.matrixWorld);
+  assert.ok(new THREE.Vector3().applyMatrix4(m).length()<1e-6);
+  for(const axis of ['x','y','z']){
+   const v=new THREE.Vector3();v[axis]=l;
+   assert.ok(Math.abs(v.applyMatrix4(m).length()-1)<1e-6);
+  }
+ }
+});
