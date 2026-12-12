@@ -937,9 +937,19 @@ ML.busy=false;window.__mapLoad=ML})();
   // Contact with the stationary hammer uses the same dimensions as the visible parts.
   function hammerContact(c, angle) {
     const u = Math.cos(angle), v = Math.sin(angle), M = A.HAM;
-    const x = c.x*u + c.z*v, z = c.z*u - c.x*v;
+    const x = c.x*u + c.z*v; let z = c.z*u - c.x*v;
     if (x < M.POLE - A.CAR_R) return;
-    const head = x >= M.R1 - 3.2 - A.CAR_R;
+    // The shaft continues to the head. Resolve its sides even in the overlap
+    // where a head-only correction could leave the car embedded in the handle.
+    const joint = M.R1 - 3.2;
+    if (x >= M.POLE && x < joint && c.y <= A.TOP_H + 1.7 && Math.abs(z) < 0.5 + A.CAR_R) {
+      const side = z < 0 ? -1 : 1;
+      separate(c,-v*side,u*side,0.5 + A.CAR_R - Math.abs(z));
+      wallImpact(c,-v*side,u*side);
+      z = c.z*u - c.x*v;
+    }
+    const head = x >= joint - A.CAR_R;
+    if (!head && x >= M.POLE) return;
     if (!head && c.y > A.TOP_H + 1.7) return;
     const left = head ? M.R1 - 3.2 : M.POLE, right = head ? M.R1 : M.R1 - 3.2;
     const width = head ? 2.8 : 0.5;
@@ -967,10 +977,13 @@ ML.busy=false;window.__mapLoad=ML})();
       const ux = r > 0.01 ? c.x / r : 1, uz = r > 0.01 ? c.z / r : 0, m = M.POLE + A.CAR_R;
       c.x = ux * m; c.z = uz * m; wallImpact(c, ux, uz);
     }
-    if (c.hamT && t < c.hamT) return false;
     if (r > M.R1 + A.CAR_R) return false;
     const h0 = hammer(t - dt).a, h1 = hammer(t).a, da = h1 - h0;
     if (da < 1e-5) { hammerContact(c,h1); return false; }
+    if (c.hamT && t < c.hamT) {
+      if (!c.air) hammerContact(c,h1);
+      return false;
+    }
     let d = Math.atan2(c.z, c.x) - h0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     const m = (A.CAR_R + 0.8) / Math.max(r, 1.5);
     if (d < -m || d > da + m) return false;
@@ -13032,7 +13045,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v387';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v388';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -13595,7 +13608,7 @@ render();setInterval(render,500);
 
   /* ============================== каталог режимов ============================== */
   const MODES = {
-    koth: { ico: '👑', ru: 'ЦАРЬ ГОРЫ', en: 'KING OF THE HILL', road: false, min: 1, max: 8, def: 8, fixedMax: true, feat: 'koth', isNew: true, bots: true, c: ['#ffb23f', '#ff3d6a'],
+    koth: { ico: '👑', ru: 'ЦАРЬ ГОРЫ', en: 'KING OF THE HILL', road: false, min: 1, max: 8, def: 8, feat: 'koth', isNew: true, bots: true, c: ['#ffb23f', '#ff3d6a'],
       d: ['Арена с высокой горой в центре. Заезжай на вершину и держись: пока ты там один — капают очки. Сталкивай соперников!', 'An arena with a high hill. Drive to the top and hold it: points tick while you are there. Push the rivals off!'],
       r: ['Владелец вершины получает 10 очков в секунду (4 — если в зоне есть соперники). Съехал — очки не идут. Больше всех очков — победа. Ничья — доп. раунд 30 с. Свободные места занимают боты.', 'The hill owner gets 10 pts/s (4 if rivals are in the zone). Leave the zone — no points. Most points wins; a tie means a 30 s overtime. Bots fill free slots.'] },
     taxi: { ico: '🚕', ru: 'ТАКСИСТЫ', en: 'TAXI RIVALS', road: false, min: 1, max: 8, def: 8, feat: 'taxi', isNew: true, bots: true, maps: ['pauberg'], c: ['#ffd21f', '#ff8a1f'],
@@ -13888,7 +13901,7 @@ render();setInterval(render,500);
     else NET.net.send({ t: 'room.create', mode, max: MODES[mode].def, diff: 'medium' });
   }
 
-  function optControls(mode, o, host, onChange) {
+  function optControls(mode, o, host, occupied = 0) {
     const M = MODES[mode], dis = host ? '' : ' disabled';
     let h = '';
     if (M.road) h += `<div class="mdRow"><label>${T('Карта', 'Map')}</label><select data-o="map"${dis}>${ROAD_MAPS.map((m) => `<option value="${m}"${o.map === m ? ' selected' : ''}>${T(MAPN[m][0], MAPN[m][1])}</option>`).join('')}</select></div>`;
@@ -13897,9 +13910,10 @@ render();setInterval(render,500);
     if (mode === 'territory') h += `<div class="mdRow"><label>${T('Финиш','Finish')}</label><select data-o="len"${dis}>${[0,120,180,240].map(n=>`<option value="${n}"${o.len===n?' selected':''}>${n?T(...LENN[n]):T('До первого выбывания','First elimination')}</option>`).join('')}</select></div>`;
     if (mode === 'ice') h += `<div class="mdRow"><label>${T('Ножи','Knives')}</label><select data-o="knives"${dis}>${[0,1,2,3].map(n=>`<option value="${n}"${n === o.knives ? ' selected' : ''}>${n || T('Авто','Auto')}</option>`).join('')}</select></div>`;
     const botsOk = mode === 'koth' || !NET.serverInfo || srvHas(mode === 'ice' ? 'ice-bots' : 'bots-all');
-    if (botsOk) h += `<div class="mdRow"><label>${T('Боты', 'Bots')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="bots"${o.bots ? ' checked' : ''}${dis}> ${mode === 'koth' ? T('добавить ботов до 8 машин', 'fill up to 8 cars with bots') : T('боты займут свободные места', 'bots fill the free slots')}</label></div>`;
+    if (botsOk) h += `<div class="mdRow"><label>${T('Боты', 'Bots')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="bots"${o.bots ? ' checked' : ''}${dis}> ${T('боты займут свободные места', 'bots fill the free slots')}</label></div>`;
     if (!M.noDiff || (o.bots && botsOk)) h += `<div class="mdRow"><label>${mode === 'koth' || mode === 'taxi' || M.noDiff ? T('Боты', 'Bots') + ' ⚙' : T('Сложность', 'Difficulty')}</label><select data-o="diff"${dis}>${['easy', 'medium', 'hard'].map((d) => `<option value="${d}"${o.diff === d ? ' selected' : ''}>${T(DIFN[d][0], DIFN[d][1])}</option>`).join('')}</select></div>`;
-    if (!M.fixedMax) h += `<div class="mdRow"><label>${T('Игроков', 'Players')}</label><select data-o="max"${dis}>${Array.from({ length: M.max - Math.max(2, M.min) + 1 }, (_, i) => Math.max(2, M.min) + i).map((n) => `<option value="${n}"${Number(o.max) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
+    const minSlots = Math.max(2, M.min, occupied);
+    if (!M.fixedMax) h += `<div class="mdRow"><label>${T('Игроков', 'Players')}</label><select data-o="max"${dis}>${Array.from({ length: M.max - minSlots + 1 }, (_, i) => minSlots + i).map((n) => `<option value="${n}"${Number(o.max) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
     if (mode === 'coop') h += `<div class="mdRow"><label>${T('Цель', 'Goal')}</label><select data-o="objective"${dis}>${Object.keys(OBJN).map((k) => `<option value="${k}"${o.objective === k ? ' selected' : ''}>${T(OBJN[k][0], OBJN[k][1])}</option>`).join('')}</select></div>`;
     if (mode === 'free') h += `<div class="mdRow"><label>${T('Трафик', 'Traffic')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="traffic"${o.traffic !== false ? ' checked' : ''}${dis}> ${T('машины на дороге', 'cars on the road')}</label></div>`;
     return h;
@@ -13927,7 +13941,7 @@ render();setInterval(render,500);
       if (mode === 'territory') msg.opts.len = o.len;
       if (mode === 'ice') msg.opts.knives = o.knives;
       if (mode === 'free') msg.opts.traffic = o.traffic !== false;
-      if (mode === 'koth') { delete msg.max; msg.opts.len = o.len || 180; }
+      if (mode === 'koth') msg.opts.len = o.len || 180;
       NET.net.send(msg);
     };
     renderStatus();
@@ -13943,7 +13957,7 @@ render();setInterval(render,500);
       const TN = [[T('СИНИЕ', 'BLUE'), '#2f7bff'], [T('КРАСНЫЕ', 'RED'), '#ff3b3b']];
       plist = '<div class="mdTeams">' + [0, 1].map((t) => `<div class="mdTeam" style="border-color:${TN[t][1]}88"><h4 style="color:${TN[t][1]}">${TN[t][0]}</h4>${rm.players.filter((p) => p.team === t).map(playerRow).join('') || `<div class="mdHint">—</div>`}${me && me.team !== t && rm.phase === 'lobby' ? `<button class="secondary" data-team="${t}">${T('ПЕРЕЙТИ СЮДА', 'JOIN TEAM')}</button>` : ''}</div>`).join('') + '</div>';
     } else plist = rm.players.map(playerRow).join('');
-    const kothBots = rm.opts && rm.opts.bots ? Math.max(0, (rm.mode === 'koth' ? 8 : rm.max) - rm.players.length) : 0;
+    const kothBots = rm.opts && rm.opts.bots ? Math.max(0, rm.max - rm.players.length) : 0;
     if (kothBots) plist += Array.from({ length: kothBots }, () => `<div class="mdP botRow"><span>🤖</span><span class="nm">${T('Бот', 'Bot')}<small>${T('займёт место, если не придёт игрок', 'takes the slot unless a player joins')}</small></span></div>`).join('');
     const warn = [];
     if (NET.profile && NET.profile.equipped !== (typeof equippedCar !== 'undefined' ? equippedCar : NET.profile.equipped)) warn.push(T('Выбранной в гараже машины ещё нет на сервере — заезд будет на «', 'The garage car is not on the server yet — you will race as «') + API.carName(NET.profile.equipped) + '».');
@@ -13958,8 +13972,8 @@ render();setInterval(render,500);
     $('mdRoom').innerHTML = `<div class="mdBox setupHead" style="--c1:${M.c[0]};--c2:${M.c[1]}"><div class="hcArt">${ART[rm.mode] || ''}</div><div style="text-align:center;font-weight:1000;color:#ffe08a;margin-top:6px">${M.ico} ${T(M.ru, M.en)}${rm.pub ? ` <span class="pubTag">${T('открытая', 'public')}</span>` : ''}</div>
       <div class="mdHint">${T('Код комнаты (нажми, чтобы скопировать)', 'Room code (tap to copy)')}</div><div class="mdCode" id="mdCode">${esc(rm.code)}</div>
       <div class="mdHint">${T(M.r[0], M.r[1])}</div></div>
-      <div class="mdBox">${optControls(rm.mode, o, host)}${host ? '' : `<div class="mdHint">${T('Настройки меняет хост', 'Only the host changes settings')}</div>`}</div>
-      <div class="mdBox">${plist}<div class="mdHint">${rm.players.length}/${rm.max} ${T('игроков', 'players')}${kothBots ? ' · ' + kothBots + ' ' + T('места займут боты', 'slots for bots') : ''}</div><div class="mdWarn">${esc(warn.join(' '))}</div>
+      <div class="mdBox">${optControls(rm.mode, o, host && rm.phase === 'lobby', rm.players.length)}${host ? '' : `<div class="mdHint">${T('Настройки меняет хост', 'Only the host changes settings')}</div>`}</div>
+      <div class="mdBox">${plist}<div class="mdHint">${rm.players.length}/${rm.max} ${T('игроков', 'players')}${kothBots ? ' · ' + T('Боты', 'Bots') + ' · ' + kothBots : ''}</div><div class="mdWarn">${esc(warn.join(' '))}</div>
         <div class="mdHint" style="margin-top:6px">${T('Твоя машина (из гаража)', 'Your car (from garage)')}</div><select id="mdCar" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid #ffffff30;background:#0b1a2b;color:#fff;font:inherit;font-size:16px;font-weight:800;box-sizing:border-box;margin-bottom:6px"${rm.phase === 'lobby' && NET.st === 'online' ? '' : ' disabled'}>${API.carOptionsHtml()}</select>
       <div class="mdRow">${host ? `<button id="mdStart" data-need="${can ? 0 : 1}" data-needs-net${can ? '' : ' disabled'}>${stTxt}</button>` : `<button id="mdReady" class="secondary" data-needs-net>${me && me.ready ? T('НЕ ГОТОВ', 'NOT READY') : T('ГОТОВ', 'READY')}</button>`}</div>
       <button class="secondary" id="mdLeaveRoom" style="width:100%">${T('ПОКИНУТЬ КОМНАТУ', 'LEAVE ROOM')}</button></div>`;
@@ -16099,13 +16113,20 @@ function motion(g,t) {
       stripe.wrapS = stripe.wrapT = THREE.RepeatWrapping; stripe.repeat.set(3, 3);
       const solid = opt => mat({ ...opt, transparent:false, opacity:1, depthWrite:true,
         depthTest:true, side:THREE.DoubleSide, blending:THREE.NoBlending });
-      const steel = solid({ color: 0x8793a4, metalness: 0.7, roughness: 0.35 }), dark = solid({ color: 0x2b2f36, metalness: 0.6, roughness: 0.4 }), warnM = solid({ map: stripe, roughness: 0.6 }), wood = solid({ color: 0x8a5a2b, roughness: 0.75 });
+      const steel = solid({ color: 0x8793a4, metalness: 0.7, roughness: 0.35 }), dark = solid({ color: 0x2b2f36, metalness: 0.6, roughness: 0.4 }), warnM = solid({ map: stripe, roughness: 0.6 }), shaft = solid({ color: 0xffad16, emissive: 0x442000, roughness: 0.48, metalness: 0.18 });
       const pole = M(new THREE.Mesh(new THREE.CylinderGeometry(HM.POLE * 0.8, HM.POLE, 6.2, 20), warnM)); pole.position.y = hy + 3.1; sc.add(pole);
       const cap = M(new THREE.Mesh(new THREE.CylinderGeometry(HM.POLE * 1.05, HM.POLE * 1.05, 0.5, 20), dark)); cap.position.y = hy + 0.25; sc.add(cap);
       const rot = new THREE.Group(); rot.position.y = hy; sc.add(rot); ham.userData.rot = rot;
       const hub = M(new THREE.Mesh(new THREE.CylinderGeometry(HM.POLE * 1.1, HM.POLE * 1.1, 0.9, 20), steel)); hub.position.y = 1.2; rot.add(hub);
-      const L = HM.R1 - 3.2 - HM.POLE, handle = M(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.5, L, 12), wood)); handle.rotation.z = Math.PI / 2; handle.position.set(HM.POLE + L / 2, 1.2, 0); rot.add(handle);
-      for (const q of [0.25, 0.6]) { const b = M(new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.25, 12), dark)); b.rotation.z = Math.PI / 2; b.position.set(HM.POLE + L * q, 1.2, 0); rot.add(b); }
+      // Closed beam extends into both the hub and the head. Width matches hammerContact.
+      const L = HM.R1 - 3.2 - HM.POLE;
+      const handle = M(new THREE.Mesh(new THREE.BoxGeometry(L + 0.2, 1, 1), shaft));
+      handle.name = 'hammerHandle';
+      handle.position.set(HM.POLE + L / 2, 1.2, 0); rot.add(handle);
+      for (const q of [0.22, 0.78]) {
+        const collar = M(new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.08, 1.08), dark));
+        collar.position.set(HM.POLE + L * q, 1.2, 0); rot.add(collar);
+      }
       const head = M(new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.0, 4.6), steel)); head.position.set(HM.R1 - 1.6, 1.6, 0); rot.add(head);
       for (const sd of [-1, 1]) { const face = M(new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.75, 0.6, 20), dark)); face.rotation.x = Math.PI / 2; face.position.set(HM.R1 - 1.6, 1.6, sd * 2.5); rot.add(face); }
       const band = M(new THREE.Mesh(new THREE.BoxGeometry(3.25, 0.7, 4.2), warnM)); band.position.set(HM.R1 - 1.6, 2.6, 0); rot.add(band);

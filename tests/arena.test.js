@@ -96,3 +96,16 @@ test('A heavy shove at the foot of the terrace cannot bury a light car',()=>{
  assert.equal(P.insane(c),null);
  assert.ok(Math.abs(P.vel(c).x)<1e-6);
 });
+
+test('Hammer shaft blocks cars at its joint during the post-hit cooldown',()=>{
+ const {A0,R1}=P.A.HAM, u=Math.cos(A0),v=Math.sin(A0);
+ for(const side of [-1,1]){
+  const r=R1-3.6;
+  const c=car('sport',u*r-v*side,v*r+u*side);
+  c.hamT=2;
+  P.setVel(c,v*side*4,-u*side*4);
+  assert.equal(P.hammerStep(c,1,.02),false);
+  assert.ok(side*(c.z*u-c.x*v)>=P.A.CAR_R+.5-1e-6);
+  assert.ok(Math.hypot(P.vel(c).x,P.vel(c).z)<1e-6);
+ }
+});
