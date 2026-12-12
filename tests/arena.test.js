@@ -17,20 +17,38 @@ test('Arena weights match the garage, including Italian and updated specificatio
  assert.equal(car('unknown').mass,1400);
 });
 
-test('Full throttle does not cancel the rebound. Glancing hits retain lateral travel',()=>{
+test('Leaving a deck retains horizontal motion while gravity pulls the car down',()=>{
  for(const fps of [20,30,60,120]){
-  const travel=id=>{
+  for(const [x,z,floor] of [[9.495,0,4],[17.995,0,0],[4.195,13,4]]){
+   const c=car('sport',x,z,-Math.PI/2), y=c.y;
+   c.v=6;
+   for(let i=0;i<fps/2;i++)P.step(c,{t:0},1/fps,[]);
+   assert.ok(c.air && Math.abs(c.y-(y-2.5))<.01 && c.x>x+2.8);
+   for(let i=0;i<fps/2;i++)P.step(c,{t:0},1/fps,[]);
+   assert.ok(!c.air && c.y===floor && c.v>0);
+  }
+ }
+});
+
+test('Rim stops inward motion without reflection and preserves tangential speed',()=>{
+ for(const fps of [20,30,60,120]){
+  for(const id of ['uk_mini','mustang','landcruiser']){
    const c=car(id);c.v=16;
-   for(let i=0;i<Math.round(fps/3);i++)P.step(c,{t:1},1/fps,[]);
-   return c.z+rim;
-  };
-  assert.ok(travel('uk_mini')>travel('mustang') && travel('mustang')>travel('landcruiser'));
-  assert.ok(travel('landcruiser')>1);
+   for(let i=0;i<fps/2;i++)P.step(c,{t:1},1/fps,[]);
+   assert.ok(Math.abs(c.z+rim)<1e-6 && Math.abs(P.vel(c).z)<1e-6);
+  }
   const side=car('sport',0,-rim+.01,1.1);side.v=16;
   P.step(side,{t:1},1/fps,[]);
   const v=P.vel(side);
-  assert.ok(v.z>0 && v.x < -12 && Math.hypot(v.x,v.z)<16);
+  assert.ok(Math.abs(v.x*side.x+v.z*side.z)<1e-5 && v.x < -12);
  }
+});
+
+test('Centimetre rounding cannot move a car below the terrace',()=>{
+ const c=car('sport',18.001,0);
+ assert.equal(c.y,0);
+ const {x,z}=P.netPoint(c);
+ assert.equal(P.H(x,z),0);
 });
 
 test('Can steer away from rest at the rim. Repeated contacts stay inside',()=>{
@@ -41,20 +59,23 @@ test('Can steer away from rest at the rim. Repeated contacts stay inside',()=>{
   if(i===119)assert.ok(c.z+rim>1);
  }
  P.respawn(c,P.A.SPAWNS[0]);
- assert.equal(c.contact+c.rebound,0);
+ assert.equal(c.contact,0);
 });
 
-test('Static obstacles repel incoming cars and leave departing ones free',()=>{
+test('Static obstacles stop incoming cars and leave departing ones free',()=>{
  const rocks=[{x:0,z:35,r:2,top:3}];
  for(const speed of [-6,12]){
   const c=car('sport',0,38.1);c.v=speed;
   P.step(c,{t:0},1/60,rocks);
-  assert.ok(c.z>=38.25 && P.vel(c).z>0);
+  assert.ok(c.z>=38.25 && P.vel(c).z>=-1e-6);
   if(speed<0)assert.ok(P.vel(c).z>5.9);
  }
  const c=car('sport',22,0,Math.PI/2);c.v=14;
- for(let i=0;i<18;i++)P.step(c,{t:1},1/60,[]);
- assert.ok(P.vel(c).x>0 && c.x>19);
+ for(let i=0;i<40;i++){
+  P.step(c,{t:1},1/60,[]);
+  assert.ok(c.x>=18 && P.vel(c).x<=1e-6);
+ }
+ assert.ok(Math.abs(P.vel(c).x)<.05 && c.x>=18 && c.x<18.3);
 });
 
 test('Network and simultaneous contacts give the same kick. A shove cannot cross the rim',()=>{
@@ -66,12 +87,12 @@ test('Network and simultaneous contacts give the same kick. A shove cannot cross
  assert.ok(Math.abs(a.mass*a.v+b.mass*b.v-12*a.mass)<1e-6);
  const pinned=car('sport');
  P.collide(pinned,{x:0,z:pinned.z+2,y:pinned.y,vx:0,vz:-12,mass:2600},false);
- assert.ok(pinned.z>=-rim && P.vel(pinned).z>0);
+ assert.ok(pinned.z>=-rim && Math.abs(P.vel(pinned).z)<1e-6);
 });
 
 test('A heavy shove at the foot of the terrace cannot bury a light car',()=>{
- const c=car('uk_mini',19.55,0,Math.PI/2);
- P.collide(c,{x:20.3,z:0,y:0,vx:-14,vz:0,mass:12000},false);
+ const c=car('uk_mini',18.05,0,Math.PI/2);
+ P.collide(c,{x:18.8,z:0,y:0,vx:-14,vz:0,mass:12000},false);
  assert.equal(P.insane(c),null);
- assert.ok(P.vel(c).x>0);
+ assert.ok(Math.abs(P.vel(c).x)<1e-6);
 });

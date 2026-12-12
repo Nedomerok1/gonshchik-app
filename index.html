@@ -673,7 +673,7 @@ ML.busy=false;window.__mapLoad=ML})();
 
   /* ------------------------------------------------------------------ геометрия арены */
   const A = {
-    VERSION: 3,
+    VERSION: 4,
     R: 64,                 // радиус арены (внешняя стена)
     TOP_H: 9, TOP_R: 9.5,  // вершина: высота и радиус площадки
     ZONE_R: 7,             // зона «трона» на вершине
@@ -730,9 +730,9 @@ ML.busy=false;window.__mapLoad=ML})();
   function strip(x, z, ux, uz, s0, s1, w, h0, h1) {
     // полоса вдоль направления u: s — вдоль, l — поперёк. Высота линейно h0→h1 от s0 до s1, по краям — обрыв.
     const s = x * ux + z * uz; if (s < s0 - 0.01 || s > s1) return 0;
-    const l = Math.abs(-x * uz + z * ux); if (l > w + 0.7) return 0;
-    const k = clamp((s - s0) / (s1 - s0), 0, 1), h = h0 + (h1 - h0) * k;
-    return h * (1 - smooth(w, w + 0.7, l));
+    if (Math.abs(-x * uz + z * ux) > w) return 0;
+    // The last 60 cm of each ramp meet the deck at its exact height.
+    return h0 + (h1 - h0) * clamp((s - s0 - 0.6) / (s1 - s0 - 0.6), 0, 1);
   }
   /** Высота земли в точке (x, z). */
   function H(x, z) {
@@ -740,9 +740,9 @@ ML.busy=false;window.__mapLoad=ML})();
     let h = 0;
     // берма у внешней стены
     h = Math.max(h, smooth(A.R - 7, A.R, r) * 1.6);
-    // терраса и вершина (крутые края)
-    h = Math.max(h, A.TER_H * (1 - smooth(A.TER_R, A.TER_R + 1.6, r)));
-    h = Math.max(h, A.TOP_H * (1 - smooth(A.TOP_R, A.TOP_R + 1.8, r)));
+    // Only horizontal decks and drivable ramps support tyres. Vertical faces are not road.
+    if (r <= A.TOP_R) return A.TOP_H;
+    if (r <= A.TER_R) h = A.TER_H;
     if (r < A.RAMP_END + 1) {
       for (const R of A.RAMPS) h = Math.max(h, strip(x, z, R.ux, R.uz, A.TOP_R - 0.6, A.RAMP_END, A.RAMP_W, A.TOP_H, 0));
       for (const S of A.SIDES) h = Math.max(h, strip(x, z, S.ux, S.uz, A.TER_R - 0.6, A.SIDE_END, A.SIDE_W, A.TER_H, 0));
@@ -750,12 +750,23 @@ ML.busy=false;window.__mapLoad=ML})();
     for (const J of A.JUMPS) {
       const dx = x - J.x, dz = z - J.z; if (dx * dx + dz * dz > 30) continue;
       const s = dx * J.dx + dz * J.dz + J.len / 2, l = Math.abs(-dx * J.dz + dz * J.dx);
-      if (s >= 0 && s <= J.len && l <= J.w) h = Math.max(h, J.h * (s / J.len) * (1 - smooth(J.w - 0.4, J.w, l)));
+      if (s >= 0 && s <= J.len && l <= J.w - 0.4) h = Math.max(h, J.h * (s / J.len));
     }
     return h;
   }
+  // Keep full precision only where rounding would put a car inside a vertical face.
+  function netPoint(c) {
+    const x = Math.round(c.x * 100) / 100, z = Math.round(c.z * 100) / 100;
+    return c.y < H(x,z) - 0.1 ? { x:c.x, z:c.z } : { x,z };
+  }
   /** Наклон земли (градиент) — для гравитации на склонах. */
-  function grad(x, z) { const e = 0.35; return { x: (H(x + e, z) - H(x - e, z)) / (2 * e), z: (H(x, z + e) - H(x, z - e)) / (2 * e) }; }
+  function grad(x, z, wall = false) {
+    const e = 0.12;
+    const dx = (H(x+e,z) - H(x-e,z))/(2*e), dz = (H(x,z+e) - H(x,z-e))/(2*e);
+    // A height discontinuity must not pitch the body or accelerate it down a wall.
+    return { x: wall || Math.abs(dx) <= A.MAX_CLIMB ? dx : 0,
+             z: wall || Math.abs(dz) <= A.MAX_CLIMB ? dz : 0 };
+  }
 
   /* ------------------------------------------------------------------ машина */
   // Kilograms from the garage (CAR_SPEC and IT_SPEC). Limit extreme event vehicles for arena play.
@@ -782,7 +793,7 @@ ML.busy=false;window.__mapLoad=ML})();
     return { mass: carMass(id), vmax: clamp(13.5 + ms * 0.028, 15, 23), acc: clamp(7 + ac * 0.07, 8, 12.5) };
   }
   function makeCar(stats, spawn) {
-    const c = { x: spawn.x, z: spawn.z, y: 0, yaw: spawn.yaw || 0, v: 0, px: 0, pz: 0, vy: 0, air: false, mass: stats.mass || 1400, contact: 0, rebound: 0, vmax: stats.vmax, acc: stats.acc, bump: 0, landT: 0 };
+    const c = { x: spawn.x, z: spawn.z, y: 0, yaw: spawn.yaw || 0, v: 0, px: 0, pz: 0, vy: 0, air: false, mass: stats.mass || 1400, contact: 0, vmax: stats.vmax, acc: stats.acc, bump: 0, landT: 0 };
     c.y = H(c.x, c.z); return c;
   }
   const fwd = (yaw) => ({ x: -Math.sin(yaw), z: -Math.cos(yaw) });
@@ -796,15 +807,10 @@ ML.busy=false;window.__mapLoad=ML})();
     if (incoming <= 0) return;
     const tx = v.x + incoming * nx, tz = v.z + incoming * nz;
     const along = Math.hypot(tx, tz);
-    const bounce = incoming < 1.2 ? 0 : incoming * clamp(0.41 * Math.pow(1400 / c.mass, 0.38), 0.18, 0.56);
-    const slide = 1 - Math.min(0.22, 0.09 * incoming / Math.max(1, along));
-    c.wallX = nx; c.wallZ = nz; c.contact = 0.24;
-    if (bounce) {
-      c.rebound = Math.min(0.36, bounce * 0.065);
-      c.bump = Math.max(c.bump, Math.min(1, incoming / 12));
-    }
+    c.contact = 0.24;
+    c.bump = Math.max(c.bump, Math.min(1, incoming / 12));
     // Turn the body toward the tangent while sliding, but never pull a departing nose back.
-    if (along > 0.5) {
+    if (!c.air && along > 0.5) {
       const f = fwd(c.yaw), side = f.x * nz - f.z * nx;
       const into = -(f.x * nx + f.z * nz) * Math.sign(c.v);
       if (into > 0) {
@@ -812,10 +818,23 @@ ML.busy=false;window.__mapLoad=ML})();
         c.yaw -= side * Math.sign(c.v) * angle * Math.min(1, along / 3);
       }
     }
-    setVel(c, tx * slide + nx * bounce, tz * slide + nz * bounce);
+    setVel(c, tx, tz);
   }
   function cliffImpact(c, x, z) {
-    const g = grad(x,z), len = Math.hypot(g.x,g.z);
+    const before = Math.hypot(c.x,c.z), after = Math.hypot(x,z);
+    if ((before > A.TOP_R && after <= A.TOP_R && c.y < A.TOP_H) ||
+        (before > A.TER_R && after <= A.TER_R && c.y < A.TER_H)) {
+      wallImpact(c, c.x / before, c.z / before);
+      return;
+    }
+    // Sample the lip, even when a fast step ended well inside the ramp.
+    let lo = 0, hi = 1;
+    for (let i = 0; i < 5; i++) {
+      const t = (lo + hi) / 2;
+      if (H(c.x + (x-c.x)*t, c.z + (z-c.z)*t) > c.y + 0.01) hi = t;
+      else lo = t;
+    }
+    const g = grad(c.x+(x-c.x)*hi,c.z+(z-c.z)*hi,true), len = Math.hypot(g.x,g.z);
     if (len > 0.01) wallImpact(c, -g.x / len, -g.z / len);
     else {
       const d = Math.hypot(c.x-x,c.z-z);
@@ -839,7 +858,6 @@ ML.busy=false;window.__mapLoad=ML})();
   function sub(c, inp, dt, obst) {
     const thr = clamp(Number(inp.t) || 0, -1, 1), st = clamp(Number(inp.s) || 0, -1, 1);
     c.contact = Math.max(0, c.contact - dt);
-    c.rebound = Math.max(0, c.rebound - dt);
     let f = fwd(c.yaw);
     if (!c.air) {
       const g = grad(c.x, c.z), slopeF = g.x * f.x + g.z * f.z;
@@ -847,8 +865,6 @@ ML.busy=false;window.__mapLoad=ML})();
       if (thr > 0) a = c.v < -0.3 ? 16 * thr : c.acc * thr * (1 - Math.max(0, c.v) / c.vmax);
       else if (thr < 0) a = c.v > 0.3 ? -16 * -thr : -c.acc * 0.55 * -thr * (1 + c.v / (c.vmax * 0.45));
       else a = -Math.sign(c.v) * Math.min(Math.abs(c.v) / dt, 2.5);
-      // Let the car recoil even with the throttle down. Driving away stays available.
-      if (c.rebound && a * (f.x * c.wallX + f.z * c.wallZ) < 0) a *= 0.12;
       a -= 9.8 * 0.75 * slopeF;
       c.v = clamp(c.v + a * dt, -c.vmax * 0.45, c.vmax * 1.25);
       const sp = Math.max(Math.abs(c.v), c.contact ? 2.4 * Math.abs(thr) : 0), turn = 2.35 * Math.min(1, sp / 4.5) * (1 - 0.32 * Math.min(1, sp / c.vmax));
@@ -856,8 +872,8 @@ ML.busy=false;window.__mapLoad=ML})();
       if (c.yaw > Math.PI) c.yaw -= 2 * Math.PI; else if (c.yaw < -Math.PI) c.yaw += 2 * Math.PI;
       f = fwd(c.yaw);
       // боковой занос гасится сцеплением шин
-      const k = Math.exp(-(c.rebound ? 1.4 : 5) * dt); c.px *= k; c.pz *= k;
-    } else { const k = Math.exp(-0.25 * dt); c.px *= k; c.pz *= k; }
+      const k = Math.exp(-5 * dt); c.px *= k; c.pz *= k;
+    }
     let vx = f.x * c.v + c.px, vz = f.z * c.v + c.pz;
     let nx = c.x + vx * dt, nz = c.z + vz * dt;
     // препятствия
@@ -872,38 +888,39 @@ ML.busy=false;window.__mapLoad=ML})();
       const ux = nx / r, uz = nz / r; nx = ux * rMax; nz = uz * rMax;
       wallImpact(c, -ux, -uz);
     }
-    const dist = Math.sqrt((nx - c.x) * (nx - c.x) + (nz - c.z) * (nz - c.z));
-    let hN = H(nx, nz);
-    if (!c.air) {
-      if (hN - c.y > 0.1 + dist * A.MAX_CLIMB) {
-        // слишком круто: обрыв вверх работает как стена (пробуем скользить вдоль)
-        cliffImpact(c, nx, nz);
-        const out = vel(c);
-        nx = c.x + out.x * dt; nz = c.z + out.z * dt;
-        if (H(nx,nz) - c.y > 0.1 + Math.hypot(out.x,out.z) * dt * A.MAX_CLIMB) {
-          nx = c.x; nz = c.z;
-        }
-        hN = H(nx, nz);
+    let dist = Math.hypot(nx - c.x, nz - c.z), ground = H(nx, nz);
+    // Slide along an uphill face. This never cancels a fall or reflects its velocity.
+    if (ground - c.y > (c.air ? 0.01 : 0.06 + dist * A.MAX_CLIMB)) {
+      cliffImpact(c, nx, nz);
+      const out = vel(c);
+      nx = c.x + out.x * dt; nz = c.z + out.z * dt;
+      dist = Math.hypot(nx - c.x, nz - c.z); ground = H(nx,nz);
+      if (ground - c.y > (c.air ? 0.01 : 0.06 + dist * A.MAX_CLIMB)) {
+        nx = c.x; nz = c.z; ground = H(nx,nz); dist = 0;
       }
-      if (c.y - hN > 0.3 + dist * 0.95) { c.air = true; }          // земля ушла из-под колёс: прыжок/падение с края
-      else { const vyN = clamp((hN - c.y) / dt, -25, 25); c.vy = c.vy * 0.4 + vyN * 0.6; c.y = hN; }
+    }
+    if (!c.air) {
+      if (c.y - ground > 0.025 + dist * A.MAX_CLIMB) {
+        // Keep takeoff momentum, including ramp lift. Do not derive vy from the drop.
+        c.air = true; c.contact = 0;
+      } else {
+        c.vy = clamp((ground - c.y) / dt, -12, 12);
+        c.y = ground;
+      }
     }
     if (c.air) {
-      c.vy -= A.G * dt; let ny = c.y + c.vy * dt;
-      const hg = H(nx, nz);
-      if (ny <= hg) {
-        if (hg - c.y > 1.1) {
-          // в полёте упёрлись в склон выше себя — это стена, а не посадка
-          cliffImpact(c, nx, nz); nx = c.x; nz = c.z; ny = Math.max(ny, H(nx, nz));
-          if (ny <= H(nx, nz)) { ny = H(nx, nz); c.air = false; c.vy = 0; }
-        } else { ny = hg; c.air = false; c.landT = Math.min(1, -c.vy / 14); c.vy = 0; c.v *= 0.9; }
+      c.y += c.vy * dt - 0.5 * A.G * dt * dt;
+      c.vy -= A.G * dt;
+      if (c.y <= ground && c.vy <= 0) {
+        c.y = ground; c.air = false;
+        c.landT = Math.min(1, -c.vy / 14); c.vy = 0; c.v *= 0.9;
       }
-      c.y = ny;
     }
     c.x = nx; c.z = nz;
     c.bump = Math.max(0, c.bump - dt * 2.5); c.landT = Math.max(0, c.landT - dt * 2);
   }
   function step(c, inp, dt, obst) {
+    if (!(dt > 0)) return c;
     obst = obst || A.OBST;
     const n = Math.max(1, Math.ceil(dt / 0.02)), h = dt / n;
     for (let i = 0; i < n; i++) sub(c, inp, h, obst);
@@ -917,6 +934,31 @@ ML.busy=false;window.__mapLoad=ML})();
     const s = ph < rest ? 0 : smooth(0, 1, (ph - rest) / M.SWING);
     return { a: M.A0 + (n + s) * M.STEP, from: M.A0 + n * M.STEP, to: M.A0 + (n + 1) * M.STEP, swing: ph >= rest, warn: ph >= rest - M.WARN && ph < rest };
   }
+  // Contact with the stationary hammer uses the same dimensions as the visible parts.
+  function hammerContact(c, angle) {
+    const u = Math.cos(angle), v = Math.sin(angle), M = A.HAM;
+    const x = c.x*u + c.z*v, z = c.z*u - c.x*v;
+    if (x < M.POLE - A.CAR_R) return;
+    const head = x >= M.R1 - 3.2 - A.CAR_R;
+    if (!head && c.y > A.TOP_H + 1.7) return;
+    const left = head ? M.R1 - 3.2 : M.POLE, right = head ? M.R1 : M.R1 - 3.2;
+    const width = head ? 2.8 : 0.5;
+    let dx = x - clamp(x,left,right), dz = z - clamp(z,-width,width);
+    let len = Math.hypot(dx,dz);
+    if (len >= A.CAR_R) return;
+    let push = A.CAR_R - len;
+    if (len > 0) { dx /= len; dz /= len; }
+    else {
+      const side = width - Math.abs(z);
+      if (head && Math.min(x-left,right-x) < side) {
+        dx = x-left < right-x ? -1 : 1; push += Math.min(x-left,right-x);
+      } else { dz = z < 0 ? -1 : 1; push += side; }
+    }
+    const nx = dx*u - dz*v, nz = dx*v + dz*u;
+    separate(c,nx,nz,push);
+    wallImpact(c,nx,nz);
+  }
+
   /** Молот и столб действуют на машину c между моментами t−dt и t. true — машину сбило. */
   function hammerStep(c, t, dt) {
     const M = A.HAM, r = Math.sqrt(c.x * c.x + c.z * c.z);
@@ -928,7 +970,7 @@ ML.busy=false;window.__mapLoad=ML})();
     if (c.hamT && t < c.hamT) return false;
     if (r > M.R1 + A.CAR_R) return false;
     const h0 = hammer(t - dt).a, h1 = hammer(t).a, da = h1 - h0;
-    if (da < 1e-5) return false;
+    if (da < 1e-5) { hammerContact(c,h1); return false; }
     let d = Math.atan2(c.z, c.x) - h0; while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI;
     const m = (A.CAR_R + 0.8) / Math.max(r, 1.5);
     if (d < -m || d > da + m) return false;
@@ -1000,7 +1042,7 @@ ML.busy=false;window.__mapLoad=ML})();
     });
     return best;
   }
-  function respawn(c, s) { c.contact = c.rebound = 0; c.x = s.x; c.z = s.z; c.yaw = s.yaw; c.v = 0; c.px = c.pz = 0; c.vy = 0; c.air = false; c.y = H(s.x, s.z); return c; }
+  function respawn(c, s) { c.contact = 0; c.x = s.x; c.z = s.z; c.yaw = s.yaw; c.v = 0; c.px = c.pz = 0; c.vy = 0; c.air = false; c.y = H(s.x, s.z); return c; }
 
   /* ------------------------------------------------------------------ навигация (общая для ботов) */
   /** Направление на точку относительно машины: угол (−π…π, «+» — влево) и дистанция. */
@@ -1031,7 +1073,7 @@ ML.busy=false;window.__mapLoad=ML})();
     return 'ground';
   }
 
-  return { A, H, grad, hammer, hammerStep, carMass, carStats, makeCar, step, collide, vel, setVel, fwd, inZone, insane, safeSpawn, respawn, aim, probe, level, clamp };
+  return { A, H, netPoint, grad, hammer, hammerStep, carMass, carStats, makeCar, step, collide, vel, setVel, fwd, inZone, insane, safeSpawn, respawn, aim, probe, level, clamp };
 });
 
 </script>
@@ -12990,7 +13032,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v386';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v387';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -14672,18 +14714,21 @@ function cliffCause(reason){
     return t;
   }
   /** Клин: полоса вдоль направления (ux,uz) от s0 до s1, полуширина w, высота h0→h1, с откосами по краям (как в физике). */
-  function wedgeGeo(ox, oz, ux, uz, s0, s1, w, h0, h1, flare) {
-    const px = -uz, pz = ux, f = flare == null ? 0.7 : flare;
+  function wedgeGeo(ox, oz, ux, uz, s0, s1, w, h0, h1, lip = 0.6) {
+    const px = -uz, pz = ux;
     const pt = (s, l, y) => [ox + ux * s + px * l, y, oz + uz * s + pz * l];
     const pos = [], uv = [], idx = [];
     const quad = (a, b, c, d, ua, ub, uc, ud) => { const i = pos.length / 3; pos.push(...a, ...b, ...c, ...d); uv.push(...ua, ...ub, ...uc, ...ud); idx.push(i, i + 1, i + 2, i, i + 2, i + 3); };
-    const N = 8, len = s1 - s0;
-    for (let k = 0; k < N; k++) {
-      const sa = s0 + len * k / N, sb = s0 + len * (k + 1) / N, ha = h0 + (h1 - h0) * k / N, hb = h0 + (h1 - h0) * (k + 1) / N, va = (sa - s0) / 4, vb = (sb - s0) / 4;
+    // Same flat lip and vertical sides as the arena height field.
+    const sections = lip ? [[s0,h0],[s0+lip,h0],[s1,h1]] : [[s0,h0],[s1,h1]];
+    for (let i=1; i<sections.length; i++) {
+      const [sa,ha]=sections[i-1], [sb,hb]=sections[i], va=(sa-s0)/4, vb=(sb-s0)/4;
       quad(pt(sa, -w, ha), pt(sa, w, ha), pt(sb, w, hb), pt(sb, -w, hb), [0, va], [1, va], [1, vb], [0, vb]);                     // верх
-      quad(pt(sa, w, ha), pt(sa, w + f, 0), pt(sb, w + f, 0), pt(sb, w, hb), [1, va], [1.15, va], [1.15, vb], [1, vb]);          // откосы
-      quad(pt(sa, -w - f, 0), pt(sa, -w, ha), pt(sb, -w, hb), pt(sb, -w - f, 0), [-0.15, va], [0, va], [0, vb], [-0.15, vb]);
+      quad(pt(sa, w, ha), pt(sa, w, 0), pt(sb, w, 0), pt(sb, w, hb), [1, va], [1.15, va], [1.15, vb], [1, vb]);          // откосы
+      quad(pt(sa, -w, 0), pt(sa, -w, ha), pt(sb, -w, hb), pt(sb, -w, 0), [-0.15, va], [0, va], [0, vb], [-0.15, vb]);
     }
+    if (h1>0) quad(pt(s1,-w,0),pt(s1,-w,h1),pt(s1,w,h1),pt(s1,w,0),[0,0],[0,1],[1,1],[1,0]);
+    if (h0>0) quad(pt(s0,w,0),pt(s0,w,h0),pt(s0,-w,h0),pt(s0,-w,0),[0,0],[0,1],[1,1],[1,0]);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     g.computeVertexNormals(); return g;
@@ -15999,10 +16044,10 @@ function motion(g,t) {
     const fence = new THREE.Mesh(new THREE.CylinderGeometry(A.R + 0.6, A.R + 0.6, 3, 64, 1, true), new THREE.MeshBasicMaterial({ color: 0x9fb6c8, transparent: true, opacity: 0.18, side: THREE.DoubleSide, depthWrite: false }));
     fence.position.y = 1.6 + 2.8; sc.add(fence);
     // терраса и вершина
-    const ter = M(new THREE.Mesh(new THREE.CylinderGeometry(A.TER_R, A.TER_R + 1.6, A.TER_H, 64), [mat({ map: conc }), mat({ map: conc }), mat({ map: conc })]));
+    const ter = M(new THREE.Mesh(new THREE.CylinderGeometry(A.TER_R, A.TER_R, A.TER_H, 64), [mat({ map: conc }), mat({ map: conc }), mat({ map: conc })]));
     ter.position.y = A.TER_H / 2; sc.add(ter);
     const topSide = mat({ color: 0x4a3a6a, roughness: 0.7 });
-    const top = M(new THREE.Mesh(new THREE.CylinderGeometry(A.TOP_R, A.TOP_R + 1.8, A.TOP_H, 64), [topSide, mat({ map: topTex, roughness: 0.55, metalness: 0.15 }), topSide]));
+    const top = M(new THREE.Mesh(new THREE.CylinderGeometry(A.TOP_R, A.TOP_R, A.TOP_H, 64), [topSide, mat({ map: topTex, roughness: 0.55, metalness: 0.15 }), topSide]));
     top.position.y = A.TOP_H / 2; sc.add(top);
     // главные подъёмы, подъёмы на террасу, трамплины
     const rampMat = mat({ map: asph, roughness: 0.8 });
@@ -16010,7 +16055,7 @@ function motion(g,t) {
     const sideMat = mat({ map: conc, color: 0xb0b8c0 });
     for (const S of A.SIDES) sc.add(M(new THREE.Mesh(wedgeGeo(0, 0, S.ux, S.uz, A.TER_R - 0.6, A.SIDE_END, A.SIDE_W, A.TER_H, 0), sideMat)));
     const jumpMat = mat({ color: 0xff8a3d, roughness: 0.6 });
-    for (const J of A.JUMPS) sc.add(M(new THREE.Mesh(wedgeGeo(J.x, J.z, J.dx, J.dz, -J.len / 2, J.len / 2, J.w - 0.4, 0, J.h, 0.4), jumpMat)));
+    for (const J of A.JUMPS) sc.add(M(new THREE.Mesh(wedgeGeo(J.x, J.z, J.dx, J.dz, -J.len / 2, J.len / 2, J.w - 0.4, 0, J.h, 0), jumpMat)));
     // препятствия
     const rockMat = mat({ color: 0x7d6b5a, roughness: 0.95, flatShading: true }), crateMat = mat({ color: 0xb07a3a, roughness: 0.8 }), pillarMat = mat({ color: 0xe8eef5, roughness: 0.5 });
     const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff3d3d });
@@ -16052,7 +16097,9 @@ function motion(g,t) {
     const ham = new THREE.Group(), HM = A.HAM, hy = A.TOP_H;
     { const stripe = canvasTex(64, 64, (g, w, h) => { g.fillStyle = '#ffc21a'; g.fillRect(0, 0, w, h); g.fillStyle = '#1b1b1b'; for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 24, 0); g.lineTo(i * 24 + 12, 0); g.lineTo(i * 24 + 12 + 64, h); g.lineTo(i * 24 + 64, h); g.fill(); } }, true);
       stripe.wrapS = stripe.wrapT = THREE.RepeatWrapping; stripe.repeat.set(3, 3);
-      const steel = mat({ color: 0x59606a, metalness: 0.7, roughness: 0.35 }), dark = mat({ color: 0x2b2f36, metalness: 0.6, roughness: 0.4 }), warnM = mat({ map: stripe, roughness: 0.6 }), wood = mat({ color: 0x8a5a2b, roughness: 0.75 });
+      const solid = opt => mat({ ...opt, transparent:false, opacity:1, depthWrite:true,
+        depthTest:true, side:THREE.DoubleSide, blending:THREE.NoBlending });
+      const steel = solid({ color: 0x8793a4, metalness: 0.7, roughness: 0.35 }), dark = solid({ color: 0x2b2f36, metalness: 0.6, roughness: 0.4 }), warnM = solid({ map: stripe, roughness: 0.6 }), wood = solid({ color: 0x8a5a2b, roughness: 0.75 });
       const pole = M(new THREE.Mesh(new THREE.CylinderGeometry(HM.POLE * 0.8, HM.POLE, 6.2, 20), warnM)); pole.position.y = hy + 3.1; sc.add(pole);
       const cap = M(new THREE.Mesh(new THREE.CylinderGeometry(HM.POLE * 1.05, HM.POLE * 1.05, 0.5, 20), dark)); cap.position.y = hy + 0.25; sc.add(cap);
       const rot = new THREE.Group(); rot.position.y = hy; sc.add(rot); ham.userData.rot = rot;
@@ -16387,7 +16434,7 @@ function motion(g,t) {
   });
   net.on('koth.fix', (m) => {
     if (!K || !K.me || m.raceId !== K.id) return;
-    Object.assign(K.me.c, { x: m.x, z: m.z, y: m.y, yaw: m.yaw, v: 0, px: 0, pz: 0, vy: 0, air: false, contact: 0, rebound: 0 });
+    Object.assign(K.me.c, { x: m.x, z: m.z, y: m.y, yaw: m.yaw, v: 0, px: 0, pz: 0, vy: 0, air: false, contact: 0 });
   });
   net.on('room.left', () => { if (K) { stop(); NET.view = 'main'; showPage('mainPage'); } });
   net.on('room.closed', () => { if (K) { stop(); NET.view = 'main'; showPage('mainPage'); } });
@@ -16503,11 +16550,11 @@ function motion(g,t) {
       if (bad) { P.respawn(c, P.safeSpawn([...K.cars.values()].filter((v) => !v.mine && !v.left).map((v) => ({ x: v.x, z: v.z })))); rs = 1; K.fall++; banner(T('↩ Возврат на старт', '↩ Back to start'), 1200); }
       if (nowP - K.lastSend >= (NET.net.rtt > 300 ? 90 : 66) || rs) {
         K.lastSend = nowP; const vv = P.vel(c);
-        NET.net.send({ t: 'race.state', q: ++K.q, x: +c.x.toFixed(2), z: +c.z.toFixed(2), y: +c.y.toFixed(2), h: +c.yaw.toFixed(3), s: Math.round(Math.abs(c.v) * 36) / 10, vx: +vv.x.toFixed(2), vz: +vv.z.toFixed(2), a: c.air ? 1 : 0, rs: rs || undefined, ts: Math.round(sNow) });
+        NET.net.send({ t: 'race.state', q: ++K.q, ...P.netPoint(c), y: +c.y.toFixed(2), h: +c.yaw.toFixed(3), s: Math.round(Math.abs(c.v) * 36) / 10, vx: +vv.x.toFixed(2), vz: +vv.z.toFixed(2), a: c.air ? 1 : 0, rs: rs || undefined, ts: Math.round(sNow) });
       }
     } else if (t < 0 && !K.over) {
       // до старта стоим на месте, но сообщаем серверу, что мы на связи
-      if (nowP - K.lastSend > 400) { K.lastSend = nowP; NET.net.send({ t: 'race.state', q: ++K.q, x: +c.x.toFixed(2), z: +c.z.toFixed(2), y: +c.y.toFixed(2), h: +c.yaw.toFixed(3), s: 0, vx: 0, vz: 0, ts: Math.round(sNow) }); }
+      if (nowP - K.lastSend > 400) { K.lastSend = nowP; NET.net.send({ t: 'race.state', q: ++K.q, ...P.netPoint(c), y: +c.y.toFixed(2), h: +c.yaw.toFixed(3), s: 0, vx: 0, vz: 0, ts: Math.round(sNow) }); }
     } else { c.v *= Math.exp(-3 * dt); c.px *= 0.9; c.pz *= 0.9; P.step(c, { t: 0, s: 0 }, dt); }
     if (W.ham) { const on = !!K.rules.hammer, U = W.ham.userData; U.parts.forEach((o) => { o.visible = on; });
       if (on) { const h = P.hammer(t); U.rot.rotation.y = -h.a; U.sect.rotation.y = -h.from; U.sect.visible = t > -1 && (h.warn || h.swing); U.sm.opacity = h.swing ? 0.5 : 0.18 + 0.22 * (0.5 + 0.5 * Math.sin(nowP / 90));
@@ -16538,6 +16585,7 @@ function motion(g,t) {
     const col = K.contested ? 0xff4d4d : kv ? kv.color : 0xffd45e;
     W.ring.material.color.setHex(col); W.beam.material.color.setHex(col);
     W.ring.material.opacity = K.contested ? 0.55 + Math.sin(tt * 10) * 0.35 : 0.85;
+    W.beam.visible = !K.rules.hammer;
     W.beam.material.opacity = kv ? 0.12 : 0.06;
     W.crown.rotation.y = tt * 0.8; W.crown.position.y = A.TOP_H + 7 + Math.sin(tt * 1.7) * 0.3; W.crown.visible = !kv;
     for (const f of W.flags) f.rotation.z = Math.sin(tt * 3 + f.userData.ph) * 0.08;
@@ -16567,7 +16615,11 @@ function motion(g,t) {
     if (!air) {
       const g = P.grad(x, z), fx = -Math.sin(yaw), fz = -Math.cos(yaw), rx = Math.cos(yaw), rz = -Math.sin(yaw);
       pitch = Math.atan(g.x * fx + g.z * fz); roll = Math.atan(g.x * rx + g.z * rz);
-    } else { pitch = v.pitch * 0.98; }
+    } else {
+      // Never align an airborne car to the face behind it.
+      pitch = v.mine ? clamp(K.me.c.vy * 0.015, -0.18, 0.18) : 0;
+      roll = 0;
+    }
     const k = Math.min(1, dt * 10); v.pitch += (pitch - v.pitch) * k; v.roll += (roll - v.roll) * k;
     v.root.rotation.x = v.pitch; v.root.rotation.z = v.roll;
     try { if (!v.far?.visible && v.body && v.body.userData.wheels) v2Spin(v.body, Math.abs(sp), dt, steer != null ? -steer * 0.45 : (v.body.userData.hvd ? null : 0)); } catch (_) {}
