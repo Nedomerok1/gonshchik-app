@@ -138,3 +138,52 @@ test('New rims face outward even on mirrored factory wheel pivots',()=>{
  assert.ok(s.children[1].position.x<0);
  assert.equal(t.children.length,2);
 });
+
+test('Paint and plates respect copies, cancellation and failed writes',()=>{
+ const helpers=html.slice(html.indexOf('function ownCnt('),html.indexOf('var PLATES,carPlates'));
+ const fn=html.slice(html.indexOf('function fitFinish('),html.indexOf('function savePaints()'));
+ const ctx={carKeys:['brown','brown~2'],equippedUnit:'sport',lang:'ru',
+  ownedPaints:['red','blue'],ownedPlates:['a','a'],carPlates:{},carPaints:{},
+  window:{confirm:()=>true},localStorage:{setItem(){}}};
+ const fit=vm.runInNewContext(helpers+fn+';fitFinish',ctx);
+ assert.equal(fit('brown','paint','red'),true);
+ assert.equal(fit('brown~2','paint','red'),false);
+ assert.equal(fit('brown','plate','a'),true);
+ assert.equal(fit('brown~2','plate','a'),true);
+ ctx.window.confirm=()=>false;
+ assert.equal(fit('brown','paint','blue'),null);
+ assert.equal(fit('brown','plate','a',true),null);
+ assert.deepEqual(ctx.ownedPaints,['red','blue']);
+ ctx.window.confirm=()=>true;
+ assert.equal(fit('brown','paint','blue'),true);
+ assert.deepEqual(ctx.ownedPaints,['blue']);
+ assert.equal(fit('brown','plate','a',true),true);
+ assert.deepEqual(ctx.carPlates,{'brown~2':'a'});
+ assert.deepEqual(ctx.ownedPlates,['a']);
+ ctx.localStorage.setItem=()=>{throw Error('quota')};
+ assert.equal(fit('brown','paint','blue',true),false);
+ assert.equal(ctx.carPaints.brown,'blue');
+ assert.deepEqual(ctx.ownedPaints,['blue']);
+});
+
+test('Plate preview clears both bumpers without adding factory plates or changing saves',()=>{
+ const probe=html.slice(html.indexOf('function panelProbe('),html.indexOf('function styleCar('));
+ const mount=html.slice(html.indexOf('function attachPlate('),html.indexOf("$('openPlateCase').onclick"));
+ const wrap=html.match(/^const __apPaint=.*$/m)[0];
+ const carPlates={},plate={id:'test'};
+ const attach=vm.runInNewContext(probe+mount+wrap+';attachPlate',{
+  THREE,carPlates,PLATES:[plate],document:{createElement:()=>({width:256,height:56})},
+  drawPlate(){},isBikeModel:()=>false,modelOf:id=>id,applyPaint(){}
+ });
+ const car=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.BoxGeometry(1.8,.6,4),new THREE.MeshStandardMaterial());
+ body.position.y=.5;car.add(body);
+ car.userData.plateAt={fy:.48,ry:.54,fz:-1.95,rz:1.96};
+ attach(car,'sport');
+ assert.equal(car.children.length,1);
+ attach(car,'sport',undefined,plate);
+ assert.equal(car.children.length,3);
+ assert.ok(car.children[1].position.z < -2);
+ assert.ok(car.children[2].position.z > 2);
+ assert.deepEqual(carPlates,{});
+});

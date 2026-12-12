@@ -1976,7 +1976,7 @@ const zhiguliVariants=[
  {id:'volga',name:'ГАЗ-24 «Волга»',model:'gaz24',color:0x263e58,maxSpeed:147,accel:23,chance:12},
  {id:'vaz2107',name:'ВАЗ-2107',model:'2101',color:0xd8d2b8,maxSpeed:150,accel:26,chance:8},
  {id:'niva',name:'ВАЗ-2121 «Нива»',model:'foreign',body:'suv',color:0x6b7d4a,maxSpeed:125,accel:22,chance:10,wing:0},
- {id:'ural',name:'ИМЗ «Урал» М-67 с коляской',model:'ural_sidecar',color:0x31543d,maxSpeed:105,accel:17,chance:35}
+ {id:'ural',name:'ИМЗ «Урал» М-67 с коляской',model:'ural_sidecar',color:0x2c5a3d,maxSpeed:105,accel:17,chance:35}
 ];
 const racingVariants=[
  {id:'porsche911',name:'Porsche 911 Turbo',model:'porsche911',color:0xe9e9e9,maxSpeed:300,accel:43,chance:32},
@@ -2186,7 +2186,7 @@ function readStyleStock(inv){
 }
 function styleFits(id,slot){
  const model=modelOf(id);
- if(slot==='neon')return true;
+ if(['paint','plate','neon'].includes(slot))return true;
  return !/^(moto_|fx_)/.test(model)&&!['ural','ny_sleigh','ny_bolid','formula'].includes(model)
   &&!(slot==='tint'&&model==='mt_dino');
 }
@@ -2318,7 +2318,7 @@ function groundNeon(player,model){
  const offsetY=glow.position.copy(model.position).applyQuaternion(player.quaternion).y;
  glow.position.set(0,.018-lift-offsetY,0).applyQuaternion(glow.quaternion);
  glow.rotateY(player.rotation.y+model.rotation.y);
- glow.material.opacity=1-THREE.MathUtils.smoothstep(lift,.08,.52);
+ glow.material.opacity=(1-THREE.MathUtils.smoothstep(lift,.08,.52))*(1-Math.max(0,model.userData.stance||0)*1.6);
 }
 // Suppress removable factory parts before mesh merging. Model builders are synchronous.
 let buildStyle={};
@@ -2331,6 +2331,22 @@ function garageModel(v,id,parts=carStyles[id]){
  try{return v?ownedModelCar(v):car(0x16c7df,'sport')}
  finally{buildStyle=previous}
 }
+// Measure only solid panels before adding accessories. Ignore wheel assemblies,
+ // glass, light sprites and plate textures when looking for mounting points.
+function panelProbe(g,hubs){
+ const T=THREE,parts=[],ray=new T.Raycaster();
+ g.updateMatrixWorld(true);
+ function visit(o){
+  if(!o.visible||hubs.includes(o)||o.name==='plateMount')return;
+  if(o.isMesh&&!o.material.transparent&&!o.material.isMeshBasicMaterial)parts.push(o);
+  for(const c of o.children)visit(c);
+ }
+ visit(g);
+ return (x,y,z,dx,dy,dz)=>{
+  ray.set(new T.Vector3(x,y,z),new T.Vector3(dx,dy,dz));
+  return ray.intersectObjects(parts,false)[0]?.point;
+ };
+}
 function styleCar(g,id,preview){
  const s=preview||carStyles[id];if(!s||!styleReady)return;
  const T=THREE,ud=g.userData,W=ud.wheels||[],heavy=ud.hvd;
@@ -2338,10 +2354,27 @@ function styleCar(g,id,preview){
  const center=(box.max.z+box.min.z)/2;
  const hubs=W.map((w,i)=>heavy?heavy.hubs[i]:w.t);
  const footprint=s.neon&&(preview||ownsNeon(s.neon))?neonFootprint(g,hubs):null;
- const width=hubs.length?Math.max(...hubs.map(h=>Math.abs(h.position.x)))*2+.24:box.max.x*1.8;
+ const probe=(s.kit||s.wing||s.flare)&&panelProbe(g,hubs);
+ const wheels=W.map((w,i)=>{
+  const {x,y,z}=hubs[i].position,side=Math.sign(x);
+  const bounds=new T.Box3().setFromObject(w.s);
+  const face=Math.abs((side>0?bounds.max.x:bounds.min.x)-x);
+  return {x,y,z,side,face,r:w.r};
+ });
+ const width=wheels.length?2*Math.max(...wheels.map(w=>Math.abs(w.x)+w.face)):box.max.x*1.8;
+ const unit=T.MathUtils.clamp(width/1.9,.7,1.65);
+ const bumper=d=>d<0?ud.plateAt?.fz??box.min.z:ud.plateAt?.rz??box.max.z;
+ const deck=[];
+ if(s.wing){
+  for(const inset of [.10,.15,.20,.26]){
+   const z=bumper(1)-length*inset;
+   const points=[-1,1].map(d=>probe(d*width*.24,box.max.y+1,z,0,-1,0));
+   if(points.every(Boolean)){deck.push(...points);break}
+  }
+ }
  const dy=[0,-.075,-.035,.085][s.ride||0];
  const surface=(color,metalness=.45)=>new T.MeshStandardMaterial({color,metalness,roughness:.32});
- const carbon=surface(0x202733),edge=surface(0xa5bacb),accent=surface(styleColor(s.neon)||0x40dcf2);
+ const carbon=surface(0x19202c),edge=surface(0xa5bacb),accent=surface(styleColor(s.neon)||0x40dcf2);
  function mesh(p,geo,mat,x,y,z){
   const o=new T.Mesh(geo,mat);o.position.set(x,y,z);p.add(o);return o;
  }
@@ -2356,9 +2389,9 @@ function styleCar(g,id,preview){
    const lamp=c.z<box.min.z+length*.21&&m.color.g>.58&&m.color.b>.46&&
     (m.emissive?.getHex()>0||m.isMeshBasicMaterial||m.transparent)&&dim.y<.55;
    if(s.tint&&glass&&!lamp){
-    const a=o.material=m.clone();a.color.lerp(new T.Color(0x030710),s.tint*.31);
+    const a=o.material=m.clone();a.color.lerp(new T.Color(0x071527),[0,.4,.74,.97][s.tint]);
     a.opacity=Math.max(m.opacity,[0,.55,.78,.96][s.tint]);a.depthWrite=true;
-    if(a.isMeshStandardMaterial){a.roughness=.14;a.metalness=.19}
+    if(a.isMeshStandardMaterial){a.roughness=.085;a.metalness=.22;if(a.isMeshPhysicalMaterial)a.clearcoat=1}
    }
    if(s.lights&&lamp){
     const a=o.material=m.clone();a.color.set(styleColor(s.lights));a.emissive?.copy(a.color);if(a.emissive)a.emissiveIntensity=.72;
@@ -2368,7 +2401,8 @@ function styleCar(g,id,preview){
  if(s.lights&&ud.headLamp){
   const lamp=ud.headLamp;
   for(const sign of [-1,1]){
-   const halo=glowSprite('255,255,255',.42);
+   const halo=glowSprite('255,255,255',T.MathUtils.clamp(lamp.x*.73,.27,.76));
+   halo.scale.y*=.76;halo.material.opacity=.82;
    halo.material.color.set(styleColor(s.lights));
    halo.position.set(sign*lamp.x,lamp.y,lamp.z-.045);body.add(halo);
   }
@@ -2379,13 +2413,29 @@ function styleCar(g,id,preview){
   else for(const part of g.children)if(!hubs.includes(part))part.position.y+=dy;
  }
  const addOns=new T.Group();body.add(addOns);if(!heavy)addOns.position.y=dy;
- const level=Math.max(.13,Math.min(...W.map(w=>w.r*.54),.31));
+ const level=Math.max(.13*unit,Math.min(...W.map(w=>w.r*.64),.52),.103*unit-dy);
+ // Join sampled cross sections into a continuous bevelled blade.
+ function blade(rows,mat){
+  const points=[],indices=[],n=rows[0].length;
+  rows.forEach((row,i)=>row.forEach((p,j)=>{
+   points.push(...p);
+   if(!i)return;
+   const a=i*n+j,b=i*n+(j+1)%n;
+   indices.push(a-n,b-n,b,a-n,b,a);
+  }));
+  for(const start of [0,(rows.length-1)*n])for(let i=1;i<n-1;i++)indices.push(start,start+i,start+i+1);
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(points,3));geo.setIndex(indices);
+  const flat=geo.toNonIndexed();flat.computeVertexNormals();
+  mat.side=T.DoubleSide;mesh(addOns,flat,mat,0,0,0);
+ }
  function fixedBrake(parent,side,offset,R){
   const pad=new T.Group();parent.add(pad);
   pad.position.set(side*offset,0,R*.61);pad.rotation.x=-.16;
   const paint=surface(styleColor(s.brake)||0x98242a,.32);
   bar(pad,paint,0,0,0,.021,R*.71,R*.28);
-  bar(pad,carbon,side*.012,0,0,.005,R*.32,R*.085);
+  bar(pad,carbon,side*.012,0,0,.005,R*.38,R*.092);
+  for(let j=-1;j<=1;j++)bar(pad,edge,side*.015,j*R*.092,0,.003,R*.042,R*.075).rotation.x=.36;
   for(const sign of [-1,1]){
    bar(pad,paint,0,sign*R*.33,-R*.052,.022,R*.135,R*.19).rotation.x=-sign*.32;
    mesh(pad,new T.CylinderGeometry(R*.033,R*.033,.008,6).rotateZ(Math.PI/2),edge,side*.012,sign*R*.26,0);
@@ -2393,10 +2443,9 @@ function styleCar(g,id,preview){
   mergeStyle(pad);
  }
  for(const [i,w] of W.entries()){
-  const {x,z}=hubs[i].position,r=w.r,side=Math.sign(x),spin=w.s;
+  const {x,y,z,r,side,face}=wheels[i],spin=w.s;
   if(!side)continue;
-  const bounds=new T.Box3().setFromObject(spin);
-  const face=Math.abs((side>0?bounds.max.x:bounds.min.x)-x);
+
   if(s.brake&&!s.rim&&!s.size&&!s.tire){
    // Preserve the original spokes when only the brake finish changes.
    for(const child of w.t.children.slice())if(child!==spin)w.t.remove(child);
@@ -2413,7 +2462,8 @@ function styleCar(g,id,preview){
    for(const old of w.t.children.slice())if(old!==spin)w.t.remove(old);
    const tire=new T.Group(),half=Math.max(.065,face/Math.abs(w.t.scale.x));
    const rubber=surface(0x191d23,0);rubber.roughness=.9;
-   const profile=[[R,-half],[r*.94,-half],[r,-half*.78],[r,half*.78],[r*.94,half],[R,half],[R,-half]];
+   const profile=[[R,-half],[r*.94,-half],[r*.985,-half*.91],[r,-half*.78],
+    [r,half*.78],[r*.985,half*.91],[r*.94,half],[R,half],[R,-half]];
    const shell=new T.LatheGeometry(profile.map(([y,x])=>new T.Vector2(y,x)),48).rotateZ(-Math.PI/2);
    rubber.side=T.DoubleSide;mesh(tire,shell,rubber,0,0,0);
    const tread=surface(0x333942,0),count=s.tire===3?24:44;
@@ -2450,6 +2500,13 @@ function styleCar(g,id,preview){
     bar(wheel,alloy,side*.044,...radial(a,R*.56),.018,R*.79,R*[.22,.19,.15,.084,.092][design]).rotation.x=a+(design===2?.32:0);
    }
    ring(R*.32,.005,alloy,.05);
+   ring(R*.76,.003,edge,.016);
+   ring(R*.48,.003,carbon,.016);
+   for(let k=0;k<16;k++){
+    const a=(k+.5)*Math.PI/8;
+    mesh(wheel,new T.CylinderGeometry(R*.023,R*.023,.004,6).rotateZ(Math.PI/2),carbon,side*.016,...radial(a,R*.56));
+   }
+   disk(R*.084,.005,edge,.063);
    if(design===4)for(let k=0;k<20;k++){
     const a=k*Math.PI/10;
     mesh(wheel,new T.CylinderGeometry(.005,.005,.008,6).rotateZ(Math.PI/2),carbon,side*.037,...radial(a,R*.94));
@@ -2458,54 +2515,75 @@ function styleCar(g,id,preview){
    fixedBrake(w.t,side,half-.018,R);
   }
   if(s.flare){
-   const arch=new T.Group();addOns.add(arch);arch.position.set(x+side*face,r+.01,z);
-   const radius=r+.064,thick=s.flare===2?.065:.037;
-   mesh(arch,new T.TorusGeometry(radius,thick,8,32,Math.PI+.32),carbon,0,0,0).rotation.set(-.16,Math.PI/2,0,'XYZ');
-   if(s.flare===2)mesh(arch,new T.TorusGeometry(radius,.009,6,32,Math.PI+.32),edge,side*thick,0,0).rotation.set(-.16,Math.PI/2,0,'XYZ');
-   for(let k=0;k<=6;k++){
-    const a=k*Math.PI/6;
-    mesh(arch,new T.SphereGeometry(.013,6,5),edge,side*thick,radius*Math.sin(a),radius*Math.cos(a));
+   const wide=s.flare===2,lip=r*(wide?.19:.105),radius=r+.022+Math.max(0,-dy)+(s.tire===3?r*.034:0);
+   const outer=Math.abs(x)+face,rows=[];
+   for(let k=0;k<=24;k++){
+    const a=-.17+(Math.PI+.34)*k/24,c=Math.cos(a),sn=Math.sin(a);
+    const point=(u,d)=>[side*u,y+d*sn,z+d*c];
+    const hit=probe(...point(width,radius+lip),-side,0,0);
+    const panel=T.MathUtils.clamp(Math.abs(hit?.x??x),outer-r,outer+r*.45);
+    const end=Math.max(panel,outer)+lip*.78;
+    rows.push([point(panel-r*.14,radius+lip),point(end-lip*.36,radius+lip),
+     point(end,radius+lip*.66),point(end,radius),point(panel-r*.14,radius)]);
+    if(k%4===0)mesh(addOns,new T.CylinderGeometry(lip*.155,lip*.155,.009,6).rotateZ(Math.PI/2),edge,...point(end,radius+lip*.4));
    }
+   blade(rows,carbon);
   }
  }
- if(s.kit){
-  const zs=hubs.map(h=>h.position.z),front=Math.min(...zs),rear=Math.max(...zs),span=rear-front-2*Math.max(...W.map(w=>w.r))-.12;
-  for(const side of [-1,1]){
-   const x=side*width*.49,z=(rear+front)/2;
-   if(span>0){bar(addOns,carbon,x,level,z,.16,.14,span);bar(addOns,s.kit===2?accent:edge,x+side*.081,level-.048,z,.014,.022,span)}
-   const end=side<0?box.min.z:box.max.z;
-   bar(addOns,carbon,0,level+.037,end-side*.17,width*.95,.17,.24);
-   bar(addOns,carbon,0,level-.036,end-side*.11,width,.075,.33);
-   if(s.kit===2){
-    for(let j=-2;j<=2;j++)bar(addOns,carbon,j*width*.19,level-.035,end-side*.07,.024,.145,.32).rotation.x=side*.16;
-    for(const d of [-1,1]){
-     bar(addOns,carbon,d*width*.477,level+.03,end-side*.095,.024,.15,.31);
-     bar(addOns,accent,d*width*.38,level-.042,end+side*.058,width*.22,.016,.016);
+ if(s.kit&&wheels.length){
+  const track=s.kit===2,trim=track?accent:edge;
+  const axles=[...new Map(wheels.map(w=>[w.z,w])).values()].sort((a,b)=>a.z-b.z);
+  for(const d of [-1,1]){
+   // Split sills at every axle, including tandem rear wheels.
+   for(let i=1;i<axles.length;i++){
+    const a=axles[i-1],b=axles[i],gap=(s.flare===2?.14:.09)*unit;
+    const start=a.z+a.r+gap,end=b.z-b.r-gap;
+    if(end-start<.16)continue;
+    const rows=[],line=[];
+    for(let j=0;j<=8;j++){
+     const z=start+(end-start)*j/8;
+     const hit=probe(width*d,level+.12*unit,z,-d,0,0);
+     const x=T.MathUtils.clamp(Math.abs(hit?.x??width*.46),width*.34,width*.54);
+     const pt=(u,v)=>[d*(x+u*unit),level+v*unit,z];
+     const tip=track?.097:.061;
+     rows.push([pt(-.082,.125),pt(.018,.105),pt(tip,-.042),pt(tip,-.077),pt(-.082,-.058)]);
+     line.push([pt(tip,-.046),pt(tip+.005,-.046),pt(tip+.005,-.061),pt(tip,-.061)]);
     }
-   }else bar(addOns,edge,0,level-.038,end+side*.058,width*.65,.012,.014);
+    blade(rows,carbon);blade(line,trim);
+   }
+   const rows=[],line=[],end=bumper(d);
+   for(let j=-6;j<=6;j++){
+    const u=j/6,x=u*width*.485;
+    const hit=probe(x,level+.105*unit,end+d*unit,0,0,-d);
+    const z=end+d*T.MathUtils.clamp(d*((hit?.z??end)-end),-.22*unit,.12*unit);
+    const pt=(v,w)=>[x,level+v*unit,z+d*(w-.085*u*u)*unit];
+    rows.push([pt(.14,-.32),pt(.105,-.045),pt(-.024,.035),pt(-.04,.095),pt(-.081,.095),pt(-.06,-.32)]);
+    line.push([pt(-.043,.095),pt(-.043,.101),pt(-.059,.101),pt(-.059,.095)]);
+    if(track&&j%2===0)bar(addOns,carbon,...pt(.012,-.035),.021*unit,.175*unit,.24*unit).rotation.x=d*.19;
+   }
+   blade(rows,carbon);blade(line,trim);
   }
  }
- if(s.wing){
-  const z=box.max.z-length*.103,ray=new T.Raycaster(),feet=[];
-  for(const side of [-1,1]){
-   const x=side*width*.26;
-   ray.set(new T.Vector3(x,box.max.y+1,z),new T.Vector3(0,-1,0));
-   const parts=[];g.traverse(o=>{if(o.isMesh)parts.push(o)});const hit=ray.intersectObjects(parts,false)[0];
-   feet.push([x,(hit?.point.y??box.max.y*.65)-dy]);
-  }
-  const y=Math.max(...feet.map(f=>f[1]))+(s.wing===2?.32:.086),span=width*(s.wing===2?1.02:.84);
+ if(deck.length){
+  const z=deck[0].z,feet=deck.map(p=>[p.x,p.y]);
+  const y=Math.max(...feet.map(f=>f[1]))+(s.wing===2?.32:.086)*unit,span=width*(s.wing===2?1.02:.84);
   for(const [x,h] of feet){
    bar(addOns,carbon,x,(y+h)/2,z,.05,y-h+.04,.105);
    bar(addOns,carbon,x,h+.012,z,.115,.03,.19);
    for(const d of [-1,1])mesh(addOns,new T.CylinderGeometry(.012,.012,.012,6),edge,x,h+.03,z+d*.069);
   }
-  bar(addOns,carbon,0,y,z,span,.055,.24).rotation.x=-.14;
-  bar(addOns,edge,0,y+.024,z+.117,span,.017,.015);
+  const foil=[];
+  for(let i=-6;i<=6;i++){
+   const t=i/6;
+   const pt=(v,w)=>[span*t/2,y+(v+.028*t*t)*unit,z+(w+.06*t*t)*unit];
+   foil.push([pt(-.022,-.135),pt(.015,-.085),pt(.043,.132),pt(.017,.132),pt(-.033,-.055)]);
+  }
+  blade(foil,carbon);
   if(s.wing===2){
    bar(addOns,carbon,0,y+.065,z+.097,span,.022,.084).rotation.x=-.27;
    for(const side of [-1,1]){
-    bar(addOns,carbon,side*span/2,y,z,.026,.17,.31);
-    bar(addOns,edge,side*span/2,y+.084,z,.028,.008,.31);
+    bar(addOns,carbon,side*span/2,y,z+.06*unit,.026,.19*unit,.34*unit);
+    bar(addOns,edge,side*span/2,y+.096*unit,z+.06*unit,.028,.008,.34*unit);
    }
   }
  }
@@ -2591,7 +2669,7 @@ function applyPlayerCar(){
 }
 let garagePreviewRenderer=null,garagePreviewScene=null,garagePreviewCamera=null,garagePreviewObject=null,garagePreviewRAF=0;
 // Шоурум подключается после загрузки каталога машин.
-let setupGaragePreview,previewParts;
+let setupGaragePreview,previewParts,previewFinish;
 function resizeGaragePreview(){
  if(!garagePreviewRenderer)return;
  const c=$('garagePreview'),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);
@@ -2603,7 +2681,7 @@ function showGarageCar(id){
  if(garagePreviewObject)garagePreviewScene.remove(garagePreviewObject);
  const v=allVehicleVariants.find(x=>x.id===modelOf(id));
  garagePreviewObject=garageModel(v,id,previewParts);
- attachPlate(garagePreviewObject,id);styleCar(garagePreviewObject,id,previewParts);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);
+ attachPlate(garagePreviewObject,id,previewFinish?.paint,previewFinish?.plate);styleCar(garagePreviewObject,id,previewParts);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);
  $('garageSelectedName').textContent=v?v.name.toUpperCase()+groupTag(id)+' · '+(equippedUnit===id?'ВЫБРАНА':'В КОЛЛЕКЦИИ'):'СТАРТОВАЯ МАШИНА'+(equippedUnit==='sport'?' · ВЫБРАНА':'');
 }
 applyPlayerCar();
@@ -3976,7 +4054,29 @@ document.querySelectorAll('.coinbar').forEach(c=>{const g=document.createElement
 function drawPlate(cv,pl){if(premium(pl.q))return premiumPlate(cv,pl);if(pl.tier!=null)return seriesPlate(cv,pl);const W=256,H=56,x=cv.getContext('2d'),st=PSTY[pl.q];cv.width=W;cv.height=H;x.fillStyle=st[0];x.fillRect(0,0,W,H);x.strokeStyle=st[1];x.lineWidth=4;x.strokeRect(2,2,W-4,H-4);x.fillStyle=st[1];x.textAlign='center';let fs=38;x.font='bold 38px Arial,sans-serif';while(x.measureText(pl.t).width>164&&fs>18){fs--;x.font='bold '+fs+'px Arial,sans-serif'}x.fillText(pl.t,92,42);x.fillRect(180,6,2,H-12);x.font='bold '+(pl.r.length>2?24:30)+'px Arial,sans-serif';x.fillText(pl.r,218,34);x.fillStyle='#fff';x.fillRect(204,42,28,3);x.fillStyle='#1c57c4';x.fillRect(204,45,28,3);x.fillStyle='#d52b1e';x.fillRect(204,48,28,3)}
 function bikeTailOf(g){if(g.userData.kind==='ural_sidecar')return{y:.74,z:.96};const k=g.userData.kind,v=(typeof motoVariants!=='undefined'?motoVariants:[]).find(x=>x.id===k),st=v&&v.style;return st==='cruiser'?{y:.66,z:1.13}:st==='adv'?{y:1.0,z:.94}:{y:.9,z:.83}}
 function isBikeModel(g){return !!(g&&g.userData&&(g.userData.isBike||g.userData.kind==='ural_sidecar'))}
-function attachPlate(g,carId){if(!carPlates)return;const pl=PLATES.find(x=>x.id===carPlates[carId]);if(!pl)return;const cv=document.createElement('canvas');drawPlate(cv,pl);if(isBikeModel(g)){const T=bikeTailOf(g),bt=new THREE.CanvasTexture(cv),bm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.105),new THREE.MeshBasicMaterial({map:bt}));bm.position.set(0,T.y-.14,T.z+.074);g.add(bm);const dm=new THREE.MeshStandardMaterial({color:0x0c0f13,roughness:.6}),bb=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,.014),dm),br=new THREE.Mesh(new THREE.BoxGeometry(.04,.12,.05),dm);bb.position.set(0,T.y-.14,T.z+.064);br.position.set(0,T.y-.09,T.z+.03);g.add(bb,br);return}const tex=new THREE.CanvasTexture(cv),box=new THREE.Box3().setFromObject(g),m=new THREE.Mesh(new THREE.PlaneGeometry(.72,.16),new THREE.MeshBasicMaterial({map:tex}));const PA=g.userData.plateAt;m.position.set(0,PA?PA.ry:.55,PA?PA.rz:box.max.z+.02);if(PA)m.scale.set(.88,.88,1);g.add(m);const mf=new THREE.Mesh(new THREE.PlaneGeometry(.72,.16),new THREE.MeshBasicMaterial({map:tex}));mf.position.set(0,PA?PA.fy:(g.userData.low?0.42:0.5),PA?PA.fz:box.min.z-.02);if(PA)mf.scale.set(.88,.88,1);mf.rotation.y=Math.PI;g.add(mf)}
+function attachPlate(g,carId,forced){if(!carPlates)return;const pl=forced||PLATES.find(x=>x.id===carPlates[carId]);if(!pl)return;const cv=document.createElement('canvas');drawPlate(cv,pl);if(isBikeModel(g)){const T=bikeTailOf(g),bt=new THREE.CanvasTexture(cv),bm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.105),new THREE.MeshBasicMaterial({map:bt}));bm.position.set(0,T.y-.14,T.z+.074);g.add(bm);const dm=new THREE.MeshStandardMaterial({color:0x0c0f13,roughness:.6}),bb=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,.014),dm),br=new THREE.Mesh(new THREE.BoxGeometry(.04,.12,.05),dm);bb.position.set(0,T.y-.14,T.z+.064);br.position.set(0,T.y-.09,T.z+.03);g.add(bb,br);return}
+ const T=THREE,tex=new T.CanvasTexture(cv),ud=g.userData,heavy=ud.hvd;
+ const hubs=heavy?.hubs||ud.wheels?.map(w=>w.t)||[],probe=panelProbe(g,hubs);
+ const PFIX={hv_magistral:{fy:.82},hv_sokol:{fy:.85},hv_taiga:{fy:1.25},mt_grom:{fy:1.9},mt_dino:{fy:1.72},mt_plamya:{fy:1.9},trx:{fy:.71},wrangler:{ry:.56}};
+ const box=new T.Box3().setFromObject(g),at=ud.plateAt,adjust=PFIX[modelOf(carId)]||PFIX[ud.kind];
+ const face=new T.MeshBasicMaterial({map:tex}),frame=new T.MeshStandardMaterial({color:0x14191f,roughness:.38});
+ const width=T.MathUtils.clamp((box.max.x-box.min.x)*.32,.44,.74);
+ const height=width*cv.height/cv.width;
+ for(const d of [-1,1]){
+  const y=d<0?at?.fy??adjust?.fy??(ud.low?.42:.5):adjust?.ry??at?.ry??.55;
+  const anchor=d<0?at?.fz:at?.rz,end=d<0?box.min.z:box.max.z;
+  let z=anchor;
+  for(let i=-3;i<=3;i++)for(const offset of [-.46,0,.46]){
+   const hit=probe(i*width*.16,y+height*offset,end+d,0,0,-d);
+   if(hit&&d*(end-hit.z)<(box.max.z-box.min.z)*.24&&(z==null||d*(hit.z-z)>0))z=hit.z;
+  }
+  const mount=new T.Group();mount.name='plateMount';
+  mount.position.set(0,y,(z??end)+d*.012);if(d<0)mount.rotation.y=Math.PI;
+  const backing=new T.Mesh(new T.BoxGeometry(width+.027,height+.023,.021),frame);
+  const panel=new T.Mesh(new T.PlaneGeometry(width,height),face);panel.position.z=.012;
+  mount.add(backing,panel);(heavy?.body||g).add(mount);
+ }
+}
 $('openPlateCase').onclick=()=>{const res=$('caseResult'),btn=$('openPlateCase'),en=lang==='en';res.style.display='block';if(gems<5){res.textContent=en?'Not enough gems. Case costs 5. Earn gems with daily quests.':'Не хватает алмазов. Нужно 5. Их дают за ежедневные задания.';return}
 gems-=5;saveGems();updateGems();btn.disabled=true;initAudio();const PLATES_CASE=plateDeck();let roll=Math.random()*100,acc=0;const win=PLATES_CASE.find(x=>(acc+=x.c)>roll)||PLATES_CASE[0];res.innerHTML='';const cv=document.createElement('canvas');cv.style.cssText='width:230px;max-width:100%;border-radius:6px';const info=document.createElement('div');info.style.marginTop='8px';res.append(cv,info);let n=0;const iv=setInterval(()=>{drawPlate(cv,PLATES_CASE[n++%PLATES_CASE.length]);if(sfxEnabled&&audioCtx)tickSound(n)},90);
 setTimeout(()=>{clearInterval(iv);drawPlate(cv,win);const dup=ownedPlates.includes(win.id);ownedPlates.push(win.id);savePlates();info.textContent=(en?'Plate ':'Номер ')+win.t+' '+win.r+' · '+PQN[win.q][en?1:0]+' · '+boostTxt(PLATE_BOOST[win.q],en)+' · '+(en?'chance ':'шанс ')+win.c+'%. '+(dup?(en?'Duplicate: extra copy added to your garage!':'Повтор: копия добавлена в гараж!'):(en?'Added to your garage!':'Добавлен в гараж!'));btn.disabled=false;renderPlates();if(sfxEnabled&&audioCtx){rewardSound()}},2200)};
@@ -9713,6 +9813,35 @@ let ownedPaints=[],carPaints={};
 try{ownedPaints=JSON.parse(localStorage.getItem('gonshchikPaints')||'[]')}catch(e){}
 try{carPaints=JSON.parse(localStorage.getItem('gonshchikCarPaints')||'{}')}catch(e){}
 if(!Array.isArray(ownedPaints))ownedPaints=[];if(!carPaints||typeof carPaints!=='object'||Array.isArray(carPaints))carPaints={};
+// Paint and plates are consumables. A preview never enters the saved loadout.
+function fitFinish(id,key,item,remove=false){
+ if(id!=='sport'&&!carKeys.includes(id))return false;
+ const paint=key==='paint',map=paint?carPaints:carPlates,owned=paint?ownedPaints:ownedPlates;
+ const old=map[id],index=owned.indexOf(old);
+ if(!['plate','paint'].includes(key)||!item)return false;
+ if(remove?old!==item:old===item||freeCnt(owned,map,item,null)<1)return false;
+ if(old!=null){
+  if(index<0)return false;
+  if(!window.confirm(lang==='en'?'The fitted item will be lost. Continue?':
+   paint?'Установленный окрас пропадёт. Продолжить?':'Установленный номер пропадёт. Продолжить?'))return null;
+ }
+ const next={...map},stock=owned.slice();
+ if(remove)delete next[id];else next[id]=item;
+ if(old!=null)stock.splice(index,1);
+ const field=paint?'Paints':'Plates',loadout='gonshchikCar'+field;
+ try{
+  localStorage.setItem(loadout,JSON.stringify(next));
+  if(old!=null)localStorage.setItem('gonshchik'+field,JSON.stringify(stock));
+ }catch{
+  try{localStorage.setItem(loadout,JSON.stringify(map))}catch{}
+  return false;
+ }
+ if(remove)delete map[id];else map[id]=item;
+ if(old!=null)owned.splice(index,1);
+ window.__srDirty?.(id);
+ if(id===equippedUnit)applyPlayerCar();
+ return true;
+}
 function savePaints(){try{localStorage.setItem('gonshchikPaints',JSON.stringify(ownedPaints));localStorage.setItem('gonshchikCarPaints',JSON.stringify(carPaints))}catch(e){}}
 const PGLSL_N='float h31(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1.,0.,0.)),f.x),mix(h31(i+vec3(0.,1.,0.)),h31(i+vec3(1.,1.,0.)),f.x),f.y),mix(mix(h31(i+vec3(0.,0.,1.)),h31(i+vec3(1.,0.,1.)),f.x),mix(h31(i+vec3(0.,1.,1.)),h31(i+vec3(1.,1.,1.)),f.x),f.y),f.z);}vec3 hsv2(float h){return clamp(abs(mod(h*6.+vec3(0.,4.,2.),6.)-3.)-1.,0.,1.);}';
 const PGLSL_B='vec3 P=vPP;vec3 pc=diffuseColor.rgb;gEmi=vec3(0.);'
@@ -9856,7 +9985,7 @@ function applyPaint(root,carId,forced){const p=forced||PAINTS.find(x=>x.id===car
    }
    o.material=nm}
   else if(h===dk&&dk!==base){let nm=cache.get(m);if(!nm){nm=m.clone();nm.color.setHex(p.a).multiplyScalar(.55);nm.metalness=.4;nm.roughness=.5;cache.set(m,nm)}o.material=nm}})}
-const __apPaint=attachPlate;attachPlate=function(g,id,preview){__apPaint(g,id);try{applyPaint(g,id,preview)}catch(e){console.error('paint',e)}};
+const __apPaint=attachPlate;attachPlate=function(g,id,preview,plate){__apPaint(g,id,plate);try{applyPaint(g,id,preview)}catch(e){console.error('paint',e)}};
 // фикс: при загрузке машина строилась ДО подключения окраса (запись есть, внешне нет) — чистим устаревшие id и пересобираем машину
 try{let ch=0;Object.keys(carPaints).forEach(k=>{if(!PAINTS.some(x=>x.id===carPaints[k])){delete carPaints[k];ch=1}});if(ch)savePaints()}catch(e){console.error('paint fix',e)}
 function drawSwatch(cv,p){
@@ -11160,7 +11289,7 @@ function trkDress(b,spec){
  const body=ownedModelCar(b.own?spec:Object.assign({},spec,{color:b.p.c})),keep=window.__bl;
  try{addBrakeLights(body);b.bl=window.__bl;addTrafficLights(body)}catch(e){console.error(e)}window.__bl=keep;
  if(b.look){try{if(b.look.paint&&b.own){const pn=PAINTS.find(x=>x.id===b.look.paint);if(pn)applyPaint(body,spec.id,pn)}
-  if(b.look.plate){const sv=carPlates;carPlates={};carPlates[spec.id]=b.look.plate.id;try{attachPlate(body,spec.id)}finally{carPlates=sv}}}catch(e){console.error('look',e)}}
+  if(b.look.plate){const pl=PLATES.find(p=>p.id===b.look.plate.id);if(pl)__apPaint(body,spec.id,pl)}}catch(e){console.error('look',e)}}
  b.body=body;b.key=spec.id;b.lkKey=lk;b.m.add(body)}
 function trkPickCars(mine){const pool=allVehicleVariants.filter(v=>!v.fx&&!v.lv&&v.model!=='ural_sidecar'&&!isBikeId(v.id)&&!nyVariants.includes(v)).sort((a,c)=>Math.abs(a.maxSpeed-mine)-Math.abs(c.maxSpeed-mine)).slice(0,9);
  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}return pool}
@@ -12343,7 +12472,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v362';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v363';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -16760,7 +16889,7 @@ function arStart(again){
  arBuild();const W=AW,{v,rent}=arPick();
  if(AG&&AG.m)W.sc.remove(AG.m);
  arResetWorld();
- const m=garageModel(v,equippedUnit);try{if(typeof carPaints!=='undefined'&&carPaints[equippedUnit])applyPaint(m,equippedUnit);addBrakeLights(m);styleCar(m,equippedUnit);m.userData.bl=window.__bl;attachPlate(m,equippedUnit)}catch(e){}
+ const m=garageModel(v,equippedUnit);try{attachPlate(m,equippedUnit);addBrakeLights(m);styleCar(m,equippedUnit);m.userData.bl=window.__bl}catch(e){}
  m.userData.hvMine=true;m.userData.hvExt={air:false,land:0,rough:1.2};m.rotation.order='YXZ';m.traverse(o=>{if(o.isMesh)o.castShadow=W.shadows});W.sc.add(m);
  const c=arCar(v,-24,-42,-Math.PI/2);
  AG={v,rent,m,c,t:-3,dur:180,score:0,stars:0,crushed:0,flips:0,bestAir:0,combo:1,comboT:0,lastF:performance.now(),camPos:new THREE.Vector3(),camLook:new THREE.Vector3(),camInit:false,paused:false,over:false,cd:4};
@@ -22053,34 +22182,6 @@ body.desktop-mode #eventPage.active>#nyCase{grid-column:2;grid-row:3/7}
 body.desktop-mode #eventPage.active>#eventBack{grid-column:1/-1;grid-row:7;justify-self:center;margin-top:14px}
 `;document.head.appendChild(st)}
 
-/* v262: номера на новых/переработанных машинах.
-   1) недостающий передний номер (тягачи, монстр-траки, RAM TRX) получает место на бампере;
-   2) после установки каждый номер «выталкивается» наружу ровно настолько, чтобы его не перекрывали
-      рамки/бамперы/детали кузова (проверка лучами по 9 точкам номера). */
-{const PFIX={hv_magistral:{fy:.82},hv_sokol:{fy:.85},hv_taiga:{fy:1.25},mt_grom:{fy:1.9},mt_dino:{fy:1.72},mt_plamya:{fy:1.9},trx:{fy:.71},wrangler:{ry:.56}};
- const isPl=o=>o&&o.isMesh&&o.material&&o.material.map&&o.material.map.isCanvasTexture&&o.geometry&&o.geometry.parameters&&Math.abs(o.geometry.parameters.width-.72)<.01&&Math.abs(o.geometry.parameters.height-.16)<.01;
- const rc=new THREE.Raycaster(),V=(x,y,z)=>new THREE.Vector3(x,y,z);
- const hits=(g,skip,o,d,far)=>{rc.set(o,d);rc.far=far||6;return rc.intersectObject(g,true).filter(h=>h.object.visible!==false&&!skip.includes(h.object)&&!h.object.isSprite&&!(h.object.material&&h.object.material.blending===THREE.AdditiveBlending))};
- const _ap=attachPlate;
- attachPlate=function(g,id,preview){
-  const ud=g&&g.userData,PA=ud&&ud.plateAt,fx=PFIX[id]||(ud&&PFIX[ud.kind]);
-  let sv=null;
-  try{if(PA&&fx){if(fx.ry!=null)PA.ry=fx.ry;if(fx.fy!=null&&PA.fy==null)PA.fy=fx.fy}
-   if(PA&&PA.fy!=null&&PA.fz==null){sv=[g.position.clone(),g.quaternion.clone(),g.scale.clone()];g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1);g.updateMatrixWorld(true);
-    let z=null;for(const x of [-.25,0,.25]){const h=hits(g,[],V(x,PA.fy,-9),V(0,0,1),20)[0];if(h&&(z==null||h.point.z<z))z=h.point.z}
-    if(z!=null)PA.fz=z-.006}}catch(e){console.error('plate pre',e)}
-  const n0=g.children.length;_ap(g,id,preview);
-  try{const pls=g.children.slice(n0).filter(isPl);if(!pls.length){if(sv){g.position.copy(sv[0]);g.quaternion.copy(sv[1]);g.scale.copy(sv[2])}return}
-   if(!sv){sv=[g.position.clone(),g.quaternion.clone(),g.scale.clone()];g.position.set(0,0,0);g.quaternion.identity();g.scale.set(1,1,1)}
-   g.updateMatrixWorld(true);
-   for(const p of pls){if(!isFinite(p.position.z)||!isFinite(p.position.y))continue;
-    const nz=Math.abs(p.rotation.y)>1?-1:1,hw=.36*p.scale.x-.02,hh=.08*p.scale.y-.012;let need=0;
-    for(let i=0,dx;i<=20&&(dx=-hw+i*hw/10,1);i++)for(const dy of [-hh,0,hh]){const o=V(p.position.x+dx,p.position.y+dy,p.position.z+nz*3);const h=hits(g,pls,o,V(0,0,-nz))[0];if(h){const gap=3-h.distance;if(gap>need)need=gap}}
-    if(need>0&&need<.14)p.position.z+=nz*(need+.006);else if(need>=.14)console.warn('plate blocked',id,need.toFixed(3))}
-  }catch(e){console.error('plate fit',e)}
-  finally{if(sv){g.position.copy(sv[0]);g.quaternion.copy(sv[1]);g.scale.copy(sv[2]);g.updateMatrixWorld(true)}}};
-}
-
 /* ===== v294: Porsche 911 Turbo S (992, 2020+) — новый кузов =====
    Размеры как у настоящей: длина 4,54 м, ширина 1,90 м, высота 1,30 м, база 2,45 м, колёса 20"/21".
    Кузов — один лофт по сечениям, которые считаются из гладких профилей (ширина, линия плеча, крыша/капот,
@@ -24483,11 +24584,11 @@ function pickCar(kind,item){
    const cc=document.createElement('span');cc.className='cur';if(cur){const c2=document.createElement('canvas');c2.style.cssText=isP?'width:58px;border-radius:4px':'width:70px;border-radius:3px';(isP?drawSwatch:drawPlate)(c2,cur);cc.append(c2)}else{cc.textContent=isP?L('заводской цвет','stock paint'):L('без номера','no plate')}row.append(cc);
    const b=document.createElement('button');
    if(map[v.id]===item.id){b.className='secondary';b.textContent=isP?L('СНЯТЬ','REMOVE'):L('СНЯТЬ','REMOVE');b.title=L('Снятый окрас/номер пропадает','Removed item is lost');
-    b.onclick=()=>{delete map[v.id];const i=arr.indexOf(item.id);if(i>=0)arr.splice(i,1);done(v.id)}}
+    b.onclick=()=>{if(fitFinish(v.id,kind,item.id,true))done(v.id)}}
    else{b.textContent=cur?L('ЗАМЕНИТЬ','REPLACE'):(isP?L('НАНЕСТИ','APPLY'):L('ПОВЕСИТЬ','ATTACH'));b.disabled=free()<=0;if(cur)b.title=L('Старый окрас/номер будет снят и пропадёт','The old one will be removed and lost');
-    b.onclick=()=>{if(free()<=0)return;if(cur){const i=arr.indexOf(cur.id);if(i>=0)arr.splice(i,1)}map[v.id]=item.id;done(v.id)}}
+    b.onclick=()=>{if(fitFinish(v.id,kind,item.id))done(v.id)}}
    row.append(b);list.append(row)})};
- const done=id=>{(isP?savePaints:savePlates)();uiSound();try{window.__srDirty&&__srDirty(id)}catch(e){}try{if(id===equippedUnit)applyPlayerCar();renderGarage()}catch(e){}try{isP?renderPaints():renderPlates()}catch(e){}if(!ownCnt(arr,item.id)){closePick();return}draw()};
+ const done=id=>{uiSound();try{renderGarage()}catch(e){}try{isP?renderPaints():renderPlates()}catch(e){}if(!ownCnt(arr,item.id)){closePick();return}draw()};
  draw();pk.classList.add('show')}
 
 // ---------- открытие кейсов из инвентаря ----------
@@ -24847,10 +24948,22 @@ const styleNav=document.createElement('div'),studio=document.createElement('sect
 styleNav.id='styleNav';studio.id='studio';studio.hidden=true;
 styleNav.innerHTML='<button id="allCars"></button><button id="styling"></button>';
 box.prepend(studio);wrap.after(styleNav);
-let slot='rim',trial=null;
+let slot='paint',trial=null;
+const finishes=[['paint','Окрас','Paint'],['plate','Номера','Plates']];
+function finishOptions(key){
+ const paint=key==='paint';
+ if(!paint&&key!=='plate')return null;
+ const owned=paint?ownedPaints:ownedPlates,map=paint?carPaints:carPlates;
+ const catalog=paint?PAINTS:PLATES;
+ const items=catalog.filter(x=>owned.includes(x.id)).map(data=>{
+  const label=en=>paint?pName(data,en):[data.t,data.r].filter(Boolean).join(' ');
+  return {slot:key,id:data.id,data,name:label(false),en:label(true)};
+ });
+ return {map,items,owned,draw:paint?drawSwatch:drawPlate};
+}
 function facePart(){
  if(!garagePreviewObject)return;
- garagePreviewObject.rotation.y=slot==='wing'?-.57:slot==='lights'?-2.48:slot==='kit'?-2.08:-1.33;
+ garagePreviewObject.rotation.y=slot==='plate'?-.15:slot==='wing'?-.57:slot==='lights'?-2.48:slot==='kit'?-2.08:-1.33;
  window.__spin.g=performance.now()+12000;
 }
 function studioMode(on){
@@ -24869,9 +24982,12 @@ function drawStudio(){
  $('allCars').textContent=L('МАШИНЫ','CARS');$('styling').textContent=L('ТЮНИНГ','TUNING');
  if(studio.hidden||!SR?.cur)return;
  const id=SR.cur,installed=carStyles[id]||{};
- const options=categories.filter(([key])=>styleFits(id,key));
+ const options=finishes.concat(categories).filter(([key])=>styleFits(id,key));
  if(!options.some(([key])=>key===slot))slot=options[0][0];
- const current=stylePart(slot,installed[slot]),selected=trial||current;
+ const finish=finishOptions(slot);
+ const current=finish?finish.items.find(x=>x.id===finish.map[id]):stylePart(slot,installed[slot]),selected=trial||current;
+ const free=it=>finish?freeCnt(finish.owned,finish.map,it.id,null):styleFree(it);
+ const apply=(it,remove=false)=>finish?fitFinish(id,slot,it.id,remove):fitStyle(id,it,remove);
  studio.replaceChildren();
  function make(tag,cls,label,parent=studio){
   const node=document.createElement(tag);node.className=cls;node.textContent=label;parent.append(node);return node;
@@ -24879,44 +24995,51 @@ function drawStudio(){
  const top=make('div','partTop','');
  make('strong','',carNm(id)+copyTag(id),top);
  if(Object.keys(installed).length){
-  const reset=make('button','styleReset',L('Снять всё','Remove all'),top);
+  const reset=make('button','styleReset',L('Снять детали','Remove parts'),top);
   reset.onclick=()=>{if(fitStyle(id,null,true))showGarageCar(id)};
  }
  const tabs=make('div','partTabs','');
  for(const [key,ru,en] of options){
-  const b=make('button','',L(ru,en)+(installed[key]?' ✓':''),tabs);
+  const b=make('button','',L(ru,en)+((key==='paint'?carPaints[id]:key==='plate'?carPlates[id]:installed[key])?' ✓':''),tabs);
   b.dataset.slot=key;b.setAttribute('aria-pressed',key===slot);
   b.onclick=()=>{slot=key;if(trial)showGarageCar(id);else drawStudio();facePart()};
  }
  const active=tabs.querySelector('[aria-pressed=true]');
  tabs.scrollLeft=active.offsetLeft-(tabs.clientWidth-active.offsetWidth)/2;
- const caption=selected?L(selected.name,selected.en):L('Штатная комплектация','Stock configuration');
+ const caption=selected?L(selected.name,selected.en):slot==='plate'?L('Без номера','No plate'):slot==='paint'?L('Заводской цвет','Stock paint'):L('Штатная комплектация','Stock configuration');
  make('h3','neonTitle',(trial?L('Примерка · ','Preview · '):'')+caption);
  const actions=make('div','partTop','');
  const status=make('small','',L('Выбери вариант для примерки','Select a part to preview'),actions);
  if(trial){
-  const available=styleFree(trial);
-  status.textContent=available?L('Свободно ','Free ')+available:styleStock[trial.id]?L('На другой машине','Fitted elsewhere'):L('Из кейса «Стайлинг»','From Styling case');
+  const available=Math.max(0,free(trial));
+  status.textContent=available?L('Свободно ','Free ')+available:finish||styleStock[trial.id]?L('На другой машине','Fitted elsewhere'):L('Из кейса «Стайлинг»','From Styling case');
   make('button','cancelTrial',L('Отмена','Cancel'),actions).onclick=()=>{showGarageCar(id);facePart()};
   if(available)make('button','fitTrial',current?L('Заменить','Replace'):L('Установить','Equip'),actions).onclick=()=>{
-   if(fitStyle(id,trial)){showGarageCar(id);facePart()}else status.textContent=L('Не удалось установить','Could not equip');
+   const result=apply(trial);if(result===null)return;if(result){showGarageCar(id);facePart()}else status.textContent=L('Не удалось установить','Could not equip');
   };
  }else if(current){
   status.textContent=L('Установлено','Installed');
-  make('button','removePart',L('Снять','Remove'),actions).onclick=()=>{if(fitStyle(id,current,true)){showGarageCar(id);facePart()}};
+  make('button','removePart',L('Снять','Remove'),actions).onclick=()=>{const result=apply(current,true);if(result){showGarageCar(id);facePart()}else if(result===false)status.textContent=L('Ошибка сохранения','Save failed')};
  }
  const choices=make('div','partCards','');
- for(const it of styleDrops.filter(x=>x.slot===slot)){
-  const on=it===current,free=styleFree(it);
+ if(finish){
+  choices.classList.add('finishCards');
+  if(!finish.items.length)status.textContent=slot==='paint'?L('Окрасы можно получить из кейсов в магазине','Get paints from shop cases'):L('Номера можно получить из кейсов в магазине','Get plates from shop cases');
+ }
+ for(const it of finish?finish.items:styleDrops.filter(x=>x.slot===slot)){
+  const on=it===current,count=free(it);
   const b=make('button','partOption','',choices);
-  b.dataset.preview=it.id;b.setAttribute('aria-pressed',it===selected);
-  const icon=make('canvas','','',b);window.__inv.styleChip(icon,it);
+  b.dataset.preview=it.id;b.setAttribute('aria-pressed',it.id===selected?.id);
+  const icon=make('canvas','','',b);
+  if(finish)finish.draw(icon,it.data);else window.__inv.styleChip(icon,it);
   make('b','',L(it.name,it.en).split(' · ').pop(),b);
-  make('small','',on?L('На авто','Fitted'):free?'×'+free:styleStock[it.id]?L('Занято','In use'):L('Примерить','Preview'),b);
+  make('small','',on?L('На авто','Fitted'):count>0?'×'+count:finish||styleStock[it.id]?L('Занято','In use'):L('Примерить','Preview'),b);
   b.onclick=()=>{showGarageCar(id,on?null:it);facePart()};
  }
- make('button','openParts',L('ИНВЕНТАРЬ → СТАЙЛИНГ','INVENTORY → STYLING')).onclick=()=>{
-  if(trial)showGarageCar(id);window.__inv.open('style');
+ const destination=finish?finish.items.length?slot:'c':'style';
+ const link={paint:L('ОКРАСЫ','PAINTS'),plate:L('НОМЕРА','PLATES'),c:L('КЕЙСЫ','CASES'),style:L('СТАЙЛИНГ','STYLING')};
+ make('button','openParts',L('ИНВЕНТАРЬ → ','INVENTORY → ')+link[destination]).onclick=()=>{
+  if(trial)showGarageCar(id);window.__inv.open(destination);
  };
 }
 drawStudio();$('allCars').setAttribute('aria-pressed','true');
@@ -24928,7 +25051,7 @@ const spec=id=>allVehicleVariants.find(x=>x.id===modelOf(id));
 const rar=c=>c==null?['#9fb6cc','',''] :c>=30?['#9fb6cc','Обычная','Common']:c>=15?['#4da3ff','Редкая','Rare']:c>=5?['#b565ff','Эпическая','Epic']:['#ffb938','Легендарная','Legendary'];
 // мини-снимки машин: один невидимый рендерер, по одной машине за раз, кэш в памяти и IndexedDB
 const SN=new Map();let snR=null,snS=null,snC=null,snQ=[],snOn=false,db=null;
-const lookKey=id=>id+'|362|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
+const lookKey=id=>id+'|363|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
 try{const r=indexedDB.open('gonshchikGarSnaps',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result}}catch(e){}
 const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
 const dbPut=(k,v)=>{try{db&&db.transaction('s','readwrite').objectStore('s').put(v,k)}catch(e){}};
@@ -25134,8 +25257,9 @@ function gridMark(){document.querySelectorAll('#srGrid .srCard').forEach(c=>{con
 {const _rg=renderGarage;renderGarage=function(){_rg.apply(this,arguments);navUi();grid()}}
 {const _sg2=showGarageCar;showGarageCar=function(id,item=null){
  trial=!studio.hidden&&item&&styleFits(id,item.slot)?item:null;
- if(trial)previewParts={...carStyles[id],[trial.slot]:trial.n};
- try{_sg2(id)}finally{previewParts=undefined}
+ if(trial?.data)previewFinish={[trial.slot]:trial.data};
+ else if(trial)previewParts={...carStyles[id],[trial.slot]:trial.n};
+ try{_sg2(id)}finally{previewParts=previewFinish=undefined}
  gridMark();drawStudio();
 }}
 Object.assign(EN,{'ВЫБРАТЬ ЭТУ МАШИНУ':'DRIVE THIS CAR'});
@@ -28124,6 +28248,8 @@ body.desktop-mode #garagePage.inStudio #srGridBox{grid-row:5;margin:0}
 #menu #garagePage #studio .partTop .fitTrial{background:#73efd9!important;color:#072236!important}
 #studio .partCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(83px,1fr));gap:6px;margin-top:7px}
 #menu #garagePage #studio .partOption{padding:4px!important;display:grid;gap:3px;align-content:start;font:700 12px system-ui!important;letter-spacing:0;text-transform:none}
+#studio .partCards.finishCards{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+#studio .finishCards .partOption canvas{height:40px}
 #studio .partOption canvas{width:100%;max-height:76px;object-fit:contain;border-radius:7px}
 #studio .partOption small{font-size:10px;color:inherit;opacity:.83}
 #studio .partOption b{overflow-wrap:anywhere}
