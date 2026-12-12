@@ -6,7 +6,12 @@ const source=html.slice(html.indexOf('function territoryColor('),html.indexOf('f
 const choose=require('node:vm').runInNewContext(palette+source+';territoryColor');
 function assign(bases){
   const colors=[];
-  for(const base of bases) colors.push(choose(base,colors));
+  for(const base of bases){
+    const {paint,rim}=choose(base,colors);
+    assert.equal(paint,base);
+    assert.notEqual(rim,base);
+    colors.push(rim);
+  }
   return colors;
 }
 test('Eight identical paints have stable, distinct accents on a white map',()=>{
@@ -24,5 +29,5 @@ test('Eight identical paints have stable, distinct accents on a white map',()=>{
 });
 test('Distinct paints keep their original colour',()=>{
   const paints=[0xff0000,0x00ff00,0x0000ff];
-  assert.deepEqual(assign(paints),paints);
+  assert.equal(new Set(assign(paints)).size,3);
 });

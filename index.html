@@ -10914,7 +10914,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v338';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v339';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -11487,7 +11487,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
       r: ['Места по времени финиша. Награда за места: 400 / 200 / 100 монет и алмазы.', 'Places by finishing time. Rewards: 400 / 200 / 100 coins and gems.'] },
     territory: { ico:'⬢', ru:'ЗАХВАТ ТЕРРИТОРИЙ', en:'TERRITORY CAPTURE', min:2, max:8, def:8, bots:true, noDiff:true, feat:'territory', isNew:true, c:['#40eace','#637aff'],
       d:['Обведи участок и вернись на свой цвет. Пересеки след соперника, чтобы выбить его!', 'Loop back to your colour to claim land. Cut a rival’s trail to knock them out!'],
-      r:['💣 Забери 19 клеток вокруг бомбочки. Незакрытый след снаружи исчезнет. Цвет кольца под машиной — твой цвет на карте. Свой полупрозрачный след пересекать нельзя. Чужую землю можно захватить. Потеря последней клетки тоже выбивает игрока. На время — возврат через 3 с с одной клеткой. До первого выбывания — сразу финиш. Побеждает тот, у кого больше клеток. Вид из салона — C или кнопка камеры.', '💣 Claim 19 cells around the pickup. Any open trail outside disappears. Your ring shows your map colour. Avoid your own translucent trail. Rival land can be captured. Losing your last cell knocks you out. Timed games give you a fresh cell after 3 s. First out ends on the first elimination. Most cells wins. Press C or tap the camera button.'] },
+      r:['💣 Забери 19 клеток вокруг бомбочки. Незакрытый след снаружи исчезнет. Заливка повторяет окрас машины. Цвет кольца под ней совпадает с ободком территории. Свой полупрозрачный след пересекать нельзя. Чужую землю можно захватить. Потеря последней клетки тоже выбивает игрока. На время — возврат через 3 с с одной клеткой. До первого выбывания — сразу финиш. Побеждает тот, у кого больше клеток. Вид из салона — C или кнопка камеры.', '💣 Claim 19 cells around the pickup. Any open trail outside disappears. Your paint fills your land. Your ring matches its border. Avoid your own translucent trail. Rival land can be captured. Losing your last cell knocks you out. Timed games give you a fresh cell after 3 s. First out ends on the first elimination. Most cells wins. Press C or tap the camera button.'] },
     cliff: { ico:'🌉', ru:'НА КРАЮ', en:'ON THE EDGE', min:2, max:3, def:3, bots:true, noDiff:true, feat:'cliff4', isNew:true, c:['#c596ff','#ff496f'],
       d:['Каждый заезд — новый мост. Пройди 60 испытаний. Зелёные огни отмечают проходы в подвижных воротах.','A new bridge every race. Beat 60 trials. Green lights mark openings in moving gates.'],
       r:['Удар или падение — проигрыш. Проезжай, как только откроется проход между пилами. Монстр тянется к остановившейся машине и хватает её через 10 секунд. При поражении появится скример. Камера — кнопкой или C. Лимит 5 минут, после первого финиша — до 45 секунд.', 'One hit or fall ends your run. Slip past the saws as soon as a gap opens. Stop and the creature reaches for you, catching you at 10 seconds. A brief jump scare plays on defeat. Change view with C or the camera button. Five minutes, up to 45 seconds after the first finish.'] },
@@ -13386,7 +13386,7 @@ function motion(g,t) {
     scene.fog=new THREE.Fog(0xb9dbf1,65,250);
     const cells=[],width=side*Math.sqrt(3);
     for(let r=-R;r<=R;r++) for(let q=Math.max(-R,-R-r);q<=Math.min(R,R-r);q++)
-      cells.push({x:width*(q+r/2),z:1.5*side*r,edge:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))===R});
+      cells.push({q,r,x:width*(q+r/2),z:1.5*side*r,edge:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))===R});
     // Rebuild the nearby part of the board only after travelling several cells.
     const matrix=new THREE.Matrix4(),far=isPhone()?85:112;
     scene.fog.near=far*.55;scene.fog.far=far;
@@ -13467,6 +13467,59 @@ function motion(g,t) {
         if(c) obj.position.set(c.x,2.15,c.z);
       });
     }
+    // A narrow inward strip lets both owners show their colour on a shared edge.
+    const edgeGeo=new THREE.BufferGeometry();
+    const outer=side*.967,inner=side*.842,h=Math.sqrt(3)/2;
+    edgeGeo.setAttribute('position',new THREE.Float32BufferAttribute([
+      h*outer,0,-outer/2, h*outer,0,outer/2,
+      h*inner,0,-inner/2, h*inner,0,inner/2
+    ],3));
+    edgeGeo.setIndex([0,2,1,1,2,3]);
+    const rims=new THREE.InstancedMesh(edgeGeo,new THREE.MeshBasicMaterial({color:0xffffff}),cells.length*6);
+    rims.frustumCulled=false;
+    rims.setColorAt(0,new THREE.Color());
+    rims.count=0;
+    rims.position.y=.011;
+    scene.add(rims);
+    const miniRims=document.createElement('canvas');
+    miniRims.width=miniRims.height=mapCv.width;
+    const pen=miniRims.getContext('2d');
+    pen.translate(miniRims.width/2,miniRims.height/2);
+    pen.lineWidth=.85;pen.lineCap='round';
+    const turns=Array.from({length:6},(_,i)=>new THREE.Matrix4().makeRotationY(-i*Math.PI/3));
+    const lookup=new Map(cells.map((c,i)=>[c.r*100+c.q,i]));
+    for(const c of cells) c.neighbours=[[1,0],[0,1],[-1,1],[-1,0],[0,-1],[1,-1]]
+      .map(([q,r])=>lookup.get((c.r+r)*100+c.q+q));
+    function updateRims(owners){
+      const accents=[null,...Array.from(K.cars.values(),v=>new THREE.Color(v.color))];
+      const paths=accents.map(()=>new Path2D());
+      let count=0;
+      cells.forEach((c,i)=>{
+        const owner=+owners[i];
+        if(!owner) return;
+        const path=paths[owner];
+        for(let d=0;d<6;d++){
+          if(owners[c.neighbours[d]]===owners[i]) continue;
+          const turn=turns[d].setPosition(c.x,0,c.z);
+          rims.setMatrixAt(count,turn);
+          rims.setColorAt(count++,accents[owner]);
+          const cos=turn.elements[0],sin=turn.elements[2],r=inner*k;
+          path.moveTo(c.x*k+r*(h*cos+.5*sin),c.z*k+r*(h*sin-.5*cos));
+          path.lineTo(c.x*k+r*(h*cos-.5*sin),c.z*k+r*(h*sin+.5*cos));
+        }
+      });
+      rims.count=count;
+      if(count){
+        rims.instanceMatrix.updateRange.count=count*16;
+        rims.instanceColor.updateRange.count=count*3;
+        rims.instanceMatrix.needsUpdate=rims.instanceColor.needsUpdate=true;
+      }
+      pen.clearRect(-mini.width/2,-mini.height/2,mini.width,mini.height);
+      for(let i=1;i<paths.length;i++){
+        pen.strokeStyle='#'+accents[i].getHexString();
+        pen.stroke(paths[i]);
+      }
+    }
     const mini=document.createElement('canvas');
     mini.width=mini.height=mapCv.width;
     const g=mini.getContext('2d'),k=(mini.width/2-5)/(width*(R+1));
@@ -13480,8 +13533,8 @@ function motion(g,t) {
       if(!st) return;
       pickups(st.bombs||[]);
       if(st.land===K.land && st.trail===K.trail) return;
-      if(st.land!==K.land) dirty=2;else if(!dirty) dirty=1;
-      colors??=[new THREE.Color(0xffffff),...[...K.cars.values()].map(v=>new THREE.Color(v.color))];
+      if(st.land!==K.land){dirty=2;updateRims(st.land);}else if(!dirty) dirty=1;
+      colors??=[new THREE.Color(0xffffff),...Array.from(K.cars.values(),v=>new THREE.Color(v.paint))];
       cells.forEach(({x,z},i)=>{
         if(st.land[i]===K.land?.[i] && st.trail[i]===K.trail?.[i]) return;
         const owner=+st.land[i],line=+st.trail[i];
@@ -13495,7 +13548,7 @@ function motion(g,t) {
     }
     function map(){
       const g=mapG,s=mapCv.width;
-      g.clearRect(0,0,s,s);g.drawImage(mini,0,0);g.save();g.translate(s/2,s/2);
+      g.clearRect(0,0,s,s);g.drawImage(mini,0,0);g.drawImage(miniRims,0,0);g.save();g.translate(s/2,s/2);
       for(const b of bonuses) if(b.visible) g.drawImage(icon.image,b.position.x*k-7,b.position.z*k-7,14,14);
       for(const v of K.cars.values()) if(!v.outAt){
         g.save();g.translate(v.x*k,v.z*k);g.rotate(-v.yaw);
@@ -13587,7 +13640,7 @@ function motion(g,t) {
     cars.forEach((v,i)=>v.pts=st?.scores[i]??1);
     $('kCount').style.borderColor=hex6(K.me.color);
     $('kCount').textContent='⬢ '+K.me.pts+' / '+(st?.land.length||'…');
-    const html=cars.sort((a,b)=>b.pts-a.pts).map(v=>`<div class="kRow${v.mine?' me':''}${v.outAt?' left':''}"><span class="c" style="background:${hex6(v.color)}"></span><span class="n">${v.bot?'🤖 ':''}${v.mine?T('Ты','You'):esc(pname(v.name))}</span>${v.pts}</div>`).join('');
+    const html=cars.sort((a,b)=>b.pts-a.pts).map(v=>`<div class="kRow${v.mine?' me':''}${v.outAt?' left':''}"><span class="c" style="background:${hex6(v.paint)};box-shadow:0 0 0 2px ${hex6(v.color)}"></span><span class="n">${v.bot?'🤖 ':''}${v.mine?T('Ты','You'):esc(pname(v.name))}</span>${v.pts}</div>`).join('');
     if(K.lastRows!==html){$('kRows').innerHTML=html;K.lastRows=html;}
   }
   function iceArena(rules, previous) {
@@ -13885,14 +13938,12 @@ function motion(g,t) {
   const SKY = { day: [0x8ec5ea, 0xfff1d6, 1.15, 0.75], sunset: [0xf2a76b, 0xffb27a, 1.0, 0.6], dawn: [0xb9c6e8, 0xffd2b0, 0.95, 0.65] };
 
   /* ============================== машины ============================== */
-  // Stable grid order also survives reconnects. A conflicting paint gets the
-  // most distant available accent; garage paints are never changed.
+  // Keep the paint intact. Only the border competes for contrast in grid order.
   function territoryColor(base,used){
     const distance=(a,b)=>Math.hypot((a>>16)-(b>>16),((a>>8)&255)-((b>>8)&255),(a&255)-(b&255));
-    const score=c=>Math.min(distance(c,0xffffff),...used.map(u=>distance(c,u)));
-    if(score(base)>=115) return base;
+    const score=c=>Math.min(distance(c,0xffffff),distance(c,base),...used.map(u=>distance(c,u)));
     const pool=[...PALETTE,0x174bba,0x9d209b,0x157d45,0x38283e,0xff3615,0x008d9d,0xc69a18];
-    return pool.reduce((a,b)=>score(b)>score(a)?b:a);
+    return {paint:base,rim:pool.reduce((a,b)=>score(b)>score(a)?b:a)};
   }
   function territoryMarkers(v){
     const ring=new THREE.Mesh(new THREE.RingGeometry(2.55,2.78,32),new THREE.MeshBasicMaterial({color:v.color}));
@@ -13900,15 +13951,15 @@ function motion(g,t) {
     v.accent=ring;
     if(v.mine || !v.body) return;
     const far=new THREE.Group(),shape=new THREE.BoxGeometry();
-    for(const [w,h,d,y,color] of [[1.97,.29,4,.28,0x1a2338],[2,.72,4.5,.8,v.color],[1.7,.57,2.45,1.43,0x324357]]){
+    for(const [w,h,d,y,color] of [[1.97,.29,4,.28,0x1a2338],[2,.72,4.5,.8,v.paint],[1.7,.57,2.45,1.43,0x324357]]){
       const m=new THREE.Mesh(shape,new THREE.MeshLambertMaterial({color}));
       m.scale.set(w,h,d);m.position.y=y;far.add(m);
     }
     v.far=far;far.visible=false;v.root.add(far);
     window.__PF?.skipHidden(v.root);
   }
-  function makeCarView(g, color, mine) {
-    const v = { id: g.id, name: g.name, bot: !!g.bot, car: g.car, look: g.look || null, color, root: new THREE.Group(), body: null, tag: null, bl: null,
+  function makeCarView(g, color, mine, accent=color) {
+    const v = { id: g.id, name: g.name, bot: !!g.bot, car: g.car, look: g.look || null, color:accent, root: new THREE.Group(), body: null, tag: null, bl: null,
       c: null, buf: [], x: g.x, z: g.z, y: 0, yaw: g.yaw || 0, vx: 0, vz: 0, s: 0, pitch: 0, roll: 0, flags: 0, left: !!g.left, on: true, last: null, mine, pts: g.pts || 0 };
     v.root.rotation.order = 'YXZ';
     const spec = API.carSpec(g.car);
@@ -13918,7 +13969,7 @@ function motion(g,t) {
       else { const body = car(color, 'sport'); v.root.add(body); v.body = body; }
     } catch (e) { console.error('koth car', e); try { const body = car(color, 'sport'); v.root.add(body); v.body = body; } catch (_) {} }
     if (v.body) v.body.traverse((o) => { if (o.isMesh) { o.castShadow = W.shadows; } });
-    if (!mine) { v.tag = trkTag((g.bot ? '🤖 ' : '') + pname(g.name), color); v.root.add(v.tag); }
+    if (!mine) { v.tag = trkTag((g.bot ? '🤖 ' : '') + pname(g.name), accent); v.root.add(v.tag); }
     W.scene.add(v.root);
     return v;
   }
@@ -14002,11 +14053,12 @@ function motion(g,t) {
         const base=paint?.a??API.carSpec(g.car)?.color;
         if(base!=null) color=new THREE.Color(base).getHex();
       }
+      const style=territory?territoryColor(color,Array.from(K.cars.values(),v=>v.color)):null;
+      const v = makeCarView(g,color,g.id===me,style?.rim);
       if(territory){
-        color=territoryColor(color,[...K.cars.values()].map(v=>v.color));
+        v.paint=style.paint;
+        territoryMarkers(v);
       }
-      const v = makeCarView(g,color,g.id===me);
-      if(territory) territoryMarkers(v);
       K.cars.set(g.id, v); if ((ice||territory) && g.out) v.outAt = -2000;
       if (g.id === me) {
         const sp = API.carSpec(g.car) || { maxSpeed: 150, accel: 30 };
