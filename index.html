@@ -11822,7 +11822,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v352';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v353';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24161,7 +24161,10 @@ function saveBookRewards(total,size,collect){
 }
 function renderBookRewards(total,size){
  const en=lang==='en',api=window.__inv,claim=$('bookClaim'),note=$('bookNote');
- const label=p=>api.CASES[p.id].n[+en]+' ×'+p.count;
+ const label=p=>{
+  const name=api.CASES[p.id].n[+en];
+  return (en?name+' case':'Кейс «'+name[0]+name.slice(1).toLowerCase()+'»')+' ×'+p.count;
+ };
  function refresh(){
   const {peak,claimed,ready,next}=bookStatus(total,size,api.INV.book);
   const level=bookPrizes.filter(p=>p.pct<=peak).length;
