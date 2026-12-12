@@ -12799,7 +12799,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v374';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v375';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -29330,6 +29330,72 @@ body.phone-mode #game{width:100vw!important;height:100dvh!important}
 #menu #album #bookTabs button[aria-pressed=true]{background:#80f6de!important;color:#092039!important}
 #bookGrid article:not(.found) img[data-id]{background:transparent;filter:brightness(0) drop-shadow(0 0 1px #a2c1e3)}
 </style>
+<style>
+@layer mobileNavigation {
+ body:is(.phone-mode,.desktop-mode) #menu #mainPage.active .menuBtns.compactNav{
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  grid-template-rows:repeat(3,clamp(50px,8dvh,68px))!important;
+  gap:8px!important;
+ }
+ body:is(.phone-mode,.desktop-mode) #menu #mainPage.active .compactNav>button{
+  grid-row:auto!important;grid-column:span 2!important;order:var(--slot,0)!important;
+  animation:none!important;opacity:1!important;margin:0!important;
+  width:100%!important;min-width:0!important;height:100%!important;min-height:0!important;
+  padding:3px!important;letter-spacing:0!important;white-space:normal!important;
+  font-size:clamp(10px,2.9vw,13px)!important;
+ }
+ body:is(.phone-mode,.desktop-mode) #menu #mainPage.active .compactNav>:is(#play,#onlineBtn){
+  grid-column:span 3!important;font-size:clamp(14px,3.6vw,18px)!important;
+ }
+ body:is(.phone-mode,.desktop-mode) #menu #mainPage.active .compactNav #eventBtn{
+  justify-content:center!important;flex-direction:column!important;gap:2px!important
+ }
+ body #menu #mainPage.active .compactNav #navMore::before{content:'•••'!important;font-size:16px!important;line-height:1!important;color:#7de3ff}
+ body #menu #mainPage.active .compactNav #navMore[aria-expanded=true]::before{content:'←'!important}
+ body:is(.phone-mode,.desktop-mode) #menu #mainPage.active .compactNav:not(.expanded)>[data-nav=extra],
+ body:is(.phone-mode,.desktop-mode) #menu #mainPage.active .compactNav.expanded>[data-nav=base]{display:none!important}
+ @media(orientation:landscape){
+  body.phone-mode #menu #mainPage.active .menuBtns.compactNav{
+   grid-template-rows:repeat(3,minmax(44px,1fr))!important;
+   max-height:244px!important;overflow-y:auto!important
+  }
+ }
+}
+</style>
+<script>
+(()=>{
+ const nav=document.querySelector('#mainPage .menuBtns');
+ const extra=['profileBtn','bookBtn','marketBtn','settingsBtn'];
+ const base=['garageBtn','shopBtn','devBtn','eventBtn'];
+ const more=document.createElement('button');
+ more.id='navMore';more.className='secondary';more.type='button';
+ function label(){
+  const en=document.documentElement.lang==='en',open=nav.classList.contains('expanded');
+  more.textContent=open?(en?'BACK':'НАЗАД'):(en?'MORE':'ЕЩЁ');
+  more.setAttribute('aria-expanded',String(open));
+ }
+ function toggle(open){
+  nav.classList.toggle('expanded',open);
+  label();
+ }
+ for(const [group,ids] of [['base',base],['extra',extra]]){
+  ids.forEach((id,i)=>{
+   const btn=document.getElementById(id);
+   btn.dataset.nav=group;btn.style.setProperty('--slot',i+1);
+  });
+ }
+ document.getElementById('questBtn').style.setProperty('--slot',5);
+ more.style.setProperty('--slot',6);
+ more.onclick=()=>toggle(!nav.classList.contains('expanded'));
+ nav.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&nav.classList.contains('expanded')){
+   e.stopPropagation();toggle(false);more.focus();
+  }
+ });
+ nav.append(more);nav.classList.add('compactNav');toggle(false);
+ new MutationObserver(label).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+})();
+</script>
 <script id="autoUpdate">
 // Skip intermediate releases after two missed builds. Never interrupt a race.
 (()=>{
