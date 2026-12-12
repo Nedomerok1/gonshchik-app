@@ -42,13 +42,13 @@ for(const [items,deck] of [[data.PLATES,data.plateDeck],[data.PAINTS,data.paintD
   assert.equal(seen.size,items.filter(p=>!p.fx&&p.q!=='limited').length);
  });
 }
-test('2027 matches every v340 roll interval in tenths of a percent',()=>{
+test('2027 matches every v348 roll interval in tenths of a percent',()=>{
  const expected=[
-  [3,70],[5,80],[10,90],[20,25],[40,5],['gift_2',50],['gift_7',24],['gift_15',6],
+  [3,146],[5,200],[10,90],[20,25],[40,5],['gift_2',50],['gift_7',24],['gift_15',6],
   ['pn_ny_candy',80],['pn_ny_snow',70],['pn_ny_garland',60],['pn_ny_polar',40],['pn_ny_gold',30],
   ['pl_ny_ded',40],['pl_ny_sneg',40],['pl_ny_2027',20],
   ['ny1',10],['ny2',10],['ny5',10],['ny3',10],['ny4',10],
-  ['ny_ginger',70],['ny_elka',56],['ny_deer',44],['ny_sleigh',24],['ny_comet',16],['ny_bolid',10]
+  ['ny_ginger',8],['ny_elka',5],['ny_deer',4],['ny_sleigh',2],['ny_comet',4],['ny_bolid',1]
  ];
  const pool=winterPool();
  assert.deepEqual(Array.from(pool,e=>[e.id,e.w*10]),expected);
@@ -68,7 +68,7 @@ test('2027 restores the original 8 cosmetics, excluding all 216 calendar prizes'
  const pool=winterPool();
  assert.equal(new Set(pool.map(e=>e.id)).size,27);
  assert.equal(sum(pool,'w'),10000);
- assert.equal(sum(pool.filter(e=>e.k==='car'),'w'),2200);
+ assert.equal(sum(pool.filter(e=>e.k==='car'),'w'),240);
  const winter=pool.filter(e=>['paint','plate'].includes(e.k));
  assert.equal(winter.length,8);
  assert.equal(sum(winter,'w'),3800);
