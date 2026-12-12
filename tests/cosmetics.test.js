@@ -42,6 +42,28 @@ for(const [items,deck] of [[data.PLATES,data.plateDeck],[data.PAINTS,data.paintD
   assert.equal(seen.size,items.filter(p=>!p.fx&&p.q!=='limited').length);
  });
 }
+test('2027 matches every v340 roll interval in tenths of a percent',()=>{
+ const expected=[
+  [3,70],[5,80],[10,90],[20,25],[40,5],['gift_2',50],['gift_7',24],['gift_15',6],
+  ['pn_ny_candy',80],['pn_ny_snow',70],['pn_ny_garland',60],['pn_ny_polar',40],['pn_ny_gold',30],
+  ['pl_ny_ded',40],['pl_ny_sneg',40],['pl_ny_2027',20],
+  ['ny1',10],['ny2',10],['ny5',10],['ny3',10],['ny4',10],
+  ['ny_ginger',70],['ny_elka',56],['ny_deer',44],['ny_sleigh',24],['ny_comet',16],['ny_bolid',10]
+ ];
+ const pool=winterPool();
+ assert.deepEqual(Array.from(pool,e=>[e.id,e.w*10]),expected);
+ const context=vm.createContext({});
+ const pick=vm.runInContext(between('function pickBy(arr,key)','async function openCases(')+';pickBy',context);
+ vm.runInContext('Math.random=()=>roll',context);
+ let slot=0;
+ for(const [id,count] of expected){
+  for(let i=0;i<count;i++){
+   context.roll=(slot++ + .5)/1000;
+   assert.equal(pick(pool,'w').id,id);
+  }
+ }
+ assert.equal(slot,1000);
+});
 test('2027 restores the original 8 cosmetics, excluding all 216 calendar prizes',()=>{
  const pool=winterPool();
  assert.equal(new Set(pool.map(e=>e.id)).size,27);
@@ -70,7 +92,7 @@ test('35 local dates, 108 unique plates and 108 unique paints',()=>{
  assert.deepEqual(new Set(ids),new Set([...data.PLATES,...data.PAINTS].filter(p=>p.q==='limited'&&!p.fx).map(p=>p.id)));
 });
 test('v344 catalog uses the released series and drawings',()=>{
- if(JSON.parse(read('version.json')).build!==345)return;
+ if(JSON.parse(read('version.json')).build!==346)return;
  for(const [a,b] of [["PLATES=[{id:'pl_a'",'try{ownedPlates='],['function drawPlate(cv,pl)','function bikeTailOf'],['const PAINTS=[','let ownedPaints='],['function drawSwatch(cv,p)','const pName='],['const NP=[','// шансы, %']]){
   const part=between(a,b);
   assert.ok(part.length&&catalog.includes(part));

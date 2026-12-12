@@ -11391,13 +11391,16 @@ const adventSchedule=(()=>{
  });
 })();
 // шансы, % (сумма = 100)
-const fixedPrizes=[...Object.entries(originalWinterOdds).map(([id,w])=>[id,w,id.startsWith('pl_')?'plate':'paint']),[3,7,'gift'],[5,8,'gift'],[10,9,'gift'],[20,2.5,'gift'],[40,.5,'gift'],['gift_2',5,'pot'],['gift_7',2.4,'pot'],['gift_15',.6,'pot'],
- ['ny1',1,'ls'],['ny2',1,'ls'],['ny5',1,'ls'],['ny3',1,'ls'],['ny4',1,'ls'],['ny_ginger',.8,'car'],['ny_elka',.5,'car'],['ny_deer',.4,'car'],['ny_sleigh',.2,'car'],['ny_comet',.1,'car'],['ny_bolid',.05,'car']]
+// v340 roll order and effective percentages, independent of future vehicle tuning.
+const fixedPrizes=[
+ [3,7,'gift'],[5,8,'gift'],[10,9,'gift'],[20,2.5,'gift'],[40,.5,'gift'],
+ ['gift_2',5,'pot'],['gift_7',2.4,'pot'],['gift_15',.6,'pot'],
+ ...Object.entries(originalWinterOdds).map(([id,w])=>[id,w,id.startsWith('pl_')?'plate':'paint']),
+ ['ny1',1,'ls'],['ny2',1,'ls'],['ny5',1,'ls'],['ny3',1,'ls'],['ny4',1,'ls'],
+ ['ny_ginger',7,'car'],['ny_elka',5.6,'car'],['ny_deer',4.4,'car'],
+ ['ny_sleigh',2.4,'car'],['ny_comet',1.6,'car'],['ny_bolid',1,'car']
+]
  .map(([id,w,k])=>({id,w,k,it:k==='gift'?{n:id,q:'limited'}:k==='pot'||k==='ls'?{id}:(k==='car'?nyVariants:k==='paint'?PAINTS:PLATES).find(x=>x.id===id)}));
-// Keep 22% for cars and 38% for the original winter cosmetics.
-const carEntries=fixedPrizes.filter(e=>e.k==='car');
-const nyOdds=vehicleOdds(carEntries.map(e=>e.it),22);
-for(const e of carEntries)e.w=nyOdds.get(e.it);
 function winterPool(){return fixedPrizes}
 // картинка приза-подарков
 function giftShot(cv,n){cv.width=320;cv.height=200;const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,0,200);g.addColorStop(0,'#17406b');g.addColorStop(1,'#0a1428');x.fillStyle=g;x.fillRect(0,0,320,200);x.textAlign='center';x.textBaseline='middle';x.font='92px serif';x.fillStyle='#fff';x.fillText('🎁',160,78);x.font='900 46px Arial,sans-serif';x.fillStyle='#ffd45e';x.fillText('+'+n,160,164)}
@@ -11720,7 +11723,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v345';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v346';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
