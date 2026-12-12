@@ -11372,6 +11372,11 @@ const adventStart=Date.UTC(2026,11,12),adventDays=35;
 function adventDay(now=new Date()){
  return (Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-adventStart)/86400000;
 }
+function adventState(i,today,claimed){
+ if(i<0||i>=adventDays||i>today)return 'locked';
+ if(claimed)return 'claimed';
+ return i===today?'available':'missed';
+}
 const adventSchedule=(()=>{
  const byId=new Map([...PAINTS,...PLATES].map(it=>[it.id,it]));
  let cursor=0;
@@ -11474,35 +11479,38 @@ function installCalendar(){
   refresh();
  }
  function refresh(){
-  const today=adventDay(),inSeason=today>=0&&today<adventDays;
+  const today=adventDay();
   if(today!==lastDay)selected=clampDay(today);
   lastDay=today;lastLanguage=lang;
   let saved=[],failed=false;
   try{saved=readClaims()}catch{failed=true}
   tabs.forEach((b,i)=>b.textContent=label(['Ивент','Кейс 2027','Календарь'][i],['Event','2027 case','Calendar'][i]));
-  const ready=i=>inSeason&&i<=today&&!saved.includes(stamp(i))&&!failed;
-  const pending=adventSchedule.some((_,i)=>ready(i));
+  const state=i=>adventState(i,today,saved.includes(stamp(i)));
+  const ready=i=>!failed&&state(i)==='available';
+  const pending=ready(today);
   tabs[2].classList.toggle('adReady',pending);
   page.dataset.pending=pending?'1':'0';
   if(active!==2)return;
-  const rewards=adventSchedule[selected],done=saved.includes(stamp(selected));
+  const done=state(selected)==='claimed';
+  const rewards=done||state(selected)==='available'?adventSchedule[selected]:[];
   const got=adventSchedule.reduce((n,a,i)=>n+(saved.includes(stamp(i))?a.length:0),0);
   $p('strong').textContent=label('12 декабря — 15 января','12 Dec — 15 Jan');
   $p('.adHead span').textContent=got+' / 216';
   const days=$p('.adDays');days.replaceChildren();
   adventSchedule.forEach((a,i)=>{
-   const b=document.createElement('button'),taken=saved.includes(stamp(i));
+   const b=document.createElement('button'),taken=state(i)==='claimed',missed=state(i)==='missed';
+   b.disabled=missed||state(i)==='locked';
    b.className='secondary';b.classList.toggle('adTaken',taken);b.classList.toggle('adFree',ready(i));
    b.setAttribute('aria-pressed',String(selected===i));
    if(i===today)b.setAttribute('aria-current','date');
-   b.setAttribute('aria-label',date(i)+' · '+(taken?label('Получено','Claimed'):ready(i)?label('Доступно','Available'):label('Закрыто','Locked')));
+   b.setAttribute('aria-label',date(i)+' · '+(taken?label('Получено','Claimed'):missed?label('Пропущено','Missed'):ready(i)?label('Доступно','Available'):label('Закрыто','Locked')));
    b.innerHTML='<b>'+(i<20?i+12:i-19)+'</b><small></small>';
-   b.lastChild.textContent=taken?'✓':i===today?label('сегодня','today'):i===20?label('янв','Jan'):i===0?label('дек','Dec'):'×'+a.length;
-   b.onclick=()=>{lastDay=adventDay();selected=i;refresh();days.children[i].focus({preventScroll:true})};
+   b.lastChild.textContent=taken?'✓':missed?label('пропуск','missed'):i===today?label('сегодня','today'):i===20?label('янв','Jan'):'?';
+   b.onclick=()=>{if(b.disabled)return;selected=i;refresh();days.children[i].focus({preventScroll:true})};
    days.append(b);
   });
   $p('section .adHead b').textContent=date(selected)+(selected===today?label(' · Сегодня',' · Today'):'');
-  $p('section .adHead small').textContent=label('Наград · ','Rewards · ')+rewards.length;
+  $p('section .adHead small').textContent=rewards.length?label('Наград · ','Rewards · ')+rewards.length:'';
   const list=$p('.adItems');list.replaceChildren();
   for(const it of rewards){
    const tile=document.createElement('div'),cv=document.createElement('canvas'),name=document.createElement('span');
@@ -11511,13 +11519,13 @@ function installCalendar(){
    tile.append(cv,name);list.append(tile);
   }
   claim.disabled=busy||!ready(selected);
-  claim.textContent=done?label('Получено ✓','Claimed ✓'):today>=adventDays?label('Ивент завершён','Event ended'):selected>today?label('Откроется ','Available ')+date(selected):label('Забрать награды','Claim rewards');
+  claim.textContent=done?label('Получено ✓','Claimed ✓'):today>=adventDays?label('Ивент завершён','Event ended'):selected>today?label('Откроется ','Available ')+date(selected):selected<today?label('Пропущено','Missed'):label('Забрать награды','Claim rewards');
   status.textContent=failed?label('Не удалось прочитать сохранение','Could not read save'):'';
-  $p('p').textContent=label('Новый набор в полночь по времени устройства. Пропущенные дни доступны до конца 15 января.','New set at local midnight. Claim missed days through January 15.');
+  $p('p').textContent=label('Заберите награды сегодня до полуночи по времени устройства. Пропущенные дни сгорают.','Claim today’s rewards before local midnight. Missed days expire.');
  }
  function collect(i){
   const today=adventDay(),saved=readClaims();
-  if(i>today||today>=adventDays||saved.includes(stamp(i)))return false;
+  if(adventState(i,today,saved.includes(stamp(i)))!=='available')return false;
   const keys=['gonshchikPlates','gonshchikPaints',key],old=keys.map(k=>localStorage.getItem(k));
   const plates=JSON.parse(old[0]||'[]'),paints=JSON.parse(old[1]||'[]');
   if(!Array.isArray(plates)||!Array.isArray(paints))throw Error('Inventory save');
@@ -11557,7 +11565,9 @@ function installCalendar(){
  };
  select(0);
  window.addEventListener('storage',e=>{if(e.key===key)refresh()});
- setInterval(()=>{if(lastDay!==adventDay()||lastLanguage!==lang)refresh()},500);
+ const syncDate=()=>{if(lastDay!==adventDay()||lastLanguage!==lang)refresh()};
+ document.addEventListener('visibilitychange',syncDate);
+ setInterval(syncDate,500);
 }
 installCalendar();
 const eventObserver=new MutationObserver(render);
@@ -11710,7 +11720,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v344';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v345';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;

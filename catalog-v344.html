@@ -15,7 +15,7 @@
 <section><strong>Сравнение редкостей</strong><button id="sample">Другой пример →</button></section>
 <div id="ranks"></div>
 <h1>Номера и окрасы</h1>
-<p>1 850 предметов. В календаре ивента 216 наград с 12 декабря 2026 по 15 января 2027. Остальные 8 лимитированных предметов доступны в кейсе «2027».<br>Шанс указан для одного предмета в день его появления. Нажмите на образец, чтобы увеличить.</p>
+<p>1 850 предметов. В календаре ивента 216 наград с 12 декабря 2026 по 15 января 2027. Будущие награды скрыты. Получить набор можно только в день открытия.<br>Шанс указан для одного предмета в день его появления. Нажмите на образец, чтобы увеличить.</p>
 <nav><button id="paint">Окрасы</button><button id="plate">Номера</button>
 <select id="quality" aria-label="Редкость"><option value="">Все редкости</option></select>
 <select id="scope" aria-label="Коллекция"><option value="all">Вся коллекция</option><option value="now">Сегодня в обычном кейсе</option><option value="ny">Кейс «2027»</option><option value="calendar">Календарь ивента</option><option value="new">Цифровые серии v342</option><option value="old">До v342</option></select>
@@ -701,6 +701,11 @@ const adventStart=Date.UTC(2026,11,12),adventDays=35;
 function adventDay(now=new Date()){
  return (Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-adventStart)/86400000;
 }
+function adventState(i,today,claimed){
+ if(i<0||i>=adventDays||i>today)return 'locked';
+ if(claimed)return 'claimed';
+ return i===today?'available':'missed';
+}
 const adventSchedule=(()=>{
  const byId=new Map([...PAINTS,...PLATES].map(it=>[it.id,it]));
  let cursor=0;
@@ -751,7 +756,8 @@ function display(n=0){
  const scope=el('scope').value,q=el('quality').value,query=el('find').value.toLowerCase().trim();
  el('plate').setAttribute('aria-pressed',plates);el('paint').setAttribute('aria-pressed',!plates);
  const pool=scope==='now'?(plates?plateDeck:paintDeck)():plates?PLATES:PAINTS;
- items=pool.filter(p=>(scope!=='calendar'||dates.has(p.id))&&(scope!=='ny'||originalWinterOdds[p.id])&&(!q||p.q===q)&&(scope==='new'?/^pl_(mirror|echo)_/.test(p.id):scope==='old'?!/^pl_(mirror|echo)_/.test(p.id):true)&&
+ const today=adventDay();
+ items=pool.filter(p=>(!dates.has(p.id)||dates.get(p.id)<=today)&&(scope!=='calendar'||dates.has(p.id))&&(scope!=='ny'||originalWinterOdds[p.id])&&(!q||p.q===q)&&(scope==='new'?/^pl_(mirror|echo)_/.test(p.id):scope==='old'?!/^pl_(mirror|echo)_/.test(p.id):true)&&
   (title(p)+' '+p.id).toLowerCase().includes(query)).sort((a,b)=>seriesTiers.indexOf(b.q)-seriesTiers.indexOf(a.q)||((a.j*5+a.f*4)%9)-((b.j*5+b.f*4)%9));
  if(scope==='calendar')items.sort((a,b)=>dates.get(a.id)-dates.get(b.id));
  page=n;const total=Math.max(1,Math.ceil(items.length/50));
@@ -780,4 +786,6 @@ el('csv').onclick=()=>{
 if(location.hash==='#calendar')el('scope').value='calendar';
 if(location.hash==='#numbers')el('scope').value='new';
 display();
+let shownDay=adventDay();
+setInterval(()=>{if(adventDay()!==shownDay){shownDay=adventDay();dialog.close();display()}},1000);
 </script></html>

@@ -9,8 +9,8 @@ const data=vm.runInNewContext('const '+between("PLATES=[{id:'pl_a'",'function se
  +between('const nyVariants=[','const allVehicleVariants=')
  +between('function vehicleOdds(','function carGate(')
  +between('const NP=[','// картинка приза-подарков')
- +'({PLATES,PAINTS,plateDeck,paintDeck,seriesTiers,seriesSlots,winterPool,namedPlate,adventSchedule,adventDay})');
-const {seriesTiers,seriesSlots,winterPool,namedPlate,adventSchedule,adventDay}=data;
+ +'({PLATES,PAINTS,plateDeck,paintDeck,seriesTiers,seriesSlots,winterPool,namedPlate,adventSchedule,adventDay,adventState})');
+const {seriesTiers,seriesSlots,winterPool,namedPlate,adventSchedule,adventDay,adventState}=data;
 const sum=(a,key)=>a.reduce((s,p)=>s+Math.round(p[key]*100),0);
 for(const [items,deck] of [[data.PLATES,data.plateDeck],[data.PAINTS,data.paintDeck]]){
  test(items[0].id+' unique series and daily rotation',()=>{
@@ -53,7 +53,7 @@ test('2027 restores the original 8 cosmetics, excluding all 216 calendar prizes'
  assert.ok(winter.every(e=>e.id.includes('_ny_')&&e.it.q==='limited'));
 });
 test('35 local dates, 108 unique plates and 108 unique paints',()=>{
- const {adventSchedule,adventDay}=data;
+ const {adventSchedule,adventDay,adventState}=data;
  assert.equal(adventSchedule.length,35);
  for(let i=-1;i<=35;i++){
   assert.equal(adventDay(new Date(2026,11,12+i,0)),i);
@@ -70,9 +70,19 @@ test('35 local dates, 108 unique plates and 108 unique paints',()=>{
  assert.deepEqual(new Set(ids),new Set([...data.PLATES,...data.PAINTS].filter(p=>p.q==='limited'&&!p.fx).map(p=>p.id)));
 });
 test('v344 catalog uses the released series and drawings',()=>{
- if(JSON.parse(read('version.json')).build!==344)return;
+ if(JSON.parse(read('version.json')).build!==345)return;
  for(const [a,b] of [["PLATES=[{id:'pl_a'",'try{ownedPlates='],['function drawPlate(cv,pl)','function bikeTailOf'],['const PAINTS=[','let ownedPaints='],['function drawSwatch(cv,p)','const pName='],['const NP=[','// шансы, %']]){
   const part=between(a,b);
   assert.ok(part.length&&catalog.includes(part));
  }
+});
+test('only today is claimable, including on return from an inactive tab',()=>{
+ for(let today=-1;today<=35;today++){
+  for(let i=0;i<35;i++){
+   assert.equal(adventState(i,today,false),i<today?'missed':i>today?'locked':'available');
+   assert.equal(adventState(i,today,true),i>today?'locked':'claimed');
+  }
+ }
+ assert.equal(adventState(-1,-1,false),'locked');
+ assert.equal(adventState(35,35,false),'locked');
 });
