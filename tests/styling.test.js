@@ -139,29 +139,29 @@ test('New rims face outward even on mirrored factory wheel pivots',()=>{
  assert.equal(t.children.length,2);
 });
 
-test('Paint and plates respect copies, cancellation and failed writes',()=>{
+test('Paint and plates respect copies, cancellation and failed writes',async()=>{
  const helpers=html.slice(html.indexOf('function ownCnt('),html.indexOf('var PLATES,carPlates'));
- const fn=html.slice(html.indexOf('function fitFinish('),html.indexOf('function savePaints()'));
+ const fn=html.slice(html.indexOf('async function fitFinish('),html.indexOf('function savePaints()'));
  const ctx={carKeys:['brown','brown~2'],equippedUnit:'sport',lang:'ru',
   ownedPaints:['red','blue'],ownedPlates:['a','a'],carPlates:{},carPaints:{},
-  window:{confirm:()=>true},localStorage:{setItem(){}}};
+  window:{},confirmFinish:async()=>true,localStorage:{setItem(){}}};
  const fit=vm.runInNewContext(helpers+fn+';fitFinish',ctx);
- assert.equal(fit('brown','paint','red'),true);
- assert.equal(fit('brown~2','paint','red'),false);
- assert.equal(fit('brown','plate','a'),true);
- assert.equal(fit('brown~2','plate','a'),true);
- ctx.window.confirm=()=>false;
- assert.equal(fit('brown','paint','blue'),null);
- assert.equal(fit('brown','plate','a',true),null);
+ assert.equal(await fit('brown','paint','red'),true);
+ assert.equal(await fit('brown~2','paint','red'),false);
+ assert.equal(await fit('brown','plate','a'),true);
+ assert.equal(await fit('brown~2','plate','a'),true);
+ ctx.confirmFinish=async()=>false;
+ assert.equal(await fit('brown','paint','blue'),null);
+ assert.equal(await fit('brown','plate','a',true),null);
  assert.deepEqual(ctx.ownedPaints,['red','blue']);
- ctx.window.confirm=()=>true;
- assert.equal(fit('brown','paint','blue'),true);
+ ctx.confirmFinish=async()=>true;
+ assert.equal(await fit('brown','paint','blue'),true);
  assert.deepEqual(ctx.ownedPaints,['blue']);
- assert.equal(fit('brown','plate','a',true),true);
+ assert.equal(await fit('brown','plate','a',true),true);
  assert.deepEqual(ctx.carPlates,{'brown~2':'a'});
  assert.deepEqual(ctx.ownedPlates,['a']);
  ctx.localStorage.setItem=()=>{throw Error('quota')};
- assert.equal(fit('brown','paint','blue',true),false);
+ assert.equal(await fit('brown','paint','blue',true),false);
  assert.equal(ctx.carPaints.brown,'blue');
  assert.deepEqual(ctx.ownedPaints,['blue']);
 });

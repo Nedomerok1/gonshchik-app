@@ -87,3 +87,20 @@ test('Chase camera follows Overtake and keeps the car in portrait view',()=>{
     assert.ok(Math.abs(pos.x)<.75);
   }
 });
+
+test('Road steering moves a stationary car and keeps the raw stick axis',()=>{
+  const c=controls(true);
+  c.K.rules.roadSteering=true;
+  c.K.me.last.vz=0;
+  c.joy=.5;
+  const inp=c.input();
+  assert.equal(inp.roadFactor,.85);
+  assert.equal(inp.s,.5);
+  const v={x:0,z:0,roll:0,last:{x:0,z:0,vz:0,inputTime:0}};
+  driveCliff(v,inp,null,20,.02);
+  assert.equal(v.x,.5*5.5*.85*.02);
+  assert.equal(v.z,0);
+  c.joy=0;
+  driveCliff(v,c.input(),null,40,.02);
+  assert.equal(v.x,.5*5.5*.85*.02);
+});
