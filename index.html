@@ -263,7 +263,7 @@ ML.busy=false;window.__mapLoad=ML})();
  <div class="mapChoice" id="cityMapChoice"><div class="mapEmoji">🏙️</div><div class="mapInfo"><b>ГОРОД</b><small>Широкие улицы, перекрёстки и городской трафик</small></div><button id="selectCityMap">ВЫБРАТЬ</button></div>
  <div class="mapChoice locked" id="desertMapChoice"><div class="mapEmoji">🏜️</div><div class="mapInfo"><b>ПУСТЫНЯ</b><small>Барханы, каньоны, кактусы и караваны верблюдов · Открывается за 6000 монет</small></div><button id="unlockDesertMap">6000 МОНЕТ</button></div>
 <div class="mapChoice locked" id="villageMapChoice"><div class="mapEmoji">🌲</div><div class="mapInfo"><b>ДЕРЕВНЯ</b><small>Леса, ухабистая дорога, деревенские дворы и стада на дороге · Открывается за 3000 монет</small></div><button id="unlockVillageMap">3000 МОНЕТ</button></div>
- <div class="mapChoice" id="circusMapChoice"><div class="mapEmoji">🎪</div><div class="mapInfo"><b>ЦИРК</b><small>Шапито и колесо обозрения. Проезжай через золотые кольца подряд — бонус до ×3. Бесплатно</small></div><button id="selectCircusMap">ВЫБРАТЬ</button></div>
+ <div class="mapChoice locked" id="circusMapChoice"><div class="mapEmoji">🎪</div><div class="mapInfo"><b>ЦИРК</b><small>Шапито и колесо обозрения. Проезжай через золотые кольца подряд — бонус до ×3. Открывается за 4500 монет</small></div><button id="selectCircusMap" disabled>4500 МОНЕТ</button></div>
  <div class="mapChoice locked" id="winterMapChoice"><div class="mapEmoji">🎄</div><div class="mapInfo"><b>НОВОГОДНЯЯ</b><small>Метели, замёрзшие озёра, костры и северное сияние · Только во время новогоднего ивента · Бесплатно</small></div><button id="unlockWinterMap">ВЫБРАТЬ</button></div>
  <div class="mapChoice" id="trackMapChoice"><div class="mapEmoji">🏁</div><div class="mapInfo"><b>ТРАССА</b><small>Гоночная трасса: заезд на 3000 м против 5 ботов. Займи место на подиуме и получи награду: монеты и алмазы</small></div><button id="selectTrackMap">ВЫБРАТЬ</button></div>
 <button class="back secondary" id="mapBack">НАЗАД</button></section>
@@ -1813,7 +1813,15 @@ function makeBusStop(x,z){const side=Math.sign(x)||1,g=new THREE.Group(),metal=m
  for(const sx of [-.98,.98]){const post=new THREE.Mesh(new THREE.BoxGeometry(.08,2.2,.08),metal);post.position.set(sx,1.2,0);g.add(post)}
  const pane=new THREE.Mesh(new THREE.BoxGeometry(1.85,1.55,.035),glass);pane.position.set(0,1.25,.48);g.add(pane);const sign=new THREE.Mesh(new THREE.BoxGeometry(.42,.65,.1),mat(0x1d75a5));sign.position.set(1.25,2.1,0);g.add(sign);g.rotation.y=side*Math.PI/2;g.position.set(x,0,z);scene.add(g);cityObjects.push(g);busStops.push(g);return g;}
 for(let z=-45;z>-230;z-=92)for(const side of [-1,1])makeBusStop(side*7.9,z);
-const player=new THREE.Group();player.position.set(0,0,5);scene.add(player);player.add(car(0x16c7df,'sport'));const traffic=[];let running=false,paused=false,speed=0,distance=0,spawn=0,joy=0,trafficSpawnCount=0;let selectedMap=localStorage.getItem('gonshchikMap')||'city',villageUnlocked=localStorage.getItem('gonshchikVillageUnlocked')==='true',desertUnlocked=localStorage.getItem('gonshchikDesertUnlocked')==='true';if(selectedMap==='desert'&&!desertUnlocked)selectedMap='city';let winterUnlocked=localStorage.getItem('gonshchikWinterUnlocked')==='true';if(selectedMap==='winter'&&!winterUnlocked)selectedMap='city';
+const player=new THREE.Group();player.position.set(0,0,5);scene.add(player);player.add(car(0x16c7df,'sport'));const traffic=[];let running=false,paused=false,speed=0,distance=0,spawn=0,joy=0,trafficSpawnCount=0;
+const CIRCUS_PRICE=4500,circusKey='gonshchikCircusUnlocked';
+const circusOwned=()=>localStorage.getItem(circusKey)==='true';
+// В v334 «Цирк» мог остаться выбранным до введения покупки.
+function savedRoadMap(key){
+ const map=localStorage.getItem(key)||'city';
+ return map==='circus'&&!circusOwned()?'city':map;
+}
+let selectedMap=savedRoadMap('gonshchikMap'),villageUnlocked=localStorage.getItem('gonshchikVillageUnlocked')==='true',desertUnlocked=localStorage.getItem('gonshchikDesertUnlocked')==='true';if(selectedMap==='desert'&&!desertUnlocked)selectedMap='city';let winterUnlocked=localStorage.getItem('gonshchikWinterUnlocked')==='true';if(selectedMap==='winter'&&!winterUnlocked)selectedMap='city';
 const crossings=[];let crossGap=-1;
 function pedestrian(){
  const g=new THREE.Group(),isChild=Math.random()<.25,skin=mat([0xe6b995,0xc98f69,0xf0c9a4][Math.floor(Math.random()*3)]),
@@ -2541,7 +2549,7 @@ function stopEngineSound(){
 function refreshMapPicker(){{const u=desertUnlocked;$('desertMapChoice').classList.toggle('locked',!u);$('desertMapChoice').classList.toggle('active',selectedMap==='desert');$('unlockDesertMap').textContent=u?(selectedMap==='desert'?'ВЫБРАНА':'ВЫБРАТЬ'):'6000 МОНЕТ';$('unlockDesertMap').disabled=!u&&coins<6000}const unlocked=villageUnlocked;$('villageMapChoice').classList.toggle('locked',!unlocked);$('villageMapChoice').classList.toggle('active',selectedMap==='village');$('cityMapChoice').classList.toggle('active',selectedMap==='city');$('unlockVillageMap').textContent=unlocked?(selectedMap==='village'?'ВЫБРАНА':'ВЫБРАТЬ'):'3000 МОНЕТ';$('unlockVillageMap').disabled=!unlocked&&coins<3000;$('selectCityMap').textContent=selectedMap==='city'?'ВЫБРАНА':'ВЫБРАТЬ'}
 const TOD={day:{bg:0x91b6d2,h:1.35,s:1.25,sc:0xffedcf,hl:0,fog:1},dawn:{bg:0xe3a889,h:.95,s:.85,sc:0xffb98a,hl:.7,fog:.9},sunset:{bg:0xd9774a,h:.8,s:.9,sc:0xff8a4a,hl:.9,fog:.9},night:{bg:0x0b1424,h:.3,s:.16,sc:0x9db4ff,hl:2.4,fog:.7}};let currentTod='day';const headlight=new THREE.Group();headlight.userData.spots=[-.62,.62].map(x=>{const l=new THREE.SpotLight(0xfff1cf,0,42,.38,.6,1);l.position.set(x,.75,-1.9);const t=new THREE.Object3D();t.position.set(x*1.2,.1,-30);headlight.add(l,t);l.target=t;return l});player.add(headlight);window.__hl=headlight;
 function applyMap(){const village=selectedMap==='village';buildings.forEach(o=>o.visible=!village);props.forEach(o=>o.visible=!village);cityObjects.forEach(o=>o.visible=!village);bridges.forEach(o=>o.visible=!village);dashes.forEach(o=>o.visible=!village);curbs.forEach(o=>o.visible=!village);villageObjects.forEach(o=>o.visible=village);dirtShoulders.forEach(o=>o.visible=village);roughPatches.forEach(o=>o.visible=village);road.material.color.setHex(village?0x625b4d:0x303943);road.material.roughness=village?.98:.8;const T=TOD[currentTod],bg=currentTod==='day'?(village?0x9fba9b:0x91b6d2):T.bg;scene.background.setHex(bg);scene.fog.color.setHex(bg);scene.fog.near=(village?35:45)*T.fog;scene.fog.far=(village?155:190)*T.fog;hemi.intensity=T.h;sun.intensity=T.s;sun.color.setHex(T.sc);headlight.userData.spots.forEach(l=>l.intensity=T.hl);window.__night=currentTod==='night';if(window.applyNightFx)window.applyNightFx();}
-$('play').onclick=()=>{if(selectedMap==='winter'){selectedMap=localStorage.getItem('gonshchikMapPrev')||'city';localStorage.setItem('gonshchikMap',selectedMap);try{applyMap()}catch(e){}}refreshMapPicker();showPage('mapPage');uiSound()};$('mapBack').onclick=()=>{showPage('mainPage');uiSound()};$('selectCityMap').onclick=()=>{selectedMap='city';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};$('unlockDesertMap').onclick=()=>{if(!desertUnlocked){if(coins<6000){uiSound();return}coins-=6000;desertUnlocked=true;localStorage.setItem('gonshchikDesertUnlocked','true');updateCoins()}selectedMap='desert';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};$('unlockVillageMap').onclick=()=>{if(!villageUnlocked){if(coins<3000){uiSound();return}coins-=3000;villageUnlocked=true;localStorage.setItem('gonshchikVillageUnlocked','true');updateCoins()}selectedMap='village';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};
+$('play').onclick=()=>{if(selectedMap==='winter'){selectedMap=savedRoadMap('gonshchikMapPrev');localStorage.setItem('gonshchikMap',selectedMap);try{applyMap()}catch(e){}}refreshMapPicker();showPage('mapPage');uiSound()};$('mapBack').onclick=()=>{showPage('mainPage');uiSound()};$('selectCityMap').onclick=()=>{selectedMap='city';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};$('unlockDesertMap').onclick=()=>{if(!desertUnlocked){if(coins<6000){uiSound();return}coins-=6000;desertUnlocked=true;localStorage.setItem('gonshchikDesertUnlocked','true');updateCoins()}selectedMap='desert';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};$('unlockVillageMap').onclick=()=>{if(!villageUnlocked){if(coins<3000){uiSound();return}coins-=3000;villageUnlocked=true;localStorage.setItem('gonshchikVillageUnlocked','true');updateCoins()}selectedMap='village';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start()};
 function start(){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();setTimeout(startSound,0);if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=upgEff('launch')*5;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
 $('viewToggle').onclick=()=>{firstPerson=!firstPerson;const ridingUral=isBikeId(equippedCar);cockpit.visible=firstPerson&&!ridingUral;bikeCockpit.visible=firstPerson&&ridingUral;if(player.children[0])player.children[0].visible=!firstPerson;$('viewToggle').textContent=firstPerson?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';uiSound()};
 $('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{window.__PF&&__PF.sweepSoon();running=false;paused=false;window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
@@ -6711,7 +6719,75 @@ function puFly(){return puT5>0||puLift>.8}
 const PU={turbo:{e:'🚀',c:0xff3b3b,css:'#ff3b3b',t:15,n:['ТУРБО ×2,5','TURBO ×2.5']},coins:{e:'💰',c:0xffc933,css:'#ffc933',t:30,n:['МОНЕТЫ ×2','COINS ×2']},magnet:{e:'🧲',c:0xb45cff,css:'#b45cff',t:20,n:['МАГНИТ','MAGNET']},speed:{e:'⚡',c:0x3ab0ff,css:'#3ab0ff',t:30,n:['СКОРОСТЬ ×2','SPEED ×2']}};
 const puBar=document.createElement('div');puBar.id='puBar';puBar.style.cssText='position:fixed;top:128px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;max-width:96vw;gap:6px;z-index:3;pointer-events:none';document.body.append(puBar);
 function puSprite(e){const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.font='84px serif';x.textAlign='center';x.textBaseline='middle';x.fillText(e,64,70);const m=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),transparent:true}));m.scale.set(1.6,1.6,1);return m}
-function spawnPU(type,x,z){const d=PU[type],g=new THREE.Group();const orb=new THREE.Mesh(new THREE.SphereGeometry(.95,18,12),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.4}));const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.07,8,28),new THREE.MeshBasicMaterial({color:d.c}));const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,14,10,1,true),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.2,side:THREE.DoubleSide}));beam.position.y=6;g.add(orb,ring,beam,puSprite(d.e));g.position.set(x,1.5,z);g.userData={ring,type};scene.add(g);powerups.push(g)}
+// Цирковая вывеска всегда обращена к камере. По одной текстуре на вид усилителя.
+const circusBadges=new Map();
+function circusBooster(type){
+ const d=PU[type];
+ if(!circusBadges.has(type)){
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+  const ctx=canvas.getContext('2d');
+  ctx.translate(128,145);ctx.lineJoin=ctx.lineCap='round';
+  function circle(x,y,r,fill){
+   ctx.beginPath();ctx.arc(x,y,r,0,2*Math.PI);ctx.fillStyle=fill;ctx.fill();
+  }
+  function shape(points,fill){
+   ctx.beginPath();
+   for(const [x,y] of points)ctx.lineTo(x,y);
+   ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  }
+  const cream='#fff2c6',red='#e42a49',gold='#ffbd32',ink='#190f33';
+  ctx.shadowColor=d.css;ctx.shadowBlur=14;
+  circle(0,0,97,d.css);ctx.shadowBlur=0;
+  circle(0,0,89,ink);circle(0,0,74,d.css);circle(0,0,68,ink);
+  for(let i=0;i<16;i++){
+   const a=i*Math.PI/8;
+   circle(81*Math.cos(a),81*Math.sin(a),4,cream);
+  }
+  // Полосатый купол с фестонами и флажком.
+  shape([[-3,-110],[-3,-144],[40,-133],[3,-124],[3,-110]],gold);
+  for(let i=0;i<7;i++){
+   const x=-91+i*26,c=i%2?cream:red;
+   shape([[0,-116],[x,-68],[x+26,-68]],c);
+   circle(x+13,-68,13,c);
+  }
+  if(type==='coins'){
+   for(const [x,y] of [[-15,-8],[12,12]]){
+    circle(x,y,34,'#b8590a');circle(x,y,30,gold);circle(x,y,23,'#f18b06');
+    ctx.fillStyle=cream;ctx.font='900 32px sans-serif';ctx.textAlign='center';ctx.fillText('×2',x,y+11);
+   }
+  }else if(type==='magnet'){
+   ctx.strokeStyle=d.css;ctx.lineWidth=22;
+   ctx.beginPath();ctx.moveTo(-30,-33);ctx.lineTo(-30,6);ctx.arc(0,6,30,Math.PI,0,true);ctx.lineTo(30,-33);ctx.stroke();
+   ctx.fillStyle=cream;for(const x of [-41,19])ctx.fillRect(x,-41,22,20);
+  }else if(type==='speed'){
+   shape([[8,-49],[-36,9],[-6,9],[-15,54],[38,-10],[8,-10],[26,-49]],d.css);
+   shape([[6,-33],[-22,2],[3,2],[-4,30],[23,-4],[-2,-4],[13,-33]],cream);
+  }else{
+   ctx.rotate(Math.PI/5);
+   shape([[-15,25],[0,58],[15,25]],gold);
+   shape([[-17,-7],[-37,13],[-37,36],[0,20],[37,36],[37,13],[17,-7]],red);
+   shape([[0,-54],[-19,-21],[-19,24],[19,24],[19,-21]],cream);
+   circle(0,-10,11,red);circle(0,-10,6,ink);
+  }
+  const badge=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(canvas),transparent:true,depthWrite:false});
+  const beam=new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.2,depthWrite:false});
+  circusBadges.set(type,{badge,beam});
+ }
+ const {badge,beam}=circusBadges.get(type);
+ const g=new THREE.Group(),icon=new THREE.Sprite(badge),shaft=new THREE.Sprite(beam);
+ icon.scale.set(3.2,3.2,1);shaft.scale.set(.48,14,1);shaft.position.y=6;
+ shaft.renderOrder=-1;g.add(shaft,icon);g.userData.type=type;return g;
+}
+function standardBooster(type){
+ const d=PU[type],g=new THREE.Group();const orb=new THREE.Mesh(new THREE.SphereGeometry(.95,18,12),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.4}));
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(1.2,.07,8,28),new THREE.MeshBasicMaterial({color:d.c}));
+ const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,.3,14,10,1,true),new THREE.MeshBasicMaterial({color:d.c,transparent:true,opacity:.2,side:THREE.DoubleSide}));beam.position.y=6;g.add(orb,ring,beam,puSprite(d.e));
+ g.userData={ring,type};return g;
+}
+function spawnPU(type,x,z){
+ const g=selectedMap==='circus'?circusBooster(type):standardBooster(type);
+ g.position.set(x,1.5,z);scene.add(g);powerups.push(g);
+}
 function givePU(type){const d=PU[type];if(!d)return;{const R=runStat;R.pu++;if(type==='turbo')R.puT++;else if(type==='magnet')R.puM++;else if(type==='speed')R.puS++;else if(type==='coins')R.puC++;if(!R.puK.includes(type))R.puK.push(type)}const en=lang==='en';if(type==='turbo'){puT5=d.t;puGrace=0;traffic.forEach(c=>scene.remove(c));traffic.length=0}else if(type==='coins')puTc=d.t;else if(type==='magnet')puTm=d.t*magnetDur();else puT2=d.t;flash(d.e+' '+d.n[en?1:0]+' · '+(type==='magnet'?Math.round(d.t*magnetDur()):d.t)+(en?' s':' с'));powerupSound()}
 function puClear(){powerups.forEach(g=>scene.remove(g));powerups=[];puT5=puTc=puT2=puGrace=puLift=puTm=0;puSpawnT=10;boostDist=0;puBar.textContent='';puBar._k=''}
 function puTick(dt,mv){
@@ -6721,7 +6797,7 @@ function puTick(dt,mv){
  if(puTc>0)puTc=Math.max(0,puTc-dt/chargeMul());if(puTm>0){puTm=Math.max(0,puTm-dt/chargeMul());for(const c of pickups)if(Math.abs(c.position.z-player.position.z)<magnetR())c.position.x+=(player.position.x-c.position.x)*Math.min(1,dt*magnetK())}if(puT2>0)puT2=Math.max(0,puT2-dt/chargeMul());
  puSpawnT-=dt;if(puSpawnT<=0&&speed>15){puSpawnT=(16+Math.random()*16)*luckMul();const q=Math.random(),k=q<.1?'turbo':q<.4?'coins':q<.7?(selectedMap==='winter'?'coins':'magnet'):'speed';spawnPU(k,[-4.25,0,4.25][Math.floor(Math.random()*3)],-130)}
  const t=performance.now()*.004;
- for(let i=powerups.length-1;i>=0;i--){const g=powerups[i],z1=g.position.z+mv,z0=g.position.z;g.position.z=z1;g.userData.ring.rotation.x+=dt*3;g.rotation.y+=dt*2;g.position.y=1.5+Math.sin(t+i)*.18;
+ for(let i=powerups.length-1;i>=0;i--){const g=powerups[i],z1=g.position.z+mv,z0=g.position.z;g.position.z=z1;if(g.userData.ring){g.userData.ring.rotation.x+=dt*3;g.rotation.y+=dt*2}g.position.y=1.5+Math.sin(t+i)*.18;
   if(z1>12){scene.remove(g);powerups.splice(i,1);continue}
   if(puT5<=0&&player.position.z>z0-1.8&&player.position.z<z1+1.8&&Math.abs(g.position.x-player.position.x)<2.1){givePU(g.userData.type);scene.remove(g);powerups.splice(i,1)}}
  const it=[];if(puT5>0)it.push(['turbo',puT5]);if(puT2>0)it.push(['speed',puT2]);if(puTc>0)it.push(['coins',puTc]);if(puTm>0)it.push(['magnet',puTm]);
@@ -8415,14 +8491,22 @@ const circus=(()=>{
 {const previous=applyMap;applyMap=function(){previous.apply(this,arguments);circus.show()}}
 {const previous=villageReset;villageReset=function(){previous();circus.reset()}}
 {const previous=refreshMapPicker;refreshMapPicker=function(){
- previous();const active=selectedMap==='circus';
- $('circusMapChoice').classList.toggle('active',active);
- $('selectCircusMap').textContent=active?'ВЫБРАНА':'ВЫБРАТЬ';
+ previous();
+ const owned=circusOwned(),active=owned&&selectedMap==='circus';
+ const card=$('circusMapChoice'),button=$('selectCircusMap');
+ card.classList.toggle('active',active);card.classList.toggle('locked',!owned);
+ button.disabled=!owned&&coins<CIRCUS_PRICE;
+ button.textContent=owned?(active?'ВЫБРАНА':'ВЫБРАТЬ'):CIRCUS_PRICE+' МОНЕТ';
 }}
 $('selectCircusMap').onclick=()=>{
+ if(!circusOwned()){
+  if(coins<CIRCUS_PRICE){refreshMapPicker();return}
+  localStorage.setItem(circusKey,'true');
+  coins-=CIRCUS_PRICE;updateCoins();
+ }
  selectedMap='circus';localStorage.setItem('gonshchikMap',selectedMap);refreshMapPicker();uiSound();start();
 };
-Object.assign(EN,{'ЦИРК':'CIRCUS','Шапито и колесо обозрения. Проезжай через золотые кольца подряд — бонус до ×3. Бесплатно':'Big tops and a Ferris wheel. Drive through consecutive golden rings for up to ×3. Free'});
+Object.assign(EN,{'ЦИРК':'CIRCUS','Шапито и колесо обозрения. Проезжай через золотые кольца подряд — бонус до ×3. Открывается за 4500 монет':'Big tops and a Ferris wheel. Drive through consecutive golden rings for up to ×3. Unlock for 4500 coins'});
 
 // ===== Кейс «ОКРАС»: необычные окрасы для любого транспорта =====
 const PAINTS=[
@@ -10827,7 +10911,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v334';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v335';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24680,7 +24764,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   /* ---------- какие ключи localStorage — это прогресс игрока (остальное — настройки устройства) ---------- */
   var SYNC = ['gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
     'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates',
-    'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
+    'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikCircusUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
     'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
   var SYNC_SET = {}; SYNC.forEach(function (k) { SYNC_SET[k] = 1; });
   // резервные копии модулей игры (…Bak, …Corrupt) при смене аккаунта тоже убираем, чтобы не всплыл чужой прогресс
