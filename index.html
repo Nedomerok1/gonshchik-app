@@ -267,8 +267,11 @@ ML.busy=false;window.__mapLoad=ML})();
  <div class="mapChoice locked" id="winterMapChoice"><div class="mapEmoji">🎄</div><div class="mapInfo"><b>НОВОГОДНЯЯ</b><small>Метели, замёрзшие озёра, костры и северное сияние · Только во время новогоднего ивента · Бесплатно</small></div><button id="unlockWinterMap">ВЫБРАТЬ</button></div>
  <div class="mapChoice" id="trackMapChoice"><div class="mapEmoji">🏁</div><div class="mapInfo"><b>ТРАССА</b><small>Гоночная трасса: заезд на 3000 м против 5 ботов. Займи место на подиуме и получи награду: монеты и алмазы</small></div><button id="selectTrackMap">ВЫБРАТЬ</button></div>
 <button class="back secondary" id="mapBack">НАЗАД</button></section>
- <section id="shopPage" class="page"><h1 style="font-size:34px">МАГАЗИН</h1><div class="coinbar"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> <span id="shopCoins">0</span> МОНЕТ</div>
- <button class="secondary" id="tuneBtn">ТЮНИНГ</button>
+ <section id="shopPage" class="page"><h1 style="font-size:34px">МАГАЗИН</h1>
+ <nav id="shopNav"><button id="casesBtn" class="secondary" aria-pressed="true">КЕЙСЫ</button><button id="tuneBtn" class="secondary" aria-pressed="false">ТЮНИНГ</button></nav>
+ <div id="tunePage"><p class="desc">Прокачка работает на любой машине и мотоцикле. Копи монеты: каждый уровень заметно меняет заезд.</p><div style="text-align:center"><div class="tuneBal">💰 <span id="tuneCoins">0</span> МОНЕТ</div></div><div id="tuneList"></div></div>
+ <div class="coinbar"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> <span id="shopCoins">0</span> МОНЕТ</div>
+
  <div class="caseCard fortunaCard"><div class="caseTop"><div class="caseIcon fxWheelIcon"><svg viewBox="0 0 64 64" width="46" height="46" aria-label="Колесо удачи"><g class="fxWheelG"><path d="M32 32L32.00 7.00A25 25 0 0 1 49.68 14.32Z" fill="#ff3b8d"/><path d="M32 32L49.68 14.32A25 25 0 0 1 57.00 32.00Z" fill="#fff176"/><path d="M32 32L57.00 32.00A25 25 0 0 1 49.68 49.68Z" fill="#22d3ee"/><path d="M32 32L49.68 49.68A25 25 0 0 1 32.00 57.00Z" fill="#8a3bff"/><path d="M32 32L32.00 57.00A25 25 0 0 1 14.32 49.68Z" fill="#ff3b8d"/><path d="M32 32L14.32 49.68A25 25 0 0 1 7.00 32.00Z" fill="#fff176"/><path d="M32 32L7.00 32.00A25 25 0 0 1 14.32 14.32Z" fill="#22d3ee"/><path d="M32 32L14.32 14.32A25 25 0 0 1 32.00 7.00Z" fill="#8a3bff"/><circle cx="32" cy="32" r="27" fill="none" stroke="#ffd54a" stroke-width="3.2"/><circle cx="32.00" cy="5.00" r="1.7" fill="#fff"/><circle cx="51.09" cy="12.91" r="1.7" fill="#fff"/><circle cx="59.00" cy="32.00" r="1.7" fill="#fff"/><circle cx="51.09" cy="51.09" r="1.7" fill="#fff"/><circle cx="32.00" cy="59.00" r="1.7" fill="#fff"/><circle cx="12.91" cy="51.09" r="1.7" fill="#fff"/><circle cx="5.00" cy="32.00" r="1.7" fill="#fff"/><circle cx="12.91" cy="12.91" r="1.7" fill="#fff"/><circle cx="32" cy="32" r="6.5" fill="#ffd54a" stroke="#b57a00" stroke-width="1.6"/><circle cx="32" cy="32" r="2.4" fill="#3a1b66"/></g><path d="M32 9.5L27 0.5H37Z" fill="#ff2e4d" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/></svg></div><div><div class="caseName">КЕЙС «ФОРТУНА»</div><div class="caseMeta">Монеты, алмазы, окрасы, номера, машины и шанс 2% на три кейса</div></div></div><div class="casePrice"><span class="fxFree">БЕСПЛАТНО</span></div><button id="openFortunaCase">ОТКРЫТЬ БЕСПЛАТНО</button></div>
  <div class="caseCard"><div class="caseTop"><div class="caseIcon" aria-label="Российский флаг"></div><div><div class="caseName">КЕЙС «РОССИЯ»</div><div class="caseMeta">Советская и российская автомобильная классика</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 1500 монет</div><button id="openZhiguliCase">ОТКРЫТЬ КЕЙС</button></div>
  <div class="caseCard"><div class="caseTop"><div class="caseIcon" data-t="МОТО" style="background:#171a45"><svg viewBox="0 0 84 56" preserveAspectRatio="xMidYMid slice" style="position:absolute;left:0;top:0;width:100%;height:100%" aria-label="Мотоцикл" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="mcSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#171a45"/><stop offset=".5" stop-color="#8e2a5a"/><stop offset=".8" stop-color="#e5533d"/><stop offset="1" stop-color="#ffb347"/></linearGradient><linearGradient id="mcSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff2a8"/><stop offset=".6" stop-color="#ffb347"/><stop offset="1" stop-color="#ff5a3c"/></linearGradient><linearGradient id="mcRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3340"/><stop offset="1" stop-color="#0d1015"/></linearGradient><linearGradient id="mcBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5a45"/><stop offset=".55" stop-color="#d71920"/><stop offset="1" stop-color="#7d0d14"/></linearGradient><linearGradient id="mcJac" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b3038"/><stop offset="1" stop-color="#101318"/></linearGradient><radialGradient id="mcGlow"><stop offset="0" stop-color="#fff8c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff8c8" stop-opacity="0"/></radialGradient><radialGradient id="mcFlame"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ff9a1a"/><stop offset="1" stop-color="#ff3b1a" stop-opacity="0"/></radialGradient><g id="mcW"><circle cx="0" cy="0" r="9" fill="#0b0d10"/><circle cx="0" cy="0" r="9" fill="none" stroke="#2a2e34" stroke-width=".5" stroke-dasharray="1 .9"/><circle cx="0" cy="0" r="6.6" fill="#15181d" stroke="#d9dde2" stroke-width=".9"/><circle cx="0" cy="0" r="4.4" fill="none" stroke="#8d949b" stroke-width=".7" stroke-dasharray="1.2 .6"/><g stroke="#c9ced4" stroke-width=".8" stroke-linecap="round"><path d="M0 0 L0 -6"/><path d="M0 0 L5.7 -1.85"/><path d="M0 0 L3.5 4.85"/><path d="M0 0 L-3.5 4.85"/><path d="M0 0 L-5.7 -1.85"/></g><circle cx="0" cy="0" r="1.5" fill="#e8eaed" stroke="#555" stroke-width=".3"/></g></defs><rect width="84" height="56" fill="url(#mcSky)"/><g fill="#fff" opacity=".85"><circle cx="8" cy="5" r=".5"/><circle cx="20" cy="9" r=".4"/><circle cx="33" cy="4" r=".5"/><circle cx="12" cy="14" r=".35"/><circle cx="76" cy="6" r=".45"/></g><circle cx="62" cy="22" r="10.5" fill="url(#mcSun)"/><g fill="#8e2a5a"><rect x="50" y="24.5" width="24" height=".9"/><rect x="50" y="27" width="24" height="1.3"/><rect x="50" y="29.8" width="24" height="1.7"/></g><path d="M0 33 L0 27 L5 27 L5 22 L9 22 L9 28 L13 28 L13 19 L17 19 L17 26 L22 26 L22 24 L27 24 L27 30 L32 30 L32 25 L38 25 L38 31 L44 31 L44 27 L49 27 L49 21 L53 21 L53 29 L58 29 L58 26 L63 26 L63 31 L70 31 L70 24 L75 24 L75 28 L84 28 L84 33Z" fill="#2a1a3c" opacity=".92"/><g fill="#ffd27a" opacity=".8"><rect x="6.2" y="24" width=".8" height=".8"/><rect x="14.2" y="21" width=".8" height=".8"/><rect x="14.2" y="23.4" width=".8" height=".8"/><rect x="50.2" y="23" width=".8" height=".8"/><rect x="71.2" y="26" width=".8" height=".8"/></g><path d="M0 33 H84 V56 H0Z" fill="url(#mcRoad)"/><path d="M0 33 H84" stroke="#ffb347" stroke-width=".6" opacity=".6"/><path d="M26 33 L-12 56 M58 33 L96 56" stroke="#e8d9a0" stroke-width=".8" opacity=".5"/><g fill="#f3ead0" opacity=".75"><path d="M41 34 h2 l.5 2 h-3z"/><path d="M40.4 38 h3.2 l.8 3 h-4.8z"/><path d="M39.6 44 h4.8 l1.2 5 h-7.2z"/></g><g stroke="#fff" stroke-linecap="round" opacity=".55"><path d="M1 18 H14" stroke-width=".7"/><path d="M3 22 H11" stroke-width=".5"/><path d="M0 30 H9" stroke-width=".6"/><path d="M2 26 H8" stroke-width=".45"/></g><g transform="translate(7 0) scale(.88)"><ellipse cx="38" cy="42" rx="31" ry="2.4" fill="#000" opacity=".45"/><ellipse cx="9.5" cy="34.7" rx="4.4" ry="2.4" fill="url(#mcFlame)"/><path d="M8 34.6 L3 33.9 L7.5 35.4Z" fill="#ffb347" opacity=".9"/><!-- колёса --><use href="#mcW" x="20" y="32"/><use href="#mcW" x="62" y="32"/><rect x="64" y="25.6" width="2.2" height="3.6" rx=".6" fill="#ffc400" stroke="#6b5200" stroke-width=".25"/><!-- маятник, вилка, амортизатор --><path d="M20 32 L37 30.5" stroke="#1d2126" stroke-width="2.4" stroke-linecap="round"/><path d="M20 32 L37 30.5" stroke="#9aa1a8" stroke-width=".5" stroke-linecap="round"/><path d="M30 21 L33 29.8" stroke="#ffc400" stroke-width="1.5" stroke-linecap="round"/><path d="M62 32 L53.5 15.5" stroke="#b9bfc5" stroke-width="2.1" stroke-linecap="round"/><path d="M62 32 L53.5 15.5" stroke="#6c737a" stroke-width=".7" stroke-linecap="round"/><path d="M60.6 32 L52.2 15.8" stroke="#20252b" stroke-width=".8" stroke-linecap="round"/><!-- двигатель и выхлоп --><path d="M32 27 L46 25.5 L48 31 L47 35.5 L35 36 L32 33Z" fill="#2a2e34" stroke="#101317" stroke-width=".4"/><g stroke="#6a727a" stroke-width=".45"><path d="M34 29 H46.5"/><path d="M34 30.8 H47"/><path d="M34.2 32.6 H47.3"/><path d="M34.6 34.4 H47.4"/></g><rect x="38" y="26.2" width="6" height="2.2" rx=".5" fill="#c3c8cd"/><path d="M36 35.2 C28 37.6 20 37.2 11 35.2" fill="none" stroke="#cfd3d8" stroke-width="2.1" stroke-linecap="round"/><path d="M36 35.2 C28 37.6 20 37.2 11 35.2" fill="none" stroke="#7d848b" stroke-width=".6" stroke-linecap="round"/><rect x="8.5" y="32.7" width="10.5" height="3.6" rx="1.8" fill="#c9ced3" stroke="#555a60" stroke-width=".35"/><rect x="9" y="33.2" width="9.6" height="1" rx=".5" fill="#fff" opacity=".7"/><rect x="8.5" y="32.7" width="2.2" height="3.6" rx="1" fill="#2a2d31"/><!-- кузов: хвост, бак, обтекатель --><path d="M11.5 27 C13 22.5 19 21.2 26 21 L37 19.2 C43 17.4 50 17.2 54.5 19.2 L63.5 23.2 C62.5 26.2 58 27.4 52.5 28 L46 29.6 L34 30.2 L22 30 L14 29.4Z" fill="url(#mcBody)" stroke="#5c0a10" stroke-width=".45"/><path d="M27 20.6 C36 18.4 46 17.4 54 19.2" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width=".8" stroke-linecap="round"/><path d="M18 24.5 L58 21.6" stroke="#fff" stroke-width="1.1" opacity=".85"/><path d="M18 26.2 L56 23.4" stroke="#15171b" stroke-width=".5" opacity=".7"/><path d="M52.5 18.8 L56.6 11.8 L58.8 12.4 L57 20.2Z" fill="#9fd8ee" fill-opacity=".6" stroke="#dff4fb" stroke-width=".35"/><path d="M54.4 19 C58 20 61 21.2 64 22.6 L62.8 27.2 L54 25.6Z" fill="url(#mcBody)" stroke="#5c0a10" stroke-width=".35"/><ellipse cx="68" cy="24.2" rx="7" ry="5" fill="url(#mcGlow)"/><path d="M60 22.6 L64.6 23.4 L63.8 25.8 L59.6 25Z" fill="#fff7c4" stroke="#8a7a40" stroke-width=".3"/><path d="M59.4 27 L63 27.6" stroke="#15171b" stroke-width=".7" stroke-linecap="round"/><path d="M11.5 27 L14 25.6 L15 28.4Z" fill="#ff2a2a"/><circle cx="12.6" cy="26.8" r="1" fill="#ff5a5a"/><path d="M16 22.4 L30 20.8 L31.2 22.8 L17.5 24.6Z" fill="#14171b"/><path d="M17 22.7 L29.5 21.2" stroke="#4a5058" stroke-width=".3"/><!-- гонщик --><path d="M31 22 L40 25 L36.6 33" fill="none" stroke="#1b2027" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M31 22 L40 25 L36.6 33" fill="none" stroke="#2c333c" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" opacity=".8"/><rect x="38.3" y="23.6" width="2.6" height="1.3" rx=".5" fill="#ff7a1a" transform="rotate(20 39.6 24.2)"/><path d="M33.6 33 L37.8 32.6 L38.4 34.6 L32.8 34.8Z" fill="#0d0f12"/><rect x="33" y="34.2" width="5.6" height=".6" fill="#c0392b"/><path d="M26 22 L43 13.6" stroke="url(#mcJac)" stroke-width="7" stroke-linecap="round"/><path d="M27 19.6 L41.5 12.6" stroke="#d71920" stroke-width="1.1" stroke-linecap="round"/><path d="M28 21.4 L42.6 14.4" stroke="#e9edf0" stroke-width=".55" stroke-linecap="round"/><path d="M23.5 20.5 C25 19 28 19.4 28.6 21.4 L26 23Z" fill="#171a1f"/><path d="M43.4 14 L48.4 18.6 L53.4 17.8" fill="none" stroke="#1b2027" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M43.4 14 L48.4 18.6 L53.4 17.8" fill="none" stroke="#d71920" stroke-width=".6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="53.8" cy="17.6" r="1.7" fill="#0f1215"/><rect x="52" y="16" width="3.4" height=".7" rx=".3" fill="#9aa1a8"/><circle cx="47" cy="9.4" r="4.6" fill="#f2f4f6"/><path d="M47 9.4 m-4.6 0 a4.6 4.6 0 0 1 9.2 0" fill="#d71920" opacity=".0"/><path d="M45.4 5.6 C48.5 4.6 51.4 6.4 51.6 9.4 L51.2 11 L47.2 11 L45 8.2Z" fill="#1b2a3a" stroke="#0a0f14" stroke-width=".3"/><path d="M46.4 6.6 C48.4 6 50.2 7 50.6 8.4" fill="none" stroke="#8fd3ff" stroke-width=".5" stroke-linecap="round" opacity=".85"/><path d="M43 8.2 C43.6 5.6 46 4.6 48 4.7" fill="none" stroke="#d71920" stroke-width="1.2" stroke-linecap="round"/><path d="M42.6 10.6 L47.4 12.2" stroke="#d71920" stroke-width=".9" stroke-linecap="round"/><path d="M43.8 5.6 C45 4.4 47 3.9 48.6 4.2" fill="none" stroke="#fff" stroke-width=".5" opacity=".9" stroke-linecap="round"/></g></svg></div><div><div class="caseName">КЕЙС «МОТО»</div><div class="caseMeta">Мотоциклы с водителями: от советской классики до суперспорта</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 3500 монет</div><button id="openMotoCase">ОТКРЫТЬ КЕЙС</button></div>
@@ -314,6 +317,12 @@ ML.busy=false;window.__mapLoad=ML})();
  <h1 style="font-size:32px">КОЛЛЕКЦИЯ</h1>
  <div id="album">
   <div class="albumHero"><span id="bookTotal"></span><strong id="bookPct"></strong><progress id="bookProgress"></progress></div>
+  <div id="bookRewards">
+   <b id="bookLevel"></b><span id="bookGoal"></span>
+   <details><summary id="bookSummary"></summary><div id="bookPrizes"></div></details>
+   <button class="secondary" id="bookClaim" hidden></button>
+   <div role="status" id="bookNote"></div>
+  </div>
   <nav id="bookTabs"></nav>
   <div class="bookTools"><input type="search" id="bookSearch" autocomplete="off"><select id="bookFilter"></select></div>
   <div class="bookPager"><button class="secondary" id="bookPrev">‹</button><span id="bookCount"></span><button class="secondary" id="bookNext">›</button></div>
@@ -321,7 +330,7 @@ ML.busy=false;window.__mapLoad=ML})();
  </div>
  <button class="back secondary" id="bookBack">НАЗАД</button>
 </section>
- <section id="tunePage" class="page"><h1 style="font-size:34px">ТЮНИНГ</h1><p class="desc">Прокачка работает на любой машине и мотоцикле. Копи монеты: каждый уровень заметно меняет заезд.</p><div style="text-align:center"><div class="tuneBal">💰 <span id="tuneCoins">0</span> МОНЕТ</div></div><div id="tuneList"></div><button class="back secondary" id="tuneBack">НАЗАД</button></section>
+
  <section id="eventPage" class="page"><h1 style="font-size:32px">🎄 НОВЫЙ ГОД</h1><p class="desc" id="evDesc">Зимний ивент: гирлянды, ёлки и снеговики вдоль дороги, подарки с бонусами, Дед Мороз на санях и снегопад. А ещё — кейс 2027 с лимитированными машинами, окрасами и номерами.</p><div class="evCard"><div class="evInfo"><b id="evTimerTitle">До Нового года</b><small id="evTimerSub"></small></div><div class="evClock" id="evClock">--</div></div><div class="evCard" id="evMapCard"><div class="evInfo"><b>🗺️ НОВОГОДНЯЯ КАРТА</b><small>Метели, замёрзшие озёра, костры и северное сияние · БЕСПЛАТНО</small></div><button id="evMapPlay" style="flex:none;width:auto;min-width:110px;margin:0">ИГРАТЬ</button></div><div class="nyCase" id="nyCase"><div class="nyBadge" id="nyBadge"></div><div class="nyTop"><div class="nyIcon">🎄</div><div class="nyHead"><b id="nyTitle"></b><small id="nySub"></small></div></div><div class="nyBal" id="nyBal"></div><div class="nyGrid" id="nyGrid"></div><div class="nyPrice" id="nyPrice"></div><button id="nyOpen" class="nyBtn"></button><div class="nyRes" id="nyRes"></div></div><div class="evCard"><div class="evInfo"><b id="evTitle">Новогоднее оформление</b><small id="evSub">Украшения в игре и снег в меню</small></div><button class="rocker" id="nyToggle" role="switch" aria-checked="true" aria-label="Новогоднее оформление"></button></div><button class="back secondary" id="eventBack">НАЗАД</button></section>
  <section id="questPage" class="page"><h1 style="font-size:30px">ЗАДАНИЯ</h1><div id="questList"></div><button class="back secondary" id="questBack">НАЗАД</button></section>
  <section id="devPage" class="page"><h1 style="font-size:34px">РАЗРАБОТЧИКИ</h1><p class="desc" style="font-size:20px;color:#7dd3fc;font-weight:900;margin:25px 0">Артём Давыдов</p><button class="back secondary" id="devBack">НАЗАД</button></section>
@@ -2258,7 +2267,7 @@ let winRenderer=null,winScene=null,winCamera=null,winModel=null;
 function drawWinVehicle(v){const c=$('winVehicle'),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);if(!winRenderer){winRenderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});winRenderer.setPixelRatio(Math.min(devicePixelRatio||1,2));winScene=new THREE.Scene();winScene.background=new THREE.Color(0x14283b);winScene.add(new THREE.HemisphereLight(0xe4f4ff,0x263344,2));const l=new THREE.DirectionalLight(0xffffff,2.2);l.position.set(-4,7,5);winScene.add(l);winCamera=new THREE.PerspectiveCamera(38,w/h,.1,100);winCamera.position.set(5,3.2,6);winCamera.lookAt(0,.8,0)}winRenderer.setSize(w,h,false);winCamera.aspect=w/h;winCamera.updateProjectionMatrix();if(winModel)winScene.remove(winModel);winModel=ownedModelCar(v);winScene.add(winModel);winRenderer.render(winScene,winCamera);}
 updateCoins();
 function showPage(id){if($('winOverlay'))$('winOverlay').classList.remove('show');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');$('menu').style.display='grid'}
-$('shopBtn').onclick=()=>{uiSound();updateCoins();updateCaseLocks();showPage('shopPage')};$('shopBack').onclick=()=>{uiSound();showPage('mainPage')};$('garageBtn').onclick=()=>{uiSound();renderGarage();showPage('garagePage');requestAnimationFrame(resizeGaragePreview)};$('garageBack').onclick=()=>{uiSound();showPage('mainPage')};$('settingsBtn').onclick=()=>{initAudio();uiSound();window.__setFromPause=false;showPage('settingsPage')};$('settingsFromPause').onclick=()=>{uiSound();window.__setFromPause=true;showPage('settingsPage')};$('devBtn').onclick=()=>{initAudio();uiSound();showPage('devPage')};$('settingsBack').onclick=()=>{uiSound();const fp=window.__setFromPause;window.__setFromPause=false;showPage(fp?'pausePage':'mainPage')};$('devBack').onclick=()=>{uiSound();showPage('mainPage')};
+$('shopBtn').onclick=()=>{uiSound();shopTab(false);updateCoins();updateCaseLocks();showPage('shopPage')};$('shopBack').onclick=()=>{uiSound();showPage('mainPage')};$('garageBtn').onclick=()=>{uiSound();renderGarage();showPage('garagePage');requestAnimationFrame(resizeGaragePreview)};$('garageBack').onclick=()=>{uiSound();showPage('mainPage')};$('settingsBtn').onclick=()=>{initAudio();uiSound();window.__setFromPause=false;showPage('settingsPage')};$('settingsFromPause').onclick=()=>{uiSound();window.__setFromPause=true;showPage('settingsPage')};$('devBtn').onclick=()=>{initAudio();uiSound();showPage('devPage')};$('settingsBack').onclick=()=>{uiSound();const fp=window.__setFromPause;window.__setFromPause=false;showPage(fp?'pausePage':'mainPage')};$('devBack').onclick=()=>{uiSound();showPage('mainPage')};
 document.querySelectorAll('button').forEach(b=>{if(!['play'].includes(b.id))b.addEventListener('click',()=>{initAudio();uiSound()})});
 // Процедурное аудио: запускается после первого нажатия пользователя.
 let audioCtx=null,masterGain=null,sfxGain=null,engineGain=null,musicGain=null,engineOsc=null,engineFilter=null,musicOsc=[],sfxEnabled=true,musicEnabled=true,engineHarmonics=[],roadNoise=null,roadFilter=null,roadGain=null,brakeNoise=null,brakeFilter=null,brakeGain=null;
@@ -2738,7 +2747,7 @@ if(deviceMode==='phone'){
 // ===== Новые кейсы, ежедневные задания, время суток, язык =====
 [['openJapanCase',japanVariants,'ЯПОНИЯ',7500],['openUkCase',ukVariants,'ВЕЛИКОБРИТАНИЯ',10000],['openGermanyCase',germanyVariants,'ГЕРМАНИЯ',24000],['openUsaCase',usaVariants,'США',14000]].forEach(([id,pool,name,price])=>{$(id).onclick=()=>openVehicleCase(pool,name,price,id)});
 let lang=localStorage.getItem('gonshchikLang')||'ru';
-const EN={"КОЛЛЕКЦИЯ":"COLLECTION","ТРАССА":"TRACK","Гоночная трасса: заезд на 3000 м против 5 ботов. Займи место на подиуме и получи награду: монеты и алмазы":"Race track: 3000 m sprint against 5 bots. Reach the podium for coin and gem rewards","ИГРАТЬ": "PLAY", "ГАРАЖ": "GARAGE", "МАГАЗИН": "SHOP", "ЗАДАНИЯ": "QUESTS", "НАСТРОЙКИ": "SETTINGS", "РАЗРАБОТЧИКИ": "DEVELOPERS", "ГОНЩИК": "RACER", "СКОРОСТЬ — НЕ ПРЕДЕЛ": "SPEED HAS NO LIMIT", "МОНЕТ": "COINS", "МОНЕТЫ": "COINS", "Покори ночные улицы, уворачивайся от машин и поставь свой рекорд!": "Conquer the streets, dodge traffic and set your record!", "НАЗАД": "BACK", "ВЫБОР КАРТЫ": "CHOOSE MAP", "Выбери место для заезда. Новые карты открываются за монеты.": "Pick a place to race. New maps unlock with coins.", "ГОРОД": "CITY", "ДЕРЕВНЯ": "VILLAGE", "Широкие улицы, перекрёстки и городской трафик": "Wide streets, crossings and city traffic", "Леса, ухабистая дорога, деревенские дворы и стада на дороге · Открывается за 3000 монет": "Forests, bumpy road, village yards and herds crossing the road · Unlocks for 3000 coins", "ВЫБРАТЬ": "SELECT", "ОТКРЫТЬ КЕЙС": "OPEN CASE", "КЕЙС «РОССИЯ»": "CASE “RUSSIA”", "КЕЙС «ГОНКИ»": "CASE “RACING”", "КЕЙС «ЯПОНИЯ»": "CASE “JAPAN”", "КЕЙС «ГЕРМАНИЯ»": "CASE “GERMANY”", "КЕЙС «США»": "CASE “USA”", "Советская и российская автомобильная классика": "Soviet and Russian car classics", "Формула, прототип Ле-Мана, хот-род, реактивный болид и легендарные спорткары": "Formula and legendary sports cars", "Культовые японские хэтчбеки, джипы и спорткары": "Iconic Japanese hatchbacks, SUVs and sports cars", "Немецкое качество: от хот-хэтча до суперкара": "German quality: from hot hatch to supercar", "Американские маслкары и внедорожники": "American muscle cars and off-roaders", "ОТКРЫТИЕ КЕЙСА «РОССИЯ»": "OPENING CASE", "ОТЛИЧНО!": "AWESOME!", "Осмотр и выбор автомобиля": "Inspect and choose a car", "СТАРТОВАЯ МАШИНА": "STARTER CAR", "ПАУЗА": "PAUSE", "Заезд приостановлен": "Race paused", "ПРОДОЛЖИТЬ": "RESUME", "ЗАНОВО": "RESTART", "В ГЛАВНОЕ МЕНЮ": "MAIN MENU", "В МЕНЮ": "MENU", "ФИНИШ": "FINISH", "ЕЩЁ РАЗ": "AGAIN", "КМ/Ч": "KM/H", "М": "M", "СКОРОСТЬ": "SPEED", "ДИСТАНЦИЯ": "DISTANCE", "Газ": "Gas", "Тормоз": "Brake", "ВИД: СЗАДИ": "VIEW: BEHIND", "ВИД: 1-Е ЛИЦО": "VIEW: 1ST PERSON", "НА ЧЁМ ИГРАЕМ?": "WHAT ARE WE PLAYING ON?", "ТЕЛЕФОН": "PHONE", "КОМПЬЮТЕР": "COMPUTER", "Выбери устройство — игра автоматически настроит управление.": "Choose your device — controls are set up automatically.", "Выбор можно изменить, перезагрузив игру.": "You can change this by reloading the game.", "Громкость музыки": "Music volume", "Громкость эффектов": "Effects volume", "Громкость двигателя и машин": "Engine and car volume", "Фоновая музыка": "Background music", "Звуки интерфейса и эффектов": "UI and effects sounds", "Чувствительность джойстика": "Joystick sensitivity", "НАСТРОЙКА УПРАВЛЕНИЯ": "CONTROLS SETUP", "СБРОСИТЬ КЛАВИШИ": "RESET KEYS", "Поворот влево": "Turn left", "Поворот вправо": "Turn right", "ЕЖЕДНЕВНЫЕ ЗАДАНИЯ": "DAILY QUESTS", "Обновляются каждый день": "Refreshed every day", "монет": "coins", "Дистанция": "Distance", "Награда": "Reward", "Ты сбил пешехода": "You hit a pedestrian", "Столкновение с машиной": "Crashed into a car", "Столкновение с автобусом": "Crashed into a bus", "Столкновение с дальнобойщиком": "Crashed into a truck", "Столкновение со скорой помощью": "Crashed into an ambulance", "Заезд завершён": "Race finished", "Твоя дистанция": "Your distance", "Шанс выпадения": "Drop chance", "Не хватает монет. Для открытия кейса нужно": "Not enough coins. Case costs"};
+const EN={"КЕЙСЫ":"CASES","КОЛЛЕКЦИЯ":"COLLECTION","ТРАССА":"TRACK","Гоночная трасса: заезд на 3000 м против 5 ботов. Займи место на подиуме и получи награду: монеты и алмазы":"Race track: 3000 m sprint against 5 bots. Reach the podium for coin and gem rewards","ИГРАТЬ": "PLAY", "ГАРАЖ": "GARAGE", "МАГАЗИН": "SHOP", "ЗАДАНИЯ": "QUESTS", "НАСТРОЙКИ": "SETTINGS", "РАЗРАБОТЧИКИ": "DEVELOPERS", "ГОНЩИК": "RACER", "СКОРОСТЬ — НЕ ПРЕДЕЛ": "SPEED HAS NO LIMIT", "МОНЕТ": "COINS", "МОНЕТЫ": "COINS", "Покори ночные улицы, уворачивайся от машин и поставь свой рекорд!": "Conquer the streets, dodge traffic and set your record!", "НАЗАД": "BACK", "ВЫБОР КАРТЫ": "CHOOSE MAP", "Выбери место для заезда. Новые карты открываются за монеты.": "Pick a place to race. New maps unlock with coins.", "ГОРОД": "CITY", "ДЕРЕВНЯ": "VILLAGE", "Широкие улицы, перекрёстки и городской трафик": "Wide streets, crossings and city traffic", "Леса, ухабистая дорога, деревенские дворы и стада на дороге · Открывается за 3000 монет": "Forests, bumpy road, village yards and herds crossing the road · Unlocks for 3000 coins", "ВЫБРАТЬ": "SELECT", "ОТКРЫТЬ КЕЙС": "OPEN CASE", "КЕЙС «РОССИЯ»": "CASE “RUSSIA”", "КЕЙС «ГОНКИ»": "CASE “RACING”", "КЕЙС «ЯПОНИЯ»": "CASE “JAPAN”", "КЕЙС «ГЕРМАНИЯ»": "CASE “GERMANY”", "КЕЙС «США»": "CASE “USA”", "Советская и российская автомобильная классика": "Soviet and Russian car classics", "Формула, прототип Ле-Мана, хот-род, реактивный болид и легендарные спорткары": "Formula and legendary sports cars", "Культовые японские хэтчбеки, джипы и спорткары": "Iconic Japanese hatchbacks, SUVs and sports cars", "Немецкое качество: от хот-хэтча до суперкара": "German quality: from hot hatch to supercar", "Американские маслкары и внедорожники": "American muscle cars and off-roaders", "ОТКРЫТИЕ КЕЙСА «РОССИЯ»": "OPENING CASE", "ОТЛИЧНО!": "AWESOME!", "Осмотр и выбор автомобиля": "Inspect and choose a car", "СТАРТОВАЯ МАШИНА": "STARTER CAR", "ПАУЗА": "PAUSE", "Заезд приостановлен": "Race paused", "ПРОДОЛЖИТЬ": "RESUME", "ЗАНОВО": "RESTART", "В ГЛАВНОЕ МЕНЮ": "MAIN MENU", "В МЕНЮ": "MENU", "ФИНИШ": "FINISH", "ЕЩЁ РАЗ": "AGAIN", "КМ/Ч": "KM/H", "М": "M", "СКОРОСТЬ": "SPEED", "ДИСТАНЦИЯ": "DISTANCE", "Газ": "Gas", "Тормоз": "Brake", "ВИД: СЗАДИ": "VIEW: BEHIND", "ВИД: 1-Е ЛИЦО": "VIEW: 1ST PERSON", "НА ЧЁМ ИГРАЕМ?": "WHAT ARE WE PLAYING ON?", "ТЕЛЕФОН": "PHONE", "КОМПЬЮТЕР": "COMPUTER", "Выбери устройство — игра автоматически настроит управление.": "Choose your device — controls are set up automatically.", "Выбор можно изменить, перезагрузив игру.": "You can change this by reloading the game.", "Громкость музыки": "Music volume", "Громкость эффектов": "Effects volume", "Громкость двигателя и машин": "Engine and car volume", "Фоновая музыка": "Background music", "Звуки интерфейса и эффектов": "UI and effects sounds", "Чувствительность джойстика": "Joystick sensitivity", "НАСТРОЙКА УПРАВЛЕНИЯ": "CONTROLS SETUP", "СБРОСИТЬ КЛАВИШИ": "RESET KEYS", "Поворот влево": "Turn left", "Поворот вправо": "Turn right", "ЕЖЕДНЕВНЫЕ ЗАДАНИЯ": "DAILY QUESTS", "Обновляются каждый день": "Refreshed every day", "монет": "coins", "Дистанция": "Distance", "Награда": "Reward", "Ты сбил пешехода": "You hit a pedestrian", "Столкновение с машиной": "Crashed into a car", "Столкновение с автобусом": "Crashed into a bus", "Столкновение с дальнобойщиком": "Crashed into a truck", "Столкновение со скорой помощью": "Crashed into an ambulance", "Заезд завершён": "Race finished", "Твоя дистанция": "Your distance", "Шанс выпадения": "Drop chance", "Не хватает монет. Для открытия кейса нужно": "Not enough coins. Case costs"};
 const TODN={day:['☀️ День','☀️ Day'],dawn:['🌅 Рассвет','🌅 Dawn'],sunset:['🌇 Закат','🌇 Sunset'],night:['🌙 Ночь','🌙 Night']};
 function showTod(t){let el=$('todToast');if(!el){el=document.createElement('div');el.id='todToast';document.body.append(el)}el.textContent=TODN[t][lang==='en'?1:0];el.style.opacity=1;clearTimeout(showTod.t);showTod.t=setTimeout(()=>el.style.opacity=0,2600)}
 const runStat={cg:0,near:0,pu:0,puT:0,puM:0,puS:0,puC:0,puK:[],td:0,mc:0,speed:0,pass:0,pick:0,time:0,combo:0,nb:0,nbBest:0,fp:0,night:0,shift:0,hist:new Array(60).fill(0)};
@@ -10436,9 +10445,20 @@ function renderTune(){
   card.append(top,ds,pips,ef,b);box.append(card)})}
 QPOOL.push({k:'upg',mode:'sum',m:1.3,gD:[1,1,2],gW:[2,3,5],chk:g=>upgRemain()>=g,ru:n=>'Прокачать тюнинг: уровней '+n,en:n=>'Buy '+n+' tuning level'+(n>1?'s':'')},
  {k:'upgSp',mode:'sum',m:1.2,gD:[800,2000,4500],gW:[3000,8000,16000],chk:g=>upgRemainCost()>=g,ru:n=>'Потратить на тюнинг '+n+' монет',en:n=>'Spend '+n+' coins on tuning'});
-$('tuneBtn').onclick=()=>{uiSound();renderTune();showPage('tunePage')};
-$('tuneBack').onclick=()=>{$('shopBtn').click()};
-{const __sl=setLang;setLang=function(l){__sl(l);if($('tunePage').classList.contains('active'))renderTune()}}
+function shopTab(tuning){
+ $('shopPage').classList.toggle('tuning',tuning);
+ const categories=$('shopPage').querySelector('.phTabs');
+ if(categories){
+  if(tuning)categories.style.setProperty('display','none','important');
+  else categories.style.removeProperty('display');
+ }
+ $('casesBtn').setAttribute('aria-pressed',String(!tuning));
+ $('tuneBtn').setAttribute('aria-pressed',String(tuning));
+ if(tuning)renderTune();
+}
+$('tuneBtn').onclick=()=>{uiSound();shopTab(true)};
+$('casesBtn').onclick=()=>{uiSound();shopTab(false);updateCoins();updateCaseLocks()};
+{const __sl=setLang;setLang=function(l){__sl(l);if($('shopPage').classList.contains('tuning'))renderTune()}}
 Object.assign(EN,{'ТЮНИНГ':'TUNING','Прокачка работает на любой машине и мотоцикле. Копи монеты: каждый уровень заметно меняет заезд.':'Upgrades work on any car or bike. Save up coins: every level noticeably changes your run.'});
 apply([document.body]);
 
@@ -11802,7 +11822,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v351';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v352';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -23551,7 +23571,7 @@ try{(function(){
 const INV_KEY='gonshchikInv',POT_KEY='gonshchikPot',POT_PRICE=6000;
 const EN_=()=>lang==='en',L=(r,e)=>EN_()?e:r;
 let INV={c:{},p:{}};
-try{const o=JSON.parse(localStorage.getItem(INV_KEY)||'{}');if(o&&typeof o==='object'){INV.c=o.c&&typeof o.c==='object'?o.c:{};INV.p=o.p&&typeof o.p==='object'?o.p:{}}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem(INV_KEY)||'{}');if(o&&typeof o==='object'){if(o.book)INV.book=o.book;INV.c=o.c&&typeof o.c==='object'?o.c:{};INV.p=o.p&&typeof o.p==='object'?o.p:{}}}catch(e){}
 function invSave(){for(const g of ['c','p'])for(const k of Object.keys(INV[g]))if(!(INV[g][k]>0))delete INV[g][k];try{localStorage.setItem(INV_KEY,JSON.stringify(INV))}catch(e){}invBadge()}
 let POT={};try{const o=JSON.parse(localStorage.getItem(POT_KEY)||'{}');if(o&&typeof o==='object')POT=o}catch(e){}
 function potSave(){const now=Date.now();for(const k of Object.keys(POT))if(!(POT[k]>now))delete POT[k];try{localStorage.setItem(POT_KEY,JSON.stringify(POT))}catch(e){}}
@@ -23708,7 +23728,12 @@ function setupOrder(){
 mainBtn.onclick=()=>{initAudio();uiSound();openInv()};
 $('invBack').onclick=()=>{if(busy)return;uiSound();$('invStage').innerHTML='';showPage('mainPage')};
 function openInv(t){if(t)tab=t;$('invStage').innerHTML='';showPage('invPage');render();try{invPage.scrollTop=0;$('menu').scrollTop=0}catch(e){}}
-window.__inv={open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
+window.addEventListener('storage',e=>{
+ if(e.key!==INV_KEY||!e.newValue)return;
+ const data=JSON.parse(e.newValue);
+ if(data.book){Object.assign(INV,data);invBadge()}
+});
+window.__inv={refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
 
 function tile(cls){const d=document.createElement('div');d.className='invTile '+(cls||'');return d}
 function cntOf(arr,id){return ownCnt(arr,id)}
@@ -24107,6 +24132,71 @@ function collectionRows(groups){
  }
  return rows;
 }
+// Percent thresholds use integer arithmetic. The winter tab is already counted.
+const bookPrizes=[
+ [1,'Paint',1],[3,'Potion',1],[5,'Japan',1],[10,'Plate',2],
+ [20,'Germany',1],[30,'Screen',3],[40,'Italy',2],[50,'Racing',2],
+ [60,'France',3],[70,'Heavy',4],[80,'Italy',5],[90,'Racing',5],[100,'Racing',10]
+].map(([pct,type,count])=>({pct,id:'open'+type+'Case',count}));
+function bookStatus(total,size,state={}){
+ const peak=Math.max(state.peak||0,Math.floor(100*total/size));
+ const claimed=state.claimed||[];
+ const ready=bookPrizes.filter(p=>p.pct<=peak&&!claimed.includes(p.pct));
+ return {peak,claimed,ready,next:bookPrizes.find(p=>p.pct>peak)};
+}
+function saveBookRewards(total,size,collect){
+ const key='gonshchikInv',api=window.__inv;
+ const stored=JSON.parse(localStorage.getItem(key)||'{}');
+ const {peak,claimed,ready}=bookStatus(total,size,stored.book);
+ const awards=collect?ready:[];
+ if(!awards.length&&peak===(stored.book?.peak||0))return [];
+ const cases={...stored.c};
+ for(const {id,count} of awards)cases[id]=(cases[id]||0)+count;
+ const book={peak,claimed:claimed.concat(awards.map(p=>p.pct))};
+ // Save the claim and its cases in a single inventory write.
+ localStorage.setItem(key,JSON.stringify({...stored,c:cases,book}));
+ Object.assign(api.INV,{c:cases,book});
+ api.refreshBadge();
+ return awards;
+}
+function renderBookRewards(total,size){
+ const en=lang==='en',api=window.__inv,claim=$('bookClaim'),note=$('bookNote');
+ const label=p=>api.CASES[p.id].n[+en]+' ×'+p.count;
+ function refresh(){
+  const {peak,claimed,ready,next}=bookStatus(total,size,api.INV.book);
+  const level=bookPrizes.filter(p=>p.pct<=peak).length;
+  $('bookLevel').textContent=L('Уровень ','Level ')+level+' / '+bookPrizes.length;
+  $('bookGoal').textContent=next?next.pct+'% · '+label(next)+' · '+L('Осталось собрать ','Needed ')+(Math.ceil(next.pct*size/100)-total):L('🏆 Коллекция завершена','🏆 Collection complete');
+  $('bookSummary').textContent=L('Все награды','All rewards')+' · '+claimed.length+' / '+bookPrizes.length+' ✓';
+  claim.hidden=!ready.length;
+  claim.textContent=L('ЗАБРАТЬ НАГРАДЫ','CLAIM REWARDS')+' ('+ready.length+')';
+  $('bookPrizes').replaceChildren(...bookPrizes.map(p=>{
+   const line=document.createElement('div'),title=document.createElement('b'),status=document.createElement('span');
+   title.textContent=p.pct+'% · '+label(p);
+   const done=claimed.includes(p.pct),available=ready.includes(p);
+   status.textContent=done?L('✓ Получено','✓ Claimed'):available?L('Доступно','Ready'):Math.ceil(p.pct*size/100)+' / '+size;
+   line.className=done?'received':available?'available':'';
+   line.append(title,status);return line;
+  }));
+ }
+ note.textContent='';
+ const fail=()=>{note.textContent=L('Не удалось сохранить. Проверьте свободное место и повторите.','Could not save. Check storage and try again.')};
+ async function apply(collect){
+  claim.disabled=true;
+  try{
+   const run=()=>saveBookRewards(total,size,collect);
+   const awards=navigator.locks?await navigator.locks.request('gonshchikBook',run):run();
+   if(awards.length){
+    note.textContent=L('В инвентаре — ','Added to inventory — ')+awards.map(label).join(', ');
+    try{rewardSound()}catch(e){}
+   }
+   refresh();
+  }catch(e){fail()}finally{claim.disabled=false}
+ }
+ claim.onclick=()=>apply(true);
+ refresh();
+ if(Math.floor(100*total/size)>(api.INV.book?.peak||0))apply(false);
+}
 function openBook(){
  const en=lang==='en',ls=window.__ls;
  const rows=collectionRows([
@@ -24132,7 +24222,8 @@ function openBook(){
  const progress=$('bookProgress'),total=rows.filter(r=>r.found).length;
  progress.max=rows.length;progress.value=total;
  $('bookTotal').textContent=L('Собрано','Collected')+' · '+total+' / '+rows.length;
- $('bookPct').textContent=((total*100/rows.length).toFixed(1).replace(/\.0$/,'')).replace('.',en?'.':',')+'%';
+ $('bookPct').textContent=((Math.floor(total*1000/rows.length)/10).toFixed(1).replace(/\.0$/,'')).replace('.',en?'.':',')+'%';
+ renderBookRewards(total,rows.length);
  const search=$('bookSearch'),filter=$('bookFilter'),tabs=$('bookTabs'),grid=$('bookGrid');
  let section='car',page=0;
  const size=12;
@@ -27190,7 +27281,7 @@ body.phone-mode #menu #mdJoinBox #mdCodeIn{font-size:16px!important;min-width:0!
      buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
      select(i);page.scrollTop=0;
    }
-   page.querySelector('h1').after(nav);
+   (page.querySelector('#shopNav')||page.querySelector('h1')).after(nav);
    activate(0);
  }
  const shop=by('shopPage');
@@ -27265,7 +27356,22 @@ body.phone-mode #game{width:100vw!important;height:100dvh!important}
 </style>
 <style>
 #bookBtn::before{content:"📖"!important}
-#menu #shopPage #tuneBtn{grid-column:1/-1;width:100%;margin:0 auto 10px;max-width:500px;border:1px solid #66e6e6;color:#afffff;background:linear-gradient(110deg,#124352,#122646)}
+#menu #shopPage #shopNav{display:flex;gap:6px;grid-column:1/-1;width:100%;background:#091929;padding:5px;border:1px solid #426180;border-radius:15px;margin:0 auto 10px}
+#menu #shopPage #shopNav button{flex:1;margin:0!important;padding:10px 4px!important;font-size:15px!important;min-height:42px;border-radius:10px!important;color:#bfdbf6!important;background:transparent!important;border:0!important;box-shadow:none!important}
+#menu #shopPage #shopNav button[aria-pressed=true]{background:linear-gradient(105deg,#64edda,#6ccaff)!important;color:#071e31!important}
+#menu #shopPage #tunePage{grid-column:1/-1;width:100%;max-width:1000px;margin:auto}
+#menu #shopPage:not(.tuning)>#tunePage,body #menu #shopPage.tuning .phTabs,body #menu #shopPage.tuning.active>:not(h1,#shopNav,#tunePage,.back){display:none!important}
+#bookRewards{background:#102339;border:1px solid #335372;border-radius:14px;padding:10px 14px;margin:8px 0;font-size:13px}
+#bookRewards summary{cursor:pointer;color:#b9daff;padding:6px 0}
+#bookLevel{color:#ffda7b;font-size:15px}
+#bookGoal{display:block;margin:3px 0}
+#bookPrizes div{display:flex;justify-content:space-between;align-items:center;gap:5px;border-top:1px solid #31435c;padding:8px 0;color:#aec2d9}
+#bookPrizes span{white-space:nowrap;font-size:12px}
+#bookPrizes .received,#bookNote{color:#79f5d9}
+#bookPrizes .available{color:#ffda7b}
+#menu #album #bookClaim{width:100%;background:#ffd571!important;color:#241806!important;margin-top:5px}
+#menu #album #bookClaim[hidden]{display:none!important}
+
 #album{color:#edf6ff;text-align:left;font:600 14px/1.35 system-ui;max-width:1000px;margin:0 auto}
 .albumHero{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 18px;border-radius:16px;background:linear-gradient(115deg,#154054,#192648 70%,#302757);border:1px solid #72cfff47}
 #bookPct{font:900 italic 26px system-ui;color:#66ffe1}
