@@ -158,6 +158,29 @@ body:is(.desktop-mode,.phone-mode) #menu #mainPage .menuBtns #modesBtn#modesBtn{
  * server: адрес сервера вида wss://gonshchik.example.com/ws . Пусто = игрок вводит адрес сам / берётся из ссылки ?server=… / из сохранённого. */
 window.GONSHCHIK_CONFIG = Object.assign({ server: 'wss://gonshchik-server.onrender.com/ws' }, window.GONSHCHIK_CONFIG || {});
 </script>
+<style>
+#marketBox{width:min(850px,96vw);max-width:96vw;max-height:93dvh;padding:0;background:linear-gradient(150deg,#152840,#08121f 65%);border:1px solid #507093;border-radius:20px;color:#eff7ff;font:600 14px/1.45 system-ui;text-align:left;box-shadow:0 15px 80px #0009;overscroll-behavior:contain;touch-action:pan-y}
+#marketBox::backdrop{background:#030913d9}
+#marketBox header{position:sticky;top:0;z-index:1;padding:14px;background:#102137;border-bottom:1px solid #304863}
+#marketBox .mRow{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+#marketBox strong{font-size:20px;letter-spacing:1px;margin-right:auto}
+#marketBox button,#marketBox select,#marketBox input{box-sizing:border-box;min-width:0;width:auto;height:auto;margin:0;padding:10px 12px;border-radius:10px;border:1px solid #435b77;background:#223954;color:#eef7ff;font:750 13px system-ui;letter-spacing:0;box-shadow:none;transform:none;cursor:pointer;white-space:normal}
+#marketBox button:hover{border-color:#72d9ff}
+#marketBox button.mOn{background:#6de3fa;color:#092139;border-color:transparent}
+#marketBox button:disabled{opacity:.5;cursor:wait}
+#marketBox input{width:100%;background:#091727;user-select:text;font-size:16px}
+#marketBox .mGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:10px;padding:12px}
+#marketBox article{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:12px;background:#14263b;border:1px solid #304b67;border-radius:15px;overflow-wrap:anywhere}
+#marketBox article b{flex:1}
+#marketBox .mImage{height:94px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(ellipse,#294963,#0b1828);overflow:hidden}
+#marketBox .mImage>*{width:100%;height:90px;object-fit:contain;max-width:100%}
+#marketBox .mGold{color:#ffda75;font-weight:850}
+#marketBox small,#marketBox p{color:#b7cce3;font-size:13px}
+#marketBox p{margin:10px 16px}
+#marketBox .mBottom{justify-content:center;padding:0 10px 12px}
+@media(max-width:480px){#marketBox .mGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:7px}#marketBox article{padding:8px}#marketBox header{padding:10px}#marketBox button,#marketBox select{padding:9px 8px;font-size:12px}}
+@media(max-height:460px){#marketBox header{position:static}}
+</style>
 </head>
 <body>
 <style>
@@ -256,7 +279,7 @@ ML.busy=false;window.__mapLoad=ML})();
 </div>
 <div id="menu"><div class="modal">
  <section id="mainPage" class="page active"><div class="titlePlate"><h1>ГОНЩИК</h1><div class="tag" style="margin:0;letter-spacing:1.5px;font-size:15px">СКОРОСТЬ — НЕ ПРЕДЕЛ</div></div><div class="coinbar"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> <span id="menuCoins">0</span> МОНЕТ</div><p class="desc">Покори ночные улицы, уворачивайся от машин и поставь свой рекорд!</p><div class="menuBtns">
- <button id="play">ИГРАТЬ</button><button class="secondary" id="eventBtn"><span class="evIco">🎄</span><span id="eventBtnTxt">ИВЕНТ</span></button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="bookBtn">КОЛЛЕКЦИЯ</button><button class="secondary" id="questBtn">ЗАДАНИЯ</button><button class="secondary" id="shopBtn">МАГАЗИН</button><button class="secondary" id="profileBtn">ПРОФИЛЬ</button><button class="secondary" id="settingsBtn">НАСТРОЙКИ</button><button class="secondary" id="achBtn" style="grid-column:1/-1">ДОСТИЖЕНИЯ</button><button class="secondary" id="devBtn">РАЗРАБОТЧИКИ</button></div></section>
+ <button id="play">ИГРАТЬ</button><button class="secondary" id="eventBtn"><span class="evIco">🎄</span><span id="eventBtnTxt">ИВЕНТ</span></button><button class="secondary" id="garageBtn">ГАРАЖ</button><button class="secondary" id="bookBtn">КОЛЛЕКЦИЯ</button><button class="secondary" id="questBtn">ЗАДАНИЯ</button><button class="secondary" id="shopBtn">МАГАЗИН</button><button class="secondary" id="profileBtn">ПРОФИЛЬ</button><button class="secondary" id="settingsBtn">НАСТРОЙКИ</button><button class="secondary" id="marketBtn" style="grid-column:1/-1">РЫНОК</button><button class="secondary" id="devBtn">РАЗРАБОТЧИКИ</button></div></section>
  <section id="profilePage" class="page"></section><section id="achPage" class="page"></section>
  <section id="mapPage" class="page"><h1 style="font-size:34px">ВЫБОР КАРТЫ</h1><p class="desc">Выбери место для заезда. Новые карты открываются за монеты.</p>
  <div class="diffBox"><div class="diffTitle">СЛОЖНОСТЬ</div><div class="segRow" id="diffRow"><button class="secondary diffBtn" data-d="easy">ЛЕГКО<small>×0.5</small></button><button class="secondary diffBtn" data-d="medium">СРЕДНИЙ<small>×1</small></button><button class="secondary diffBtn" data-d="hard">СЛОЖНО<small>×1.5</small></button></div><div class="diffInfo" data-for="easy">Меньше машин, они едут медленнее, пешеходные переходы реже, на манёвр больше запаса. Монеты за заезд ×0.5.</div><div class="diffInfo" data-for="medium">Плотный и быстрый трафик, переходы чаще, на манёвр почти нет запаса. Монеты за заезд ×1.</div><div class="diffInfo" data-for="hard">Очень плотный и быстрый трафик, встречные машины перестраиваются из ряда в ряд (следи за поворотниками), переходы очень часто, пробки гуще. Монеты за заезд ×1.5.</div></div>
@@ -2747,7 +2770,7 @@ if(deviceMode==='phone'){
 // ===== Новые кейсы, ежедневные задания, время суток, язык =====
 [['openJapanCase',japanVariants,'ЯПОНИЯ',7500],['openUkCase',ukVariants,'ВЕЛИКОБРИТАНИЯ',10000],['openGermanyCase',germanyVariants,'ГЕРМАНИЯ',24000],['openUsaCase',usaVariants,'США',14000]].forEach(([id,pool,name,price])=>{$(id).onclick=()=>openVehicleCase(pool,name,price,id)});
 let lang=localStorage.getItem('gonshchikLang')||'ru';
-const EN={"КЕЙСЫ":"CASES","КОЛЛЕКЦИЯ":"COLLECTION","ТРАССА":"TRACK","Гоночная трасса: заезд на 3000 м против 5 ботов. Займи место на подиуме и получи награду: монеты и алмазы":"Race track: 3000 m sprint against 5 bots. Reach the podium for coin and gem rewards","ИГРАТЬ": "PLAY", "ГАРАЖ": "GARAGE", "МАГАЗИН": "SHOP", "ЗАДАНИЯ": "QUESTS", "НАСТРОЙКИ": "SETTINGS", "РАЗРАБОТЧИКИ": "DEVELOPERS", "ГОНЩИК": "RACER", "СКОРОСТЬ — НЕ ПРЕДЕЛ": "SPEED HAS NO LIMIT", "МОНЕТ": "COINS", "МОНЕТЫ": "COINS", "Покори ночные улицы, уворачивайся от машин и поставь свой рекорд!": "Conquer the streets, dodge traffic and set your record!", "НАЗАД": "BACK", "ВЫБОР КАРТЫ": "CHOOSE MAP", "Выбери место для заезда. Новые карты открываются за монеты.": "Pick a place to race. New maps unlock with coins.", "ГОРОД": "CITY", "ДЕРЕВНЯ": "VILLAGE", "Широкие улицы, перекрёстки и городской трафик": "Wide streets, crossings and city traffic", "Леса, ухабистая дорога, деревенские дворы и стада на дороге · Открывается за 3000 монет": "Forests, bumpy road, village yards and herds crossing the road · Unlocks for 3000 coins", "ВЫБРАТЬ": "SELECT", "ОТКРЫТЬ КЕЙС": "OPEN CASE", "КЕЙС «РОССИЯ»": "CASE “RUSSIA”", "КЕЙС «ГОНКИ»": "CASE “RACING”", "КЕЙС «ЯПОНИЯ»": "CASE “JAPAN”", "КЕЙС «ГЕРМАНИЯ»": "CASE “GERMANY”", "КЕЙС «США»": "CASE “USA”", "Советская и российская автомобильная классика": "Soviet and Russian car classics", "Формула, прототип Ле-Мана, хот-род, реактивный болид и легендарные спорткары": "Formula and legendary sports cars", "Культовые японские хэтчбеки, джипы и спорткары": "Iconic Japanese hatchbacks, SUVs and sports cars", "Немецкое качество: от хот-хэтча до суперкара": "German quality: from hot hatch to supercar", "Американские маслкары и внедорожники": "American muscle cars and off-roaders", "ОТКРЫТИЕ КЕЙСА «РОССИЯ»": "OPENING CASE", "ОТЛИЧНО!": "AWESOME!", "Осмотр и выбор автомобиля": "Inspect and choose a car", "СТАРТОВАЯ МАШИНА": "STARTER CAR", "ПАУЗА": "PAUSE", "Заезд приостановлен": "Race paused", "ПРОДОЛЖИТЬ": "RESUME", "ЗАНОВО": "RESTART", "В ГЛАВНОЕ МЕНЮ": "MAIN MENU", "В МЕНЮ": "MENU", "ФИНИШ": "FINISH", "ЕЩЁ РАЗ": "AGAIN", "КМ/Ч": "KM/H", "М": "M", "СКОРОСТЬ": "SPEED", "ДИСТАНЦИЯ": "DISTANCE", "Газ": "Gas", "Тормоз": "Brake", "ВИД: СЗАДИ": "VIEW: BEHIND", "ВИД: 1-Е ЛИЦО": "VIEW: 1ST PERSON", "НА ЧЁМ ИГРАЕМ?": "WHAT ARE WE PLAYING ON?", "ТЕЛЕФОН": "PHONE", "КОМПЬЮТЕР": "COMPUTER", "Выбери устройство — игра автоматически настроит управление.": "Choose your device — controls are set up automatically.", "Выбор можно изменить, перезагрузив игру.": "You can change this by reloading the game.", "Громкость музыки": "Music volume", "Громкость эффектов": "Effects volume", "Громкость двигателя и машин": "Engine and car volume", "Фоновая музыка": "Background music", "Звуки интерфейса и эффектов": "UI and effects sounds", "Чувствительность джойстика": "Joystick sensitivity", "НАСТРОЙКА УПРАВЛЕНИЯ": "CONTROLS SETUP", "СБРОСИТЬ КЛАВИШИ": "RESET KEYS", "Поворот влево": "Turn left", "Поворот вправо": "Turn right", "ЕЖЕДНЕВНЫЕ ЗАДАНИЯ": "DAILY QUESTS", "Обновляются каждый день": "Refreshed every day", "монет": "coins", "Дистанция": "Distance", "Награда": "Reward", "Ты сбил пешехода": "You hit a pedestrian", "Столкновение с машиной": "Crashed into a car", "Столкновение с автобусом": "Crashed into a bus", "Столкновение с дальнобойщиком": "Crashed into a truck", "Столкновение со скорой помощью": "Crashed into an ambulance", "Заезд завершён": "Race finished", "Твоя дистанция": "Your distance", "Шанс выпадения": "Drop chance", "Не хватает монет. Для открытия кейса нужно": "Not enough coins. Case costs"};
+const EN={'РЫНОК':'MARKET',"КЕЙСЫ":"CASES","КОЛЛЕКЦИЯ":"COLLECTION","ТРАССА":"TRACK","Гоночная трасса: заезд на 3000 м против 5 ботов. Займи место на подиуме и получи награду: монеты и алмазы":"Race track: 3000 m sprint against 5 bots. Reach the podium for coin and gem rewards","ИГРАТЬ": "PLAY", "ГАРАЖ": "GARAGE", "МАГАЗИН": "SHOP", "ЗАДАНИЯ": "QUESTS", "НАСТРОЙКИ": "SETTINGS", "РАЗРАБОТЧИКИ": "DEVELOPERS", "ГОНЩИК": "RACER", "СКОРОСТЬ — НЕ ПРЕДЕЛ": "SPEED HAS NO LIMIT", "МОНЕТ": "COINS", "МОНЕТЫ": "COINS", "Покори ночные улицы, уворачивайся от машин и поставь свой рекорд!": "Conquer the streets, dodge traffic and set your record!", "НАЗАД": "BACK", "ВЫБОР КАРТЫ": "CHOOSE MAP", "Выбери место для заезда. Новые карты открываются за монеты.": "Pick a place to race. New maps unlock with coins.", "ГОРОД": "CITY", "ДЕРЕВНЯ": "VILLAGE", "Широкие улицы, перекрёстки и городской трафик": "Wide streets, crossings and city traffic", "Леса, ухабистая дорога, деревенские дворы и стада на дороге · Открывается за 3000 монет": "Forests, bumpy road, village yards and herds crossing the road · Unlocks for 3000 coins", "ВЫБРАТЬ": "SELECT", "ОТКРЫТЬ КЕЙС": "OPEN CASE", "КЕЙС «РОССИЯ»": "CASE “RUSSIA”", "КЕЙС «ГОНКИ»": "CASE “RACING”", "КЕЙС «ЯПОНИЯ»": "CASE “JAPAN”", "КЕЙС «ГЕРМАНИЯ»": "CASE “GERMANY”", "КЕЙС «США»": "CASE “USA”", "Советская и российская автомобильная классика": "Soviet and Russian car classics", "Формула, прототип Ле-Мана, хот-род, реактивный болид и легендарные спорткары": "Formula and legendary sports cars", "Культовые японские хэтчбеки, джипы и спорткары": "Iconic Japanese hatchbacks, SUVs and sports cars", "Немецкое качество: от хот-хэтча до суперкара": "German quality: from hot hatch to supercar", "Американские маслкары и внедорожники": "American muscle cars and off-roaders", "ОТКРЫТИЕ КЕЙСА «РОССИЯ»": "OPENING CASE", "ОТЛИЧНО!": "AWESOME!", "Осмотр и выбор автомобиля": "Inspect and choose a car", "СТАРТОВАЯ МАШИНА": "STARTER CAR", "ПАУЗА": "PAUSE", "Заезд приостановлен": "Race paused", "ПРОДОЛЖИТЬ": "RESUME", "ЗАНОВО": "RESTART", "В ГЛАВНОЕ МЕНЮ": "MAIN MENU", "В МЕНЮ": "MENU", "ФИНИШ": "FINISH", "ЕЩЁ РАЗ": "AGAIN", "КМ/Ч": "KM/H", "М": "M", "СКОРОСТЬ": "SPEED", "ДИСТАНЦИЯ": "DISTANCE", "Газ": "Gas", "Тормоз": "Brake", "ВИД: СЗАДИ": "VIEW: BEHIND", "ВИД: 1-Е ЛИЦО": "VIEW: 1ST PERSON", "НА ЧЁМ ИГРАЕМ?": "WHAT ARE WE PLAYING ON?", "ТЕЛЕФОН": "PHONE", "КОМПЬЮТЕР": "COMPUTER", "Выбери устройство — игра автоматически настроит управление.": "Choose your device — controls are set up automatically.", "Выбор можно изменить, перезагрузив игру.": "You can change this by reloading the game.", "Громкость музыки": "Music volume", "Громкость эффектов": "Effects volume", "Громкость двигателя и машин": "Engine and car volume", "Фоновая музыка": "Background music", "Звуки интерфейса и эффектов": "UI and effects sounds", "Чувствительность джойстика": "Joystick sensitivity", "НАСТРОЙКА УПРАВЛЕНИЯ": "CONTROLS SETUP", "СБРОСИТЬ КЛАВИШИ": "RESET KEYS", "Поворот влево": "Turn left", "Поворот вправо": "Turn right", "ЕЖЕДНЕВНЫЕ ЗАДАНИЯ": "DAILY QUESTS", "Обновляются каждый день": "Refreshed every day", "монет": "coins", "Дистанция": "Distance", "Награда": "Reward", "Ты сбил пешехода": "You hit a pedestrian", "Столкновение с машиной": "Crashed into a car", "Столкновение с автобусом": "Crashed into a bus", "Столкновение с дальнобойщиком": "Crashed into a truck", "Столкновение со скорой помощью": "Crashed into an ambulance", "Заезд завершён": "Race finished", "Твоя дистанция": "Your distance", "Шанс выпадения": "Drop chance", "Не хватает монет. Для открытия кейса нужно": "Not enough coins. Case costs"};
 const TODN={day:['☀️ День','☀️ Day'],dawn:['🌅 Рассвет','🌅 Dawn'],sunset:['🌇 Закат','🌇 Sunset'],night:['🌙 Ночь','🌙 Night']};
 function showTod(t){let el=$('todToast');if(!el){el=document.createElement('div');el.id='todToast';document.body.append(el)}el.textContent=TODN[t][lang==='en'?1:0];el.style.opacity=1;clearTimeout(showTod.t);showTod.t=setTimeout(()=>el.style.opacity=0,2600)}
 const runStat={cg:0,near:0,pu:0,puT:0,puM:0,puS:0,puC:0,puK:[],td:0,mc:0,speed:0,pass:0,pick:0,time:0,combo:0,nb:0,nbBest:0,fp:0,night:0,shift:0,hist:new Array(60).fill(0)};
@@ -10907,7 +10930,7 @@ function render(){
  h+='<div class="pgNext"><small>'+T('Награда за следующий уровень','Next level reward')+'</small><div>'+nxt+'</div></div>';
  h+='<button id="pgAchievements">🏅 '+T('ДОСТИЖЕНИЯ','ACHIEVEMENTS')+' · '+have+'</button><button class="back secondary" id="pgBack">'+T('НАЗАД','BACK')+'</button>';
  pg.innerHTML=h;
- $('pgAchievements').onclick=()=>$('achBtn').click();
+ $('pgAchievements').onclick=()=>showPage('achPage');
  const ns=$('pgNickShow'),ni=$('pgNickIn');if(ns)ns.textContent=P.nick||T('Гонщик','Racer');
  if(ni){ni.value=P.nick;ni.placeholder=T('Введите ник','Enter nickname');['keydown','keyup','keypress'].forEach(ev=>ni.addEventListener(ev,e=>{e.stopPropagation();if(ev==='keydown'&&e.key==='Enter')saveNick();if(ev==='keydown'&&e.key==='Escape'){ni.blur();showPage('mainPage')}}))}}
 function saveNick(){const ni=$('pgNickIn'),m=$('pgNickMsg');if(!ni)return;const raw=ni.value,c=cleanNick(raw);
@@ -11211,12 +11234,11 @@ function init(){
  let first=false;try{first=load()}catch(e){console.error(e);S=blank()}
  css();const t=document.createElement('div');t.id='acToast';document.body.appendChild(t);
  try{Object.assign(EN,{'ДОСТИЖЕНИЯ':'ACHIEVEMENTS'})}catch(e){}
- const pg=document.getElementById('achPage'),btn=document.getElementById('achBtn');
- if(btn)btn.onclick=()=>{try{uiSound()}catch(_){}check();showPage('achPage')};
+ const pg=document.getElementById('achPage');
  if(pg){pg.addEventListener('click',e=>{if(e.target.closest('#acBack')){try{uiSound()}catch(_){}showPage('mainPage');return}
    const tb=e.target.closest('.acTab');if(tb){cur=tb.dataset.c;try{uiSound()}catch(_){}render()}});
   pg.addEventListener('change',e=>{if(e.target.id==='acTitle'){S.title=TT[e.target.value]&&S.titles.includes(e.target.value)?e.target.value:'';save()}})}
- const _sp=showPage;showPage=function(id){const r=_sp.apply(this,arguments);if(id==='shopPage')updateCaseLocks();if(id==='achPage')render();else if(id==='mainPage')setTimeout(()=>check(),250);return r};
+ const _sp=showPage;showPage=function(id){const r=_sp.apply(this,arguments);if(id==='shopPage')updateCaseLocks();if(id==='achPage'){check();render()}else if(id==='mainPage')setTimeout(()=>check(),250);return r};
  const _sl=setLang;setLang=function(){const r=_sl.apply(this,arguments);if(isActive())render();if(document.getElementById('shopPage')?.classList.contains('active'))updateCaseLocks();return r};
  const _f=finish;
  finish=function(reason){
@@ -11822,7 +11844,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v353';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v354';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -23733,7 +23755,16 @@ window.addEventListener('storage',e=>{
  const data=JSON.parse(e.newValue);
  if(data.book){Object.assign(INV,data);invBadge()}
 });
-window.__inv={refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
+function applyMarket(d){
+ coins=Number(d.gonshchikCoins);updateCoins();
+ ownedCars=JSON.parse(d.gonshchikOwnedCars||'[]');
+ ownedPaints=JSON.parse(d.gonshchikPaints||'[]');
+ ownedPlates=JSON.parse(d.gonshchikPlates||'[]');
+ const saved=JSON.parse(d.gonshchikInv||'{}');
+ INV.c=saved.c||{};INV.p=saved.p||{};invBadge();
+ renderGarage();
+}
+window.__inv={applyMarket,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
 
 function tile(cls){const d=document.createElement('div');d.className='invTile '+(cls||'');return d}
 function cntOf(arr,id){return ownCnt(arr,id)}
@@ -24772,7 +24803,7 @@ body:is(.desktop-mode,.phone-mode) #mainPage .menuBtns button.secondary:not(#eve
 body:is(.desktop-mode,.phone-mode) #mainPage .menuBtns button.secondary:not(#eventBtn):hover{border-color:#22d3ee88!important;box-shadow:0 8px 20px #0007}
 body:is(.desktop-mode,.phone-mode) #mainPage .menuBtns button.secondary:not(#eventBtn)::before{display:block!important;width:auto!important;height:auto!important;margin:0!important;background:none!important;font-size:22px!important;line-height:1!important;transition:transform .18s}
 body:is(.desktop-mode,.phone-mode) #mainPage .menuBtns button.secondary:not(#eventBtn):hover::before{transform:scale(1.15) rotate(-6deg)}
-#garageBtn::before{content:"🚗"!important}#tuneBtn::before{content:"🔧"!important}#questBtn::before{content:"🎯"!important}#shopBtn::before{content:"🛒"!important}#profileBtn::before{content:"👤"!important}#settingsBtn::before{content:"⚙️"!important}#achBtn::before{content:"🏆"!important}#devBtn::before{content:"💻"!important}
+#garageBtn::before{content:"🚗"!important}#tuneBtn::before{content:"🔧"!important}#questBtn::before{content:"🎯"!important}#shopBtn::before{content:"🛒"!important}#profileBtn::before{content:"👤"!important}#settingsBtn::before{content:"⚙️"!important}#marketBtn::before{content:"⚖️"!important}#devBtn::before{content:"💻"!important}
 body:is(.desktop-mode,.phone-mode) #mainPage #devBtn{color:#a9bbd0!important}
 body:is(.desktop-mode,.phone-mode) #mainPage #play{position:relative;overflow:hidden;box-shadow:0 0 26px #22d3ee55,inset 0 1px 0 #ffffff66}
 body:is(.desktop-mode,.phone-mode) #mainPage #play::after{content:"";position:absolute;top:0;left:-60%;width:35%;height:100%;background:linear-gradient(100deg,transparent,#ffffff59,transparent);transform:skewX(-20deg);animation:pcShine 5s ease-in-out infinite;pointer-events:none}
@@ -24803,7 +24834,7 @@ body.phone-mode #mainPage #play{min-height:54px!important;padding:12px!important
 body.phone-mode body:is(.desktop-mode,.phone-mode) #mainPage .menuBtns button.secondary:not(#eventBtn){min-height:62px!important;padding:8px 2px!important;font-size:9px!important;letter-spacing:0!important}
 body.phone-mode body:is(.desktop-mode,.phone-mode) #mainPage .menuBtns button.secondary:not(#eventBtn)::before{font-size:20px!important}
 body.phone-mode #mainPage #eventBtn{min-height:40px!important;font-size:12px!important;letter-spacing:1.5px!important}
-body.phone-mode #mainPage .menuBtns{gap:6px!important}body.phone-mode #mainPage .menuBtns button.secondary#achBtn,body.phone-mode #mainPage .menuBtns button.secondary#devBtn{font-size:8px!important;letter-spacing:-.2px!important;padding-left:1px!important;padding-right:1px!important}
+body.phone-mode #mainPage .menuBtns{gap:6px!important}body.phone-mode #mainPage .menuBtns button.secondary#marketBtn,body.phone-mode #mainPage .menuBtns button.secondary#devBtn{font-size:8px!important;letter-spacing:-.2px!important;padding-left:1px!important;padding-right:1px!important}
 @media (orientation:landscape) and (max-height:520px){
  body.phone-mode #mainPage .menuBtns{grid-template-columns:1.5fr repeat(5,1fr)!important;gap:6px!important;padding:7px!important}
  body.phone-mode #mainPage #play{grid-column:1!important;grid-row:1/span 2;min-height:0!important;font-size:16px!important;letter-spacing:2px!important}
@@ -25102,9 +25133,9 @@ body.phone-mode #gfxBar button{width:calc(25% - 6px)!important;max-width:74px;he
  body.phone-mode #menu #mainPage .menuBtns button.secondary:not(#eventBtn){grid-column:auto!important;grid-row:auto!important;min-height:54px!important;height:54px;padding:5px 2px 4px!important;border-radius:16px!important;display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:3px!important;font-size:9.5px!important;font-weight:800;letter-spacing:.6px!important;line-height:1.1;color:#d6e8f8!important;background:linear-gradient(180deg,#ffffff14,#ffffff07)!important;border:1px solid #ffffff14!important;box-shadow:none!important;text-shadow:none;transition:transform .12s,background .15s;white-space:nowrap}
  body.phone-mode #menu #mainPage .menuBtns button.secondary:not(#eventBtn):active{transform:scale(.94);background:linear-gradient(180deg,#22d3ee33,#22d3ee14)!important}
  body.phone-mode #menu #mainPage .menuBtns button.secondary:not(#eventBtn)::before{font-size:21px!important;line-height:1!important;filter:drop-shadow(0 2px 3px #0008)}
- body.phone-mode #menu #mainPage .menuBtns button.secondary#achBtn{font-size:8.6px!important}
+ body.phone-mode #menu #mainPage .menuBtns button.secondary#marketBtn{font-size:8.6px!important}
  body.phone-mode #menu #mainPage .menuBtns button.secondary#devBtn{font-size:7.6px!important}
- body.phone-mode #menu #mainPage .menuBtns button.secondary#achBtn,body.phone-mode #menu #mainPage .menuBtns button.secondary#devBtn{letter-spacing:-.1px!important;padding-left:0!important;padding-right:0!important;color:#d6e8f8!important;border:1px solid #ffffff14!important;background:linear-gradient(180deg,#ffffff14,#ffffff07)!important}
+ body.phone-mode #menu #mainPage .menuBtns button.secondary#marketBtn,body.phone-mode #menu #mainPage .menuBtns button.secondary#devBtn{letter-spacing:-.1px!important;padding-left:0!important;padding-right:0!important;color:#d6e8f8!important;border:1px solid #ffffff14!important;background:linear-gradient(180deg,#ffffff14,#ffffff07)!important}
  /* ИГРАТЬ — главная кнопка */
  body.phone-mode #menu #mainPage #play{grid-column:span 3!important;height:54px;min-height:54px!important;flex-direction:row!important;gap:10px!important;font-size:17px!important;font-weight:900;letter-spacing:4px!important;color:#04121d!important;border-radius:18px!important;border:0!important;background:linear-gradient(135deg,#34e0ff,#2b7bf0)!important;box-shadow:0 6px 22px #22d3ee55,inset 0 1px 0 #ffffff88!important}
  body.phone-mode #menu #mainPage #play::before{content:"▶";font-size:15px!important;filter:none}
@@ -25112,7 +25143,7 @@ body.phone-mode #gfxBar button{width:calc(25% - 6px)!important;max-width:74px;he
  body.phone-mode #menu #mainPage #eventBtn{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;gap:2px!important;grid-column:span 1!important;height:54px;min-height:54px!important;padding:7px 2px 4px!important;font-size:8.5px!important;letter-spacing:.4px!important;border:1px solid #f8717166!important;background:linear-gradient(160deg,#5b1d2ccc,#1d2a2acc)!important;color:#ffe3e3!important;overflow:hidden}
  body.phone-mode #menu #mainPage #eventBtn .evIco{font-size:21px!important;margin:0!important;line-height:1}
  body.phone-mode #menu #mainPage #eventBtn #eventBtnTxt{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
- @media(max-width:345px){body.phone-mode #menu #mainPage .menuBtns button.secondary:not(#eventBtn){font-size:8.4px!important;letter-spacing:0!important}body.phone-mode #menu #mainPage .menuBtns button.secondary#devBtn{font-size:6.6px!important}body.phone-mode #menu #mainPage .menuBtns button.secondary#achBtn{font-size:7.6px!important}}
+ @media(max-width:345px){body.phone-mode #menu #mainPage .menuBtns button.secondary:not(#eventBtn){font-size:8.4px!important;letter-spacing:0!important}body.phone-mode #menu #mainPage .menuBtns button.secondary#devBtn{font-size:6.6px!important}body.phone-mode #menu #mainPage .menuBtns button.secondary#marketBtn{font-size:7.6px!important}}
 }
 </style>
 <style id="gx223Css">
@@ -26430,6 +26461,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     n.on('auth.ok', onAuthOk);
     n.on('auth.out', onAuthOut);
     n.on('auth.state', function (m) { A.acct = m.account; afterNick(); });
+    n.on('market.state', marketReply);
     n.on('save.ok', onSaveOk);
     n.on('save.conflict', onSaveConflict);
     n.on('save.data', function (m) { syncOnWelcome(m.save); });
@@ -26718,6 +26750,173 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   // вращение 3D-гаража в меню перехватывает указатель (setPointerCapture) — не даём ему забрать нажатие на плашку
   chip.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
   chip.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); chipClick(); } };
+  // Player market. Keep requests on the authenticated save connection.
+  const marketBox=document.createElement('dialog');
+  marketBox.id='marketBox';
+  document.body.append(marketBox);
+  let tab='buy', filter='', offset=0, state=null, pending=null, notice='', selected=null;
+  const money=n=>n.toLocaleString(en()?'en-US':'ru-RU')+' 🪙';
+  const errors={
+    drain:['Рынок закрывается. Сними лоты и забери выручку','Market closing. Withdraw your listings and collect proceeds'],
+    item:['Предмет недоступен','Item unavailable'],gone:['Лот уже снят или куплен','Listing no longer available'],
+    busy:['Выйди из комнаты или повтори чуть позже','Leave the room or try again shortly'],
+    price:['Цена от 1 до 10 000 000 монет','Price must be between 1 and 10,000,000 coins'],
+    funds:['Не хватает подтверждённых монет','Not enough verified coins'],
+    duplicate:['Такая машина уже есть в гараже или на продаже','You already own or listed this car'],
+    limit:['Достигнут лимит лотов или баланса','Listing or balance limit reached'],
+    owner:['Сделка недоступна','Trade unavailable'],login:['Войди в аккаунт','Sign in to trade'],
+    pending:['Запись задерживается. Обнови рынок перед следующей сделкой','Save delayed. Refresh before trading again'],
+    stale:['Сохранение изменилось. Обнови рынок','Save changed. Refresh the market'],
+    offline:['Нет ответа сервера. Обнови рынок для проверки сделки','No response. Refresh to check your trade'],
+    version:['Сервер ещё не поддерживает рынок','Market requires a newer server']
+  };
+  function marketItem(key,host){
+    const [kind,id]=key.split(':'), api=window.__inv;
+    if(kind==='coins')return money(+id);
+    const item=kind==='c'?api.CASES[id]:({car:api.allVehicleVariants,plate:api.PLATES,paint:api.PAINTS,p:api.POT_ITEMS})[kind].find(x=>x.id===id);
+    if(!item)return id;
+    if(host)try{
+      const el=document.createElement(kind==='c'?'img':'canvas');
+      if(kind==='c')el.src=api.caseImg(id);
+      if(kind==='car'){
+        const pic=window.__NYC.carShot(item);
+        el.width=pic.width;el.height=pic.height;el.getContext('2d').drawImage(pic,0,0);
+      }
+      if(kind==='paint')api.drawSwatch(el,item);
+      if(kind==='plate')api.drawPlate(el,item);
+      if(kind==='p')api.drawPotion(el,item,true);
+      host.append(el);
+    }catch(e){console.warn('market preview',e)}
+    if(kind==='c')return api.caseName(item);
+    if(kind==='p')return api.potName(item);
+    if(kind==='plate')return item.t+' '+item.r;
+    return (en()&&item.en)||item.name||item.n||id;
+  }
+  function marketRender(){
+    const box=marketBox;
+    box.replaceChildren();
+    function add(parent,tag,text,cls){
+      const el=document.createElement(tag);
+      if(cls)el.className=cls;
+      if(text!=null)el.textContent=text;
+      parent.append(el);return el;
+    }
+    function btn(parent,label,fn,on){
+      const el=add(parent,'button',label,on?'mOn':'');
+      el.onclick=fn;el.disabled=!!pending;return el;
+    }
+    const head=add(box,'header'), row=add(head,'div','','mRow');
+    add(row,'strong',T('РЫНОК','MARKET'));
+    if(state)add(row,'span',money(state.coins),'mGold');
+    btn(row,'↻',()=>marketSend()).ariaLabel=T('Обновить','Refresh');
+    btn(row,'✕',()=>box.close()).ariaLabel=T('Закрыть','Close');
+    const tabs=add(head,'div','','mRow');tabs.style.marginTop='9px';
+    for(const [k,label] of [['buy',T('Купить','Buy')],['sell',T('Продать','Sell')],['mine',T('Мои лоты','My listings')]]){
+      btn(tabs,label,()=>{tab=k;offset=0;marketSend()},tab===k);
+    }
+    const select=add(tabs,'select');select.ariaLabel=T('Категория','Category');select.disabled=!!pending;
+    for(const [k,n] of Object.entries({'':T('Все','All'),car:T('Машины','Cars'),paint:T('Окрасы','Paints'),plate:T('Номера','Plates'),p:T('Зелья','Potions'),c:T('Кейсы','Cases')})){
+      select.add(new Option(n,k,false,k===filter));
+    }
+    select.onchange=()=>{filter=select.value;offset=0;marketSend()};
+    if(pending||notice)add(box,'p',pending?T('Синхронизация…','Syncing…'):notice,'mGold').role='status';
+    if(!state||pending)return;
+    if(tab==='mine'){
+      const pay=add(box,'p');
+      btn(pay,T('Забрать выручку · ','Collect proceeds · ')+money(state.proceeds),()=>marketSend('claim'),true).disabled=!state.proceeds;
+    }else add(box,'p',tab==='sell'?T('Здесь только подтверждённые вещи. Сними окрасы и номера, смени активную машину. Открывай кейсы здесь, чтобы торговать выигрышами.','Verified items only. Unequip cars and cosmetics first. Open cases here for tradable rewards.'):T('Доступны подтверждённые монеты. Пополняй баланс в онлайн-заездах. Выручка ждёт в «Моих лотах».','Use verified coins from online races. Collect proceeds in My listings.'));
+    const bag=Object.entries(state.bag).filter(([k,n])=>n>0&&(!filter||k.startsWith(filter+':')));
+    const total=tab==='sell'?bag.length:state.total;
+    const entries=tab==='sell'?bag.slice(offset,offset+30).map(([key,n])=>({key,n})):state.lots;
+    if(!entries.length)add(box,'p',tab==='sell'?T('Нет доступных вещей','No available items'):T('Здесь пока нет лотов','No listings here yet'));
+    const grid=add(box,'div','','mGrid');
+    for(const lot of entries){
+      const card=add(grid,'article'), id=lot.id||lot.key;
+      const title=marketItem(lot.key,add(card,'div','','mImage'));
+      add(card,'b',title);
+      add(card,'small',lot.n?'× '+lot.n:lot.own?T('Твой лот','Your listing'):lot.seller);
+      if(lot.price)add(card,'span',money(lot.price),'mGold');
+      const op=lot.n?'sell':lot.own?'cancel':'buy';
+      if(selected===id){
+        let input;
+        if(lot.n){
+          input=add(card,'input');input.inputMode='numeric';input.placeholder=T('Цена за 1','Unit price');input.maxLength=8;
+          input.ariaLabel=input.placeholder;
+        }
+        btn(card,T('Подтвердить','Confirm'),()=>{
+          if(input&&(!/^\d+$/.test(input.value)||+input.value<1||+input.value>1e7)){
+            input.setCustomValidity(T(...errors.price));input.reportValidity();input.oninput=()=>input.setCustomValidity('');return;
+          }
+          marketSend(op,{id:lot.id,key:lot.key,price:input?+input.value:undefined});
+        },true);
+        btn(card,T('Назад','Back'),()=>{selected=null;marketRender()});
+      }else{
+        btn(card,lot.n?T('Выставить','List item'):lot.own?T('Снять','Withdraw'):T('Купить','Buy'),()=>{selected=id;marketRender()},!lot.own);
+        if(lot.n&&lot.key.startsWith('c:')&&!['c:openScreenCase','c:nyOpen'].includes(lot.key))
+          btn(card,T('Открыть 1','Open one'),()=>marketSend('open',{key:lot.key}));
+      }
+    }
+    const nav=add(box,'div','','mRow mBottom');
+    if(offset)btn(nav,'←',()=>{offset-=30;marketSend()});
+    if(total>30)add(nav,'span',(offset/30+1)+' / '+Math.ceil(total/30));
+    if(offset+30<total)btn(nav,'→',()=>{offset+=30;marketSend()});
+  }
+  function marketReply(msg){
+    if(!pending||pending.ref!==msg.ref)return;
+    const req=pending;pending=null;
+    if(req.user!==A.id)return marketBox.close();
+    if(!msg.error&&!msg.save&&msg.rev!==req.base)msg.error='stale';
+    if(msg.error){
+      notice=T(...(errors[msg.error]||errors.offline));
+      state=null;
+      if(msg.error==='stale'&&net()?.online)net().send({t:'save.get'});
+    }else{
+      if(msg.save){
+        const m=mark();
+        if(!m||m.id!==A.id||m.rev!==req.base||m.dirty||changes!==req.at){
+          marketBox.close();applyWhenIdle(msg.save,'synced');return;
+        }
+        const d=msg.save.data;
+        for(const k of ['gonshchikCoins','gonshchikOwnedCars','gonshchikPaints','gonshchikPlates','gonshchikInv'])
+          if(d[k]!=null)lsSet(k,d[k]);
+        setMark({id:A.id,rev:msg.rev,dirty:false});
+        window.__inv.applyMarket(d);
+      }
+      state=msg;
+      notice=msg.result?T('Получено · ','Received · ')+marketItem(msg.result):msg.save?T('Готово','Done'):'';
+    }
+    marketRender();marketBox.scrollTop=0;
+  }
+  function marketSend(op='list',args={}){
+    if(pending)return;
+    const req=pending={ref:'m'+Date.now(),user:A.id};
+    selected=null;notice='';marketRender();
+    const fail=error=>marketReply({ref:req.ref,error});
+    setTimeout(()=>fail('offline'),13000);
+    function send(){
+      if(pending!==req)return;
+      const n=net(),m=mark();
+      if(!n?.online)return fail('offline');
+      if(!n.welcome?.features?.includes('market'))return fail('version');
+      if(!m||m.id!==A.id||A.id!==req.user||frozen||A.saveBlocked)return fail('stale');
+      if(putBusy)return setTimeout(send,100);
+      if(m.dirty)return flushNow(ok=>ok?send():fail('stale'));
+      if(!m.rev){dirty();return setTimeout(send,100)}
+      req.at=changes;req.base=m.rev;
+      n.send({t:'market',ref:req.ref,op,base:m.rev,filter,offset,mine:tab==='mine',...args});
+    }
+    setTimeout(send,230);
+  }
+  marketBox.oncancel=e=>{if(pending)e.preventDefault()};
+  marketBox.onpointerdown=e=>e.stopPropagation();
+  marketBox.onkeydown=e=>e.stopPropagation();
+  $('marketBtn').onclick=()=>{
+    ensureNet();
+    if(!A.acct?.registered)return chipClick();
+    state=null;tab='buy';offset=0;filter='';
+    marketBox.showModal();marketSend();
+  };
+
   function chipClick() {
     if (mustFix()) open('fixnick');
     else if (A.acct && A.acct.registered) open('account');
@@ -27089,7 +27288,7 @@ body.phone-mode #mainPage #bookBtn{order:4!important}
 body.phone-mode #mainPage #questBtn{order:5!important}
 body.phone-mode #mainPage #eventBtn{order:6!important}
 body.phone-mode #mainPage #profileBtn{order:7!important}
-body.phone-mode #mainPage #achBtn{order:8!important}
+body.phone-mode #mainPage #marketBtn{order:8!important}
 body.phone-mode #mainPage #settingsBtn{order:9!important}
 body.phone-mode #mainPage #eventBtn[style*="display: none"]{display:none!important}
 body.phone-mode #menu #wallet,body.phone-mode #menu #langBtn{top:calc(6px + var(--sat))!important;min-height:36px!important;height:36px!important; font-size:12px!important;padding:0 10px!important}
