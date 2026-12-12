@@ -2948,7 +2948,7 @@ PLATES=[{id:'pl_a',t:'А123ВС',r:'77',c:4,q:'common'},
 {id:'pl_lv08',t:'Е008КХ',r:'08',c:0,q:'epic',fx:true,lv:true}];
 // v341. Stable IDs are saved and exchanged online. Keep series order append-only.
 const seriesTiers=['common','green','rare','epic','legend','limited','mythic'];
-const seriesSlots=[14,11,9,7,4,3,2], seriesOdds=[3,2.4,1.8,1.2,1,.7,.45];
+const seriesSlots=[14,11,9,8,5,0,3], seriesOdds=[3,2.4,1.9,1.2,.8,0,.3];
 const seriesWords=[
 `АПЕКС БОЛИД ПИЛОТ ДРИФТ ВИРАЖ ФИНИШ СТАРТ РАЛЛИ СПРИНТ
 ФОРСАЖ ЗАНОС ОБГОН ЗАЕЗД РЫВОК АЗАРТ ТРИУМФ ПОДИУМ РЕКОРД
@@ -3017,7 +3017,7 @@ function seriesItems(plates){
  seriesTiers.forEach((q,k)=>{
   for(let i=0;i<108;i++){
    const j=i%9,f=Math.floor(i/9),pal=seriesPalettes[j],id=(plates?'pl':'pn')+'_s'+k+'_'+i;
-   const item={id,q,c:seriesOdds[k],tier:k,f,j};
+   const item={id,q,tier:k,f,j};
    if(plates){
     const a=letters[f],b=letters[(j+f+1)%12],d=j+1;
     let t=[a+(102+(i*137)%893)+b+letters[(j+7)%12],a+(d*100+((f+3)%10)*10+d)+b+b,
@@ -3035,30 +3035,56 @@ function seriesItems(plates){
  });
  return result;
 }
-// Walk shuffled decks in contiguous daily slices. No repeats on consecutive days.
+// Keep v341 IDs and appearances. Numeric editions have their own save IDs.
+function numericEditions(){
+ const out=[];
+ for(let i=0;i<108;i++){
+  const j=i%9,f=Math.floor(i/9),a=String(j+1),b=String((j+2+f%9)%10);
+  const half=f<9?a+b+a:a+a+String((j+f-7)%10);
+  const mirror=f<9?a+b+String((j+2+(f+1)%9)%10):a+a+String((j+f-7)%10);
+  const r=['77','99','177','199','777','799','97','78','178'][j];
+  out.push({id:'pl_mirror_'+i,q:'legend',t:mirror+[...mirror].reverse().join(''),r,tier:4,f,j},
+           {id:'pl_echo_'+i,q:'mythic',t:half.repeat(2),r,tier:6,f,j});
+ }
+ return out;
+}
+function namedPlate(p){return !!p.t&&!/\d/.test(p.t)}
+function itemChance(p){
+ if(p.q==='limited')return p.t ? .72 : 1.7;
+ if(p.fx)return 0;
+ if(p.t&&p.q==='legend')return namedPlate(p) ? .44 : .89;
+ if(p.t&&p.q==='mythic')return namedPlate(p) ? .08 : .41;
+ return seriesOdds[seriesTiers.indexOf(p.q)];
+}
+const cosmeticDay=()=>Math.floor(Date.now()/86400000);
+function dailySlice(a,count,seed){
+ for(let i=a.length-1;i>0;i--){
+  seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+  const j=Math.floor(seed/4294967296*(i+1));
+  [a[i],a[j]]=[a[j],a[i]];
+ }
+ return day=>Array.from({length:count},(_,i)=>a[(day*count+i)%a.length]);
+}
 function dailyDeck(items,seed){
- const decks=seriesTiers.map(q=>{
-  const a=items.filter(p=>p.q===q&&!p.fx);
-  for(let i=a.length-1;i>0;i--){
-   seed=(Math.imul(seed,1664525)+1013904223)>>>0;
-   const j=Math.floor(seed/4294967296*(i+1));
-   [a[i],a[j]]=[a[j],a[i]];
-  }
-  return a;
+ const decks=[];
+ seriesTiers.forEach((q,k)=>{
+  if(q==='limited')return;
+  const group=items.filter(p=>p.q===q&&!p.fx);
+  if(group[0].t&&(q==='legend'||q==='mythic')){
+   decks.push(dailySlice(group.filter(p=>!namedPlate(p)),seriesSlots[k]-1,seed+k),
+              dailySlice(group.filter(namedPlate),1,seed+k+100));
+  }else decks.push(dailySlice(group,seriesSlots[k],seed+k));
  });
  let last,cache;
- return (day=Math.floor(Date.now()/86400000))=>{
+ return (day=cosmeticDay())=>{
   if(day!==last){
-   cache=decks.flatMap((a,k)=>Array.from({length:seriesSlots[k]},(_,i)=>{
-    const it=a[(day*seriesSlots[k]+i)%a.length];
-    return {...it,c:seriesOdds[k]};
-   }));
+   cache=decks.flatMap(slice=>slice(day).map(it=>({...it,c:itemChance(it)})));
    last=day;
   }
   return cache;
  };
 }
-PLATES.push(...seriesItems(true));
+PLATES.push(...seriesItems(true),...numericEditions());
 const plateDeck=dailyDeck(PLATES,341);
 function seriesPlate(cv,pl){
  const {tier:k,j,f,t,r}=pl,x=cv.getContext('2d'),[, ,ink,hue,light]=seriesPalettes[j].map((v,i)=>i<2?v:'#'+v);
@@ -11173,16 +11199,29 @@ const NL=[
  {id:'pl_ny_sneg',t:'СНЕГУРКА',r:'02',c:0,q:'limited',fx:true},
  {id:'pl_ny_2027',t:'НГ 2027',r:'31',c:0,q:'limited',fx:true}];
 NP.forEach(p=>{if(!PAINTS.some(x=>x.id===p.id))PAINTS.push(p)});NL.forEach(p=>{if(!PLATES.some(x=>x.id===p.id))PLATES.push(p)});
+const winterPaint=dailySlice(PAINTS.filter(p=>p.q==='limited'),16,2027);
+const winterPlate=dailySlice(PLATES.filter(p=>p.q==='limited'),15,2028);
+function winterItems(day=cosmeticDay()){
+ return [...winterPaint(day),...winterPlate(day)].map(it=>({
+  id:it.id,it,k:it.t?'plate':'paint',w:itemChance(it)
+ }));
+}
 // шансы, % (сумма = 100)
-const POOL=[[3,7,'gift'],[5,8,'gift'],[10,9,'gift'],[20,2.5,'gift'],[40,.5,'gift'],['gift_2',5,'pot'],['gift_7',2.4,'pot'],['gift_15',.6,'pot'],
- ['pn_ny_candy',8,'paint'],['pn_ny_snow',7,'paint'],['pn_ny_garland',6,'paint'],['pn_ny_polar',4,'paint'],['pn_ny_gold',3,'paint'],
- ['pl_ny_ded',4,'plate'],['pl_ny_sneg',4,'plate'],['pl_ny_2027',2,'plate'],
+const fixedPrizes=[[3,7,'gift'],[5,8,'gift'],[10,9,'gift'],[20,2.5,'gift'],[40,.5,'gift'],['gift_2',5,'pot'],['gift_7',2.4,'pot'],['gift_15',.6,'pot'],
  ['ny1',1,'ls'],['ny2',1,'ls'],['ny5',1,'ls'],['ny3',1,'ls'],['ny4',1,'ls'],['ny_ginger',.8,'car'],['ny_elka',.5,'car'],['ny_deer',.4,'car'],['ny_sleigh',.2,'car'],['ny_comet',.1,'car'],['ny_bolid',.05,'car']]
  .map(([id,w,k])=>({id,w,k,it:k==='gift'?{n:id,q:'limited'}:k==='pot'||k==='ls'?{id}:(k==='car'?nyVariants:k==='paint'?PAINTS:PLATES).find(x=>x.id===id)}));
-// The two smallest gift prizes fund the increase from 2.05% to 22%.
-const carEntries=POOL.filter(e=>e.k==='car');
+// Keep 22% for cars and 38% for the rotating cosmetics.
+const carEntries=fixedPrizes.filter(e=>e.k==='car');
 const nyOdds=vehicleOdds(carEntries.map(e=>e.it),22);
 for(const e of carEntries)e.w=nyOdds.get(e.it);
+let poolDay,pool;
+function winterPool(day=cosmeticDay()){
+ if(poolDay!==day){
+  pool=[...fixedPrizes,...winterItems(day)];
+  poolDay=day;
+ }
+ return pool;
+}
 // картинка приза-подарков
 function giftShot(cv,n){cv.width=320;cv.height=200;const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,0,200);g.addColorStop(0,'#17406b');g.addColorStop(1,'#0a1428');x.fillStyle=g;x.fillRect(0,0,320,200);x.textAlign='center';x.textBaseline='middle';x.font='92px serif';x.fillStyle='#fff';x.fillText('🎁',160,78);x.font='900 46px Arial,sans-serif';x.fillStyle='#ffd45e';x.fillText('+'+n,160,164)}
 // картинка машины для кейса: один общий рендер, результат кэшируется
@@ -11208,9 +11247,9 @@ const has=e=>e.k==='ls'?!!(window.__lsHas&&__lsHas(e.id)):e.k!=='gift'&&(e.k==='
 // кнопка показывает, сколько подарков не хватает
 function btnText(){const b=$$('nyOpen'),G=window.__nyGifts;if(!b||!G)return;const en=lang==='en',left=NY_PRICE-G.get(),t=left>0?(en?'GIFTS NEEDED: ':'НЕ ХВАТАЕТ ПОДАРКОВ: ')+left:(en?'BUY CASE':'КУПИТЬ КЕЙС');if(b.textContent!==t)b.textContent=t}
 function render(){
- const en=lang==='en',g=$$('nyGrid');if(!g||!$$('eventPage').classList.contains('active')||$$('nyCase').classList.contains('phOff'))return;bal();btnText();const prizes=POOL.filter(e=>e.k!=='gift'&&e.k!=='pot'),got=prizes.filter(has).length,k=(en?'en':'ru')+got+(window.__potTitle?'p':'');if(k===sig)return;sig=k;
+ const en=lang==='en',g=$$('nyGrid');if(!g||!$$('eventPage').classList.contains('active')||$$('nyCase').classList.contains('phOff'))return;bal();btnText();const POOL=winterPool(),prizes=POOL.filter(e=>e.k!=='gift'&&e.k!=='pot'),got=prizes.filter(has).length,k=poolDay+'|'+(en?'en':'ru')+got+(window.__potTitle?'p':'');if(k===sig)return;sig=k;
  $$('nyBadge').textContent=en?'✦ LIMITED SERIES ✦':'✦ ЛИМИТИРОВАННАЯ СЕРИЯ ✦';
- $$('nyTitle').textContent=en?'Case 2027':'кейс 2027';
+ $$('nyTitle').textContent=en?'Case 2027 · 50 · Daily 00:00 UTC':'Кейс 2027 · 50 · Ежедневно 00:00 UTC';
  $$('nySub').textContent=en?'Gifts, winter paints, plates and rare New Year cars. Opens with gifts from the road':'Подарки, зимние окрасы, номера и редкие новогодние машины. Открывается за подарки с дороги';
  $$('nyPrice').textContent='🎁 '+NY_PRICE+(en?' gifts · collected ':' подарков · собрано ')+got+(en?' of ':' из ')+prizes.length;
  g.innerHTML='';POOL.forEach(e=>{const d=document.createElement('div');d.className='nyItem';const c=document.createElement('canvas');draw(c,e);const b=document.createElement('b'),s1=document.createElement('span'),s2=document.createElement('span');
@@ -11220,16 +11259,16 @@ function open(){
  res.classList.remove('win');
  const G=window.__nyGifts;if(!G||G.get()<NY_PRICE){res.textContent=en?'Not enough gifts. The case costs '+NY_PRICE+'. Collect gifts on the road during runs.':'Не хватает подарков. Нужно '+NY_PRICE+' — собирай их на дороге во время заездов.';return}
  initAudio();G.spend(NY_PRICE);bal();busy=true;btn.disabled=true;
- let roll=Math.random()*100,acc=0;const win=POOL.find(e=>(acc+=e.w)>roll)||POOL[0];
+ const POOL=winterPool();let roll=Math.random()*100,acc=0;const win=POOL.find(e=>(acc+=e.w)>roll)||POOL[0];
  res.innerHTML='';const cv=document.createElement('canvas'),info=document.createElement('div');info.style.marginTop='8px';res.append(cv,info);
- let n=0;const iv=setInterval(()=>{draw(cv,POOL[n++%POOL.length]);if(sfxEnabled&&audioCtx)tickSound(n)},90);
+ let n=0;const iv=setInterval(()=>{draw(cv,POOL[(n++*17)%POOL.length]);if(sfxEnabled&&audioCtx)tickSound(n)},90);
  setTimeout(()=>{clearInterval(iv);draw(cv,win);
   const owned=win.k==='car'?ownedCars:win.k==='paint'?ownedPaints:ownedPlates,dup=win.k==='car'&&owned.includes(win.id),copy=(win.k==='paint'||win.k==='plate')&&owned.includes(win.id);
   if(win.k==='gift'){G.add(win.it.n)}else if(dup){G.add(NY_REFUND)}else{owned.push(win.id);if(win.k==='car')localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars));else win.k==='paint'?savePaints():savePlates()}bal();
   info.innerHTML='';const b=document.createElement('b');b.style.color=LIM;b.textContent=win.k==='gift'?title(win,en):title(win,en)+' · '+PQN.limited[en?1:0]+' · '+boost(win,en);
   info.append(b,document.createElement('br'),document.createTextNode((en?'chance ':'шанс ')+win.w+'%. '+(win.k==='gift'?(en?'Gifts added to your balance!':'Подарки зачислены на баланс!'):dup?(en?'Duplicate: +'+NY_REFUND+' gifts refunded.':'Повтор: возвращено подарков: '+NY_REFUND+'.'):(copy?(en?'Extra copy added to your collection!':'Копия добавлена в коллекцию!'):(en?'Added to your collection!':'Добавлено в коллекцию!')))));
   res.classList.add('win');if(win.k==='car'){renderGarage();try{updateCaseLocks()}catch(e){}}else if(win.k==='paint')renderPaints();else if(win.k==='plate')renderPlates();if(sfxEnabled&&audioCtx)rewardSound();busy=false;btn.disabled=false},2600)}
-window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen').onclick=open;
+window.__NYC={get POOL(){return winterPool()},draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen').onclick=open;
 const eventObserver=new MutationObserver(render);
 for(const el of [$$('eventPage'),$$('nyCase')])eventObserver.observe(el,{attributes:true,attributeFilter:['class']});
 render();setInterval(render,500);
@@ -11380,7 +11419,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v341';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v342';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -23353,7 +23392,7 @@ function plateTile(pl){const en=EN_(),t=tile('plate');t._quality=pl.q;t.style.se
 
 // ---------- состав кейса ----------
 function showContents(id){if(id!=='nyOpen'){try{openPrev(id)}catch(e){console.error(e)}return}
- const N=window.__NYC;if(!N)return;const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=L('СОСТАВ КЕЙСА · нг 2027','CASE CONTENTS · NY 2027');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
+ const N=window.__NYC;if(!N)return;const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=L('НГ 2027 · 50 · Ежедневно 00:00 UTC','NY 2027 · 50 · Daily 00:00 UTC');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
  const sel=e=>{N.draw(big,e);big.style.width=e.k==='pot'?'150px':e.k==='ls'?'300px':'260px';big.style.height='';$('pvInfo').textContent=N.title(e,en)+(e.k==='gift'?'':' · '+N.boost(e,en))};
  N.POOL.slice().sort((a,b)=>b.w-a.w).forEach((e,i)=>{const r=document.createElement('button');r.className='pvRow';const c=document.createElement('canvas');c.style.cssText=e.k==='pot'?'width:44px;height:44px':'width:70px;border-radius:4px';N.draw(c,e);const s=document.createElement('span');s.textContent=N.title(e,en);s.style.cssText='flex:1;text-align:left;color:'+(e.k==='gift'?'#ffd45e':N.LIM);const b=document.createElement('b');b.textContent=L('шанс ','chance ')+e.w+'%';r.append(c,s,b);r.onclick=()=>{list.querySelectorAll('.pvRow').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');sel(e)};list.append(r);if(!i){r.classList.add('sel');sel(e)}})}
 
@@ -23421,13 +23460,13 @@ function rollCar(d,host,small){return new Promise(resolve=>{
  if(reel&&reel.onDone)reel.onDone(fin);else setTimeout(fin,1500)})}
 function flick(d,box,j){return new Promise(resolve=>{const en=EN_();const cell=document.createElement('div');cell.className='invFCell';const cv=document.createElement('canvas');cell.append(cv);const info=document.createElement('div');info.className='invFInfo';cell.append(info);box.append(cell);
  let src,drawF,win;
- if(d.k==='ny'){const N=window.__NYC;src=N.POOL;drawF=N.draw;win=pickBy(N.POOL,'w')}
+ if(d.k==='ny'){const N=window.__NYC;src=N.POOL;drawF=N.draw;win=pickBy(src,'w')}
  else if(d.k==='car'){src=d.pool();drawF=(c,v)=>{const p=window.__NYC.carShot(v);if(c.width!==p.width)c.width=p.width;if(c.height!==p.height)c.height=p.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};win=pickBy(src,'chance')}
  else if(d.k==='paint'){src=paintDeck();drawF=drawSwatch;win=pickBy(src,'c')}
  else if(d.k==='plate'){src=plateDeck();drawF=drawPlate;win=pickBy(src,'c')}
  else if(d.k==='ls'){src=LS_CASE;drawF=(c,it)=>window.__lsDrawNY(c,it);win=pickBy(LS_CASE,'c')}
  else{src=POT_ITEMS;drawF=(c,it)=>drawPotion(c,it,true);win=pickBy(POT_ITEMS,'c')}
- let n=j*3;const iv=setInterval(()=>{drawF(cv,src[((n++)*(d.k==="paint"||d.k==="plate"?17:1))%src.length]);if(j===0)try{if(sfxEnabled&&audioCtx)tickSound(n)}catch(e){}},90);
+ let n=j*3;const iv=setInterval(()=>{drawF(cv,src[((n++)*(d.k==="paint"||d.k==="plate"||d.k==="ny"?17:1))%src.length]);if(j===0)try{if(sfxEnabled&&audioCtx)tickSound(n)}catch(e){}},90);
  setTimeout(()=>{clearInterval(iv);drawF(cv,win);cell.classList.add('done');
   let dup=false;
   if(d.k==='car'){const v=win;dup=ownedCars.includes(v.id);if(!dup){ownedCars.push(v.id);localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars))}const comp=dup?Math.round(d.price*.25):0;if(comp){coins+=comp;updateCoins()}
