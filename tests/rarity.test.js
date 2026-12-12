@@ -67,3 +67,14 @@ test('Drop log keeps only the 50 most recent results and stores no ownership',()
  assert.equal(rows.at(-1).id,'test5');
  assert.deepEqual(Object.keys(save),['gonshchikDrops']);
 });
+test('Local guarantee triggers on the tenth miss and resets by case',()=>{
+ const source=html.slice(html.indexOf('function missCounts()'),html.indexOf('async function openCases('));
+ let data='';
+ const {localDraw,missCounts}=vm.runInNewContext(source+'({localDraw,missCounts})',{carRarity,pickBy:pool=>pool[0],localStorage:{getItem:()=>data,setItem:(k,v)=>data=v}});
+ for(const chance of [5,12]){
+  const pool=[{chance:80},{chance}],d={id:'test'+chance};
+  for(let i=0;i<9;i++)assert.equal(localDraw(d,pool),pool[0]);
+  assert.equal(localDraw(d,pool),pool[1]);
+  assert.equal(missCounts()[d.id],0);
+ }
+});

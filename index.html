@@ -12890,7 +12890,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v382';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v383';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24948,7 +24948,7 @@ function applyMarket(d){
  invBadge();
  renderGarage();
 }
-window.__inv={vehicleValue,carBadge,styleDrops,styleChip,applyMarket,copyTag,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
+window.__inv={carRarity,carRarities,tech,vehicleValue,carBadge,styleDrops,styleChip,applyMarket,copyTag,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
 
 function tile(cls){const d=document.createElement('div');d.className='invTile '+(cls||'');return d}
 function cntOf(arr,id){return ownCnt(arr,id)}
@@ -25023,7 +25023,14 @@ function plateTile(pl){const en=EN_(),t=tile('plate');t._quality=pl.q;t.style.se
  const b=document.createElement('button');b.textContent=L('ВЫБРАТЬ МАШИНУ','CHOOSE CAR');b.onclick=()=>{uiSound();pickCar('plate',pl)};const row=document.createElement('div');row.className='invBtns';row.append(b);t.append(row);t.onclick=e=>{if(e.target===t||e.target===cv)b.click()};return t}
 
 // ---------- состав кейса ----------
-function showContents(id){if(id!=='nyOpen'){try{openPrev(id)}catch(e){console.error(e)}return}
+function showContents(id){if(id!=='nyOpen'){try{openPrev(id);
+ if(CASES[id]?.k==='car'){
+  const tier=CASES[id].pool().some(v=>carRarity(v).k>=2)?2:1;
+  const note=document.createElement('p');note.style.cssText='grid-column:1/-1;color:#ffdc81';
+  note.textContent=L('Гарантия до 10-го открытия · ','Guaranteed within 10 draws · ')+carRarities[tier].n[+EN_()]+'+. '+L('Отдельный счётчик для каждого кейса. Местные и серверные открытия считаются отдельно.','Separate counters per case and for local and server draws.');
+  $('pvList').prepend(note);
+ }
+ }catch(e){console.error(e)}return}
  const N=window.__NYC;if(!N)return;const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=L('КЕЙС 2027 · 27','CASE 2027 · 27');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
  const sel=e=>{N.draw(big,e);big.style.width=e.k==='pot'?'150px':e.k==='ls'?'300px':'260px';big.style.height='';$('pvInfo').textContent=N.title(e,en)+(e.k==='gift'?'':' · '+N.boost(e,en))};
  N.POOL.slice().sort((a,b)=>b.w-a.w).forEach((e,i)=>{const r=document.createElement('button');r.className='pvRow';const c=document.createElement('canvas');c.style.cssText=e.k==='pot'?'width:44px;height:44px':'width:70px;border-radius:4px';N.draw(c,e);const s=document.createElement('span');s.textContent=N.title(e,en);if(e.k==='car')s.append(carBadge(e.it,en));s.style.cssText='flex:1;text-align:left;color:'+(e.k==='gift'?'#ffd45e':N.LIM);const b=document.createElement('b');b.textContent=L('шанс ','chance ')+e.w+'%';r.append(c,s,b);r.onclick=()=>{list.querySelectorAll('.pvRow').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');sel(e)};list.append(r);if(!i){r.classList.add('sel');sel(e)}})}
@@ -25132,6 +25139,21 @@ window.addEventListener('keydown',e=>{
  if(!e.repeat)close();
 },true);
 function pickBy(arr,key){const tot=arr.reduce((a,x)=>a+x[key],0);let r=Math.random()*tot,acc=0;return arr.find(x=>(acc+=x[key])>r)||arr[arr.length-1]}
+function missCounts(){
+ try{const o=JSON.parse(localStorage.getItem('gonshchikMisses'));if(o&&typeof o==='object'&&!Array.isArray(o))return o}catch{}
+ return {};
+}
+function guaranteedPool(pool){
+ const rare=pool.filter(v=>carRarity(v).k>=2);
+ return rare.length?rare:pool.filter(v=>carRarity(v).k>=1);
+}
+function localDraw(d,pool){
+ const misses=missCounts(),count=Number(misses[d.id])||0,good=guaranteedPool(pool);
+ const v=pickBy(count>=9&&good.length?good:pool,'chance');
+ misses[d.id]=good.includes(v)?0:count+1;
+ try{localStorage.setItem('gonshchikMisses',JSON.stringify(misses))}catch{}
+ return v;
+}
 async function openCases(id,k){
  const d=CASES[id];if(busy||!(INV.c[id]>=k))return;
  busy=1;
@@ -25163,6 +25185,13 @@ async function openCases(id,k){
  const skip=document.createElement('button');skip.className='secondary';skip.id='skipRoll';
  skip.textContent=L('Пропустить','Skip');head.after(skip);
  skip.onclick=()=>{skip.disabled=true;controller.signal.dispatchEvent(new Event('skip'))};
+ if(d.k==='car'){
+  const pool=d.pool(),tier=pool.some(v=>carRarity(v).k>=2)?2:1;
+  const note=document.createElement('small');
+  note.style.display='block';
+  note.textContent=L('Не позже 10-го открытия · ','Within 10 draws · guaranteed ')+carRarities[tier].n[+EN_()]+'+';
+  head.append(note);
+ }
  const res=[];
  try{
   if(d.k==='car'&&k===1)res.push(await rollCar(d,st,false,drops[0],controller.signal));
@@ -25182,7 +25211,7 @@ async function openCases(id,k){
  render();try{rewardSound()}catch(e){}
 }
 function rollCar(d,host,small,credited,signal){return new Promise(resolve=>{
- const pool=d.pool();const v=credited?allVehicleVariants.find(x=>x.id===modelOf(credited)):pickBy(pool,'chance');const seq=[];for(let i=0;i<34;i++)seq.push(pool[Math.floor(Math.random()*pool.length)]);seq[30]=v;seq[31]=v;seq[32]=v;
+ const pool=d.pool();const v=credited?allVehicleVariants.find(x=>x.id===modelOf(credited)):localDraw(d,pool);const seq=[];for(let i=0;i<34;i++)seq.push(pool[Math.floor(Math.random()*pool.length)]);seq[30]=v;seq[31]=v;seq[32]=v;
  const el=document.createElement('div');el.className='rollBox invRoll';el.style.display='block';el.innerHTML='<div class="rollTitle"></div><div class="rollWindow"></div><div class="rollMarker"></div>';el.querySelector('.rollTitle').textContent=caseName(d);host.append(el);
  let reel=null;try{reel=reel3DIn(el.querySelector('.rollWindow'),seq,31,small?5200:6400,d.id)}catch(e){console.error(e)}
  let finished=false;
@@ -25192,7 +25221,7 @@ function rollCar(d,host,small,credited,signal){return new Promise(resolve=>{
 function flick(d,box,j,credited,signal){return new Promise(resolve=>{const en=EN_();const cell=document.createElement('div');cell.className='invFCell';const cv=document.createElement('canvas');cell.append(cv);const info=document.createElement('div');info.className='invFInfo';cell.append(info);box.append(cell);
  let src,drawF,win;
  if(d.k==='ny'){const N=window.__NYC;src=N.POOL;drawF=N.draw;win=pickBy(src,'w')}
- else if(d.k==='car'){src=d.pool();drawF=(c,v)=>{const p=window.__NYC.carShot(v);if(c.width!==p.width)c.width=p.width;if(c.height!==p.height)c.height=p.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};win=credited?allVehicleVariants.find(x=>x.id===modelOf(credited)):pickBy(src,'chance')}
+ else if(d.k==='car'){src=d.pool();drawF=(c,v)=>{const p=window.__NYC.carShot(v);if(c.width!==p.width)c.width=p.width;if(c.height!==p.height)c.height=p.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};win=credited?allVehicleVariants.find(x=>x.id===modelOf(credited)):(d.id?localDraw(d,src):pickBy(src,'chance'))}
  else if(d.k==='paint'){src=paintDeck();drawF=drawSwatch;win=pickBy(src,'c')}
  else if(d.k==='plate'){src=plateDeck();drawF=drawPlate;win=pickBy(src,'c')}
  else if(d.k==='style'){src=styleDrops;drawF=styleChip;win=src.find(x=>x.id===credited)}
@@ -28030,7 +28059,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- какие ключи localStorage — это прогресс игрока (остальное — настройки устройства) ---------- */
-  var SYNC = ['gonshchikDrops','gonshchikFavorites','gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
+  var SYNC = ['gonshchikMisses','gonshchikDrops','gonshchikFavorites','gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
     'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikTech', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates', 'gonshchikStyles',
     'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikCircusUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
     'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
@@ -28593,10 +28622,10 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       marketRender();box.scrollTop=top?0:y;
     }
     const composing=tab==='sell'||!!target;
-    for(const [k,label] of [['browse',T('Обмены','Trades')],['sell',T('Выставить','List items')],['offers',T('Предложения','Offers')+badge((state?.incoming||0)+(state?.ready||0))],['history',T('История','History')]]){
+    for(const [k,label] of [['browse',T('Обмены','Trades')],['sell',T('Выставить','List items')],['offers',T('Предложения','Offers')+badge((state?.incoming||0)+(state?.ready||0))],['history',T('История','History')],['upgrade',T('Обмен 5 → 1','Trade up 5 → 1')]]){
       btn(tabs,label,()=>go(k),tab===k);
     }
-    if(tab!=='history'&&tab!=='offers'&&!review){
+    if(tab!=='upgrade'&&tab!=='history'&&tab!=='offers'&&!review){
       const select=add(tabs,'select');select.ariaLabel=T('Категория','Category');select.disabled=!!pending;
       for(const [k,n] of Object.entries({'':T('Все','All'),car:T('Машины','Cars'),style:T('Стайлинг','Styling'),ls:T('Экраны','Screens'),paint:T('Окрасы','Paints'),plate:T('Номера','Plates'),p:T('Зелья','Potions'),c:T('Кейсы','Cases')})){
         select.add(new Option(n,k,false,k===filter));
@@ -28615,6 +28644,27 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
         groups.get(base).push(key);
       }
       return [...groups.values()];
+    }
+    if(tab==='upgrade'){
+      if(!net()?.welcome?.features?.includes('car-upgrade')){add(box,'p',T(...errors.version));return}
+      const api=window.__inv;
+      add(box,'p',T('Пять одинаковых машин без улучшений → одна случайная машина следующей редкости. Только свободные подтверждённые копии из обычных кейсов.','Trade five identical stock cars for one random car of the next rarity. Only available verified copies from standard cases qualify.'));
+      const grid=add(box,'div','','mGrid mWide');
+      for(const group of grouped(Object.keys(state.bag).filter(k=>k.startsWith('car:')&&state.bag[k]>0&&!Object.values(api.tech[k.slice(4)]||{}).some(Boolean)))){
+        const id=baseKey(group[0]).slice(4),v=api.allVehicleVariants.find(x=>x.id===id);
+        const tier=api.carRarity(v).k;
+        if(!v||tier>=5||group.length<5||!Object.values(api.CASES).some(d=>d.k==='car'&&d.pool().some(x=>x.id===id)))continue;
+        const items=group.slice(-5),card=add(grid,'article');
+        add(card,'b',marketItem(group[0])+' × 5 → '+api.carRarities[tier+1].n[+en()],'mGold');
+        add(card,'p',items.map(k=>api.copyTag(k.slice(4))).join(', '));
+        if(selected===id){
+          add(card,'p',T('Эти пять машин и их паспорта исчезнут навсегда.','These five cars and their passports will be permanently removed.'));
+          btn(card,T('Отмена','Cancel'),()=>{selected=null;redraw()});
+          btn(card,T('Подтвердить обмен','Confirm trade'),()=>marketSend('upgrade',{items}),true);
+        }else btn(card,T('Обменять','Trade up'),()=>{selected=id;redraw()});
+      }
+      if(!grid.children.length)add(box,'p',T('Нет пяти подходящих копий одной модели.','No set of five matching copies yet.'));
+      return;
     }
     if(tab==='history'){
       const rows=state.history;
