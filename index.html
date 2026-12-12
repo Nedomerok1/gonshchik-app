@@ -3049,8 +3049,9 @@ function numericEditions(){
  return out;
 }
 function namedPlate(p){return !!p.t&&!/\d/.test(p.t)}
+const originalWinterOdds={pn_ny_candy:8,pn_ny_snow:7,pn_ny_garland:6,pn_ny_polar:4,pn_ny_gold:3,pl_ny_ded:4,pl_ny_sneg:4,pl_ny_2027:2};
 function itemChance(p){
- if(p.q==='limited')return p.t ? .72 : 1.7;
+ if(p.q==='limited')return originalWinterOdds[p.id]||0;
  if(p.fx)return 0;
  if(p.t&&p.q==='legend')return namedPlate(p) ? .44 : .89;
  if(p.t&&p.q==='mythic')return namedPlate(p) ? .08 : .41;
@@ -3456,10 +3457,10 @@ function seriesArt(cv,p,w=512){
  paintTrim(cv,p.q);
 }
 
-const PLATE_BOOST={common:.01,green:.02,rare:.04,epic:.07,legend:.12,mythic:.20};
+const PLATE_BOOST={limited:.14,common:.01,green:.02,rare:.04,epic:.07,legend:.12,mythic:.20};
 function boostTxt(b,en){return '+'+Math.round(b*100)+'% '+(en?'coins':'монет')}
-const PSTY={common:['#f4f4f0','#111'],green:['#d8f5dd','#0d7a30'],rare:['#f4f4f0','#1b4fb0'],epic:['#f2c94c','#2a2008'],legend:['#101114','#ffd45e'],mythic:['#2a0808','#ff3b3b']};
-const PQN={common:['Обычный','Common'],green:['Необычный','Uncommon'],rare:['Редкий','Rare'],epic:['Эпический','Epic'],legend:['Легендарный','Legendary'],mythic:['Мифический','Mythic']};
+const PSTY={limited:['#0b2a4a','#bff3ff'],common:['#f4f4f0','#111'],green:['#d8f5dd','#0d7a30'],rare:['#f4f4f0','#1b4fb0'],epic:['#f2c94c','#2a2008'],legend:['#101114','#ffd45e'],mythic:['#2a0808','#ff3b3b']};
+const PQN={limited:['Лимитированный','Limited'],common:['Обычный','Common'],green:['Необычный','Uncommon'],rare:['Редкий','Rare'],epic:['Эпический','Epic'],legend:['Легендарный','Legendary'],mythic:['Мифический','Mythic']};
 try{ownedPlates=JSON.parse(localStorage.getItem('gonshchikPlates')||'[]')}catch(e){}try{carPlates=JSON.parse(localStorage.getItem('gonshchikCarPlates')||'{}')}catch(e){carPlates={}}
 if(!Array.isArray(ownedPlates))ownedPlates=[];if(!carPlates||typeof carPlates!=='object')carPlates={};gems=Math.max(0,Math.floor(Number(localStorage.getItem('gonshchikGems'))||0));
 function saveGems(){localStorage.setItem('gonshchikGems',String(gems))}
@@ -9126,8 +9127,8 @@ const PAINTS=[
  ];
 PAINTS.push(...seriesItems(false));
 const paintDeck=dailyDeck(PAINTS,1341);
-const PAINT_BOOST={common:.02,green:.03,rare:.05,epic:.08,legend:.14,mythic:.22};
-const PAINT_PRICE=4000,PAINT_REFUND=1600,PQC={common:'#b6c4d6',green:'#4ade80',rare:'#4aa3ff',epic:'#c36bff',legend:'#ffd45e',mythic:'#ff3b3b'};
+const PAINT_BOOST={limited:.16,common:.02,green:.03,rare:.05,epic:.08,legend:.14,mythic:.22};
+const PAINT_PRICE=4000,PAINT_REFUND=1600,PQC={limited:'#7df9ff',common:'#b6c4d6',green:'#4ade80',rare:'#4aa3ff',epic:'#c36bff',legend:'#ffd45e',mythic:'#ff3b3b'};
 let ownedPaints=[],carPaints={};
 try{ownedPaints=JSON.parse(localStorage.getItem('gonshchikPaints')||'[]')}catch(e){}
 try{carPaints=JSON.parse(localStorage.getItem('gonshchikCarPaints')||'{}')}catch(e){}
@@ -11330,7 +11331,7 @@ setInterval(()=>{const p=document.getElementById('eventPage');if(p&&p.classList.
  for(let i=0;i<34;i++){const f=document.createElement('i');f.textContent=P(['❄','❅','❆','✻']);f.style.left=R()*100+'vw';f.style.fontSize=(10+R()*16)+'px';f.style.animationDuration=(7+R()*9)+'s';f.style.animationDelay=(-R()*12)+'s';f.style.setProperty('--dx',(R()*80-40)+'px');snow.appendChild(f)}
  document.body.appendChild(snow);
  const btn=document.getElementById('nyToggle'),evBtn=document.getElementById('eventBtn'),setTx=(id,t)=>{const e=document.getElementById(id);if(e&&e.textContent!==t)e.textContent=t};
- const refresh=()=>{btn.setAttribute('aria-checked',nyOn?'true':'false');evBtn.style.display=nyLive?'':'none';evBtn.classList.toggle('nyOff',!nyOn);evBtn.classList.toggle('evReady',nyLive&&((nyOn&&nyGifts>=(window.__nyCasePrice||20))||nyqReady()));snow.style.display=nyOn&&!running&&document.getElementById('menu').style.display!=='none'&&document.getElementById('mainPage').classList.contains('active')?'block':'none';
+ const refresh=()=>{btn.setAttribute('aria-checked',nyOn?'true':'false');evBtn.style.display=nyLive?'':'none';evBtn.classList.toggle('nyOff',!nyOn);evBtn.classList.toggle('evReady',nyLive&&((nyOn&&nyGifts>=(window.__nyCasePrice||20))||nyqReady()||evPage.dataset.pending==='1'));snow.style.display=nyOn&&!running&&document.getElementById('menu').style.display!=='none'&&document.getElementById('mainPage').classList.contains('active')?'block':'none';
   setTx('eventBtnTxt',T('ИВЕНТ','EVENT'));setTx('evTitle',T('Новогоднее оформление','New Year decorations'));setTx('evSub',T('Украшения в игре и снег в меню','In-game decorations and menu snow'));
   setTx('evDesc',T('Зимний ивент: гирлянды, ёлки и снеговики вдоль дороги, подарки с бонусами, Дед Мороз на санях и снегопад. А ещё — кейс 2027 с лимитированными машинами, окрасами и номерами.','Winter event: garlands, trees and snowmen along the road, gifts with bonuses, Santa on a sleigh and snowfall. Plus Case 2027 with limited-edition cars, paints and plates.'))};
  btn.onclick=()=>{nyOn=!nyOn;localStorage.setItem(KEY,nyOn?'1':'0');try{uiSound()}catch(e){}refresh();try{refreshMapPicker()}catch(e){}};
@@ -11354,7 +11355,7 @@ setInterval(()=>{const p=document.getElementById('eventPage');if(p&&p.classList.
 /* ===== НОВОГОДНИЙ КЕЙС (вкладка ивента) · редкость «Лимитированный» ===== */
 (function(){
 const NY_PRICE=20,NY_REFUND=8,LIM='#7df9ff';window.__nyCasePrice=NY_PRICE;
-PQN.limited=['Лимитированный','Limited'];PQC.limited=LIM;PAINT_BOOST.limited=.16;PLATE_BOOST.limited=.14;PSTY.limited=['#0b2a4a','#bff3ff'];
+
 const NP=[
  {id:'pn_ny_candy',n:'Леденцовая трость',en:'Candy cane',q:'limited',c:0,fx:true,mode:3,a:0xffffff,b:0xd9142b,m:.4,r:.3},
  {id:'pn_ny_snow',n:'Метель',en:'Blizzard',q:'limited',c:0,fx:true,mode:7,a:0xe3f3ff,b:0x6fb4ff,m:.6,r:.25},
@@ -11366,29 +11367,33 @@ const NL=[
  {id:'pl_ny_sneg',t:'СНЕГУРКА',r:'02',c:0,q:'limited',fx:true},
  {id:'pl_ny_2027',t:'НГ 2027',r:'31',c:0,q:'limited',fx:true}];
 NP.forEach(p=>{if(!PAINTS.some(x=>x.id===p.id))PAINTS.push(p)});NL.forEach(p=>{if(!PLATES.some(x=>x.id===p.id))PLATES.push(p)});
-const winterPaint=dailySlice(PAINTS.filter(p=>p.q==='limited'),16,2027);
-const winterPlate=dailySlice(PLATES.filter(p=>p.q==='limited'),15,2028);
-function winterItems(day=cosmeticDay()){
- return [...winterPaint(day),...winterPlate(day)].map(it=>({
-  id:it.id,it,k:it.t?'plate':'paint',w:itemChance(it)
- }));
+// One local calendar day per bundle. UTC arithmetic avoids DST offsets.
+const adventStart=Date.UTC(2026,11,12),adventDays=35;
+function adventDay(now=new Date()){
+ return (Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())-adventStart)/86400000;
 }
+const adventSchedule=(()=>{
+ const byId=new Map([...PAINTS,...PLATES].map(it=>[it.id,it]));
+ let cursor=0;
+ return Array.from({length:adventDays},(_,day)=>{
+  const bundle=[];
+  const count=[0,20,34].includes(day)?4:3;
+  for(let i=0;i<count;i++,cursor++){
+   // Both strides are coprime with 108, cycling through palettes and motifs.
+   bundle.push(byId.get('pl_s5_'+((cursor*17+9)%108)),byId.get('pn_s5_'+((cursor*19+5)%108)));
+  }
+  return bundle;
+ });
+})();
 // шансы, % (сумма = 100)
-const fixedPrizes=[[3,7,'gift'],[5,8,'gift'],[10,9,'gift'],[20,2.5,'gift'],[40,.5,'gift'],['gift_2',5,'pot'],['gift_7',2.4,'pot'],['gift_15',.6,'pot'],
+const fixedPrizes=[...Object.entries(originalWinterOdds).map(([id,w])=>[id,w,id.startsWith('pl_')?'plate':'paint']),[3,7,'gift'],[5,8,'gift'],[10,9,'gift'],[20,2.5,'gift'],[40,.5,'gift'],['gift_2',5,'pot'],['gift_7',2.4,'pot'],['gift_15',.6,'pot'],
  ['ny1',1,'ls'],['ny2',1,'ls'],['ny5',1,'ls'],['ny3',1,'ls'],['ny4',1,'ls'],['ny_ginger',.8,'car'],['ny_elka',.5,'car'],['ny_deer',.4,'car'],['ny_sleigh',.2,'car'],['ny_comet',.1,'car'],['ny_bolid',.05,'car']]
  .map(([id,w,k])=>({id,w,k,it:k==='gift'?{n:id,q:'limited'}:k==='pot'||k==='ls'?{id}:(k==='car'?nyVariants:k==='paint'?PAINTS:PLATES).find(x=>x.id===id)}));
-// Keep 22% for cars and 38% for the rotating cosmetics.
+// Keep 22% for cars and 38% for the original winter cosmetics.
 const carEntries=fixedPrizes.filter(e=>e.k==='car');
 const nyOdds=vehicleOdds(carEntries.map(e=>e.it),22);
 for(const e of carEntries)e.w=nyOdds.get(e.it);
-let poolDay,pool;
-function winterPool(day=cosmeticDay()){
- if(poolDay!==day){
-  pool=[...fixedPrizes,...winterItems(day)];
-  poolDay=day;
- }
- return pool;
-}
+function winterPool(){return fixedPrizes}
 // картинка приза-подарков
 function giftShot(cv,n){cv.width=320;cv.height=200;const x=cv.getContext('2d'),g=x.createLinearGradient(0,0,0,200);g.addColorStop(0,'#17406b');g.addColorStop(1,'#0a1428');x.fillStyle=g;x.fillRect(0,0,320,200);x.textAlign='center';x.textBaseline='middle';x.font='92px serif';x.fillStyle='#fff';x.fillText('🎁',160,78);x.font='900 46px Arial,sans-serif';x.fillStyle='#ffd45e';x.fillText('+'+n,160,164)}
 // картинка машины для кейса: один общий рендер, результат кэшируется
@@ -11414,9 +11419,9 @@ const has=e=>e.k==='ls'?!!(window.__lsHas&&__lsHas(e.id)):e.k!=='gift'&&(e.k==='
 // кнопка показывает, сколько подарков не хватает
 function btnText(){const b=$$('nyOpen'),G=window.__nyGifts;if(!b||!G)return;const en=lang==='en',left=NY_PRICE-G.get(),t=left>0?(en?'GIFTS NEEDED: ':'НЕ ХВАТАЕТ ПОДАРКОВ: ')+left:(en?'BUY CASE':'КУПИТЬ КЕЙС');if(b.textContent!==t)b.textContent=t}
 function render(){
- const en=lang==='en',g=$$('nyGrid');if(!g||!$$('eventPage').classList.contains('active')||$$('nyCase').classList.contains('phOff'))return;bal();btnText();const POOL=winterPool(),prizes=POOL.filter(e=>e.k!=='gift'&&e.k!=='pot'),got=prizes.filter(has).length,k=poolDay+'|'+(en?'en':'ru')+got+(window.__potTitle?'p':'');if(k===sig)return;sig=k;
+ const en=lang==='en',g=$$('nyGrid');if(!g||!$$('eventPage').classList.contains('active')||$$('nyCase').classList.contains('phOff'))return;bal();btnText();const POOL=winterPool(),prizes=POOL.filter(e=>e.k!=='gift'&&e.k!=='pot'),got=prizes.filter(has).length,k=(en?'en':'ru')+got+(window.__potTitle?'p':'');if(k===sig)return;sig=k;
  $$('nyBadge').textContent=en?'✦ LIMITED SERIES ✦':'✦ ЛИМИТИРОВАННАЯ СЕРИЯ ✦';
- $$('nyTitle').textContent=en?'Case 2027 · 50 · Daily 00:00 UTC':'Кейс 2027 · 50 · Ежедневно 00:00 UTC';
+ $$('nyTitle').textContent=en?'Case 2027 · 27':'Кейс 2027 · 27';
  $$('nySub').textContent=en?'Gifts, winter paints, plates and rare New Year cars. Opens with gifts from the road':'Подарки, зимние окрасы, номера и редкие новогодние машины. Открывается за подарки с дороги';
  $$('nyPrice').textContent='🎁 '+NY_PRICE+(en?' gifts · collected ':' подарков · собрано ')+got+(en?' of ':' из ')+prizes.length;
  g.innerHTML='';POOL.forEach(e=>{const d=document.createElement('div');d.className='nyItem';const c=document.createElement('canvas');draw(c,e);const b=document.createElement('b'),s1=document.createElement('span'),s2=document.createElement('span');
@@ -11436,6 +11441,125 @@ function open(){
   info.append(b,document.createElement('br'),document.createTextNode((en?'chance ':'шанс ')+win.w+'%. '+(win.k==='gift'?(en?'Gifts added to your balance!':'Подарки зачислены на баланс!'):dup?(en?'Duplicate: +'+NY_REFUND+' gifts refunded.':'Повтор: возвращено подарков: '+NY_REFUND+'.'):(copy?(en?'Extra copy added to your collection!':'Копия добавлена в коллекцию!'):(en?'Added to your collection!':'Добавлено в коллекцию!')))));
   res.classList.add('win');if(win.k==='car'){renderGarage();try{updateCaseLocks()}catch(e){}}else if(win.k==='paint')renderPaints();else if(win.k==='plate')renderPlates();if(sfxEnabled&&audioCtx)rewardSound();busy=false;btn.disabled=false},2600)}
 window.__NYC={get POOL(){return winterPool()},draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen').onclick=open;
+function installCalendar(){
+ const page=$('eventPage'),nav=document.createElement('nav'),panel=document.createElement('div');
+ nav.className='phTabs';nav.id='winterTabs';panel.id='advent';
+ page.querySelector('h1').after(nav);$('eventBack').before(panel);
+ panel.innerHTML='<div class="adHead"><strong></strong><span></span></div><div class="adDays"></div><section><div class="adHead"><b></b><small></small></div><div class="adItems"></div><button id="adClaim"></button><div role="status"></div></section><p></p>';
+ const $p=s=>panel.querySelector(s),claim=$p('button'),status=$p('[role=status]');
+ const key='gonshchikNYClaimed',stamp=i=>'calendar2027:'+i;
+ function readClaims(){
+  const data=JSON.parse(localStorage.getItem(key)||'[]');
+  if(!Array.isArray(data))throw Error('Calendar save');
+  return data;
+ }
+ const label=(ru,en)=>lang==='en'?en:ru;
+ const date=i=>new Date(adventStart+i*86400000).toLocaleDateString(label('ru-RU','en-GB'),{day:'numeric',month:'short',timeZone:'UTC'});
+ const clampDay=d=>Math.max(0,Math.min(adventDays-1,d));
+ let selected=clampDay(adventDay()),lastDay=adventDay(),busy=false,active=0,lastLanguage;
+ const tabs=['Ивент','Кейс 2027','Календарь'].map((_,i)=>{
+  const b=document.createElement('button');b.className='secondary';b.type='button';nav.append(b);
+  b.onclick=()=>select(i);return b;
+ });
+ function select(i){
+  active=i;
+  tabs.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+  for(const row of page.children){
+   if(row.matches('h1,.back,.phTabs'))continue;
+   row.classList.toggle('phOff',(row===panel?2:row.id==='nyCase'?1:0)!==i);
+   if(row.id==='nyCase'){if(i===1)row.style.removeProperty('display');else row.style.setProperty('display','none','important')}
+  }
+  page.scrollTop=0;
+  if(i===2)selected=clampDay(adventDay());
+  refresh();
+ }
+ function refresh(){
+  const today=adventDay(),inSeason=today>=0&&today<adventDays;
+  if(today!==lastDay)selected=clampDay(today);
+  lastDay=today;lastLanguage=lang;
+  let saved=[],failed=false;
+  try{saved=readClaims()}catch{failed=true}
+  tabs.forEach((b,i)=>b.textContent=label(['Ивент','Кейс 2027','Календарь'][i],['Event','2027 case','Calendar'][i]));
+  const ready=i=>inSeason&&i<=today&&!saved.includes(stamp(i))&&!failed;
+  const pending=adventSchedule.some((_,i)=>ready(i));
+  tabs[2].classList.toggle('adReady',pending);
+  page.dataset.pending=pending?'1':'0';
+  if(active!==2)return;
+  const rewards=adventSchedule[selected],done=saved.includes(stamp(selected));
+  const got=adventSchedule.reduce((n,a,i)=>n+(saved.includes(stamp(i))?a.length:0),0);
+  $p('strong').textContent=label('12 декабря — 15 января','12 Dec — 15 Jan');
+  $p('.adHead span').textContent=got+' / 216';
+  const days=$p('.adDays');days.replaceChildren();
+  adventSchedule.forEach((a,i)=>{
+   const b=document.createElement('button'),taken=saved.includes(stamp(i));
+   b.className='secondary';b.classList.toggle('adTaken',taken);b.classList.toggle('adFree',ready(i));
+   b.setAttribute('aria-pressed',String(selected===i));
+   if(i===today)b.setAttribute('aria-current','date');
+   b.setAttribute('aria-label',date(i)+' · '+(taken?label('Получено','Claimed'):ready(i)?label('Доступно','Available'):label('Закрыто','Locked')));
+   b.innerHTML='<b>'+(i<20?i+12:i-19)+'</b><small></small>';
+   b.lastChild.textContent=taken?'✓':i===today?label('сегодня','today'):i===20?label('янв','Jan'):i===0?label('дек','Dec'):'×'+a.length;
+   b.onclick=()=>{lastDay=adventDay();selected=i;refresh();days.children[i].focus({preventScroll:true})};
+   days.append(b);
+  });
+  $p('section .adHead b').textContent=date(selected)+(selected===today?label(' · Сегодня',' · Today'):'');
+  $p('section .adHead small').textContent=label('Наград · ','Rewards · ')+rewards.length;
+  const list=$p('.adItems');list.replaceChildren();
+  for(const it of rewards){
+   const tile=document.createElement('div'),cv=document.createElement('canvas'),name=document.createElement('span');
+   if(it.t)drawPlate(cv,it);else drawSwatch(cv,it);
+   name.textContent=it.t?it.t+' '+it.r:label(it.n,it.en);
+   tile.append(cv,name);list.append(tile);
+  }
+  claim.disabled=busy||!ready(selected);
+  claim.textContent=done?label('Получено ✓','Claimed ✓'):today>=adventDays?label('Ивент завершён','Event ended'):selected>today?label('Откроется ','Available ')+date(selected):label('Забрать награды','Claim rewards');
+  status.textContent=failed?label('Не удалось прочитать сохранение','Could not read save'):'';
+  $p('p').textContent=label('Новый набор в полночь по времени устройства. Пропущенные дни доступны до конца 15 января.','New set at local midnight. Claim missed days through January 15.');
+ }
+ function collect(i){
+  const today=adventDay(),saved=readClaims();
+  if(i>today||today>=adventDays||saved.includes(stamp(i)))return false;
+  const keys=['gonshchikPlates','gonshchikPaints',key],old=keys.map(k=>localStorage.getItem(k));
+  const plates=JSON.parse(old[0]||'[]'),paints=JSON.parse(old[1]||'[]');
+  if(!Array.isArray(plates)||!Array.isArray(paints))throw Error('Inventory save');
+  for(const it of adventSchedule[i])(it.t?plates:paints).push(it.id);
+  saved.push(stamp(i));
+  let written=0;
+  try{
+   for(const value of [plates,paints,saved]){
+    const raw=JSON.stringify(value);
+    localStorage.setItem(keys[written],raw);
+    if(localStorage.getItem(keys[written])!==raw)throw Error('Save unavailable');
+    written++;
+   }
+  }catch(e){
+   while(written>0){
+    written--;
+    if(old[written]===null)localStorage.removeItem(keys[written]);
+    else localStorage.setItem(keys[written],old[written]);
+   }
+   throw e;
+  }
+  ownedPlates=plates;ownedPaints=paints;
+  return true;
+ }
+ claim.onclick=async()=>{
+  if(busy||claim.disabled)return;
+  const i=selected;busy=true;claim.disabled=true;
+  let ok=false,error=false;
+  try{ok=navigator.locks?await navigator.locks.request('advent2027',()=>collect(i)):collect(i)}
+  catch(e){error=true;console.warn('Calendar',e)}
+  busy=false;refresh();
+  if(error)status.textContent=label('Не удалось сохранить. Повторите попытку.','Could not save. Please retry.');
+  if(ok){
+   status.textContent=label('Добавлено в инвентарь · ','Added to inventory · ')+adventSchedule[i].length;
+   try{rewardSound()}catch(e){console.warn(e)}
+  }
+ };
+ select(0);
+ window.addEventListener('storage',e=>{if(e.key===key)refresh()});
+ setInterval(()=>{if(lastDay!==adventDay()||lastLanguage!==lang)refresh()},500);
+}
+installCalendar();
 const eventObserver=new MutationObserver(render);
 for(const el of [$$('eventPage'),$$('nyCase')])eventObserver.observe(el,{attributes:true,attributeFilter:['class']});
 render();setInterval(render,500);
@@ -11586,7 +11710,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v343';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v344';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -23559,7 +23683,7 @@ function plateTile(pl){const en=EN_(),t=tile('plate');t._quality=pl.q;t.style.se
 
 // ---------- состав кейса ----------
 function showContents(id){if(id!=='nyOpen'){try{openPrev(id)}catch(e){console.error(e)}return}
- const N=window.__NYC;if(!N)return;const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=L('НГ 2027 · 50 · Ежедневно 00:00 UTC','NY 2027 · 50 · Daily 00:00 UTC');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
+ const N=window.__NYC;if(!N)return;const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=L('НГ 2027 · 27','NY 2027 · 27');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
  const sel=e=>{N.draw(big,e);big.style.width=e.k==='pot'?'150px':e.k==='ls'?'300px':'260px';big.style.height='';$('pvInfo').textContent=N.title(e,en)+(e.k==='gift'?'':' · '+N.boost(e,en))};
  N.POOL.slice().sort((a,b)=>b.w-a.w).forEach((e,i)=>{const r=document.createElement('button');r.className='pvRow';const c=document.createElement('canvas');c.style.cssText=e.k==='pot'?'width:44px;height:44px':'width:70px;border-radius:4px';N.draw(c,e);const s=document.createElement('span');s.textContent=N.title(e,en);s.style.cssText='flex:1;text-align:left;color:'+(e.k==='gift'?'#ffd45e':N.LIM);const b=document.createElement('b');b.textContent=L('шанс ','chance ')+e.w+'%';r.append(c,s,b);r.onclick=()=>{list.querySelectorAll('.pvRow').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');sel(e)};list.append(r);if(!i){r.classList.add('sel');sel(e)}})}
 
@@ -26779,7 +26903,7 @@ body.phone-mode #menu .hcArt{height:65px!important}
 body.phone-mode #menu .hcBody{padding:9px!important}
 body.phone-mode #menu .hcName{font-size:15px!important}
 body.phone-mode #menu .hcBtns button{min-height:44px!important;font-size:12px!important;padding:5px!important}
-body.phone-mode #menu #nyCase{display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px!important}
+body.phone-mode #menu #nyCase:not(.phOff){display:flex!important;flex-direction:column!important;gap:6px!important;padding:10px!important}
 body.phone-mode #menu #nyGrid{order:1}
 body.phone-mode #menu #nyCase>*{margin-block:0!important}
 body.phone-mode #menu .tuneCard,body.phone-mode #menu .questRow{margin:0!important;padding:10px!important;gap:6px!important}
@@ -26895,12 +27019,6 @@ body.phone-mode #menu #mdJoinBox #mdCodeIn{font-size:16px!important;min-width:0!
  for(const id of ['garageSelectedName','itInfo','hvInfo','srGridBox']){
    if(by(id))details.append(by(id));
  }
- const eventPage=by('eventPage');
- tabs(eventPage,[['Ивент','Event'],['Кейс 2027','2027 case']],i=>{
-   for(const row of eventPage.children){
-     if(!row.matches('h1,.back,.phTabs'))row.classList.toggle('phOff',(row.id==='nyCase')!==(i===1));
-   }
- });
  tabs(by("questPage"),[["Ежедневные","Daily"],["Еженедельные","Weekly"]],()=>{});
  localize();
  new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
@@ -27016,4 +27134,32 @@ body.phone-mode #game{width:100vw!important;height:100dvh!important}
  check();
 })();
 </script>
+<style>
+#menu #eventPage.active>#nyCase.phOff,#menu #eventPage.active>.phOff{display:none!important}
+body.desktop-mode #menu #eventPage.active{display:block!important}
+body.desktop-mode #menu.sub .modal:has(#eventPage.active){width:min(750px,94vw)!important}
+#menu #eventPage #winterTabs{display:flex;gap:6px;margin:10px auto 16px}
+#menu #eventPage #winterTabs button{flex:1;min-width:0;width:auto;margin:0;padding:10px 3px;font:800 14px system-ui;letter-spacing:0}
+#menu #eventPage #winterTabs button[aria-pressed=true]{background:#174a59!important;border-color:#62edff!important;color:white!important}
+#menu #winterTabs .adReady:after{content:"";display:inline-block;width:7px;height:7px;margin-left:4px;background:#aaff6d;border-radius:50%;box-shadow:0 0 9px #aaff6d}
+#menu #advent{color:#effaff;font:600 14px system-ui;text-align:left;max-width:680px;margin:0 auto;letter-spacing:0}
+#advent .adHead{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0 10px}
+#advent .adHead span,#advent .adHead small{color:#81edff}
+#advent .adDays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+html body #menu #eventPage #advent .adDays button{display:flex!important;align-items:center;justify-content:center;flex-direction:column;width:100%!important;margin:0!important;min-width:0!important;padding:2px 0!important;height:44px!important;min-height:0!important;border-radius:9px!important;letter-spacing:0!important;background:#142336!important;border:1px solid #34405b!important;color:#aec2d6!important;font:700 15px/1.1 system-ui!important;box-shadow:none!important;transform:none!important}
+#advent .adDays small{font:600 clamp(8px,2vw,10px) system-ui;text-transform:none}
+html body #menu #eventPage #advent .adDays button.adFree{color:#ceff97!important;border-color:#88d568!important;background:#18392f!important}
+html body #menu #eventPage #advent .adDays button.adTaken{color:#6fddd8!important;background:#10343e!important}
+html body #menu #eventPage #advent .adDays button[aria-pressed=true]{color:#041320!important;background:#8cecff!important;border-color:white!important}
+#advent section{background:linear-gradient(135deg,#13354c,#0b1629);border:1px solid #33708c;border-radius:16px;padding:10px 14px;margin-top:12px}
+#advent .adItems{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:center}
+#advent .adItems div{min-width:0;padding:6px;background:#07122199;border-radius:8px;display:grid;justify-items:center;align-content:center;gap:4px}
+#advent .adItems canvas{width:100%;max-width:162px;height:auto;border-radius:4px;display:block}
+#advent .adItems span{font:600 12px system-ui;overflow-wrap:anywhere}
+#menu #advent #adClaim{margin:10px 0 0!important;width:100%!important;font-size:15px!important;min-height:44px}
+#menu #advent #adClaim:disabled{opacity:.78;background:#254259!important;color:#cdf2ff!important}
+#advent [role=status]{text-align:center;color:#b8ff89;margin-top:4px}
+#advent p{color:#a9c6da;font:500 13px/1.45 system-ui;margin:10px 2px}
+@media(min-width:650px){#advent .adItems{grid-template-columns:repeat(4,minmax(0,1fr))}}
+</style>
 </body></html>

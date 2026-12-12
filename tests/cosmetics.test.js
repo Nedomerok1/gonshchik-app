@@ -2,15 +2,15 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm');
 const read=name=>fs.readFileSync(require('node:path').join(__dirname,'..',name),'utf8');
-const html=read('index.html'),catalog=read('catalog-v343.html');
+const html=read('index.html'),catalog=read('catalog-v344.html');
 const between=(a,b)=>html.slice(html.indexOf(a),html.indexOf(b,html.indexOf(a)));
 const data=vm.runInNewContext('const '+between("PLATES=[{id:'pl_a'",'function seriesPlate(')
  +between('const PAINTS=[','const PAINT_BOOST=')
  +between('const nyVariants=[','const allVehicleVariants=')
  +between('function vehicleOdds(','function carGate(')
  +between('const NP=[','// картинка приза-подарков')
- +'({PLATES,PAINTS,plateDeck,paintDeck,seriesTiers,seriesSlots,winterPool,namedPlate})');
-const {seriesTiers,seriesSlots,winterPool,namedPlate}=data;
+ +'({PLATES,PAINTS,plateDeck,paintDeck,seriesTiers,seriesSlots,winterPool,namedPlate,adventSchedule,adventDay})');
+const {seriesTiers,seriesSlots,winterPool,namedPlate,adventSchedule,adventDay}=data;
 const sum=(a,key)=>a.reduce((s,p)=>s+Math.round(p[key]*100),0);
 for(const [items,deck] of [[data.PLATES,data.plateDeck],[data.PAINTS,data.paintDeck]]){
  test(items[0].id+' unique series and daily rotation',()=>{
@@ -42,28 +42,35 @@ for(const [items,deck] of [[data.PLATES,data.plateDeck],[data.PAINTS,data.paintD
   assert.equal(seen.size,items.filter(p=>!p.fx&&p.q!=='limited').length);
  });
 }
-test('2027 retains fixed rewards and rotates every limited cosmetic',()=>{
- const seen=new Set();
- let prev=new Set();
- for(let day=20000;day<20365;day++){
-  const pool=winterPool(day);
-  assert.equal(new Set(pool.map(e=>e.id)).size,50);
-  assert.equal(sum(pool,'w'),10000);
-  assert.equal(sum(pool.filter(e=>e.k==='car'),'w'),2200);
-  const rotating=pool.filter(e=>['paint','plate'].includes(e.k));
-  assert.equal(rotating.length,31);
-  assert.equal(sum(rotating,'w'),3800);
-  for(const {id,it} of rotating){
-   assert.equal(it.q,'limited');
-   assert.ok(!prev.has(id));
-   seen.add(id);
-  }
-  prev=new Set(rotating.map(e=>e.id));
- }
- assert.deepEqual(seen,new Set([...data.PLATES,...data.PAINTS].filter(p=>p.q==='limited').map(p=>p.id)));
+test('2027 restores the original 8 cosmetics, excluding all 216 calendar prizes',()=>{
+ const pool=winterPool();
+ assert.equal(new Set(pool.map(e=>e.id)).size,27);
+ assert.equal(sum(pool,'w'),10000);
+ assert.equal(sum(pool.filter(e=>e.k==='car'),'w'),2200);
+ const winter=pool.filter(e=>['paint','plate'].includes(e.k));
+ assert.equal(winter.length,8);
+ assert.equal(sum(winter,'w'),3800);
+ assert.ok(winter.every(e=>e.id.includes('_ny_')&&e.it.q==='limited'));
 });
-test('v343 catalog uses the released series and drawings',()=>{
- if(JSON.parse(read('version.json')).build!==343)return;
+test('35 local dates, 108 unique plates and 108 unique paints',()=>{
+ const {adventSchedule,adventDay}=data;
+ assert.equal(adventSchedule.length,35);
+ for(let i=-1;i<=35;i++){
+  assert.equal(adventDay(new Date(2026,11,12+i,0)),i);
+  assert.equal(adventDay(new Date(2026,11,12+i,23,59,59)),i);
+ }
+ assert.equal(adventDay(new Date(2027,0,15)),34);
+ for(const [i,bundle] of adventSchedule.entries()){
+  const n=[0,20,34].includes(i)?4:3;
+  assert.equal(bundle.filter(it=>it.t).length,n);
+  assert.equal(bundle.filter(it=>it.n).length,n);
+ }
+ const ids=adventSchedule.flat().map(it=>it.id);
+ assert.equal(new Set(ids).size,216);
+ assert.deepEqual(new Set(ids),new Set([...data.PLATES,...data.PAINTS].filter(p=>p.q==='limited'&&!p.fx).map(p=>p.id)));
+});
+test('v344 catalog uses the released series and drawings',()=>{
+ if(JSON.parse(read('version.json')).build!==344)return;
  for(const [a,b] of [["PLATES=[{id:'pl_a'",'try{ownedPlates='],['function drawPlate(cv,pl)','function bikeTailOf'],['const PAINTS=[','let ownedPaints='],['function drawSwatch(cv,p)','const pName='],['const NP=[','// шансы, %']]){
   const part=between(a,b);
   assert.ok(part.length&&catalog.includes(part));

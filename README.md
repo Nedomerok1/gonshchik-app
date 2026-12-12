@@ -215,6 +215,22 @@ Chromium, SwiftShader, сенсорное окно 844 × 390, DPR 3, чисты
     git commit -m "v341 — возврат к v339"
     git push origin main
 
+## Ивент и календарь v344
+
+[Каталог с датами выдачи](https://nedomerok1.github.io/gonshchik-app/catalog-v344.html#calendar) · [Архив v343](https://nedomerok1.github.io/gonshchik-app/catalog-v343.html)
+
+С 12 декабря 2026 по 15 января 2027 включительно в разделе «Ивент → Календарь» открывается 35 наборов. Каждый день с местной полуночи доступны три номера и три окраса. На старте, 1 и 15 января выдаются четыре пары. Можно посмотреть будущие награды и забрать пропущенные до конца ивента. Получение отмечается в gonshchikNYClaimed, предметы сохраняются в обычном инвентаре.
+
+В «2027» возвращены 27 исходных позиций. Пять зимних окрасов и три номера занимают суммарно 38% вероятности. В обычных кейсах номеров и окрасов по 50 позиций.
+
+Для отката сразу после v344 используйте тег rollback-before-calendar-v343. Клиент v343 может не запуститься с сохранёнными лимитированными предметами, поэтому при откате сохраните раннюю инициализацию их редкости из v344.
+
+    git show rollback-before-calendar-v343:index.html | sed "s/GAME_BUILD = 'v343'/GAME_BUILD = 'v345'/;s/const PQN={common/const PQN={limited:['Лимитированный','Limited'],common/;s/const PSTY={common/const PSTY={limited:['#0b2a4a','#bff3ff'],common/" > /tmp/gonshchik_v345.html
+    node publish.js /tmp/gonshchik_v345.html
+    git add index.html version.json
+    git commit -m "v345 — возврат кейса v343"
+    git push origin main
+
 ## Оформление v343
 
 [Сравнить три редкости](https://nedomerok1.github.io/gonshchik-app/catalog-v343.html) в одной палитре. Эпические предметы отмечены фиолетовыми насечками, легендарные — золотой короной, мифические — малиновыми разрядами и кристаллами на номерах. Вероятности, состав и ID остались прежними.
