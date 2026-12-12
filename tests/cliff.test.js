@@ -104,3 +104,13 @@ test('Road steering moves a stationary car and keeps the raw stick axis',()=>{
   driveCliff(v,c.input(),null,40,.02);
   assert.equal(v.x,.5*5.5*.85*.02);
 });
+test('Predicted cars stay apart abreast and brake behind a slower car',()=>{
+ const c=controls(false), spacing={width:2.3,length:5.1};
+ const cars=[-2.3,0,2.3].map(x=>({x:0,z:0,last:{x,z:0},s:10}));
+ c.separateCliffCars(cars,spacing);
+ for(let i=1;i<3;i++)assert.ok(cars[i].x-cars[i-1].x>2.2999);
+ const rear={x:0,z:4,last:{x:0,z:5.1},drive:{speed:19}};
+ c.separateCliffCars([cars[1],rear],spacing);
+ assert.equal(rear.z,5.1);
+ assert.equal(rear.drive.speed,10);
+});

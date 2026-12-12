@@ -48,3 +48,11 @@ test('Equal finishes stack, retaining the active car and every separate key',()=
  assert.equal(g.groupTag('brown~3'),' ×2');
  assert.equal(g.groupedKeys().join(','),'brown,brown~2,brown~3');
 });
+test('Retired achievement cars leave the active garage',()=>{
+ const save={gonshchikOwnedCars:'["lv_ember","lv_apex~2","lv_aurum","brown"]',gonshchikEquippedCar:'lv_apex~2'};
+ const g=garage(save);
+ assert.equal(g.keys(),'brown');
+ assert.equal(g.selected(),'sport:sport');
+ g.grantCar('brown');
+ assert.equal(garage(save).keys(),'brown,brown~2');
+});
