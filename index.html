@@ -8779,7 +8779,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    const k=new THREE.DirectionalLight(0xffffff,2.3);k.position.set(6,9,-6);snS.add(k);
    const rm=new THREE.DirectionalLight(0x76bfff,1.3);rm.position.set(-6,3,6);snS.add(rm);
    snC=new THREE.PerspectiveCamera(26,SNW/SNH,.1,300);return true}
-  const SNC=new Map(),SNKEY='v318:';let snDBp=null;
+  const SNC=new Map(),SNKEY='v319:';let snDBp=null;
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
@@ -10418,7 +10418,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v318';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v319';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice'] }));
@@ -11240,7 +11240,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
     let dyn = $('mdListDyn'), jb = $('mdJoinBox');
     if (!dyn || !jb || !list.contains(dyn) || !list.contains(jb) || jb.dataset.lang !== lang) {
       const keep = jb ? ($('mdCodeIn') || {}).value || '' : '';
-      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v318</div></div>` + '</div>';
+      list.innerHTML = '<div id="mdListDyn"></div><div id="mdJoinBox" data-lang="' + lang + '">' + `<div class="mdBox hubJoin"><div class="hubJoinT">🔑 ${T('ЕСТЬ КОД КОМНАТЫ?', 'GOT A ROOM CODE?')}</div><div class="mdRow"><input id="mdCodeIn" maxlength="5" placeholder="${T('КОД', 'CODE')}" autocomplete="off" spellcheck="false" autocapitalize="characters"><button class="secondary" id="mdJoin" data-needs-net style="flex:none;width:auto;padding:0 18px">${T('ВОЙТИ', 'JOIN')}</button></div><div style="text-align:center;font-size:10px;opacity:.45;margin-top:6px">${T('версия игры', 'game version')} v319</div></div>` + '</div>';
       dyn = $('mdListDyn'); jb = $('mdJoinBox');
       if (keep) $('mdCodeIn').value = keep;
       $('mdJoin').onclick = () => { API.syncEquip(); NET.net.send({ t: 'room.join', code: $('mdCodeIn').value.trim().toUpperCase() }); };
@@ -21315,6 +21315,16 @@ function build(){
  SR.mat={plat:new THREE.MeshStandardMaterial({color:0x1c2736,roughness:.4,metalness:.55}),top:new THREE.MeshStandardMaterial({color:0x243246,roughness:.3,metalness:.45}),ringOff:new THREE.MeshBasicMaterial({color:0x2f6d96}),ringOn:new THREE.MeshBasicMaterial({color:0x7df9ff}),
   pool:new THREE.MeshBasicMaterial({map:glowT,color:0x9fd8ff,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending}),cone:new THREE.MeshBasicMaterial({map:glowT,color:0xbfe6ff,transparent:true,opacity:.06,depthWrite:false,blending:THREE.AdditiveBlending,side:THREE.DoubleSide}),sh:new THREE.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false})};
  SR.geo={plat:new THREE.CylinderGeometry(3.05,3.2,.16,56),top:new THREE.CylinderGeometry(2.9,2.9,.03,56),ring:new THREE.TorusGeometry(3.1,.035,8,72),pool:new THREE.PlaneGeometry(7.5,7.5),cone:new THREE.CylinderGeometry(.6,3.2,7,32,1,true),sh:new THREE.PlaneGeometry(1,1),name:new THREE.PlaneGeometry(2.6,.49)};
+ // Один материал для выбранного подиума, без дополнительных проходов отрисовки.
+ SR.mat.neon=SR.mat.pool.clone();
+ SR.mat.neon.map=canvasTex(256,256,x=>{
+  const glow=x.createRadialGradient(128,128,0,128,128,128);
+  for(const [r,a] of [[0,.22],[.35,.68],[.62,.24],[.71,.48],[.78,0],[1,0]])
+   glow.addColorStop(r,'rgba(255,255,255,'+a+')');
+  x.fillStyle=glow;x.fillRect(0,0,256,256);
+  x.strokeStyle='#fff';x.lineWidth=1.6;x.shadowColor='#fff';x.shadowBlur=5;
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;x.beginPath();x.arc(128,128,90,a+.14,a+1.08);x.stroke()}
+ });
  resizeGaragePreview();
  // клик по машине — осмотреть её
  let dn=null;c.addEventListener('pointerdown',e=>{dn={x:e.clientX,y:e.clientY,t:performance.now()}});
@@ -21333,7 +21343,7 @@ function slotFor(id,i){let s=SR.slots.get(id);if(s){if(s.i!==i){s.i=i;s.g.positi
  const sh=new THREE.Mesh(G.sh,M.sh);sh.rotation.x=-Math.PI/2;sh.position.y=.195;g.add(sh);
  const hit=new THREE.Mesh(new THREE.CylinderGeometry(2.9,2.9,2.4,12),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=1.2;hit.userData.sid=id;g.add(hit);
  const nt=nameTex(id,false),nm=new THREE.Mesh(G.name,new THREE.MeshBasicMaterial({map:nt,transparent:true,depthWrite:false}));nm.position.set(0,.22,3.55);nm.rotation.x=-1.1;g.add(nm);
- garagePreviewScene.add(g);s={i,g,ring,sh,hit,nm,model:null,built:false,on:false};SR.slots.set(id,s);return s}
+ garagePreviewScene.add(g);s={i,g,ring,pool,sh,hit,nm,model:null,built:false,on:false};SR.slots.set(id,s);return s}
 function vbox(m){m.updateMatrixWorld(true);const B=new THREE.Box3(),t=new THREE.Box3(),sz=new THREE.Vector3();m.traverse(o=>{if(!o.isMesh||!o.geometry)return;let v=true;for(let p=o;p&&p!==m.parent;p=p.parent)if(!p.visible){v=false;break}if(!v||(o.material&&o.material.visible===false))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);t.getSize(sz);if(sz.x>14||sz.y>14||sz.z>14)return;B.union(t)});if(B.isEmpty())B.setFromObject(m);return B}
 function fit(m,s){const b=vbox(m),z=b.getSize(new THREE.Vector3());const L=Math.max(z.x,z.z);if(L>5.3){m.scale.multiplyScalar(5.3/L);vbox(m).getSize(z)}if(s){s.sh.scale.set(Math.max(z.x,z.z)*.62+.6,Math.max(z.x,z.z)*.62+.6,1)}}
 function buildParked(id,s){const v=allVehicleVariants.find(x=>x.id===id);let m;try{m=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(m,id)}catch(e){console.warn('showroom',id,e);return}
@@ -21351,7 +21361,7 @@ function refresh(){
  const want=list.filter((id,i)=>Math.abs(i-SR.idx)<=4&&id!==SR.cur).sort((a,b)=>Math.abs(list.indexOf(a)-SR.idx)-Math.abs(list.indexOf(b)-SR.idx));
  SR.slots.forEach((s,id)=>{if(s.built&&Math.abs(s.i-SR.idx)>6)dropParked(s)});
  q=want.filter(id=>!SR.slots.get(id).built);if(!qOn)pump();
- SR.slots.forEach((s,id)=>{const on=id===SR.cur;if(s.on!==on){s.on=on;s.ring.material=on?SR.mat.ringOn:SR.mat.ringOff;s.nm.material.map.dispose();s.nm.material.map=nameTex(id,on);s.nm.material.needsUpdate=true}});
+ SR.slots.forEach((s,id)=>{const on=id===SR.cur;if(s.on!==on){s.on=on;s.pool.material=on?SR.mat.neon:SR.mat.pool;s.ring.material=on?SR.mat.ringOn:SR.mat.ringOff;s.nm.material.map.dispose();s.nm.material.map=nameTex(id,on);s.nm.material.needsUpdate=true}});
  navUi()}
 function tick(){const now=performance.now(),dt=Math.min(.05,(now-(SR.lt||now))/1000);SR.lt=now;
  const tx=SR.idx*SP;SR.camX+=(tx-SR.camX)*Math.min(1,dt*4.5);
@@ -21360,7 +21370,11 @@ function tick(){const now=performance.now(),dt=Math.min(.05,(now-(SR.lt||now))/1
  cam.position.set(SR.camX+(narrow?1.2:3.1),dy,dz);cam.lookAt(SR.camX+(narrow?-.1:.9),.75,.6);
  if(garagePreviewObject)garagePreviewObject.rotation.y+=(now>window.__spin.g?.006:0);
  // спокойное «дыхание» света на выбранном подиуме
- const s=SR.slots.get(SR.cur);if(s){s.ring.scale.setScalar(1+.012*Math.sin(now/300));s.nm.visible=!narrow}SR.narrow=narrow;
+ const s=SR.slots.get(SR.cur);if(s){const pulse=Math.sin(now*.00145);
+  SR.mat.neon.opacity=.81+.14*pulse;
+  SR.mat.neon.color.setHSL(.59+.075*Math.sin(now*.00085),1,.56);
+  s.ring.material.color.copy(SR.mat.neon.color).lerp(SR.deco.ceil.color,.36+.12*pulse);
+  s.nm.visible=!narrow}SR.narrow=narrow;
  garagePreviewRenderer.render(garagePreviewScene,cam)}
 // старый просмотр заменяем шоурумом
 setupGaragePreview=function(){if(SR)return;SR={slots:new Map(),idx:0,camX:0,cur:null,list:[]};build()};
