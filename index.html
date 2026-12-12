@@ -174,6 +174,8 @@ window.GONSHCHIK_CONFIG = Object.assign({ server: 'wss://gonshchik-server.onrend
 #marketBox article b{flex:1}
 #marketBox .mImage{height:94px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(ellipse,#294963,#0b1828);overflow:hidden}
 #marketBox .mImage>*{width:100%;height:90px;object-fit:contain;max-width:100%}
+#marketBox .mWallet{display:inline-flex;align-items:center;gap:5px}
+#marketBox .mWallet svg{display:block;width:22px;height:22px;flex:none}
 #marketBox .mGold{color:#ffda75;font-weight:850}
 #marketBox small,#marketBox p{color:#b7cce3;font-size:13px}
 #marketBox p{margin:10px 16px}
@@ -11904,7 +11906,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v357';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v358';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -26828,15 +26830,13 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   const marketBox=document.createElement('dialog');
   marketBox.id='marketBox';
   document.body.append(marketBox);
-  let tab='buy', filter='', offset=0, state=null, pending=null, notice='', selected=null;
-  let draft=[],target=null,review=false,price='',swapOnly=false,outgoing=false;
-  const money=n=>n.toLocaleString(en()?'en-US':'ru-RU')+' 🪙';
+  let tab='browse', filter='', offset=0, state=null, pending=null, notice='', selected=null;
+  let draft=[],target=null,review=false,outgoing=false;
+  const money=n=>n.toLocaleString(en()?'en-US':'ru-RU');
   const errors={
     drain:['Рынок закрывается. Сними лоты и забери выручку','Market closing. Withdraw your listings and collect proceeds'],
-    item:['Предмет недоступен','Item unavailable'],gone:['Лот уже снят или куплен','Listing no longer available'],
+    item:['Предмет недоступен','Item unavailable'],gone:['Лот уже закрыт','Listing no longer available'],
     busy:['Выйди из комнаты или повтори чуть позже','Leave the room or try again shortly'],
-    price:['Цена от 1 до 10 000 000 монет','Price must be between 1 and 10,000,000 coins'],
-    funds:['Не хватает подтверждённых монет','Not enough verified coins'],
     exists:['Ты уже предложил обмен. Отзови его в исходящих, чтобы изменить.','Withdraw your existing offer before sending another one.'],
     limit:['Достигнут лимит лотов или баланса','Listing or balance limit reached'],
     owner:['Сделка недоступна','Trade unavailable'],login:['Войди в аккаунт','Sign in to trade'],
@@ -26882,13 +26882,18 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     }
     const head=add(box,'header'), row=add(head,'div','','mRow');
     add(row,'strong',T('РЫНОК','MARKET'));
-    if(state)add(row,'span',money(state.coins),'mGold');
+    if(state){
+      const wallet=add(row,'span','','mGold mWallet');
+      wallet.title=T('Подтверждённые монеты','Verified coins');
+      wallet.innerHTML='<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="13" r="10" fill="#bd6809"/><circle cx="12" cy="11" r="10" fill="#ffcb39" stroke="#ffe892" stroke-width="1.5"/><circle cx="12" cy="11" r="7.5" fill="none" stroke="#dc8a10"/><path fill="#975109" d="m12 4.8 1.8 4 4.3.5-3.2 3 .9 4.2-3.8-2.1-3.8 2.1.9-4.2-3.2-3 4.3-.5Z"/></svg>';
+      wallet.append(document.createTextNode(money(state.coins)));
+    }
     btn(row,'↻',()=>{draft=[];target=null;review=false;offset=0;marketSend()}).ariaLabel=T('Обновить','Refresh');
     btn(row,'✕',()=>box.close()).ariaLabel=T('Закрыть','Close');
     const tabs=add(head,'div','','mRow');tabs.style.marginTop='9px';
     const badge=n=>n?' · '+n:'';
     function resetDraft(){
-      target=null; draft=[]; review=false; price=''; swapOnly=false; selected=null;
+      target=null; draft=[]; review=false; selected=null;
     }
     function go(next){
       resetDraft();tab=next;offset=0;filter='';outgoing=false;marketSend();
@@ -26898,7 +26903,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       marketRender();box.scrollTop=top?0:y;
     }
     const composing=tab==='sell'||!!target;
-    for(const [k,label] of [['buy',T('Купить','Buy')],['sell',T('Продать','Sell')],['mine',T('Мои лоты','My listings')],['offers',T('Предложения','Offers')+badge((state?.incoming||0)+(state?.ready||0))]]){
+    for(const [k,label] of [['browse',T('Обмены','Trades')],['sell',T('Выставить','List items')],['offers',T('Предложения','Offers')+badge((state?.incoming||0)+(state?.ready||0))]]){
       btn(tabs,label,()=>go(k),tab===k);
     }
     if(tab!=='offers'&&!review){
@@ -26946,7 +26951,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
         btn(card,text,()=>{selected=code+id;redraw()},primary);
       }
     }
-    const only=T('Только обмен','Trade only');
+
     if(tab==='offers'){
       const sub=add(box,'div','','mRow mSub');
       for(const [sent,label] of [[false,T('Входящие','Incoming')+badge(state.incoming)],[true,T('Исходящие','Outgoing')+badge(state.ready)]]){
@@ -26982,7 +26987,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(target){
         const want=add(box,'article','','mSummary');
         bundle(want,target.items,T('За лот игрока ','For listing by ')+target.seller);
-        if(!review)btn(want,T('К лотам','Back to market'),()=>go('buy'));
+        if(!review)btn(want,T('К лотам','Back to market'),()=>go('browse'));
       }
       if(review){
         const card=add(box,'article','','mSummary');
@@ -26991,26 +26996,12 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
         if(target){
           btn(card,T('Отправить предложение','Send offer'),()=>marketSend('offer',{id:target.id,items:draft}),true);
         }else{
-          const modes=add(card,'div','','mRow');
-          btn(modes,T('Монеты или обмен','Coins or trade'),()=>{swapOnly=false;redraw()},!swapOnly);
-          btn(modes,only,()=>{swapOnly=true;redraw()},swapOnly);
-          let input;
-          if(!swapOnly){
-            input=add(card,'input');input.placeholder=T('Цена за весь лот','Price for entire listing');
-            input.ariaLabel=input.placeholder;input.inputMode='numeric';input.maxLength=8;input.value=price;
-            input.oninput=()=>{price=input.value;input.setCustomValidity('')};
-          }
-          btn(card,T('Выставить лот','List items'),()=>{
-            if(input&&(!/^\d+$/.test(price)||+price<1||+price>1e7)){
-              input.setCustomValidity(T(...errors.price));input.reportValidity();return;
-            }
-            marketSend('sell',{items:draft,exchangeOnly:swapOnly,price:swapOnly?null:+price});
-          },true);
+          btn(card,T('Выставить на обмен','List for trade'),()=>marketSend('sell',{items:draft,exchangeOnly:true}),true);
         }
         return;
       }
       const groups=grouped(Object.keys(state.bag).filter(k=>state.bag[k]>0&&(!filter||k.startsWith(filter+':'))));
-      add(box,'p',T('Выбери до 9 подтверждённых вещей. Можно смешивать категории. Для продажи машины смени её и сними оформление.','Choose up to 9 verified items across categories. Cars must be inactive and free of cosmetics.'));
+      add(box,'p',T('Выбери до 9 подтверждённых вещей. Можно смешивать категории. Можно обменять свободную машину без оформления.','Choose up to 9 verified items across categories. Cars must be inactive and free of cosmetics.'));
       if(!groups.length)add(box,'p',T('Нет доступных вещей','No available items'));
       const grid=add(box,'div','','mGrid');
       for(const keys of groups.slice(offset,offset+30)){
@@ -27031,10 +27022,11 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       }
       pages(groups.length);return;
     }
-    if(tab==='mine'){
+    if(state.proceeds>0){
       const pay=add(box,'p');
-      btn(pay,T('Забрать выручку · ','Collect proceeds · ')+money(state.proceeds),()=>marketSend('claim'),true).disabled=!state.proceeds;
-    }else add(box,'p',T('Цена указана за весь лот. Вместо монет можно предложить свои вещи.','Prices cover the entire listing. You can also offer items.'));
+      btn(pay,T('Забрать прежнюю выручку · ','Collect previous proceeds · ')+money(state.proceeds),()=>marketSend('claim'),true);
+    }
+    add(box,'p',T('Обмен целиком, до 9 вещей с каждой стороны.','Trade the entire set, up to 9 items per side.'));
     if(!state.lots.length)add(box,'p',T('Здесь пока нет лотов','No listings here yet'));
     const grid=add(box,'div','','mGrid mWide');
     for(const lot of state.lots){
@@ -27042,14 +27034,10 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       add(card,'small',(lot.own?T('Твой лот','Your listing'):lot.seller)+' · '+lot.items.length+' / 9');
       if(lot.items.length===1)add(card,'b',marketItem(lot.key,add(card,'div','','mImage')));
       else bundle(card,lot.items);
-      add(card,'span',lot.price?money(lot.price):only,'mGold');
       if(lot.own)action(card,'cancel',lot.id,T('Снять','Withdraw'));
-      else{
-        if(lot.price)action(card,'buy',lot.id,T('Купить','Buy'),true);
-        if(selected!=='buy'+lot.id)btn(card,T('Предложить обмен','Make offer'),()=>{
-          resetDraft();target=lot;offset=0;filter='';notice='';redraw(true);
-        },!lot.price);
-      }
+      else btn(card,T('Предложить обмен','Make offer'),()=>{
+        resetDraft();target=lot;offset=0;filter='';notice='';redraw(true);
+      },true);
     }
     pages(state.total);
   }
@@ -27089,8 +27077,8 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     if(!finish&&op!=='list'){
       offset=0;filter='';
       if(op==='offer'){tab='offers';outgoing=true}
-      if(op==='sell')tab='mine';
-      draft=[];target=null;review=false;price='';swapOnly=false;
+      if(op==='sell')tab='browse';
+      draft=[];target=null;review=false;
     }
     const req=pending={ref:'m'+Date.now(),user:A.id,finish,op};
     selected=null;notice='';if(!finish)marketRender();
@@ -27106,7 +27094,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(m.dirty)return flushNow(ok=>ok?send():fail('stale'));
       if(!m.rev){dirty();return setTimeout(send,100)}
       req.at=changes;req.base=m.rev;
-      n.send({t:'market',ref:req.ref,op,base:m.rev,bundles:true,outgoing,filter,offset,mine:tab==='mine',...args});
+      n.send({t:'market',ref:req.ref,op,base:m.rev,bundles:true,outgoing,filter,offset,...args});
     }
     setTimeout(send,230);
   }
@@ -27128,7 +27116,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   $('marketBtn').onclick=()=>{
     ensureNet();
     if(!A.acct?.registered)return chipClick();
-    state=null;tab='buy';offset=0;filter='';draft=[];target=null;review=false;price='';swapOnly=false;outgoing=false;
+    state=null;tab='browse';offset=0;filter='';draft=[];target=null;review=false;outgoing=false;
     marketBox.showModal();marketSend();
   };
 
