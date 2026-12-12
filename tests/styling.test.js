@@ -110,3 +110,31 @@ test('Migration saves installed parts before removal and never reissues them',()
  assert.equal(empty.carStyles.sport,undefined);
  assert.equal(Object.keys(empty.styleStock).length,0);
 });
+test('Preview changes only the showroom model and keeps unowned parts locked',()=>{
+ const g=garage({sport:{ride:3}},[],{ride_3:1});
+ function model(){
+  const root=new THREE.Group(),cab=new THREE.Mesh(new THREE.BoxGeometry(1,1,2),
+   new THREE.MeshStandardMaterial({transparent:true,color:0x99ccff,opacity:.25}));
+  cab.position.y=1;root.add(cab);return root;
+ }
+ const preview=model(),live=model();
+ g.styleCar(preview,'sport',{ride:1,tint:3});
+ g.styleCar(live,'sport');
+ assert.equal(preview.children[0].position.y,.925);
+ assert.equal(preview.children[0].material.opacity,.96);
+ assert.equal(live.children[0].position.y,1.085);
+ assert.equal(live.children[0].material.opacity,.25);
+ assert.equal(g.fitStyle('sport',g.stylePart('tint',3)),false);
+ assert.equal(g.save.gonshchikStyles,'{"sport":{"ride":3}}');
+});
+test('New rims face outward even on mirrored factory wheel pivots',()=>{
+ const g=garage({},[],{}),car=new THREE.Group(),t=new THREE.Group(),s=new THREE.Group();
+ car.add(t);t.add(s);s.scale.x=-1;t.position.set(-.9,.32,1.2);
+ s.add(new THREE.Mesh(new THREE.BoxGeometry(.25,.64,.64)));
+ car.userData.wheels=[{s,t,r:.32}];
+ g.styleCar(car,'sport',{rim:4,tire:1,brake:2});
+ assert.equal(s.scale.x,1);
+ assert.equal(s.children.length,2);
+ assert.ok(s.children[1].position.x<0);
+ assert.equal(t.children.length,2);
+});
