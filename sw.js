@@ -1,14 +1,14 @@
 // Офлайн-режим сайта: после первого захода игра открывается и без интернета.
 // Игра (index.html) — сначала из сети (чтобы всегда была новая версия), без сети — из кэша.
 // three.js, иконки, manifest — из кэша.
-const CACHE = 'gonshchik-v1';
-const CORE = ['./', 'index.html', 'three.min.js', 'manifest.webmanifest', 'favicon.ico',
+const CACHE = 'gonshchik-v2';
+const CORE = ['index.html', 'three.min.js', 'manifest.webmanifest', 'favicon.ico',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('gonshchik-v') && k !== CACHE).map(k => caches.delete(k))))
     .then(() => self.clients.claim()));
 });
 function fromNet(req, key) {
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('/version.json')) return;
   const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html');
   if (isPage) {
-    const key = req.mode === 'navigate' ? 'index.html' : req;
+    const key = 'index.html';
     // сеть, но если она молчит дольше 5 с — отдаём сохранённую версию
     e.respondWith(new Promise(resolve => {
       let done = false;

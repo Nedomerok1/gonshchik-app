@@ -12,14 +12,14 @@ if (fs.statSync(arg).isDirectory()) {
 }
 let html = fs.readFileSync(src, 'utf8');
 const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-if (!html.includes(CDN)) console.warn('ВНИМАНИЕ: ссылка на three.js r128 не найдена');
+if (!html.includes(CDN) && !html.includes('src="three.min.js"')) console.warn('ВНИМАНИЕ: ссылка на three.js r128 не найдена');
 html = html.split(CDN).join('three.min.js');
 const HEAD = '<link rel="manifest" href="manifest.webmanifest">'
   + '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'
   + '<meta name="theme-color" content="#000000">'
   + '<meta name="mobile-web-app-capable" content="yes">'
   + '<meta name="apple-mobile-web-app-capable" content="yes">'
-  + '<meta name="apple-mobile-web-app-status-bar-style" content="black">'
+  + '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">'
   + '<meta name="apple-mobile-web-app-title" content="Гонщик">'
   + '<script>if((location.protocol==="https:"||location.hostname==="localhost")&&"serviceWorker" in navigator)addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})});</script>';
 if (!html.includes('rel="manifest"')) html = html.replace(/<head[^>]*>/i, m => m + HEAD);
