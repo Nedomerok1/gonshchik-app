@@ -2138,6 +2138,24 @@ function copyTag(key){
  const model=modelOf(key);
  return key.includes('~')||carKeys.some(x=>x.startsWith(model+'~'))?' №'+(key.split('~')[1]||1):'';
 }
+// Group for display only. Actions always address one physical vehicle.
+function garageGroups(){
+ const groups=new Map();
+ for(const key of carKeys){
+  const look=JSON.stringify([modelOf(key),carPaints[key]||null,carPlates[key]||null]);
+  if(!groups.has(look))groups.set(look,{key,count:0});
+  const group=groups.get(look);
+  group.count++;
+  if(key===equippedUnit)group.key=key;
+ }
+ return [...groups.values()];
+}
+function groupedKeys(){return garageGroups().map(g=>g.key)}
+function groupTag(key){
+ if(key==='sport')return '';
+ const n=garageGroups().find(g=>g.key===key)?.count;
+ return n>1?' ×'+n:copyTag(key);
+}
 function copyLook(key){
  const p=PAINTS.find(x=>x.id===carPaints[key]),n=PLATES.find(x=>x.id===carPlates[key]);
  return [p&&pName(p,lang==='en'),n&&n.t+' '+n.r].filter(Boolean).join(' · ')||(lang==='en'?'Stock':'Без оформления');
@@ -2173,16 +2191,16 @@ function showGarageCar(id){
  const v=allVehicleVariants.find(x=>x.id===modelOf(id));
  garagePreviewObject=v?ownedModelCar(v):car(0x16c7df,'sport');
  attachPlate(garagePreviewObject,id);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);
- $('garageSelectedName').textContent=v?v.name.toUpperCase()+copyTag(id)+' · '+(equippedUnit===id?'ВЫБРАНА':'В КОЛЛЕКЦИИ'):'СТАРТОВАЯ МАШИНА'+(equippedUnit==='sport'?' · ВЫБРАНА':'');
+ $('garageSelectedName').textContent=v?v.name.toUpperCase()+groupTag(id)+' · '+(equippedUnit===id?'ВЫБРАНА':'В КОЛЛЕКЦИИ'):'СТАРТОВАЯ МАШИНА'+(equippedUnit==='sport'?' · ВЫБРАНА':'');
 }
 applyPlayerCar();
 function renderGarage(){
  const target=$('garageList');if(!target)return;
  target.innerHTML='';
- const all=[{id:'sport',name:'Стартовая машина · до '+sv(80)+' '+su(false)},...carKeys.map(id=>{const v=allVehicleVariants.find(x=>x.id===modelOf(id));return v&&{...v,id}}).filter(Boolean)];
+ const all=[{id:'sport',name:'Стартовая машина · до '+sv(80)+' '+su(false)},...groupedKeys().map(id=>{const v=allVehicleVariants.find(x=>x.id===modelOf(id));return v&&{...v,id}}).filter(Boolean)];
  all.forEach(v=>{
   const row=document.createElement('div');row.className='garageEntry';
-  const name=document.createElement('span');const spec=allVehicleVariants.find(x=>x.id===modelOf(v.id));name.textContent=v.name+copyTag(v.id)+(spec?' · до '+sv(spec.maxSpeed)+' '+su(false):' · до '+sv(80)+' '+su(false))+(equippedUnit===v.id?' · ВЫБРАНА':'');
+  const name=document.createElement('span');const spec=allVehicleVariants.find(x=>x.id===modelOf(v.id));name.textContent=v.name+groupTag(v.id)+(spec?' · до '+sv(spec.maxSpeed)+' '+su(false):' · до '+sv(80)+' '+su(false))+(equippedUnit===v.id?' · ВЫБРАНА':'');
   const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='6px';
   const view=document.createElement('button');view.className='secondary';view.textContent='ОСМОТР';
   view.onclick=()=>{showGarageCar(v.id);uiSound()};
@@ -11871,7 +11889,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v355';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v356';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -11993,7 +12011,7 @@ render();setInterval(render,500);
   /** Выбор машины прямо в лобби: список = стартовая + купленные. Выбор сохраняется в гараже (equippedCar) и уходит на сервер. */
   function renderCarPick(rm) {
     const sel = $('olCar'); if (!sel) return;
-    const key = carIds().join('|') + '|' + lang + '|' + SPU;
+    const key = carIds().map(id=>id+groupTag(id)+copyLook(id)).join('|') + '|' + lang + '|' + SPU;
     if (sel.dataset.key !== key) { sel.innerHTML = carOptionsHtml(); sel.dataset.key = key; }
     if (document.activeElement !== sel || sel.value !== equippedUnit) sel.value = equippedUnit;
     sel.disabled = !rm || rm.phase !== 'lobby' || NET.st !== 'online';
@@ -12052,12 +12070,12 @@ render();setInterval(render,500);
     NET.equipErr = null; syncEquip(); NET.api.renderRoom();
   }
   function carIds() {
-    const ids = ['sport'].concat(carKeys.filter(id=>carSpec(modelOf(id))));
+    const ids = ['sport'].concat(groupedKeys().filter(id=>carSpec(modelOf(id))));
     if (!ids.includes(equippedUnit)) ids.push(equippedUnit);
     return ids;
   }
   function carOptionsHtml() {
-    return carIds().map((id) => { const sp = carSpec(modelOf(id)); return `<option value="${esc(id)}"${id === equippedUnit ? ' selected' : ''}>${esc(carName(modelOf(id))+copyTag(id)+(copyTag(id)?" · "+copyLook(id):""))}${sp ? ' · ' + T('до ', 'up to ') + sv(sp.maxSpeed) + ' ' + su(false) : ''}</option>`; }).join('');
+    return carIds().map((id) => { const sp = carSpec(modelOf(id)); return `<option value="${esc(id)}"${id === equippedUnit ? ' selected' : ''}>${esc(carName(modelOf(id))+groupTag(id)+(copyTag(id)?" · "+copyLook(id):""))}${sp ? ' · ' + T('до ', 'up to ') + sv(sp.maxSpeed) + ' ' + su(false) : ''}</option>`; }).join('');
   }
   $('olCar').onchange = () => pickCar($('olCar').value);
   $('olLink').onclick = () => {
@@ -23876,7 +23894,7 @@ function askCount(id){const d=CASES[id],n=INV.c[id]||0;ask.querySelector('img').
 const pk=document.createElement('div');pk.id='invPick';pk.innerHTML='<div class="invPickCard"><h2></h2><div class="invPickHead"></div><div class="invPickList"></div><button class="secondary invPickClose"></button></div>';document.body.appendChild(pk);
 pk.addEventListener('click',e=>{if(e.target===pk)closePick()});pk.querySelector('.invPickClose').onclick=()=>{uiSound();closePick()};
 function closePick(){pk.classList.remove('show');render()}
-function carList(){return [{id:'sport',name:L('Стартовая машина','Starter car')},...carKeys.map(id=>{
+function carList(){return [{id:'sport',name:L('Стартовая машина','Starter car')},...groupedKeys().map(id=>{
  const v=allVehicleVariants.find(v=>v.id===modelOf(id));
  return v&&{...v,id};
 }).filter(Boolean)]}
@@ -23892,7 +23910,7 @@ function pickCar(kind,item){
  const draw=()=>{info.textContent=L('Свободно: ','Free: ')+free()+' · '+L('на машинах: ','on cars: ')+used();list.innerHTML='';
   const cars=carList().sort((a,b)=>(map[b.id]===item.id)-(map[a.id]===item.id)||(b.id===equippedUnit)-(a.id===equippedUnit));
   cars.forEach(v=>{const row=document.createElement('div');row.className='invPickRow'+(map[v.id]===item.id?' on':'');
-   const nm=document.createElement('span');nm.className='nm';nm.textContent=carNm(v)+copyTag(v.id)+(copyTag(v.id)?' · '+copyLook(v.id):'')+(v.id===equippedUnit?L(' · выбрана',' · equipped'):'');row.append(nm);
+   const nm=document.createElement('span');nm.className='nm';nm.textContent=carNm(v)+groupTag(v.id)+(copyTag(v.id)?' · '+copyLook(v.id):'')+(v.id===equippedUnit?L(' · выбрана',' · equipped'):'');row.append(nm);
    const cur=map[v.id]?all.find(x=>x.id===map[v.id]):null;
    const cc=document.createElement('span');cc.className='cur';if(cur){const c2=document.createElement('canvas');c2.style.cssText=isP?'width:58px;border-radius:4px':'width:70px;border-radius:3px';(isP?drawSwatch:drawPlate)(c2,cur);cc.append(c2)}else{cc.textContent=isP?L('заводской цвет','stock paint'):L('без номера','no plate')}row.append(cc);
    const b=document.createElement('button');
@@ -24038,8 +24056,8 @@ const SP=7.2;   // шаг между подиумами
 const L=(r,e)=>lang==='en'?e:r;
 let SR=null;    // {list, idx, slots:Map(id->{i,g,model,plate,ring}), camX, tgtX}
 function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
-function carList(){return ['sport',...carKeys.filter(id=>allVehicleVariants.some(v=>v.id===modelOf(id)))]}
-function carNm(id){if(id==='sport')return L('Стартовая машина','Starter car');const v=allVehicleVariants.find(x=>x.id===modelOf(id));return v?(lang==='en'&&v.en?v.en:v.name)+copyTag(id):id}
+function carList(){return ['sport',...groupedKeys().filter(id=>allVehicleVariants.some(v=>v.id===modelOf(id)))]}
+function carNm(id){if(id==='sport')return L('Стартовая машина','Starter car');const v=allVehicleVariants.find(x=>x.id===modelOf(id));return v?(lang==='en'&&v.en?v.en:v.name)+groupTag(id):id}
 function nameTex(id,on){const v=allVehicleVariants.find(x=>x.id===modelOf(id));return canvasTex(512,96,(x,w,h)=>{x.fillStyle=on?'rgba(14,40,64,.92)':'rgba(10,18,30,.85)';x.beginPath();x.roundRect?x.roundRect(4,4,w-8,h-8,18):x.rect(4,4,w-8,h-8);x.fill();x.strokeStyle=on?'#7dd3fc':'#ffffff33';x.lineWidth=4;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';let fs=38;x.font='900 '+fs+'px Arial,sans-serif';const t=carNm(id);while(x.measureText(t).width>w-40&&fs>16){fs-=2;x.font='900 '+fs+'px Arial,sans-serif'}x.fillText(t,w/2,h/2-(v?8:0));if(v){x.font='700 20px Arial,sans-serif';x.fillStyle='#9fc6e6';x.fillText(L('до ','up to ')+sv(v.maxSpeed)+' '+su(lang==='en'),w/2,h/2+24)}})}
 function build(){
  const c=$('garagePreview');
@@ -24178,7 +24196,7 @@ function snPump(){while(snQ.length&&!snQ[0].img.isConnected)snQ.shift();
  dbGet(k).then(u=>{if(!u){try{u=snap(it.id)}catch(e){u=''}if(u)dbPut(k,u)}SN.set(k,u);if(u&&it.img.dataset.k===k)it.img.src=u;setTimeout(snPump,u?30:10)})}
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const img=e.target;snQ.push({id:img.dataset.id,img});if(!snOn)snPump()}),{rootMargin:'200px'}):null;
 function grid(){const g=$('srGrid');if(!g)return;io?.disconnect();snQ.length=0;g.innerHTML='';const en=lang==='en';
- box.querySelector('.srGridT').textContent=L('ВСЕ МАШИНЫ','ALL CARS')+' · '+carList().length;box.querySelector('.srSortL span').textContent=L('СОРТИРОВКА:','SORT:');
+ box.querySelector('.srGridT').textContent=L('ВСЕ МАШИНЫ','ALL CARS')+' · '+(1+carKeys.length);box.querySelector('.srSortL span').textContent=L('СОРТИРОВКА:','SORT:');
  sel.innerHTML='';SORTS.forEach(([k,r,e])=>{const o=document.createElement('option');o.value=k;o.textContent=en?e:r;sel.append(o)});sel.value=sk;
  let ids=carList().map((id,i)=>({id,i,v:spec(id)}));
  const sp=x=>x.v?x.v.maxSpeed:80,ch=x=>x.v&&x.v.chance!=null?x.v.chance:100;

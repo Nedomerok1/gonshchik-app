@@ -7,7 +7,7 @@ function garage(save){
  const localStorage={getItem:k=>save[k],setItem:(k,v)=>save[k]=v};
  const source=html.slice(html.indexOf('function modelOf(key)'),html.indexOf('function applyPlayerCar()'));
  return vm.runInNewContext(source+`
- ({grantCar,copyTag,copyLook,selectUnit,
+ ({grantCar,copyTag,copyLook,selectUnit,groupTag,groupedKeys,
    selected:()=>[equippedUnit,equippedCar].join(':'),
    models:()=>ownedCars.join(','),keys:()=>carKeys.join(',')})
  `,{window:{},localStorage,allVehicleVariants:[{id:'brown'}],lang:'ru',
@@ -38,4 +38,13 @@ test('Removing one copy never renumbers other cars',()=>{
  assert.equal(g.grantCar('brown'),'brown');
  assert.equal(g.copyLook('brown~2'),'Белый · А123ВС 77');
  assert.equal(g.selected(),'brown~2:brown');
+});
+test('Equal finishes stack, retaining the active car and every separate key',()=>{
+ const g=garage({gonshchikOwnedCars:'["brown","brown~2","brown~3","brown~4"]',gonshchikEquippedCar:'brown~4'});
+ assert.equal(g.groupedKeys().join(','),'brown,brown~2,brown~4');
+ assert.equal(g.groupTag('brown~4'),' ×2');
+ assert.equal(g.keys(),'brown,brown~2,brown~3,brown~4');
+ g.selectUnit('brown');
+ assert.equal(g.groupTag('brown~3'),' ×2');
+ assert.equal(g.groupedKeys().join(','),'brown,brown~2,brown~3');
 });
