@@ -51,13 +51,10 @@ button:active{transform:scale(.98)}
 @media(max-width:600px){.hud{inset:9px 9px auto;gap:5px}.panel{min-width:0;padding:7px 8px}.caption{font-size:9px}.value{font-size:17px}.panel{padding:8px 10px;min-width:90px}.value{font-size:21px}#controls{padding:0 12px;bottom:15px}#stick{width:120px;height:120px}#knob{left:30px;top:30px}.pedal{width:66px;height:100px}.pedals{gap:8px}}
 #winOverlay{display:none;position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at center,#203d59f5,#030812fa 75%);align-items:center;justify-content:center;padding:22px;text-align:center;overflow:auto}#winOverlay.show{display:flex}.winCard{width:min(560px,100%);padding:28px 20px;border:1px solid #ffe08a99;border-radius:24px;background:linear-gradient(145deg,#172b40f5,#071321f7);box-shadow:0 25px 100px #000b}.winKicker{font-size:13px;letter-spacing:4px;color:#ffe08a;font-weight:1000}.winName{font-size:clamp(25px,6vw,42px);font-weight:1000;margin:12px 0;color:#fff}.winVehicle{width:100%;height:230px;display:block;margin:10px auto 16px}.winChance{font-size:18px;font-weight:900;color:#ffe08a;margin:12px 0}.winDesc{color:#c3d2e2;font-size:13px;line-height:1.5;margin-bottom:18px}#winOverlay button{width:100%}
 
-#deviceSelect{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(ellipse at center,#1d3c59f5,#030812fa 78%)}
-.deviceCard{width:min(520px,100%);padding:30px 24px;text-align:center;border:1px solid #ffffff35;border-radius:24px;background:linear-gradient(145deg,#172b40,#071321);box-shadow:0 25px 100px #000b}
-.deviceChoices{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px}.deviceChoice{min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:17px;color:#eaf7ff}.deviceChoice svg{width:52px;height:52px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.deviceHint{color:#aabbd0;font-size:13px;line-height:1.5;margin:12px 0 0}
 .keySettings{margin:18px 0;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff08;text-align:left}.keySettings h3{margin:0 0 6px;color:#7dd3fc;font-size:15px}.keySettings p{margin:0 0 12px;color:#aabbd0;font-size:12px;line-height:1.45}.keyRow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:8px 0;font-size:13px}.keyRow button{min-width:100px;padding:9px 12px;font-size:12px}.keyRow button.waiting{background:linear-gradient(135deg,#fbbf24,#f97316);color:#241303}
 .coinGlyph{display:inline-flex;width:22px;height:22px;vertical-align:middle;align-items:center;justify-content:center;flex:none}.coinGlyph svg{display:block;width:100%;height:100%;overflow:visible}.coinGlyph svg circle:first-child{fill:#f7c948;stroke:#ffe9a1;stroke-width:1.5}.coinGlyph svg path{fill:none;stroke:#9b6414;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 body.desktop-mode #controls{display:none!important}
-@media(max-width:600px){.deviceCard{padding:26px 18px}.deviceChoices{gap:9px}.deviceChoice{min-height:130px;padding:10px 6px;font-size:14px}}
+
 
 .caseIcon[data-t]:after{content:attr(data-t)}#langBtn{position:absolute;right:14px;bottom:14px;padding:9px 14px;font-size:13px;z-index:5}.questRow{padding:12px;margin:9px 0;border-radius:13px;background:#ffffff0d;border:1px solid #ffffff25;text-align:left}.questBar{height:8px;border-radius:5px;background:#ffffff22;margin:8px 0;overflow:hidden}.questBar i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#4ade80)}#todToast{position:fixed;left:50%;top:128px;transform:translateX(-50%);padding:8px 16px;border-radius:14px;background:#000a;color:#ffe08a;font-weight:900;z-index:60;pointer-events:none;transition:opacity 1s;opacity:0}
 .usaFlag:before{content:'';position:absolute;left:0;top:0;width:42%;height:56%;background:radial-gradient(#fff 0 1px,#0000 1.7px) 0 0/6px 6px,#1f3a93;z-index:1}
@@ -229,7 +226,16 @@ function ML(cb){
 ML.busy=false;window.__mapLoad=ML})();
 </script>
 <canvas id="game"></canvas>
-<div id="deviceSelect"><div class="deviceCard"><h1 style="font-size:clamp(30px,7vw,46px)">НА ЧЁМ ИГРАЕМ?</h1><p class="desc">Выбери устройство — игра автоматически настроит управление.</p><div class="deviceChoices"><button class="deviceChoice" id="chooseComputer"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="7" width="38" height="27" rx="3"/><path d="M18 41h12M24 34v7M14 41h20"/></svg><span>КОМПЬЮТЕР</span></button><button class="deviceChoice" id="choosePhone"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="3" width="22" height="42" rx="4"/><path d="M21 8h6M22 39h4"/></svg><span>ТЕЛЕФОН</span></button></div><p class="deviceHint">Выбор можно изменить, перезагрузив игру.</p></div></div><script>try{if(/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||(navigator.maxTouchPoints>0&&matchMedia('(pointer:coarse)').matches)){document.getElementById('deviceSelect').style.display='none';document.body.classList.add('phone-mode')}}catch(e){}</script>
+<script>
+// Set the layout before the menu or the WebGL renderer is created.
+(function(){
+ const touch=navigator.maxTouchPoints||0;
+ const mobile=navigator.userAgentData?.mobile||/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(navigator.userAgent)
+   ||(navigator.platform==='MacIntel'&&touch>1);
+ const coarse=window.matchMedia?.('(pointer: coarse)').matches;
+ document.body.classList.add(mobile||(touch>0&&coarse)?'phone-mode':'desktop-mode');
+})();
+</script>
 <div id="winOverlay"><div class="winCard"><div class="winKicker" id="winKicker">КЕЙС «РОССИЯ» · ВЫПАЛО</div><div class="winName" id="winName"></div><canvas id="winVehicle" class="winVehicle"></canvas><div class="winChance" id="winChance"></div><div class="winDesc" id="winDesc"></div><button id="winClose">ОТЛИЧНО!</button></div></div>
 <div id="pgToast"></div><div id="pgLevelUp"><div class="pgLuCard"><div class="pgLuKick"></div><div class="pgLuNum"></div><div class="pgLuTitle"></div><div class="pgLuRew"></div><button id="pgLuOk"></button></div></div>
 <div class="hud" id="hud" style="display:none">
@@ -1878,16 +1884,15 @@ function ambulance(){
 }
 
 let firstPerson=false;const $=id=>document.getElementById(id);
-let deviceMode='phone';
+const deviceMode=document.body.classList.contains('phone-mode')?'phone':'computer';
 const defaultKeys={left:'ArrowLeft',right:'ArrowRight',gas:'ArrowUp',brake:'ArrowDown',horn:'KeyH',pause:'Escape'};window.getHornKey=()=>controlKeys.horn||'KeyH';
 let controlKeys={...defaultKeys};try{const saved=JSON.parse(localStorage.getItem('gonshchikControlKeys')||'{}');controlKeys={...defaultKeys,...saved}}catch(e){}
 const keyNames={Escape:'ESC',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Space:'ПРОБЕЛ',KeyW:'W',KeyA:'A',KeyS:'S',KeyD:'D'};
 function keyLabel(k){if(keyNames[k])return keyNames[k];if(/^Key[A-Z]$/.test(k))return k.slice(3);if(/^Digit\d$/.test(k))return k.slice(5);return k.toUpperCase()}
 function refreshKeyLabels(){Object.entries({left:'keyLeft',right:'keyRight',gas:'keyGas',brake:'keyBrake',horn:'keyHorn',pause:'keyPause'}).forEach(([a,id])=>$(id).textContent=keyLabel(controlKeys[a]))}
 let waitingForKey=null;
-function chooseDevice(mode){deviceMode=mode;document.body.classList.toggle('desktop-mode',mode==='computer');document.body.classList.toggle('phone-mode',mode==='phone');$('deviceSelect').style.display='none';$('controls').style.display='none';refreshKeyLabels()}
-$('chooseComputer').addEventListener('click',()=>chooseDevice('computer'));
-$('choosePhone').addEventListener('click',()=>chooseDevice('phone'));
+$('controls').style.display='none';
+refreshKeyLabels();
 
 let coins=Number(localStorage.getItem('gonshchikCoins')||0);if(!Number.isFinite(coins)||coins<0)coins=0;
 function updateCoins(){const value=Math.floor(coins);['menuCoins','shopCoins','hudCoins','walletCoins'].forEach(id=>{const el=$(id);if(el)el.textContent=value});localStorage.setItem('gonshchikCoins',String(value))}
@@ -8266,7 +8271,7 @@ renderPaints();
  let fr=0,t0=performance.now();
  (function tick(now){requestAnimationFrame(tick);if(!cfg.fps)return;fr++;if(now-t0>=500){fpsEl.textContent=Math.round(fr*1000/(now-t0))+' FPS';fr=0;t0=now}})(t0);
  // на телефоне графика не меняется — остаётся как было
- const _cd=chooseDevice;chooseDevice=function(m){_cd(m);if(m==='computer')applyGfx()};
+ if(deviceMode==='computer')applyGfx();
  addEventListener('resize',()=>{if(deviceMode==='computer')renderer.setPixelRatio(Math.min(devicePixelRatio||1,Q[cfg.q].pr))});
 })();
 Object.assign(EN,{'ГРАФИКА':'GRAPHICS','Качество графики':'Graphics quality','НИЗКОЕ':'LOW','СРЕДНЕЕ':'MEDIUM','ВЫСОКОЕ':'HIGH','Тени':'Shadows','Счётчик FPS':'FPS counter'});
@@ -8406,7 +8411,7 @@ function realAccel(sp,v){const a=accSetup(sp),u=Math.max(v,0)/3.6;return Math.ma
  function setMode(m){mode=m;localStorage.setItem('gonshchikSteer',m);document.body.classList.toggle('tilt-mode',m==='tilt'&&deviceMode==='phone');
   document.querySelectorAll('.steerBtn').forEach(b=>b.classList.toggle('on',b.dataset.m===m));if(m==='stick'){joy=0;knob.style.transform='translate(0,0)'}}
  document.querySelectorAll('.steerBtn').forEach(b=>b.addEventListener('click',()=>{uiSound();msg('');if(b.dataset.m==='tilt'){setMode('tilt');enableTilt()}else setMode('stick')}));
- const _cd=chooseDevice;chooseDevice=function(m){_cd(m);if(m==='phone'){setMode(mode);if(mode==='tilt')enableTilt()}else{document.body.classList.remove('tilt-mode')}};
+
  (function loop(){requestAnimationFrame(loop);
   window.__autoGas=deviceMode==='phone'&&mode==='tilt';if(!window.__autoGas)return;
   if(running&&!wasRun)neutral=roll;wasRun=running;
@@ -8416,6 +8421,7 @@ function realAccel(sp,v){const a=accSetup(sp),u=Math.max(v,0)/3.6;return Math.ma
   v=Math.abs(v)<dz?0:(v-Math.sign(v)*dz)/range;joy=Math.max(-1,Math.min(1,v));
   knob.style.transform='translate('+(joy*43)+'px,0)'})();
  setMode(mode);
+ if(deviceMode==='phone'&&mode==='tilt')enableTilt();
 })();
 Object.assign(EN,{'В режиме наклона газ нажимается сам: скорость растёт до максимума, остаётся только гудок.':'In tilt mode the gas is automatic: speed builds up to the maximum and only the horn button remains.'});
 Object.assign(EN,{'УПРАВЛЕНИЕ':'CONTROLS','ДЖОЙСТИК':'JOYSTICK','НАКЛОН':'TILT','Гудок':'Horn','Как рулить на телефоне: джойстиком или наклоном телефона. При наклоне держи телефон горизонтально и поворачивай его как руль — нулевое положение запоминается в начале заезда.':'How to steer on phone: joystick or tilting the phone. For tilt, hold the phone in landscape and rotate it like a steering wheel — the neutral position is saved at the start of each run.'});
@@ -8855,14 +8861,14 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   setTimeout(()=>snDB(db=>{try{const st=db.transaction('s','readwrite').objectStore('s'),rq=st.openCursor();
    rq.onsuccess=()=>{const c=rq.result;if(!c)return;const k=String(c.key);
-    if(k.indexOf(SNKEY)!==0)c.delete();else{const id=k.slice(SNKEY.length),bl=c.value;
+    if(k.indexOf(SNKEY)!==0||k===SNKEY+'fx_tub')c.delete();else{const id=k===SNKEY+'fx_tub:2'?'fx_tub':k.slice(SNKEY.length),bl=c.value;
      if(window.createImageBitmap&&bl)createImageBitmap(bl).then(bm=>{if(!SNC.has(id)&&bm.width===SNW&&bm.height===SNH)SNC.set(id,bm)}).catch(()=>{})}
     c.continue()}}catch(e){}}),1200);
   const disposeTree=o=>{o.traverse(n=>{if(n.geometry)n.geometry.dispose();if(n.material){(Array.isArray(n.material)?n.material:[n.material]).forEach(m=>{if(m.map&&m.map.dispose)m.map.dispose();m.dispose()})}})};
   function snapCar(v){
    {const c=SNC.get(v.id);if(c)return c}
    const out=snapCar0(v);
-   if(out){SNC.set(v.id,out);try{snDB(db=>{out.toBlob(bl=>{if(!bl)return;try{db.transaction('s','readwrite').objectStore('s').put(bl,SNKEY+v.id)}catch(e){}},'image/png')})}catch(e){}}
+   if(out){SNC.set(v.id,out);try{snDB(db=>{out.toBlob(bl=>{if(!bl)return;try{db.transaction('s','readwrite').objectStore('s').put(bl,SNKEY+(v.id==='fx_tub'?'fx_tub:2':v.id))}catch(e){}},'image/png')})}catch(e){}}
    return out}
   function snapCar0(v){
    if(!snInit())return null;
@@ -10490,7 +10496,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v327';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v328';   // версия игры (для логов сервера); к протоколу отношения не имеет
   function ensureNet() {
     if (NET.net) return NET.net;
     const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4'] }));
@@ -17137,6 +17143,9 @@ const TUB={};
   // брызги: точки
   const NP=o.fp?40:70,pp=new Float32Array(NP*3).fill(-50),pv=new Float32Array(NP*3),pl=new Float32Array(NP);
   const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pp,3));
+  // Inactive droplets are parked at -50. Particles must never affect vehicle
+  // framing or hitboxes. Their rendering already bypasses frustum culling.
+  pg.boundingBox=new T.Box3();
   const pts=new T.Points(pg,new T.PointsMaterial({color:0xe6f6ff,size:o.fp?.022:.045,transparent:true,opacity:.85,depthWrite:false}));pts.frustumCulled=false;g.add(pts);
   let pi=0;const spawn=(x,y,z,vx,vy,vz)=>{const i=pi++%NP;pp[i*3]=x;pp[i*3+1]=y;pp[i*3+2]=z;pv[i*3]=vx;pv[i*3+1]=vy;pv[i*3+2]=vz;pl[i]=.6+Math.random()*.5};
   const hAt=(S,x,z,t,amp)=>S.sx*x+S.sz*z+S.hv*.6+amp*(Math.sin(x*9+t*2.3)*.6+Math.sin(z*7.5-t*3.1+x*3)*.5+Math.sin((x+z)*15+t*4.4)*.3)+S.sz*.06*Math.sin(z*5.5-t*6)*Math.min(1,S.en);
@@ -22104,28 +22113,6 @@ Object.assign(EN,{'ИНВЕНТАРЬ':'INVENTORY','КЕЙС «ЗЕЛЬЯ»':'CA
 invBadge();potHud();
 })()}catch(e){console.error('inventory',e)}
 
-// ---------- v293: подарок до конца 12 декабря (100 000 монет + 2000 подарков) ----------
-{const GK='gonshchikGift12',END=new Date(2026,11,13).getTime(),L=(r,e)=>lang==='en'?e:r;
- const giftAsk=()=>{if(Date.now()>=END||localStorage.getItem(GK)==='1'||document.getElementById('g12Ov'))return;
-  try{if(running||window.KOTH?.active||window.__TX?.on||window.HVA?.active){setTimeout(giftAsk,4000);return}}catch(e){}
-  const ov=document.createElement('div');ov.id='g12Ov';
-  ov.innerHTML='<div class="g12Card"><div class="g12Gift">🎁</div><div class="g12Q">'+L('Вы бы хотели получить подарок?','Would you like a gift?')+'</div><div class="g12Btns"><button class="g12Y">'+L('ДА','YES')+'</button><button class="g12N secondary">'+L('НЕТ','NO')+'</button></div></div>';
-  document.body.append(ov);
-  ov.querySelector('.g12N').onclick=()=>{try{uiSound()}catch(e){}ov.remove()};
-  ov.querySelector('.g12Y').onclick=()=>{if(localStorage.getItem(GK)==='1'){ov.remove();return}
-   localStorage.setItem(GK,'1');
-   window.__noDbl=1;try{coins+=100000;updateCoins()}finally{window.__noDbl=0}
-   try{const G=window.__nyGifts;if(G&&G.add)G.add(2000);else{const v=(+localStorage.getItem('gonshchikNYGifts')||0)+2000;localStorage.setItem('gonshchikNYGifts',String(v))}}catch(e){console.error(e)}
-   try{rewardSound()}catch(e){}
-   const c=ov.querySelector('.g12Card');c.classList.add('won');
-   c.innerHTML='<div class="g12Gift open">🎉</div><div class="g12Q">'+L('Поздравляем!','Congratulations!')+'</div><div class="g12Sub">'+L('Твой подарок:','Your gift:')+'</div><div class="g12Rw"><span>💰 +100 000 '+L('монет','coins')+'</span><span>🎁 +2 000 '+L('подарков','gifts')+'</span></div><div class="g12Btns"><button class="g12Ok">'+L('УРА!','YAY!')+'</button></div>';
-   const cf=document.createElement('div');cf.className='g12Conf';for(let i=0;i<60;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background='hsl('+(Math.random()*360|0)+',90%,60%)';e.style.animationDelay=(Math.random()*.8)+'s';e.style.animationDuration=(1.8+Math.random()*1.6)+'s';cf.append(e)}ov.append(cf);
-   c.querySelector('.g12Ok').onclick=()=>{try{uiSound()}catch(e){}ov.remove()}};
- };
- window.__gift12=giftAsk;
- setTimeout(giftAsk,2500);
-}
-
 // ---------- v295: загрузочные экраны (выбор в инвентаре, «вперемешку», новогодние — из новогоднего кейса) ----------
 const LSX=(()=>{const L=(r,e)=>lang==='en'?e:r,tile=c=>{const d=document.createElement('div');d.className='invTile '+(c||'');return d},render=()=>{try{window.__inv&&__inv.render()}catch(e){}},K='gonshchikLS',ml=document.getElementById('mapLoad'),img=ml&&ml.querySelector('.mlImg'),bg=ml&&ml.querySelector('.mlBg'),RAM=img?img.src:'';
  const LIST=[{id:'ram',n:['RAM TRX','RAM TRX'],src:RAM,th:RAM},{id:'ny1',n:['С Новым годом!','Happy New Year!']},{id:'ny2',n:['Огни в горах','Mountain lights']},{id:'ny3',n:['Монстр в гирляндах','Garland monster']},{id:'ny4',n:['Зимний RAM','Winter RAM']},{id:'sh1',n:['Закат на трассе','Track sunset']},{id:'sh2',n:['Мёртвая петля','Loop of fire']},{id:'sh3',n:['Тень в гараже','Garage shadow']},{id:'sh4',n:['Погоня в лесу','Forest chase']},{id:'ny5',n:['Машины под ёлкой','Cars under the tree']},{id:'sh5',n:['Гонка мелками','Crayon race']},{id:'sh6',n:['Дверь в темноте','Door in the dark']},{id:'sh7',n:['Ночной сеанс','Midnight session']},{id:'sh8',n:['Лунная погоня','Moonlit chase']},{id:'fx1',n:['Красный след','Red trail'],vid:1}];
@@ -23104,17 +23091,6 @@ body.phone-mode #gfxBar button{width:calc(25% - 6px)!important;max-width:74px;he
 })();
 </script>
 
-<script>
-// ===== v215: игра сама определяет устройство и не спрашивает «На чём играем?» =====
-(function(){try{
- const ua=navigator.userAgent||'',tp=navigator.maxTouchPoints||0;
- const coarse=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
- const mobileUA=/Android|iPhone|iPad|iPod|Mobile|Windows Phone/i.test(ua)||(navigator.platform==='MacIntel'&&tp>1);
- const sa=navigator.standalone===true||!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches);const phone=mobileUA||(tp>0&&coarse)||(sa&&tp>0);
- const btn=document.getElementById(phone?'choosePhone':'chooseComputer');
- if(btn)btn.click();
-}catch(e){console.warn('auto device',e)}})();
-</script>
 <style>
 /* ===== v217: лёгкое и красивое главное меню на телефоне (портрет) ===== */
 @media (orientation:portrait){
@@ -23483,17 +23459,6 @@ html body.phone-mode .panel.gxSpeed .gxState i{width:11px;height:3px}
 @media (prefers-reduced-motion:reduce){
   html body #menu .page.active,html body #menu .page.active>*,html body #mainPage #play,html body #mainPage .titlePlate::before,#gxFx .gxLines{animation:none!important}
 }
-
-/* ---------- экран выбора устройства ---------- */
-html body #deviceSelect .deviceCard{
-  background:linear-gradient(90deg,transparent,rgba(47,227,255,.75) 25%,rgba(59,120,255,.75) 55%,rgba(255,61,106,.7) 85%,transparent) top/100% 2px no-repeat,var(--gx-panel)!important;
-  border:1px solid var(--gx-line2)!important;box-shadow:0 30px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.08)!important;
-  animation:gxPageIn .45s var(--gx-ease) both;
-}
-html body #deviceSelect h1{font-style:italic;text-shadow:0 0 22px rgba(47,227,255,.35)}
-html body #deviceSelect .deviceChoice{background:linear-gradient(140deg,#2fe3ff,#3b78ff 60%,#6a5cff)!important;box-shadow:0 10px 30px rgba(47,160,255,.35),inset 0 1px 0 rgba(255,255,255,.5)!important;transition:transform .18s var(--gx-ease),box-shadow .2s}
-html body #deviceSelect .deviceChoice:active{transform:scale(.96)}
-@media (hover:hover){html body #deviceSelect .deviceChoice:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(47,190,255,.5),inset 0 1px 0 rgba(255,255,255,.6)!important}}
 
 /* ---------- финиш: итог заезда карточкой ---------- */
 html body #overPage #result{
@@ -24984,26 +24949,6 @@ body.phone-mode #srGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 </style>
 
 <style>
-#g12Ov{position:fixed;inset:0;z-index:100001;display:flex;align-items:center;justify-content:center;padding:16px;background:radial-gradient(ellipse at center,#1d3c59f2,#020812f7 75%);overflow:hidden}
-#g12Ov .g12Card{position:relative;z-index:2;width:min(440px,100%);padding:26px 20px 22px;border-radius:24px;text-align:center;background:linear-gradient(160deg,#1c3554,#0a1523);border:2px solid #ffd34d99;box-shadow:0 0 60px #ffd34d44,0 24px 70px #000c;color:#fff;animation:g12In .45s cubic-bezier(.2,1.4,.4,1)}
-#g12Ov .g12Gift{font-size:92px;line-height:1;filter:drop-shadow(0 8px 18px #000a);animation:g12Bob 1.6s ease-in-out infinite}
-#g12Ov .g12Gift.open{animation:g12Pop .6s cubic-bezier(.2,1.6,.4,1)}
-#g12Ov .g12Q{font-size:clamp(22px,6vw,30px);font-weight:900;color:#ffe08a;margin:14px 0 6px;line-height:1.2}
-#g12Ov .g12Sub{color:#b6c8db;font-size:14px;margin-bottom:8px}
-#g12Ov .g12Rw{display:flex;flex-direction:column;gap:8px;margin:6px 0 4px}
-#g12Ov .g12Rw span{display:block;padding:12px;border-radius:14px;background:#ffffff10;border:1px solid #ffd34d55;font-size:20px;font-weight:900;color:#ffd45e}
-#g12Ov .g12Btns{display:flex;gap:10px;margin-top:18px}
-#g12Ov .g12Btns button{flex:1;padding:15px 10px;font-size:18px}
-#g12Ov .g12Y,#g12Ov .g12Ok{background:linear-gradient(135deg,#ffd34d,#ff9f1c)!important;color:#1a0f00!important}
-#g12Ov .g12Conf{position:absolute;inset:0;pointer-events:none;z-index:1}
-#g12Ov .g12Conf i{position:absolute;top:-4%;width:9px;height:14px;border-radius:2px;animation:g12Fall linear forwards}
-@keyframes g12In{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
-@keyframes g12Bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
-@keyframes g12Pop{from{transform:scale(.3)}to{transform:none}}
-@keyframes g12Fall{to{transform:translateY(110vh) rotate(720deg)}}
-</style>
-
-<style>
 .invTile.ls .invLsImg{width:100%;aspect-ratio:16/9;border-radius:10px;overflow:hidden;margin:4px 0 6px;background:#0a1220;cursor:zoom-in;display:grid}
 .invTile.ls .invLsImg img{width:100%;height:100%;object-fit:cover;display:block}
 .invTile.ls .invLsImg.mix{grid-template-columns:1fr 1fr;gap:2px;cursor:default}
@@ -25018,9 +24963,7 @@ body.phone-mode #srGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
  const tp=navigator.maxTouchPoints||0,ua=navigator.userAgent||'';
  const sa=(window.matchMedia&&(matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches))||navigator.standalone===true;
  const ios=/iPhone|iPad|iPod/i.test(ua)||(navigator.platform==='MacIntel'&&tp>1);
- const phone=document.body.classList.contains('phone-mode')||/Android|iPhone|iPad|iPod|Mobile/i.test(ua)||(sa&&tp>0);
- if(sa&&tp>0&&!document.body.classList.contains('phone-mode')){const b=document.getElementById('choosePhone');b&&b.click()}
- const ds=document.getElementById('deviceSelect');if(ds&&(document.body.classList.contains('phone-mode')||document.body.classList.contains('desktop-mode')))ds.style.display='none';
+ const phone=document.body.classList.contains('phone-mode');
  let bip=null;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e;const b=document.getElementById('a2Inst');if(b)b.style.display='block'});
  window.__a2hs={show:(k)=>show(k),sa,ios};
  if(sa||!phone||!/^https?:/.test(location.protocol)||localStorage.getItem('gonshchikA2HSNo'))return;
