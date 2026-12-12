@@ -67,3 +67,29 @@ test('Garage search combines copy-independent favorites, country, body, rarity a
  for(const patch of [{country:'de'},{body:'sport'},{rarity:'rare'},{query:'golf'}])assert.ok(!check(patch));
  fav.clear();assert.ok(!check({}));assert.ok(check({star:false}));
 });
+
+test('Showroom keeps the collection and releases distant platforms on long jumps',()=>{
+ const start=html.indexOf('function refresh(list=carList())');
+ const src=html.slice(start,html.indexOf('function tick()',start));
+ const list=Array.from({length:120},(_,i)=>'car'+i);
+ const SR={camX:0,slots:new Map(),cur:list[0]};
+ let disposed=0;
+ const resource={dispose(){disposed++}};
+ const refresh=vm.runInNewContext(src+';refresh',{
+  SR,SP:7.2,carList:()=>list,qOn:true,dropParked(){},navUi(){},garagePreviewScene:{remove(){}},
+  slotFor(id,i){
+   SR.slots.set(id,{i,on:id===SR.cur,hit:{geometry:resource,material:resource},
+    nm:{material:{...resource,map:resource}}});
+  }
+ });
+ refresh();
+ assert.equal(SR.list.length,120);
+ assert.equal(SR.slots.size,5);
+ SR.cur=list[60];refresh();
+ assert.equal(SR.slots.size,9);
+ assert.equal(disposed,20);
+ assert.equal(SR.camX,60*7.2);
+ SR.cur=list[119];refresh();
+ assert.equal(SR.slots.size,5);
+ assert.ok(SR.slots.has(list[119]));
+});
