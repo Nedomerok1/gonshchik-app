@@ -1258,6 +1258,12 @@ function ckSetupCar(){
  ckBodyMat.color.setHex(sp.color||0x16c7df);
 }
 function ckGatePos(g,n){if(!g)return[0,0];return[(g%2)?-.17:.17,g<=2?.13:(g<=4?0:-.13)]}
+function updateDriverInterior(view,heading,ridingUral,fm,fxm,fxv,dt,now){
+ cockpit.visible=!ridingUral&&!fm&&!fxm;bikeCockpit.visible=ridingUral;fCockpit.visible=fm;if(fxm){{const lk=fxv.ck||fxv.look;if(fxCk.userData.l!==lk){fxCk.userData.l=lk}fxCkShow(lk)}updateFxCk(dt,joy)}else fxCk.visible=false;
+ steeringWheel.rotation.z=THREE.MathUtils.lerp(steeringWheel.rotation.z,-joy*.42,dt*9);
+ if(ridingUral){bikeEye(view,heading);updateBikeCockpit(dt,now,joy)}
+ if(fm)updateFCockpit(dt,joy);else if(!ridingUral)updateCockpit(dt,now);
+}
 function updateCockpit(dt,now){
  if(CK.car!==equippedCar||!CK.gs){CK.car=equippedCar;ckSetupCar()}
  const night=!!window.__night;
@@ -2708,10 +2714,7 @@ if(firstPerson){
  camera.position.set(player.position.x+(ridingUral||fm||fxm?0:-.48),player.position.y+(ridingUral?1.52:fm?.95:(fxv&&fxv.camY)||1.34),player.position.z+.22);
  camera.lookAt(player.position.x+(ridingUral||fm||fxm?0:-.48)+joy*.35,player.position.y+(ridingUral?1.4:fm?.92:1.3),player.position.z-34);
  if(running&&!paused&&speed>5){const t=performance.now()*.001,sv=Math.min(1,speed/220)*.007;camera.position.x+=Math.sin(t*31)*sv;camera.position.y+=Math.sin(t*43+1)*sv*.8}   // вибрация дороги в салоне, растёт со скоростью
- cockpit.visible=!ridingUral&&!fm&&!fxm;bikeCockpit.visible=ridingUral;fCockpit.visible=fm;if(fxm){{const lk=fxv.ck||fxv.look;if(fxCk.userData.l!==lk){fxCk.userData.l=lk}fxCkShow(lk)}updateFxCk(dt,joy)}else fxCk.visible=false;
- steeringWheel.rotation.z=THREE.MathUtils.lerp(steeringWheel.rotation.z,-joy*.42,dt*9);
- if(ridingUral){bikeEye(camera,0);updateBikeCockpit(dt,now,joy)}
- if(fm)updateFCockpit(dt,joy);else if(!ridingUral)updateCockpit(dt,now);
+ updateDriverInterior(camera,0,ridingUral,fm,fxm,fxv,dt,now);
 }else{
  player.children.forEach(o=>{o.visible=o===vlShield?!!vlShield.userData.on:true});
  cockpit.visible=false;bikeCockpit.visible=false;fCockpit.visible=false;fxCk.visible=false;
@@ -10911,7 +10914,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v336';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v337';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -13451,7 +13454,59 @@ function motion(g,t) {
       const oval=new THREE.Mesh(new THREE.PlaneGeometry(4,6.4),new THREE.MeshBasicMaterial({map:shade,transparent:true,depthWrite:false}));
       oval.rotation.x=-Math.PI/2;oval.renderOrder=1;scene.add(oval);return oval;
     }
-    return {scene,cam,sun,hemi,previous,contactShadow,update,map,shadows:false,dashboard:driverDash(scene,cam)};
+    scene.add(cam);
+    return {scene,cam,sun,hemi,previous,contactShadow,update,map,shadows:false};
+  }
+  // Borrow the road cockpit only while driving. Detach before arena disposal.
+  function releaseInterior(){
+    if(!K.interior) return;
+    for(const part of K.interior){
+      part.visible=false;
+      camera.add(part);
+    }
+    K.interior=null;
+    W.cam.fov=64;
+    W.cam.updateProjectionMatrix();
+  }
+  function territoryInterior(me,inp,dt,now){
+    const cam=W.cam, spec=API.carSpec(me.car);
+    const bike=isBikeId(me.car), formula=isFormulaId(me.car);
+    const custom=!bike&&!formula&&!!(spec&&(spec.fx||spec.ck));
+    if(!K.interior){
+      K.interior=[cockpit,bikeCockpit,fCockpit,fxCk];
+      cam.add(...K.interior);
+      cam.fov=62;
+      cam.updateProjectionMatrix();
+      K.mirrorFrame=0;
+    }
+    const c=Math.cos(me.yaw),s=Math.sin(me.yaw);
+    const local=(x,y,z)=>new THREE.Vector3(me.x+c*x+s*z,y,me.z-s*x+c*z);
+    const x=bike||formula||custom?0:-.48;
+    const height=bike?1.52:formula?.95:spec?.camY||1.34;
+    cam.position.copy(local(x,height,.22));
+    cam.lookAt(local(x+inp.s*.35,bike?1.4:formula?.92:1.3,-34));
+    if(KOTH.speedKmh>5) cam.position.y+=Math.sin(now*.043+1)*Math.min(1,KOTH.speedKmh/220)*.0056;
+
+    // Road instruments read the current vehicle and controls synchronously.
+    const prev=[equippedCar,speed,joy,gas,brake];
+    try{
+      equippedCar=me.car;speed=KOTH.speedKmh;joy=inp.s;gas=inp.t>0;brake=inp.t<0;
+      updateDriverInterior(cam,me.yaw,bike,formula,custom,spec,dt,now);
+    }finally{
+      [equippedCar,speed,joy,gas,brake]=prev;
+    }
+    if(bike||formula||K.mirrorFrame++%(isPhone()?3:2)) return;
+    ckRearCam.position.copy(local(-.1,1.5,.3));
+    ckRearCam.lookAt(local(-.1+inp.s*2.5,-.4,40));
+    const target=renderer.getRenderTarget();
+    cam.visible=false;
+    try{
+      renderer.setRenderTarget(ckMirrorRT);
+      renderer.render(W.scene,ckRearCam);
+    }finally{
+      renderer.setRenderTarget(target);
+      cam.visible=true;
+    }
   }
   function territoryHud(){
     const cars=[...K.cars.values()],st=K.st;
@@ -13625,15 +13680,13 @@ function motion(g,t) {
       const first=K.cab&&!me.outAt;
       if(first){
         me.root.visible=me.shadow.visible=false;
-        cam.position.set(me.x+.32*f.x,1.68,me.z+.32*f.z);
-        cam.lookAt(me.x+12*f.x,.1,me.z+12*f.z);
+        territoryInterior(me,inp,dt,now);
         K.camInit=false;
-      }
+      }else releaseInterior();
       if(me.outAt) KOTH.speedKmh=0;
       const reading=sv(KOTH.speedKmh),unit=suU();
       if(K.reading!==reading){$('speed').textContent=reading;K.reading=reading;}
       if(K.unit!==unit){$('speedUnitLbl').textContent=unit;K.unit=unit;}
-      W.dashboard(first,inp.s,KOTH.speedKmh);
     }
     if (audioCtx && window.engineLevel && engineOsc && !K.over && !me.outAt && t>=0) {
       const rpm=Math.min(1,me.s/25);
@@ -13899,6 +13952,7 @@ function motion(g,t) {
     for (const v of K.cars.values()) dropCar(v);
     hpClear();
     if (K.remote) {
+      if(K.territory) releaseInterior();
       if(K.cliff||K.territory) cabSwitch.style.display='none';
       W.scene.background?.dispose?.();
       clearInterval(K.iceTimer);
