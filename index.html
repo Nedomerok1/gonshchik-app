@@ -12831,7 +12831,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v379';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v380';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24867,7 +24867,7 @@ function applyMarket(d){
  invBadge();
  renderGarage();
 }
-window.__inv={carBadge,styleDrops,styleChip,applyMarket,copyTag,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
+window.__inv={vehicleValue,carBadge,styleDrops,styleChip,applyMarket,copyTag,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
 
 function tile(cls){const d=document.createElement('div');d.className='invTile '+(cls||'');return d}
 function cntOf(arr,id){return ownCnt(arr,id)}
@@ -28452,6 +28452,21 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     if(kind==='plate')return item.t+' '+item.r;
     return (en()&&item.en)||item.name||item.n||id;
   }
+  let historyModel='';
+  function tradeEstimate(row,car,api){
+    const single=keys=>keys.length===1&&keys[0]===car;
+    const paid=single(row.left)?row.right:single(row.right)?row.left:null;
+    if(!paid?.length)return null;
+    let sum=0;
+    for(const key of paid){
+      const [kind,id]=key.split(':');
+      const v=kind==='car'&&api.allVehicleVariants.find(v=>v.id===id);
+      const cost=v?api.vehicleValue(id,v):kind==='c'?api.CASES[id]?.price:null;
+      if(!(cost>0))return null;
+      sum+=cost;
+    }
+    return sum;
+  }
   function marketRender(){
     const box=marketBox;
     box.replaceChildren();
@@ -28488,10 +28503,10 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       marketRender();box.scrollTop=top?0:y;
     }
     const composing=tab==='sell'||!!target;
-    for(const [k,label] of [['browse',T('Обмены','Trades')],['sell',T('Выставить','List items')],['offers',T('Предложения','Offers')+badge((state?.incoming||0)+(state?.ready||0))]]){
+    for(const [k,label] of [['browse',T('Обмены','Trades')],['sell',T('Выставить','List items')],['offers',T('Предложения','Offers')+badge((state?.incoming||0)+(state?.ready||0))],['history',T('История','History')]]){
       btn(tabs,label,()=>go(k),tab===k);
     }
-    if(tab!=='offers'&&!review){
+    if(tab!=='history'&&tab!=='offers'&&!review){
       const select=add(tabs,'select');select.ariaLabel=T('Категория','Category');select.disabled=!!pending;
       for(const [k,n] of Object.entries({'':T('Все','All'),car:T('Машины','Cars'),style:T('Стайлинг','Styling'),ls:T('Экраны','Screens'),paint:T('Окрасы','Paints'),plate:T('Номера','Plates'),p:T('Зелья','Potions'),c:T('Кейсы','Cases')})){
         select.add(new Option(n,k,false,k===filter));
@@ -28510,6 +28525,32 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
         groups.get(base).push(key);
       }
       return [...groups.values()];
+    }
+    if(tab==='history'){
+      const rows=state.history;
+      if(!rows?.length){
+        add(box,'p',rows?T('Обменов машин пока нет','No car trades yet'):T('История недоступна','History unavailable'));return;
+      }
+      const cars=[...new Set(rows.flatMap(r=>r.left.concat(r.right)).filter(k=>k.startsWith('car:')))];
+      if(!cars.includes(historyModel))historyModel=cars[0];
+      const menu=add(head,'select');
+      menu.style.cssText='max-width:100%;margin-top:8px';
+      menu.ariaLabel=T('Модель','Model');
+      for(const key of cars)menu.add(new Option(marketItem(key),key,false,key===historyModel));
+      menu.onchange=()=>{historyModel=menu.value;redraw(true)};
+      const matches=rows.filter(r=>r.left.includes(historyModel)||r.right.includes(historyModel));
+      const values=matches.map(r=>tradeEstimate(r,historyModel,window.__inv)).filter(Number.isFinite);
+      add(box,'h3',values.length?T('Средняя оценка в монетах · ','Average in coins · ')+money(Math.round(values.reduce((a,b)=>a+b)/values.length))+' ('+values.length+')':T('Нет сопоставимых сделок','No comparable trades'),'mGold');
+      add(box,'small',T('До 50 последних обменов машин. Среднее в монетах учитывает только обмен одной машины на машины или кейсы с известной стоимостью.','Last 50 car trades. Coin estimates include only a single car traded for cars or cases with known values.'));
+      const names=keys=>grouped(keys).map(g=>marketItem(g[0])+(g.length>1?' ×'+g.length:'')).join(' + ');
+      for(const row of matches){
+        const line=add(box,'article');
+        line.style.cssText='margin:12px 0;padding:12px;background:#10253b;border-radius:12px;overflow-wrap:anywhere';
+        const value=tradeEstimate(row,historyModel,window.__inv);
+        add(line,'small',new Date(row.time).toLocaleString(en()?'en-US':'ru-RU')+(value?' · ≈ '+money(value):''),'mGold');
+        add(line,'div',names(row.left)+' ⇄ '+names(row.right));
+      }
+      return;
     }
     function bundle(parent,keys,label){
       if(label)add(parent,'small',label+' · '+keys.length,'mGold');
@@ -28678,7 +28719,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(m.dirty)return flushNow(ok=>ok?send():fail('stale'));
       if(!m.rev){dirty();return setTimeout(send,100)}
       req.at=changes;req.base=m.rev;
-      n.send({t:'market',ref:req.ref,op,base:m.rev,bundles:true,styling:true,screens:true,outgoing,filter,offset,...args});
+      n.send({t:'market',ref:req.ref,op,base:m.rev,bundles:true,styling:true,screens:true,history:tab==='history',outgoing,filter,offset,...args});
     }
     setTimeout(send,230);
   }
