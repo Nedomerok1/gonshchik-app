@@ -3,14 +3,14 @@ const assert=require('node:assert/strict');
 const vm=require('node:vm');
 const THREE=require('../three.min.js');
 const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
-function garage(styles,palette=[]){
- const save={gonshchikInv:JSON.stringify({palette}),gonshchikOwnedCars:'["brown","brown~2"]',gonshchikStyles:JSON.stringify(styles)};
+function garage(styles,palette=[],style){
+ const save={gonshchikInv:JSON.stringify({palette,style}),gonshchikOwnedCars:'["brown","brown~2"]',gonshchikStyles:JSON.stringify(styles)};
  const source=html.slice(html.indexOf("const styleKey='gonshchikStyles'"),html.indexOf('function applyPlayerCar()'));
  const merge=html.slice(html.indexOf('function hvMerge(group)'),html.indexOf('/* ---------- колёса ---------- */',html.indexOf('function hvMerge(group)')));
  return vm.runInNewContext(source+merge+`
  mergeStyle=hvMerge;styleReady=true;
- ({carStyles,styleCar,cleanStyle,groupedKeys,styleDrops,neonFootprint,neonGeometry,groundNeon})
- `,{window:{},THREE,localStorage:{getItem:k=>save[k]},allVehicleVariants:[{id:'brown'}],carPaints:{},carPlates:{}});
+ ({save,fitStyle,stylePart,styleFree,styleStock,carStyles,styleCar,cleanStyle,groupedKeys,styleDrops,neonFootprint,neonGeometry,groundNeon})
+ `,{save,applyPlayerCar:()=>{},window:{},THREE,localStorage:{getItem:k=>save[k],setItem:(k,v)=>save[k]=v},allVehicleVariants:[{id:'brown'}],carPaints:{},carPlates:{}});
 }
 test('Styling belongs to one copy and ignores invalid or obsolete values',()=>{
  const g=garage({'brown~2':{tint:2,wing:1,ride:9,neon:-1},missing:{rim:3}});
@@ -19,7 +19,7 @@ test('Styling belongs to one copy and ignores invalid or obsolete values',()=>{
  assert.equal(g.cleanStyle({tint:0,rim:'2'}),null);
  delete g.carStyles['brown~2'];
  assert.equal(g.groupedKeys().join(','),'brown');
- assert.equal(g.styleDrops.length,6);
+ assert.equal(new Set(g.styleDrops.map(x=>x.id)).size,46);
 });
 test('Suspension moves the body, wheels stay grounded and shared glass stays intact',()=>{
  const g=garage({sport:{ride:2,tint:3,rim:3,size:2,brake:1,kit:1,flare:2,wing:2}});
@@ -86,4 +86,27 @@ test('Ground glow stays level on bumps and disappears while flying',()=>{
  const up=new THREE.Vector3(0,1,0).applyQuaternion(pool.getWorldQuaternion(new THREE.Quaternion()));
  assert.ok(Math.abs(up.y-1)<1e-6);
  player.position.y=6;g.groundNeon(player,bike);assert.equal(pool.material.opacity,0);
+});
+test('One drop fits one car, swaps and removal return the same copies',()=>{
+ const g=garage({},[],{wing_2:1,wing_1:1});
+ const gt=g.stylePart('wing',2),low=g.stylePart('wing',1);
+ assert.equal(g.fitStyle('brown',g.stylePart('tire',1)),false);
+ assert.equal(g.fitStyle('brown',gt),true);
+ assert.equal(g.fitStyle('brown~2',gt),false);
+ assert.equal(g.fitStyle('brown',low),true);
+ assert.equal(g.styleFree(gt),1);
+ assert.equal(g.fitStyle('brown~2',gt),true);
+ assert.equal(g.fitStyle('brown',low,true),true);
+ assert.equal(g.fitStyle('brown~2',null,true),true);
+ assert.equal(g.styleFree(gt),1);
+ assert.equal(g.styleFree(low),1);
+ assert.equal(g.save.gonshchikStyles,'{}');
+});
+test('Migration saves installed parts before removal and never reissues them',()=>{
+ const g=garage({sport:{wing:2}},[6]);
+ assert.equal(g.fitStyle('sport',g.stylePart('wing',2),true),true);
+ assert.deepEqual(JSON.parse(g.save.gonshchikInv).style,{wing_2:1,neon_6:1});
+ const empty=garage({sport:{wing:2,neon:6}},[6],{});
+ assert.equal(empty.carStyles.sport,undefined);
+ assert.equal(Object.keys(empty.styleStock).length,0);
 });

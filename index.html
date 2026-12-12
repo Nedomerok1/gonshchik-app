@@ -324,7 +324,7 @@ ML.busy=false;window.__mapLoad=ML})();
  <div class="caseCard"><div class="caseTop"><div class="caseIcon" data-t="НОМЕРА" style="background:linear-gradient(145deg,#33475c,#101c2c)"><svg viewBox="0 0 72 30" width="72" height="30" aria-hidden="true" style="position:absolute;left:0;top:3px"><rect x="3" y="3" width="66" height="23" rx="3.5" fill="#fff" stroke="#0b0f14" stroke-width="1.4"/><rect x="5.5" y="5.5" width="61" height="18" rx="2" fill="none" stroke="#0b0f14" stroke-width=".8"/><text x="28" y="19.2" font-size="11.5" font-weight="900" text-anchor="middle" fill="#0b0f14" font-family="Arial,sans-serif">А777АА</text><line x1="51" y1="5.5" x2="51" y2="23.5" stroke="#0b0f14" stroke-width=".8"/><text x="59.5" y="14.5" font-size="8.5" font-weight="900" text-anchor="middle" fill="#0b0f14" font-family="Arial,sans-serif">77</text><rect x="55.5" y="16.5" width="8" height="2" fill="#fff" stroke="#0b0f14" stroke-width=".25"/><rect x="55.5" y="18.5" width="8" height="2" fill="#2455a4"/><rect x="55.5" y="20.5" width="8" height="2" fill="#d52b1e"/></svg></div><div><div class="caseName">КЕЙС «НОМЕРА»</div><div class="caseMeta">Номера за алмазы из ежедневных и еженедельных заданий</div></div></div><div class="casePrice">💎 5 алмазов</div><button id="openPlateCase">ОТКРЫТЬ КЕЙС</button></div>
 <div class="caseCard"><div class="caseTop"><div class="caseIcon" data-t="ОКРАС" style="background:conic-gradient(from 0deg,#ff3b3b,#ffd23b,#3bff6a,#3bd4ff,#8a3bff,#ff3bd4,#ff3b3b)"></div><div><div class="caseName">КЕЙС «ОКРАС»</div><div class="caseMeta">Цвета, камуфляж, хром, пламя и радуга для любого транспорта</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 4000 монет</div><button id="openPaintCase">ОТКРЫТЬ КЕЙС</button></div>
 <div class="caseCard potCard"><div class="caseTop"><div class="caseIcon" data-t="ЗЕЛЬЯ"></div><div><div class="caseName">КЕЙС «ЗЕЛЬЯ»</div><div class="caseMeta">Бусты на 2, 7 или 15 минут: тюнинг на максимуме, скорость ×2, монеты ×2, алмазы ×2</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 6000 монет</div><button id="openPotionCase">КУПИТЬ</button></div>
-<div class="caseCard styleCard"><div class="caseTop"><div class="caseIcon" data-t="СТАЙЛИНГ"></div><div><div class="caseName">КЕЙС «СТАЙЛИНГ»</div><div class="caseMeta">6 цветов для неона, фар и суппортов</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 3000 монет</div><button id="openStyleCase">КУПИТЬ</button></div>
+<div class="caseCard styleCard"><div class="caseTop"><div class="caseIcon" data-t="СТАЙЛИНГ"></div><div><div class="caseName">КЕЙС «СТАЙЛИНГ»</div><div class="caseMeta">46 вариантов тюнинга · один предмет в кейсе</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 3000 монет</div><button id="openStyleCase">КУПИТЬ</button></div>
 <div class="caseCard lsCard"><div class="caseTop"><div class="caseIcon" data-t="ЭКРАНЫ"></div><div><div class="caseName">КЕЙС «ЭКРАНЫ»</div><div class="caseMeta">19 загрузочных экранов перед заездом</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 5000 монет</div><button id="openScreenCase">КУПИТЬ</button></div>
 <div id="rollBox" class="rollBox"><div class="rollTitle">ОТКРЫТИЕ КЕЙСА «РОССИЯ»</div><div class="rollWindow"><div id="rollTrack" class="rollTrack"></div></div><div class="rollMarker"></div></div>
  <div id="caseResult" class="caseResult"></div><button class="back secondary" id="shopBack">НАЗАД</button></section>
@@ -2146,17 +2146,76 @@ const styleColors=[
  ['#98ff26','Лайм','Lime'],['#ac61ff','Аметист','Amethyst'],['#ff48ae','Фуксия','Fuchsia'],
  ['#ff7924','Янтарь','Amber'],['#27ffae','Мята','Mint'],['#466aff','Кобальт','Cobalt']
 ];
-const styleDrops=styleColors.slice(3);
-const styleLimits={rim:4,size:3,neon:9,wing:2,kit:2,flare:2,tint:3,ride:3,lights:9,brake:9};
-// The first three finishes are free for paintable parts only.
-function ownsNeon(i){
- if(!Number.isInteger(i)||i<=3||i>styleColors.length)return false;
- // The initial player model is built before the inventory module starts.
- try{
-  const inv=window.__inv?.INV||JSON.parse(localStorage.getItem('gonshchikInv')||'{}');
-  return Array.isArray(inv.palette)&&inv.palette.includes(i);
- }catch{return false}
+
+const styleLimits={tire:3,rim:4,size:3,neon:9,wing:2,kit:2,flare:2,tint:3,ride:3,lights:9,brake:9};
+const categories=[
+ ['tire','Шины','Tires',['Серия','Спорт','Слик','Грунт'],['Stock','Sport','Slick','Off-road']],
+ ['rim','Диски','Rims',['Серия','Пять лучей','Турбина','Двойные','Десять лучей'],['Stock','Five spoke','Turbine','Twin spoke','Ten spoke']],
+ ['size','Размер дисков','Rim size',['Серия','S','L','XL'],['Stock','S','L','XL']],
+ ['brake','Суппорты','Calipers'],['lights','Фары','Lights'],
+ ['wing','Спойлер','Spoiler',['Серия','Лип','GT'],['Stock','Lip','GT']],
+ ['kit','Обвес','Body kit',['Серия','Спорт','Трек'],['Stock','Sport','Track']],
+ ['flare','Арки','Flares',['Серия','Узкие','Широкие'],['Stock','Slim','Wide']],
+ ['tint','Тонировка','Tint',['Серия','Лёгкая','Средняя','Тёмная'],['Stock','Light','Medium','Dark']],
+ ['neon','Неон','Underglow'],
+ ['ride','Подвеска','Ride height',['Серия','−75 мм','−35 мм','+85 мм'],['Stock','−75 mm','−35 mm','+85 mm']]
+];
+// A mounted part still belongs to the inventory, but cannot be used twice.
+const styleDrops=categories.flatMap(([slot,ru,en,r,e])=>{
+ const items=[];
+ for(let n=slot==='neon'?4:1;n<=styleLimits[slot];n++){
+  const color=styleColors[n-1];
+  items.push({slot,n,id:slot+'_'+n,name:ru+' · '+(r?r[n]:color[1]),en:en+' · '+(e?e[n]:color[2]),
+   color:r?['','#6ae6ff','#bc9aff','#ffc660','#71efc3'][n]:color[0]});
+ }
+ return items;
+});
+const stylePart=(slot,n)=>styleDrops.find(x=>x.slot===slot&&x.n===n);
+const styleUsed=item=>Object.values(carStyles).filter(s=>s[item.slot]===item.n).length;
+const styleFree=item=>Math.max(0,(styleStock[item.id]||0)-styleUsed(item));
+const styleStock={};
+function readStyleStock(inv){
+ for(const item of styleDrops){
+  const n=inv?.style?.[item.id];
+  if(Number.isSafeInteger(n)&&n>0)styleStock[item.id]=n;
+  else delete styleStock[item.id];
+ }
+ if(!inv?.style&&Array.isArray(inv?.palette)){
+  for(const n of inv.palette)if(stylePart('neon',n))styleStock['neon_'+n]=1;
+ }
 }
+function styleFits(id,slot){
+ const model=modelOf(id);
+ if(slot==='neon')return true;
+ return !/^(moto_|fx_)/.test(model)&&!['ural','ny_sleigh','ny_bolid','formula'].includes(model)
+  &&!(slot==='tint'&&model==='mt_dino');
+}
+function fitStyle(id,item,remove=false){
+ if(id!=='sport'&&!carKeys.includes(id))return false;
+ const next={...carStyles[id]};
+ if(!item){if(!remove)return false}
+ else if(remove){
+  if(next[item.slot]!==item.n)return false;
+  delete next[item.slot];
+ }else{
+  if(!styleFree(item)||!styleFits(id,item.slot)||next[item.slot]===item.n)return false;
+  next[item.slot]=item.n;
+ }
+ const cleaned=item?cleanStyle(next):null,data={...carStyles};
+ if(cleaned)data[id]=cleaned;else delete data[id];
+ try{localStorage.setItem(styleKey,JSON.stringify(data))}catch{return false}
+ if(cleaned)carStyles[id]=cleaned;else delete carStyles[id];
+ window.__srDirty?.(id);
+ if(id===equippedUnit)applyPlayerCar();
+ return true;
+}
+
+function ownsNeon(i){return Number.isInteger(i)&&i>=4&&i<=9&&styleStock['neon_'+i]>0}
+function loadParts(){
+ try{return JSON.parse(localStorage.getItem('gonshchikInv')||'{}')||{}}catch{return {}}
+}
+const previousParts=loadParts();
+readStyleStock(previousParts);
 function cleanStyle(raw){
  const out={};
  for(const [key,max] of Object.entries(styleLimits)){
@@ -2170,9 +2229,21 @@ const carStyles=Object.create(null);
 try{
  const saved=JSON.parse(localStorage.getItem(styleKey));
  for(const id of ['sport',...garageKeys(localStorage.getItem('gonshchikOwnedCars'))]){
-  const s=cleanStyle(saved?.[id]);if(s)carStyles[id]=s;
+  const s=cleanStyle(saved?.[id]);if(!s)continue;
+  for(const [slot,n] of Object.entries(s)){
+   const item=stylePart(slot,n);
+   if(!item||!styleFits(id,slot)){delete s[slot];continue}
+   // Keep pre-v361 fitted accessories without issuing spare copies on later loads.
+   if(!previousParts.style&&!styleFree(item))styleStock[item.id]=(styleStock[item.id]||0)+1;
+   if(!styleFree(item))delete s[slot];
+  }
+  if(Object.keys(s).length)carStyles[id]=s;
  }
 }catch(e){console.warn('Garage styles',e)}
+if(!previousParts.style&&Object.keys(styleStock).length){
+ try{localStorage.setItem('gonshchikInv',JSON.stringify({...previousParts,style:styleStock}))}
+ catch(e){console.warn('Garage inventory',e)}
+}
 function styleColor(n){return styleColors[n-1]?.[0]}
 let mergeStyle,styleGlow,styleReady=false;
 // Sample solid lower body panels in local coordinates. Exclude wheels, lights,
@@ -2249,6 +2320,17 @@ function groundNeon(player,model){
  glow.rotateY(player.rotation.y+model.rotation.y);
  glow.material.opacity=1-THREE.MathUtils.smoothstep(lift,.08,.52);
 }
+// Suppress removable factory parts before mesh merging. Model builders are synchronous.
+let buildStyle={};
+function trimKey(){
+ return (buildStyle.wing?'W':'')+(buildStyle.kit?'K':'')+(buildStyle.flare?'F':'');
+}
+function garageModel(v,id){
+ const previous=buildStyle;
+ buildStyle=styleReady&&carStyles[id]||{};
+ try{return v?ownedModelCar(v):car(0x16c7df,'sport')}
+ finally{buildStyle=previous}
+}
 function styleCar(g,id){
  const s=carStyles[id];if(!s||!styleReady)return;
  const T=THREE,ud=g.userData,W=ud.wheels||[],heavy=ud.hvd;
@@ -2302,21 +2384,38 @@ function styleCar(g,id){
   if(!side)continue;
   const bounds=new T.Box3().setFromObject(spin);
   const face=Math.abs((side>0?bounds.max.x:bounds.min.x)-x);
-  if(s.brake&&!s.rim&&!s.size){
+  if(s.brake&&!s.rim&&!s.size&&!s.tire){
    // Preserve the original spokes when only the brake finish changes.
    const caliper=surface(styleColor(s.brake));
-   for(const child of w.t.children)if(child!==spin)child.traverse(o=>{if(o.isMesh)o.material=caliper});
+   for(const child of w.t.children.slice())if(child!==spin)w.t.remove(child);
    const pad=bar(w.t,caliper,side*(face-.043),0,r*.44,.035,r*.48,r*.17);
    pad.rotation.x=-.15;
   }
-  if(s.rim||s.size){
+  if(s.rim||s.size||s.tire){
    // Recessed brake disc, fixed caliper and spinning alloy face.
-   const wheel=new T.Group(),R=r*[.705,.62,.77,.845][s.size||0],design=s.rim||1;
-   const alloy=[null,edge,surface(0xd99b45),surface(0x69788c),surface(0xeff8ff)][design];
-   const at=side*(face+.004);
+   const wheel=new T.Group(),R=r*[.705,.62,.77,.845][s.size||0],design=s.rim||0;
+   const alloy=[surface(0x797e86),edge,surface(0xd99b45),surface(0x69788c),surface(0xeff8ff)][design];
+   // Replace the entire rotating assembly, preserving the steering pivot and axle.
+   spin.clear();
+   for(const old of w.t.children.slice())if(old!==spin)w.t.remove(old);
+   const tire=new T.Group(),half=Math.max(.065,face/Math.abs(w.t.scale.x));
+   const rubber=surface(0x191d23,0);rubber.roughness=.9;
+   const profile=[[R,-half],[r*.94,-half],[r,-half*.78],[r,half*.78],[r*.94,half],[R,half],[R,-half]];
+   const shell=new T.LatheGeometry(profile.map(([y,x])=>new T.Vector2(y,x)),48).rotateZ(-Math.PI/2);
+   rubber.side=T.DoubleSide;mesh(tire,shell,rubber,0,0,0);
+   const tread=surface(0x333942,0),count=s.tire===3?24:44;
+   if(s.tire!==2)for(let j=0;j<count;j++)for(const sign of [-1,1]){
+    const angle=(j+sign*.12)*2*Math.PI/count;
+    const block=bar(tire,tread,sign*half*.42,r*Math.cos(angle),r*Math.sin(angle),half*.81,r*(s.tire===3?.065:.018),r*(s.tire===3?.155:.066));
+    block.rotation.set(angle,s.tire===1?sign*.42:0,0);
+   }
+   const stripe=surface([0x363b44,0xe7ebf0,0xffc238,0x8a919b][s.tire||0],.08);
+   mesh(tire,new T.TorusGeometry((R+r*.94)/2,r*.022,6,48).rotateY(Math.PI/2),stripe,side*half,0,0);
+   mergeStyle(tire);spin.add(tire);
+   const at=side*(half-.043);
    const disk=(rad,h,mat,d)=>mesh(wheel,new T.CylinderGeometry(rad,rad,h,40).rotateZ(Math.PI/2),mat,side*d,0,0);
    const ring=(rad,t,mat,d)=>mesh(wheel,new T.TorusGeometry(rad,t,6,40).rotateY(Math.PI/2),mat,side*d,0,0);
-   disk(Math.max(R,r*.81),.012,carbon,0);disk(R*.78,.008,surface(0x737e87),.011);
+   disk(R,.012,carbon,0);disk(R*.78,.008,surface(0x737e87),.011);
    ring(R,.012,edge,.027);ring(R*.9,.012,alloy,.024);disk(R*.24,.042,alloy,.034);
    disk(R*.125,.015,carbon,.054);
    const radial=(a,d)=>[Math.cos(a)*d,Math.sin(a)*d];
@@ -2325,10 +2424,10 @@ function styleCar(g,id){
     mesh(wheel,new T.CylinderGeometry(.008,.008,.005,6).rotateZ(Math.PI/2),carbon,side*.016,...radial(a,R*.66));
     if(k<5)mesh(wheel,new T.CylinderGeometry(.008,.008,.012,6).rotateZ(Math.PI/2),edge,side*.056,...radial(k*Math.PI*.4,R*.185));
    }
-   const n=[0,5,7,6,10][design];
+   const n=[6,5,7,6,10][design];
    for(let j=0;j<n;j++)for(const delta of design===3?[-.1,.1]:[0]){
     const a=j*2*Math.PI/n+delta;
-    bar(wheel,alloy,side*.044,...radial(a,R*.56),.018,R*.79,R*[0,.19,.15,.084,.092][design]).rotation.x=a+(design===2?.32:0);
+    bar(wheel,alloy,side*.044,...radial(a,R*.56),.018,R*.79,R*[.22,.19,.15,.084,.092][design]).rotation.x=a+(design===2?.32:0);
    }
    mergeStyle(wheel);wheel.position.x=at;spin.add(wheel);
    const pad=bar(w.t,surface(styleColor(s.brake)||0x98242a),at+side*.025,0,R*.59,.017,R*.78,R*.27);
@@ -2444,7 +2543,7 @@ let equippedCar=modelOf(equippedUnit);if(!ownedCars.includes(equippedCar))select
 function applyPlayerCar(){
  const variant=allVehicleVariants.find(v=>v.id===equippedCar);
  player.clear();
- const pm=variant?ownedModelCar(variant):car(0x16c7df,'sport');attachPlate(pm,equippedUnit);addBrakeLights(pm);styleCar(pm,equippedUnit);
+ const pm=garageModel(variant,equippedUnit);attachPlate(pm,equippedUnit);addBrakeLights(pm);styleCar(pm,equippedUnit);
  for(const light of window.__hl?.userData.spots||[])light.color.set(styleColor(carStyles[equippedUnit]?.lights)||0xfff1cf);
  window.__gd=true;player.add(pm);if(window.__hl&&!(variant&&variant.model==='fx'))player.add(window.__hl);   // у необычных машин «Фортуны» фар нет — лучи не светят
  localStorage.setItem('gonshchikEquippedCar',equippedUnit);
@@ -2462,7 +2561,7 @@ function showGarageCar(id){
  setupGaragePreview();
  if(garagePreviewObject)garagePreviewScene.remove(garagePreviewObject);
  const v=allVehicleVariants.find(x=>x.id===modelOf(id));
- garagePreviewObject=v?ownedModelCar(v):car(0x16c7df,'sport');
+ garagePreviewObject=garageModel(v,id);
  attachPlate(garagePreviewObject,id);styleCar(garagePreviewObject,id);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);
  $('garageSelectedName').textContent=v?v.name.toUpperCase()+groupTag(id)+' · '+(equippedUnit===id?'ВЫБРАНА':'В КОЛЛЕКЦИИ'):'СТАРТОВАЯ МАШИНА'+(equippedUnit==='sport'?' · ВЫБРАНА':'');
 }
@@ -4127,7 +4226,7 @@ function batchRoadside(){
 
 function garageFrame(){
  if(!garageScene)buildGarage();
- if(window.__gd){window.__gd=false;if(garageCar)garageTurn.remove(garageCar);const v=allVehicleVariants.find(x=>x.id===equippedCar);garageCar=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(garageCar,equippedUnit);styleCar(garageCar,equippedUnit);garageCar.position.y=.14;garageTurn.add(garageCar);const n=$('garageCarName');if(n)n.textContent=(v?v.name:'Стартовая машина').toUpperCase()+copyTag(equippedUnit)}
+ if(window.__gd){window.__gd=false;if(garageCar)garageTurn.remove(garageCar);const v=allVehicleVariants.find(x=>x.id===equippedCar);garageCar=garageModel(v,equippedUnit);attachPlate(garageCar,equippedUnit);styleCar(garageCar,equippedUnit);garageCar.position.y=.14;garageTurn.add(garageCar);const n=$('garageCarName');if(n)n.textContent=(v?v.name:'Стартовая машина').toUpperCase()+copyTag(equippedUnit)}
  const w=innerWidth,h=innerHeight;if(garageSize!==w+'x'+h){garageSize=w+'x'+h;const a=w/h;garageCam.aspect=a;garageCam.clearViewOffset();
   if(deviceMode==='phone'){
    const wide=w>h;
@@ -4558,7 +4657,7 @@ function buildCar(sp,color,kindName,opt){opt=opt||{};const l=sp.l,w=sp.w,r=sp.r,
  for(const sx of [-1,1]){const xx=sx*w*.415;for(const [a,b] of [[0,1],[2,3]]){const dz=-(cp[b][0]-cp[a][0]),dy=cp[b][1]-cp[a][1],L=Math.hypot(dz,dy),pl=part(B(.05,.05,L+.04),paint,xx,(cp[a][1]+cp[b][1])/2,-(cp[a][0]+cp[b][0])/2);pl.rotation.x=Math.atan2(-dy,dz)}
   const zb=-(cp[1][0]+cp[2][0])/2;part(B(.05,roofH-cp[0][1]+.02,.07),paint,xx,(roofH+cp[0][1])/2,zb);
   part(B(.08,.09,.2),paint,sx*(w/2+.06),cp[3][1]+.1,-cp[3][0]+.25);part(B(.04,.05,.1),black,sx*(w/2+.03),cp[3][1]+.08,-cp[3][0]+.3);
-  if(sp.skirts)part(B(.05,.1,l*.42),black,sx*(w/2+.01),.34,0)}
+  if(!buildStyle.kit&&sp.skirts)part(B(.05,.1,l*.42),black,sx*(w/2+.01),.34,0)}
  // ---- салон ----
  const zF=-xB,zR=-xA,zc=(zF+zR)/2,Lz=zR-zF,by=cp[0][1],H=Math.max(.3,roofH-by),k=Math.max(.3,Math.min(1,(H-.2)/.62)),k2=Math.min(1,H/.5),fl=hullBot+.1;   // fl — уровень ПОЛА
  const twoSeat=/^(sport|porsche|f40|wedge|corvette|mclaren|r8|supra|gtr|mustang|vette|mcl|rx7|nsx|ember|apex|aurum)$/.test(sp.key||kindName||'');   // второй ряд только там, где он есть у кузова
@@ -4644,7 +4743,7 @@ function buildCar(sp,color,kindName,opt){opt=opt||{};const l=sp.l,w=sp.w,r=sp.r,
   if(!opt.tl)v2TLm(part,rz,hx,Math.max(.45,rTop-.075),ds[1],sx,w,rTop);part(B(.14,.05,.06),new THREE.MeshStandardMaterial({color:0xffa030,emissive:0x442200}),hx*1.35,.5,fz-.02)}
   if(sp.exh)part(new THREE.CylinderGeometry(.05,.055,.2,10),chrome,sx*w*.26,.34,rz+.05).rotation.x=Math.PI/2}
  const bkTop=sp.hull[1][1];
- if(sp.spoiler||opt.wing){const big=sp.spoiler===2||opt.wing===2,sy=bkTop+(big?.42:.2);part(B(w*(big?.96:.8),.05,.3),black,0,sy,rz-.2);for(const sx of [-1,1])part(B(.05,sy-bkTop+.05,.12),black,sx*w*.3,(sy+bkTop)/2,rz-.2)}
+ if(!buildStyle.wing&&(sp.spoiler||opt.wing)){const big=sp.spoiler===2||opt.wing===2,sy=bkTop+(big?.42:.2);part(B(w*(big?.96:.8),.05,.3),black,0,sy,rz-.2);for(const sx of [-1,1])part(B(.05,sy-bkTop+.05,.12),black,sx*w*.3,(sy+bkTop)/2,rz-.2)}
  if(sp.rack){for(const sx of [-1,1])part(B(.04,.04,Math.abs(z1-z2)),chrome,sx*w*.3,roofH+.07,(z1+z2)/2);for(const k of [.2,.8])part(B(w*.62,.03,.04),chrome,0,roofH+.07,z1+(z2-z1)*k)}
  part(new THREE.CylinderGeometry(.01,.015,.36,6),black,w*.3,roofH+.2,z2-.05);
  if(sp.spare){const st=part(new THREE.CylinderGeometry(.34,.34,.2,18),rubber,0,.98,rz+.12);st.rotation.x=Math.PI/2}
@@ -4745,7 +4844,14 @@ function bikeEye(cam,heading){
 }
 // --- детали кузова по флагам ---
 const V2E=(c,i)=>gx('em'+c+'_'+i,()=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:i,roughness:.3})),V2H=0xfff4d6,V2R=0xff2a1a;
-function v2Detail(c,f){const g=c.g,P=c.part,B=c.B,w=c.w,l=c.l,fz=c.rz-l-.06,rz=c.rz+.06,pt=c.paint,dk=c.dark,bk=c.black,ch=c.chrome,H=x=>c.hullTop(x)+.05,rh=c.roofH,z1=c.z1,z2=c.z2,rT=c.rTop,fT=c.fTop,W2=w/2,r=c.r,
+function v2Detail(c,f){
+ if(buildStyle.wing||buildStyle.kit||buildStyle.flare){
+  f={...f};
+  if(buildStyle.wing)f.wing=0;
+  if(buildStyle.kit)f.split=f.diff=f.canard=0;
+  if(buildStyle.flare)f.fl=0;
+ }
+ const g=c.g,P=c.part,B=c.B,w=c.w,l=c.l,fz=c.rz-l-.06,rz=c.rz+.06,pt=c.paint,dk=c.dark,bk=c.black,ch=c.chrome,H=x=>c.hullTop(x)+.05,rh=c.roofH,z1=c.z1,z2=c.z2,rT=c.rTop,fT=c.fTop,W2=w/2,r=c.r,
  CZ=(a,h,q)=>gx('z'+a+'_'+h+'_'+q,()=>new THREE.CylinderGeometry(a,a,h,q||16).rotateX(Math.PI/2)),TR=(a,t)=>gx('tr'+a+'_'+t,()=>new THREE.TorusGeometry(a,t,6,20)),S=[-1,1],
  fy=Math.max(.45,fT-.1),zc=(z1+z2)/2,fl=Math.abs(z2-fz),rl=Math.abs(z1-rz);
  // фары и фонари (встроены в плоскость кузова)
@@ -4962,9 +5068,11 @@ function v2P911(c){
  const dk=z=>HT(-z/l)+.045,zs=[bz-.42,bz-.34,bz-.24,bz-.13,bz-.03],bu=[0,.05,.09,.11,.1],
   tb=z=>{for(let i=0;i<4;i++)if(z>=zs[i]&&z<=zs[i+1])return bu[i]+(bu[i+1]-bu[i])*(z-zs[i])/(zs[i+1]-zs[i]);return z<zs[0]?bu[0]:bu[4]},
   wp=[...zs.map((z,i)=>[-z,dk(z)+bu[i]]),[-(bz-.03),dk(bz-.03)-.04],[-(bz-.24),dk(bz-.24)-.01],[-(bz-.42),dk(bz-.42)-.01]];
+ if(!buildStyle.wing){
  P(gx('p9wing',()=>extrudePoly(wp,w*.84,.02)),pt,0,0,0);
  for(const z of [bz-.3,bz-.22,bz-.14])P(B(w*.56,.008,.03),bk,0,dk(z)+tb(z)+.02,z);
  P(B(w*.84,.03,.016),bk,0,dk(bz-.03)+.1,bz-.034);
+ }
  for(const s of S)P(B(.12,.035,.01),mRd,s*.78,.4,bz+.108);
  P(B(w*.7,.05,.25),bk,0,.26,bz-.05);
  P(B(.46,.024,.008),V2E(0xff2a1a,.8),0,.525,bz+.05);P(B(.32,.01,.006),ch,0,.525,bz+.056);
@@ -5073,15 +5181,19 @@ function v2F40(c){
   for(const s of S)P(strip('rail',.013,za-.04,zb+.02,.08,.03),bk,s*.612,0,0);
   for(let k=0;k<9;k++){const z=za+.05+k*.095,m=P(B(1.16,.012,.045),bk,0,HT(-z/l)+.084,z);m.rotation.x=tl(z-.03,z+.03)+.35}}
  // --- интегрированное заднее крыло: вертикальные «щёки» от задних крыльев и крыло между ними ---
+ if(!buildStyle.wing){
  const plate=gx('f4plate',()=>extrudePoly([[-.98,.84],[-1.26,1.13],[-2.03,1.13],[-2.03,.64],[-1.9,.7],[-1.55,.78]],.07,.012));
  for(const s of S){P(plate,pt,s*(W2-.01),0,0);const d=f4decal('f40',160,64,.3,.12,F4D.f40);d.position.set(s*(W2-.01+.039),.97,1.66);d.rotation.y=s*Math.PI/2;g.add(d)}
  {const wg=P(B(w*.96,.05,.5),pt,0,1.07,bz-.26);wg.rotation.x=.1;P(B(w*.9,.01,.44),bk,0,1.04,bz-.26).rotation.x=.1;P(B(w*.96,.045,.012),bk,0,1.1,bz-.005)}
+ }
  // --- корма: тёмная панель, сетка, парные круглые фонари, надпись Ferrari, диффузор ---
  P(B(w*.93,.155,.022),bk,0,.578,bz+.011);
  for(let k=0;k<3;k++)P(B(.56,.01,.026),mGr,0,.515+k*.025,bz+.013);
  for(const s of S)for(const dx of [.44,.69]){P(TR(.068,.011),ch,s*dx,.578,bz+.03);P(CZ(.062,.02),mRd,s*dx,.578,bz+.022);P(CZ(.03,.012),mDr,s*dx,.578,bz+.03);if(dx<.5)P(CZ(.02,.012),mWt,s*dx,.578,bz+.034)}
  {const d=f4decal('scr',256,64,.34,.075,F4D.script);d.position.set(0,.612,bz+.024);g.add(d)}
+ if(!buildStyle.kit){
  P(B(w*.7,.03,.4),bk,0,.285,bz-.12);
+ }
  // --- салон: красные тканевые сиденья ---
  {const sm=mat(0xa01418,.9,0);g.traverse(o=>{if(o.isMesh&&o.material&&o.material.color&&o.material.color.getHex()===0xb09a7c)o.material=sm})}
  // --- убрать антенну; задние шины шире передних (335/35 против 245/40) ---
@@ -5677,7 +5789,9 @@ function bmwM3Car(v){
  for(const zc of [AR.ZF,AR.ZR])SL('fill'+zc,archPts(zc).pts,1.20,0,S.matte);
  SL('dome',DOME,.66,.015,paint);
  SL('waist',WAIST,1.70,.03,paint);                                            // сужение к стёклам (tumblehome)
+ if(!buildStyle.flare){
  for(const zc of [AR.ZF,AR.ZR])SL('flare'+zc,flarePts(zc,AR.R,AR.R+.07),1.98,.012,paint);   // широкие арки M-версии                                              // силовой купол капота
+ }
 
  /* салон и остекление */
  const int=new THREE.Group();g.add(int);
@@ -5696,7 +5810,9 @@ function bmwM3Car(v){
   rodZ([1.02,1.365],[1.66,1.04],.04,.06,paint,sx*.74);                        // С-стойка
   B(.14,.03,.05,S.blk,sx*.84,1.07,-.64);B(.11,.075,.17,paint,sx*.93,1.10,-.65);B(.085,.052,.004,S.mirG,sx*.93,1.10,-.563);   // зеркало
   
+ if(!buildStyle.kit){
   B(.05,.075,1.96,S.blk,sx*.945,.275,0);                                      // порог
+ }
   for(const z of [-.72,.43,.97])B(.006,.66,.012,S.blk,sx*.9575,.67,z);        // швы дверей
   for(const z of [.30,.82])B(.014,.028,.14,S.dchrome,sx*.958,.925,z);         // ручки
   B(.012,.010,2.0,S.blk,sx*.8,1.052,.45);                                      // окантовка основания стёкол
@@ -5730,7 +5846,9 @@ function bmwM3Car(v){
   B(.10,.025,.012,S.tail,sx*.80,.43,2.335);                                   // катафот                                   // боковой воздухозаборник
  }
  B(1.24,.18,.04,S.carbon,0,.33,-2.335);B(1.18,.14,.05,S.matte,0,.33,-2.345);B(1.14,.01,.012,S.dchrome,0,.33,-2.372);   // нижняя воздухозаборная решётка
+ if(!buildStyle.kit){
  B(1.70,.028,.22,S.carbon,0,.205,-2.27);                                      // сплиттер
+ }
 
  /* корма: фонари, утиный хвост, значки, диффузор, 4 патрубка */
  for(const sx of [-1,1]){
@@ -5743,9 +5861,13 @@ function bmwM3Car(v){
    P(G('exr',()=>new THREE.TorusGeometry(.052,.008,6,22)),S.chrome,px,.33,2.40);
   }
  }
+ if(!buildStyle.wing){
  const lip=B(1.46,.03,.11,paint,0,1.092,2.255);lip.rotation.x=-.2;              // утиный хвост
+ }
+ if(!buildStyle.kit){
  B(1.22,.09,.20,S.carbon,0,.285,2.24);                                        // диффузор
  for(const x of [-.45,-.15,.15,.45])B(.02,.07,.2,S.matte,x,.275,2.26);
+ }
  P(G('rd',()=>new THREE.PlaneGeometry(.11,.11)),getRoundel(),0,.965,2.352);
  P(G('m3t',()=>new THREE.PlaneGeometry(.2,.075)),getM3Text(),-.52,.80,2.352);
 
@@ -6249,9 +6371,9 @@ function lemansCar(v){const g=new THREE.Group(),K=xKit(g),{P,B,C,S,rod,tube,loft
  const paint=xM(v.color,.24,.5),carbon=xM(0x0c0f13,.5,.4),orange=xM(0xff6a13,.3,.35),white=xM(0xeef2f5,.3,.3),chrome=xM(0xc4cdd4,.2,.9),
   lamp=xM(0xfff6d8,.1,.2,0xffd978,1),led=xM(0x9ff4ff,.1,.2,0x35dcff,1.2),tail=xM(0xe3242b,.25,.2,0x6a0508,1);
  // днище, сплиттер, диффузор
- B(1.86,.06,3.5,carbon,0,.2,.05);B(1.98,.035,.42,carbon,0,.19,-1.9);B(1.98,.012,.04,orange,0,.212,-2.1);
+ B(1.86,.06,3.5,carbon,0,.2,.05);if(!buildStyle.kit){B(1.98,.035,.42,carbon,0,.19,-1.9);B(1.98,.012,.04,orange,0,.212,-2.1);
  for(const s of [-1,1]){B(.035,.16,.4,carbon,s*.97,.27,-1.9);rod([s*.3,.2,-2.04],[s*.3,.42,-1.84],.012,chrome)}
- for(let i=-3;i<=3;i++)B(.025,.2,.42,carbon,i*.2,.28,1.88).rotation.x=-.25;
+ for(let i=-3;i<=3;i++)B(.025,.2,.42,carbon,i*.2,.28,1.88).rotation.x=-.25;}
  // центральный монокок с острым носом и моторный отсек
  loft([[-2.02,.12,.3,.37],[-1.65,.24,.28,.5],[-1.1,.4,.26,.64],[-.55,.5,.25,.76],[.3,.54,.25,.8],[1,.46,.28,.76],[1.55,.34,.34,.66],[1.8,.24,.4,.56]],paint);
  // крылья-«гондолы» над колёсами и боковые понтоны
@@ -6287,9 +6409,9 @@ function lemansCar(v){const g=new THREE.Group(),K=xKit(g),{P,B,C,S,rod,tube,loft
  for(const s of [-1,1]){const t=decal(.5,.17,300,100,xText('24','#fff'),s*.026,.98,1.45);t.rotation.y=s*Math.PI/2}
  rod([.18,1.12,.1],[.2,1.42,.14],.006,carbon);
  // антикрыло на «лебединых шеях»
- B(1.94,.035,.4,carbon,0,1.4,2.02).rotation.x=-.12;B(1.94,.028,.14,paint,0,1.47,2.22).rotation.x=-.42;B(1.94,.012,.03,orange,0,1.505,2.285);
- for(const s of [-1,1]){slab([[1.74,1.17],[1.78,1.55],[2.34,1.58],[2.3,1.22]],.028,paint,s*.98);slab([[1.8,1.47],[1.81,1.52],[2.31,1.545],[2.305,1.495]],.034,orange,s*.98);
-  tube([[s*.34,.55,1.66],[s*.34,1.2,1.78],[s*.34,1.52,1.9],[s*.34,1.43,2.04]],.022,carbon);
+ if(!buildStyle.wing) {  B(1.94,.035,.4,carbon,0,1.4,2.02).rotation.x=-.12;B(1.94,.028,.14,paint,0,1.47,2.22).rotation.x=-.42;B(1.94,.012,.03,orange,0,1.505,2.285);}
+ for(const s of [-1,1]){if(!buildStyle.wing){slab([[1.74,1.17],[1.78,1.55],[2.34,1.58],[2.3,1.22]],.028,paint,s*.98);slab([[1.8,1.47],[1.81,1.52],[2.31,1.545],[2.305,1.495]],.034,orange,s*.98);
+  tube([[s*.34,.55,1.66],[s*.34,1.2,1.78],[s*.34,1.52,1.9],[s*.34,1.43,2.04]],.022,carbon);}
   C(.075,.075,.18,chrome,s*.17,.46,1.86,null,18,1).rotation.x=Math.PI/2;C(.055,.055,.02,carbon,s*.17,.46,1.9).rotation.x=Math.PI/2}
  B(.09,.09,.04,tail,0,.34,2.04);B(1.1,.28,.05,carbon,0,.52,1.8);
  return xFinish(g,v,{plate:{fy:.3,fz:-2.13,ry:.56,rz:1.95},tail:{x:.5,y:.62,z:1.92},head:{x:.7,y:.64,z:-1.87,a:.2}})}
@@ -6760,10 +6882,12 @@ function mclarenCar(v){
  const sS=sideSecs();for(const s of [-1,1])lof(sS,paint,s);     // крылья с арками колёс
  // днище и сплиттер, диффузор
  B(1.18,.012,3.5,carbon,0,.104,-.05);
+ if(!buildStyle.kit){
  B(1.22,.02,.2,carbon,0,.112,-2.07);
  for(const s of [-1,1])B(.014,.045,.2,carbon,s*.61,.13,-2.07);
  B(1.0,.012,.55,carbon,0,.215,1.85).rotation.x=-.22;
  for(const x of [-.4,-.2,0,.2,.4])B(.012,.07,.4,carbon,x,.185,1.9).rotation.x=-.22;
+ }
 
  /* ---------- салон-пузырь, крыша, воздухозаборник ---------- */
  lof(GL,glass);
@@ -6819,7 +6943,9 @@ function mclarenCar(v){
  }
 
  /* ---------- корма ---------- */
+ if(!buildStyle.wing){
  {const z=1.98,zz=IP(CT,z);B(.92,.016,.26,paint,0,zz+.012,z).rotation.x=-Math.atan2(IP(CT,z+.1)-IP(CT,z-.1),.2)+.08;}   // «утиный хвост» / активный воздушный тормоз
+ }
  for(const s of [-1,1]){
   S(.085,2,.8,.5,black,s*.46,.67,2.125);
   S(.07,1.9,.62,.5,tailM,s*.46,.67,2.14);
@@ -6931,10 +7057,14 @@ function golfGtiCar(v){
  SL('waist',WAIST,1.64,.03,paint);
  SL('glass',GLASS,1.50,.05,glass);
  SL('roof',ROOF,1.42,.02,paint);
+ if(!buildStyle.wing){
  SL('spoil',SPOIL,1.36,.012,paint);
  for(const sx of [-1,1])B(.02,.07,.2,S.gloss,sx*.69,1.465,1.74);                         // торцы спойлера
+ }
  B(.9,.004,.9,S.pano,0,1.4715,.78);                                                      // панорамная крыша
+ if(!buildStyle.wing){
  B(.5,.012,.02,S.ledR,0,1.435,1.78);                                                     // третий стоп-сигнал
+ }
  B(1.46,.01,2.5,S.dash,0,1.06,.62);                                                      // тёмный пол салона
 
  /* салон: торпедо, руль, клетчатые сиденья, диван */
@@ -6950,7 +7080,9 @@ function golfGtiCar(v){
   rodZ([-.88,.95],[.04,1.42],.04,.05,S.blk,sx*.75);B(.04,.44,.08,S.blk,sx*.75,1.22,.60);B(.04,.44,.06,S.blk,sx*.75,1.22,1.52).rotation.x=0;
   rodZ([1.55,1.425],[2.00,1.06],.04,.05,S.blk,sx*.75);
   B(.14,.03,.05,S.blk,sx*.84,1.07,-.66);B(.11,.075,.17,paint,sx*.955,1.10,-.67);B(.085,.052,.004,S.mirG,sx*.955,1.10,-.583);   // зеркало
+ if(!buildStyle.kit){
   B(.05,.075,1.76,S.gloss,sx*.915,.275,0);B(.052,.008,1.76,S.red,sx*.917,.315,0);                                          // порог и красная кромка GTI
+ }
   for(const z of [-.78,.56,.93])B(.006,.66,.012,S.blk,sx*.8975,.67,z);                                                    // швы дверей
   for(const z of [.34,.78]){B(.012,.03,.15,paint,sx*.9,.90,z);B(.006,.012,.15,S.blk,sx*.9025,.875,z)}                      // ручки в цвет кузова
   B(.012,.010,2.0,S.blk,sx*.8,1.052,.45);                                                                                // окантовка стёкол
@@ -6975,7 +7107,9 @@ function golfGtiCar(v){
  PL(.095,.095,tx.vw,0,.675,-2.172,Math.PI);
  B(1.06,.23,.05,S.matte,0,.365,-2.13);PL(1.0,.19,tx.hex,0,.365,-2.158,Math.PI);B(1.06,.012,.012,S.red,0,.485,-2.162);        // сотовая решётка
  B(1.06,.008,.012,S.dchrome,0,.252,-2.160);
+ if(!buildStyle.kit){
  B(1.72,.028,.2,S.carbon,0,.245,-2.06);                                                                                  // сплиттер
+ }
 
  /* корма: фонари, значки, диффузор, два патрубка */
  B(1.28,.075,.03,S.gloss,0,.905,2.145);                                                                                  // чёрная полоса между фонарями
@@ -6989,8 +7123,10 @@ function golfGtiCar(v){
    P(G('exr',()=>new THREE.TorusGeometry(.051,.007,6,22)),S.chrome,px,.30,2.182)}
  }
  PL(.1,.1,tx.vw,0,.905,2.172);PL(.2,.05,tx.golf,-.42,.745,2.172);PL(.1,.04,tx.gti,.5,.745,2.172);
+ if(!buildStyle.kit){
  B(1.36,.17,.09,S.carbon,0,.34,2.10);B(.3,.012,.02,S.red,0,.46,2.152);
  for(const x of [-.36,-.12,.12,.36])B(.02,.1,.1,S.matte,x,.33,2.105);
+ }
  for(const sx of [-1,1])B(.10,.025,.012,S.tail,sx*.78,.43,2.14);                                                         // катафоты
 
  /* колёса: 18" и красные суппорта GTI */
@@ -7039,7 +7175,7 @@ function fitPaintPreview(){
 }
 function previewPaint(p){
  const id=equippedCar,v=allVehicleVariants.find(it=>it.id===id);
- const model=v?ownedModelCar(v):car(0x16c7df,'sport');
+ const model=garageModel(v,equippedUnit);
  attachPlate(model,equippedUnit,p);styleCar(model,equippedUnit);
  const box=new THREE.Box3().setFromObject(model),center=box.getCenter(new THREE.Vector3()),size=box.getSize(new THREE.Vector3());
  const group=new THREE.Group();
@@ -10801,7 +10937,7 @@ function shopTab(tuning){
 $('tuneBtn').onclick=()=>{uiSound();shopTab(true)};
 $('casesBtn').onclick=()=>{uiSound();shopTab(false);updateCoins();updateCaseLocks()};
 {const __sl=setLang;setLang=function(l){__sl(l);if($('shopPage').classList.contains('tuning'))renderTune()}}
-Object.assign(EN,{'УЛУЧШЕНИЕ':'UPGRADE','КЕЙС «СТАЙЛИНГ»':'CASE “STYLING”','6 цветов для неона, фар и суппортов':'6 colors for underglow, lights and calipers','3000 монет':'3000 coins','Прокачка работает на любой машине и мотоцикле. Копи монеты: каждый уровень заметно меняет заезд.':'Upgrades work on any car or bike. Save up coins: every level noticeably changes your run.'});
+Object.assign(EN,{'УЛУЧШЕНИЕ':'UPGRADE','КЕЙС «СТАЙЛИНГ»':'CASE “STYLING”','46 вариантов тюнинга · один предмет в кейсе':'46 tuning options · one item per case','3000 монет':'3000 coins','Прокачка работает на любой машине и мотоцикле. Копи монеты: каждый уровень заметно меняет заезд.':'Upgrades work on any car or bike. Save up coins: every level noticeably changes your run.'});
 apply([document.body]);
 
 
@@ -12163,7 +12299,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v360';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v361';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -15894,7 +16030,7 @@ function hvAssemble(v,def){
  return root;
 }
 function hvBuild(v,color){
- const key=v.id+'_'+(color>>>0);
+ const key=v.id+'_'+(color>>>0)+trimKey();
  if(!HVPROTO[key]){const f=HVBUILD[v.hv];HVPROTO[key]=hvAssemble(v,f(color,v))}
  const P=HVPROTO[key],m=P.clone(),D=P.userData.hvDef;m.userData={};
  const cls=HV_CLS[v.cls],body=m.getObjectByName('hvBody'),cab=m.getObjectByName('hvCab');
@@ -16580,7 +16716,7 @@ function arStart(again){
  arBuild();const W=AW,{v,rent}=arPick();
  if(AG&&AG.m)W.sc.remove(AG.m);
  arResetWorld();
- const m=hvBuild(v,v.color);try{if(typeof carPaints!=='undefined'&&carPaints[equippedUnit])applyPaint(m,equippedUnit);addBrakeLights(m);styleCar(m,equippedUnit);m.userData.bl=window.__bl;attachPlate(m,equippedUnit)}catch(e){}
+ const m=garageModel(v,equippedUnit);try{if(typeof carPaints!=='undefined'&&carPaints[equippedUnit])applyPaint(m,equippedUnit);addBrakeLights(m);styleCar(m,equippedUnit);m.userData.bl=window.__bl;attachPlate(m,equippedUnit)}catch(e){}
  m.userData.hvMine=true;m.userData.hvExt={air:false,land:0,rough:1.2};m.rotation.order='YXZ';m.traverse(o=>{if(o.isMesh)o.castShadow=W.shadows});W.sc.add(m);
  const c=arCar(v,-24,-42,-Math.PI/2);
  AG={v,rent,m,c,t:-3,dur:180,score:0,stars:0,crushed:0,flips:0,bestAir:0,combo:1,comboT:0,lastF:performance.now(),camPos:new THREE.Vector3(),camLook:new THREE.Vector3(),camInit:false,paused:false,over:false,cd:4};
@@ -17104,7 +17240,7 @@ US.caliper=(key,rr,col,txt)=>hvG('usCal'+key,()=>{const g=new THREE.Group(),m=hv
  const s=new THREE.Mesh(hvG('usCalS'+rr,()=>{const q=new THREE.CylinderGeometry(rr*.66,rr*.66,.075,14,1,false,-.7,1.4);q.rotateZ(Math.PI/2);return q}),m);g.add(s);return hvMerge(g)});
 /** Сборка машины: body (Group) склеивается; колёса подключаются к общей системе userData.wheels. */
 US.PROTO={};
-US.assemble=(v,build)=>{const key=v.id+'_'+(v.color>>>0);if(!US.PROTO[key]){const d=build(v);const root=new THREE.Group();hvMerge(d.body);d.body.name='usBody';root.add(d.body);if(d.chassis){hvMerge(d.chassis);d.chassis.name='usChassis';root.add(d.chassis)}
+US.assemble=(v,build)=>{const key=v.id+'_'+(v.color>>>0)+trimKey();if(!US.PROTO[key]){const d=build(v);const root=new THREE.Group();hvMerge(d.body);d.body.name='usBody';root.add(d.body);if(d.chassis){hvMerge(d.chassis);d.chassis.name='usChassis';root.add(d.chassis)}
   d.wheels.forEach((w,i)=>{const t=new THREE.Group();t.name='usT'+i;t.position.set(w.x,w.r,w.z);root.add(t);const s=new THREE.Group();s.name='usS'+i;t.add(s);const p=w.proto.clone();if(w.x<0)p.rotation.y=Math.PI;s.add(p);
    if(w.cal){const c=w.cal.clone();if(w.x<0)c.rotation.y=Math.PI;c.position.x=(w.x<0?-1:1)*(w.calX||0);c.rotation.x=w.calA||0;t.add(c)}});
   root.userData.usDef={wheels:d.wheels.map(w=>({x:w.x,z:w.z,r:w.r,f:!!w.f})),plateAt:d.plateAt,tailLamp:d.tailLamp,headLamp:d.headLamp,low:d.low};US.PROTO[key]=root}
@@ -17204,13 +17340,17 @@ US.BUILD.mustang=(v)=>{
   US.mesh(B,US.plate('mu_in',[[-.12,-.055],[.12,-.055],[.09,.055],[-.07,.05]],.04,.006),M.mesh(),sx*.64,.36,fz-.004,0,0,0);
 }
  US.mesh(B,US.plate('mu_lw',[[-.4,-.04],[.4,-.04],[.36,.035],[-.36,.035]],.04,.005),M.mesh(),0,.32,fz);
+ if(!buildStyle.kit){
  US.box(B,1.25,.024,.12,M.gloss(),0,.285,-2.3);  // сплиттер
+ }
  // ---- бок: зеркала, ручки, линия, пороги, эмблема 5.0 ----
  for(const sx of [-1,1]){const mx=US.sideX(sec,-.5,.82);const mr=new THREE.Group();mr.position.set(sx*(mx-.03),.9,-.5);B.add(mr);
   US.box(mr,.08,.045,.1,M.gloss(),sx*.03,-.01,0);US.mesh(mr,hS(.085,12,8),P,sx*.13,.025,.03).scale.set(1.1,.6,.7);
   const hx=US.sideX(sec,.38,.8);US.box(B,.02,.03,.16,M.gloss(),sx*(hx+.005),.8,.38);
   US.mesh(B,hvG('mu_ln'+sx,()=>US.patch(sec,-1.85,1.12,sx>0?.13:Math.PI-.155,sx>0?.155:Math.PI-.13,.003,30,1)),hvM('usLineMu'+v.color,{color:new THREE.Color(v.color).multiplyScalar(.5).getHex(),roughness:.3,metalness:.5}));
+ if(!buildStyle.kit){
   US.mesh(B,hvG('mu_sk'+sx,()=>US.patch(sec,-.9,.86,sx>0?-1.1:Math.PI+.75,sx>0?-.75:Math.PI+1.1,.006,14,2)),M.gloss());
+ }
   const bx=US.sideX(sec,-1.65,.56);US.decal(B,'mu_50',.15,.055,128,48,(x,w,h)=>{x.fillStyle='#eef1f4';x.font='italic 900 36px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('5.0',w/2,h/2+2)},sx*(bx+.006),.56,-1.65,sx*H)}
  // ---- корма: чёрная панель, тройные фонари, эмблема, утиный хвост, диффузор, четыре трубы ----
  const rz=2.312;
@@ -17219,9 +17359,13 @@ US.BUILD.mustang=(v)=>{
  US.decal(B,'mu_rear',.28,.06,256,56,(x,w,h)=>{x.fillStyle='#e6eaee';x.font='900 38px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('MUSTANG',w/2,h/2+2)},0,.69,rz+.02,0);
  US.cyl(B,.05,.05,.02,M.chrome(),0,.8,rz+.02,H);US.decal(B,'mu_pr',.08,.05,96,60,(x,w,h)=>{x.fillStyle='#161819';x.beginPath();x.moveTo(10,40);x.lineTo(30,28);x.lineTo(52,24);x.lineTo(70,12);x.lineTo(84,14);x.lineTo(70,30);x.lineTo(56,40);x.lineTo(38,38);x.closePath();x.fill()},0,.8,rz+.032,0);
  US.decal(B,'mu_gt',.09,.045,96,48,(x,w,h)=>{x.fillStyle='#e6eaee';x.font='italic 900 34px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('GT',w/2,h/2+2)},.52,.69,rz+.02,0);
+ if(!buildStyle.wing){
  US.box(B,.9,.014,.05,M.gloss(),0,.993,2.1);   // кромка утиного хвоста
+ }
+ if(!buildStyle.kit){
  US.mesh(B,US.plate('mu_dif',[[-.66,-.07],[.66,-.07],[.58,.06],[-.58,.06]],.06,.01),M.trim(),0,.36,2.28);
  for(let i=0;i<5;i++)US.box(B,.012,.1,.06,M.gloss(),-.28+i*.14,.35,2.31);
+ }
  for(const sx of [-1,1])for(const dx of [0,.14]){US.cyl(B,.04,.04,.1,M.chrome(),sx*(.44+dx),.32,2.33,H,0,0,18);US.cyl(B,.031,.031,.102,M.mesh(),sx*(.44+dx),.32,2.335,H,0,0,14)}
  US.box(B,.34,.12,.02,M.gloss(),0,.52,rz+.002);
  // ---- салон (упрощённая копия того, что видно от первого лица) — виден через стёкла ----
@@ -17435,10 +17579,10 @@ US.BUILD.wrangler=(v)=>{
  US.cyl(U,.035,.035,1.3,M.alu(),.08,.5,-.8,H-.06);US.cyl(U,.04,.04,1.75,M.alu(),0,.5,.62,H+.04);
  US.box(B,.62,.03,.9,skid,0,.44,-.35);US.box(B,1.05,.03,.75,skid,0,.48,.92);US.cyl(U,.025,.025,1.5,stl,0,.45,-1.7,0,0,H);
  // ---- расширители арок: широкие, чёрные, с поворотником спереди ----
- for(const sx of [-1,1]){for(const [z,k] of [[-1.48,'f'],[1.52,'r']])US.mesh(B,US.archG('jp'+k,.5,.64,.12,Math.PI-.12,.2),blk,sx*.92,.43-L,z);
-  US.box(B,.02,.035,.14,M.amber(),sx*1.03,.62,-1.98,.0,0,sx*.5);
+ for(const sx of [-1,1]){if(!buildStyle.flare){for(const [z,k] of [[-1.48,'f'],[1.52,'r']])US.mesh(B,US.archG('jp'+k,.5,.64,.12,Math.PI-.12,.2),blk,sx*.92,.43-L,z);
+  US.box(B,.02,.035,.14,M.amber(),sx*1.03,.62,-1.98,.0,0,sx*.5);}
   // пороги-трубы
-  US.box(B,.1,.09,2.1,stl,sx*.9,.6,.02);for(const z of [-.6,.6])US.box(B,.1,.07,.1,stl,sx*.84,.6,z)}
+  if(!buildStyle.kit){  US.box(B,.1,.09,2.1,stl,sx*.9,.6,.02);for(const z of [-.6,.6])US.box(B,.1,.07,.1,stl,sx*.84,.6,z)}}
  // ---- рамка лобового стекла, петли стекла, дворники, решётка воздухозаборника ----
  {const W=new THREE.Group();W.position.set(0,1.6,-.84);W.rotation.x=.54;B.add(W);
   for(const sx of [-1,1])US.box(W,.07,.72,.07,P,sx*.79,0,0);US.box(W,1.65,.07,.08,P,0,.35,0);US.box(W,1.52,.62,.012,gls,0,-.01,.0);
@@ -17747,13 +17891,17 @@ US.BUILD.charger=(v)=>{
  }
  US.mesh(B,US.plate('ch_li3',[[-.5,-.09],[.5,-.09],[.44,.08],[-.44,.08]],.04,.008),M.mesh(),0,.43,fz);
  US.box(B,.9,.012,.04,satin,0,.52,fz-.02);
+ if(!buildStyle.kit){
  US.box(B,1.62,.022,.12,M.gloss(),0,.268,-2.47);   // широкий сплиттер
+ }
  // ---- бок: «скалоп» дверей, линии дверей, пороги, зеркала, ручки, эмблемы ----
  for(const sx of [-1,1]){
   const R=a=>sx>0?a:Math.PI-a;
   US.mesh(B,hvG('ch_sc'+sx,()=>US.patch(sec,-1.0,1.08,Math.min(R(-.02),R(.05)),Math.max(R(-.02),R(.05)),.003,26,2)),dark);
   for(const z of [-.84,.44,1.42])US.mesh(B,hvG('ch_cut'+sx+z,()=>US.patch(sec,z,z+.009,Math.min(R(-.62),R(.6)),Math.max(R(-.62),R(.6)),.003,1,8)),M.gloss());
+ if(!buildStyle.kit){
   US.mesh(B,hvG('ch_sk'+sx,()=>US.patch(sec,-1.04,1.06,Math.min(R(-1.1),R(-.74)),Math.max(R(-1.1),R(-.74)),.007,14,2)),M.gloss());
+ }
   const mx=US.sideX(sec,-.66,.9);const mr=new THREE.Group();mr.position.set(sx*(mx-.04),.99,-.66);B.add(mr);
   US.box(mr,.09,.05,.12,M.gloss(),sx*.03,-.012,0);US.mesh(mr,hS(.09,12,8),P,sx*.14,.025,.03).scale.set(1.15,.62,.72);
   US.box(mr,.06,.01,.03,M.amber(),sx*.16,.0,-.02);
@@ -17771,9 +17919,13 @@ US.BUILD.charger=(v)=>{
  for(const sx of [-1,1])US.mesh(B,hvG('ch_tw'+sx,()=>US.patch(sec,2.36,2.51,sx>0?.48:Math.PI-.68,sx>0?.68:Math.PI-.48,.004,4,4)),M.tailDk());
  US.decal(B,'ch_rear',.42,.06,320,48,(x,w,h)=>{x.fillStyle='#e8ecef';x.font='900 40px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('C H A R G E R',w/2,h/2+2)},0,.78,rz+.004,0);
  US.decal(B,'ch_rsrt',.1,.04,112,44,(x,w,h)=>{x.fillStyle='#e01b22';x.font='italic 900 36px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('SRT',w/2,h/2+2)},.58,.78,rz+.004,0);
+ if(!buildStyle.wing){
  US.mesh(B,US.plate('ch_spo',[[-.62,0],[.62,0],[.6,.032],[-.6,.032]],.1,.008),P,0,1.0,2.45,-.1,0,0);   // утиный спойлер
+ }
+ if(!buildStyle.kit){
  US.mesh(B,US.plate('ch_dif',[[-.86,-.09],[.86,-.09],[.78,.06],[-.78,.06]],.07,.01),M.trim(),0,.37,2.48);
  for(let i=0;i<6;i++)US.box(B,.012,.11,.07,M.gloss(),-.3+i*.12,.35,2.51);
+ }
  for(const sx of [-1,1]){for(const dx of [0,.13]){const x=sx*(.5+dx);US.cyl(B,.048,.048,.1,M.chrome(),x,.32,2.52,H,0,0,20);US.cyl(B,.039,.039,.102,M.gun(),x,.32,2.522,H,0,0,16);US.cyl(B,.03,.03,.104,M.mesh(),x,.32,2.524,H,0,0,14)}
   US.box(B,.1,.025,.012,M.tail(),sx*.78,.47,rz-.01);US.box(B,.06,.03,.012,M.led(),sx*.4,.47,rz-.008)}
  US.box(B,.36,.13,.02,M.gloss(),0,.6,rz+.002);   // ниша номера
@@ -18068,7 +18220,9 @@ US.BUILD.corvette=(v)=>{
  US.box(B,.33,.085,.01,M.trim(),0,.37,fz-.008);  // площадка номера
  pM('cw_sv2',[[-2.26,.22],[-2.07,.22],[-2.07,.41],[-2.24,.4]],'y',.004,4,5,M.gloss());
  for(const sx of [-1,1])US.decal(B,'cw_svm',.13,.16,80,96,slats,sx*(US.sideX(sec,-2.15,.32)+.005),.32,-2.15,sx*H);
+ if(!buildStyle.kit){
  US.mesh(B,US.plate('cw_spl2',[[-.84,0],[.84,0],[.8,.16],[-.8,.16]],.02,.004),carb,0,.16,-2.2,H,0,0);
+ }
  pM('cw_fsi',[[-2.27,.16],[-1.75,.16],[-1.75,.2],[-2.27,.2]],'y',.004,6,1,carb);
  for(const sx of [-1,1])US.box(B,.006,.022,.06,M.amber(),sx*(US.sideX(sec,-1.95,.5)+.003),.5,-1.95);
  // ---- бок: лезвие двери, глубокий заборник, подрез низа двери, щели двери, пороги, зеркала ----
@@ -18105,13 +18259,17 @@ US.BUILD.corvette=(v)=>{
   US.box(B,.02,.025,.07,M.tail(),sx*(US.sideX(sec,2.12,.55)+.003),.55,2.12)}
  US.decal(B,'cw_rear',.42,.042,384,38,(x,w,h)=>{x.fillStyle='#e8ecef';x.font='900 28px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('C O R V E T T E',w/2,h/2+2)},0,.71,rz+.006,0);
  US.box(B,.34,.12,.01,M.trim(),0,.55,rz+.004);
+ if(!buildStyle.kit){
  US.mesh(B,US.plate('cw_dif',[[-.86,-.1],[.86,-.1],[.82,.08],[-.82,.08]],.12,.01),carb,0,.3,rz-.08);
  for(let i=0;i<6;i++)US.box(B,.012,.08,.05,M.gloss(),-.3+i*.12,.25,rz-.03);
+ }
  for(const sx of [-1,1])for(const x of [.52,.67]){const g=new THREE.Group();g.position.set(sx*x,.33,rz-.01);B.add(g);
   US.box(g,.12,.07,.06,M.chrome());US.box(g,.104,.054,.064,M.gun());US.box(g,.09,.042,.066,M.mesh())}
  // спойлер: низкое крыло, концы загнуты вверх
+ if(!buildStyle.wing){
  {const y=.975,z=2.1;US.mesh(B,US.plate('cw_wing3',[[-.72,0],[.72,0],[.7,.03],[-.7,.03]],.17,.01),M.gloss(),0,y+.045,z+.01,-.12,0,0);
   for(const sx of [-1,1]){US.mesh(B,US.plate('cw_wt3',[[-.1,0],[.11,0],[.14,.11],[.02,.08],[-.06,.04]],.03,.006),M.gloss(),sx*.735,y+.02,z,0,-H,0);US.box(B,.1,.035,.14,P,sx*.58,y+.02,z)}}
+ }
  // ---- подкрылки ----
  for(const [cz,r,cy,k] of [[-1.33,.385,.345,'f'],[1.39,.41,.37,'r']])US.mesh(B,hvG('cw_liner'+k,()=>{const q=new THREE.CylinderGeometry(r,r,1.86,18,1,true,0,Math.PI);q.rotateZ(Math.PI/2);return q}),hvM('usLiner',{color:0x0b0c0d,roughness:.95,side:THREE.DoubleSide}),0,cy,cz);
  // ---- колёса: спереди 19", сзади 20" и шире; тёмные двойные спицы, суппорты Brembo ----
@@ -18516,7 +18674,7 @@ const __usB={r:0,p:0,h:0,vr:0,vp:0,vh:0,sp:0,t:0};
    for(let i=0;i<=16;i++){const a=PI-i/16*PI;s.lineTo(Math.cos(a)*.56,.45+Math.sin(a)*.56)}s.lineTo(.56,.42);
    const g=new THREE.ExtrudeGeometry(s,{depth:.15,bevelEnabled:true,bevelThickness:.015,bevelSize:.015,bevelSegments:2,curveSegments:8});g.translate(0,0,-.075);g.rotateY(PI/2);return g});
   const well=hvG('trx_well',()=>new THREE.CylinderGeometry(.6,.6,.52,18,1,true,0,PI).rotateZ(PI/2));
-  for(const cz of [-1.7,1.98])for(const sx of [-1,1]){add(flare,CL,sx*1.045,0,cz);add(well,M.well(),sx*.74,.45,cz);box(.03,.62,1.2,M.well(),sx*.47,.75,cz)}
+  for(const cz of [-1.7,1.98])for(const sx of [-1,1]){if(!buildStyle.flare)add(flare,CL,sx*1.045,0,cz);add(well,M.well(),sx*.74,.45,cz);box(.03,.62,1.2,M.well(),sx*.47,.75,cz)}
   // ---- борта: чёрный низ, жабра за передним колесом, швы дверей, ручки, накладка пояса, подножки ----
   pM('trx_vent',cab,[[-1.13,.97],[-1.06,.97],[-1.02,1.36],[-1.09,1.36]],'y',.005,3,4,G);
   for(let i=0;i<4;i++)pM('trx_vs'+i,cab,[[-1.12+i*.01,1.02+i*.09],[-1.05+i*.01,1.02+i*.09],[-1.05+i*.01,1.035+i*.09],[-1.12+i*.01,1.035+i*.09]],'y',.008,1,1,dk);
@@ -18526,8 +18684,10 @@ const __usB={r:0,p:0,h:0,vr:0,vp:0,vh:0,sp:0,t:0};
    for(const z of [-.32,.6]){box(.035,.045,.2,G,sx*1.012,1.36,z);box(.012,.06,.24,dk,sx*1.003,1.36,z)}
    box(.02,.02,1.82,G,sx*.94,1.567,-.12);
    // подножка на кронштейнах
+ if(!buildStyle.kit){
    box(.2,.05,2.2,hvM('trxStep',{color:0x2e3135,roughness:.5,metalness:.5}),sx*1.02,.52,.12);box(.16,.012,2.1,CL,sx*1.02,.55,.12);
    for(const z of [-.7,.2,1.0])box(.2,.05,.06,dk,sx*.9,.55,z);
+ }
    // буксировочные зеркала (v265: глухая чёрная косынка в углу окна + площадка, кронштейны входят в неё)
    box(.07,.16,.24,G,sx*.945,1.62,-.88);box(.27,.035,.04,G,sx*1.045,1.6,-.95);box(.27,.035,.04,G,sx*1.045,1.69,-.9,0,0,sx*-.12);
    box(.15,.33,.27,G,sx*1.2,1.69,-.92);box(.012,.29,.22,M.mirror(),sx*1.2,1.69,-.784,0,PI/2,0);box(.02,.04,.1,hvStd.amber(),sx*1.25,1.6,-1.0);
@@ -19961,7 +20121,9 @@ US.BUILD.it_f8=(v)=>{
   US.box(B,.012,.012,.006,M.amber(),sx*.6,.39,-2.338)}
  US.mesh(B,IT.plate('f8cg',[[-.3,-.07],[.3,-.07],[.26,.05],[-.26,.05]],.012,.003),G,0,.2,-2.335);
  US.decal(B,'f8cgm',.5,.1,256,52,(x,w,h)=>IT.hex(x,w,h),0,.2,-2.343,PI);
+ if(!buildStyle.kit){
  US.mesh(B,US.plate('f8spl',[[-.86,0],[.86,0],[.8,.18],[-.8,.18]],.02,.004),carb,0,.13,-2.24,H,0,0);
+ }
  pt('f8_bci',[[-2.2,2.3],[-2.0,2.3],[-2.0,3.25],[-2.2,3.25]],.004,G,4,4);           // охлаждение тормозов у арки
  US.decal(B,'f8badge',.07,.09,96,128,(x,w,h)=>{x.fillStyle='#f6c400';x.beginPath();x.moveTo(6,4);x.lineTo(90,4);x.lineTo(90,80);x.quadraticCurveTo(48,128,6,80);x.closePath();x.fill();
   x.fillStyle='#0a0a0a';x.font='900 52px Georgia';x.textAlign='center';x.fillText('♞',48,74);[['#009246',0],['#fff',1],['#ce2b37',2]].forEach(([c,i])=>{x.fillStyle=c;x.fillRect(6+i*28,4,28,10)})},0,.44,-2.31,PI,-.9);
@@ -19992,9 +20154,13 @@ US.BUILD.it_f8=(v)=>{
  US.box(B,.36,.13,.012,M.trim(),0,.58,rz+.008);
  // нижняя часть кормы — чёрная, губа спойлера нависает над фонарями
  US.mesh(B,IT.plate('f8rl',[[-.88,0],[.88,0],[.86,.27],[.6,.3],[-.6,.3],[-.86,.27]],.012,.003),G,0,.3,rz+.004);
+ if(!buildStyle.wing){
  US.mesh(B,IT.plate('f8lip',[[-.86,0],[.86,0],[.84,.035],[-.84,.035]],.11,.01),P,0,.935,rz+.02);
+ }
+ if(!buildStyle.kit){
  US.mesh(B,IT.plate('f8dif',[[-.82,-.08],[.82,-.08],[.78,.1],[-.78,.1]],.16,.01),carb,0,.36,rz-.09);
  for(let i=0;i<7;i++)US.box(B,.014,.12,.18,carb,-.42+i*.14,.3,rz-.06);
+ }
  for(const sx of [-1,1]){const g=new THREE.Group();g.position.set(sx*.3,.43,rz-.02);B.add(g);US.cyl(g,.055,.06,.1,M.chrome(),0,0,0,H,0,0,22);US.cyl(g,.043,.043,.104,M.mesh(),0,0,0,H,0,0,18)}
  for(const sx of [-1,1])US.box(B,.1,.04,.012,M.amber(),sx*.78,.52,rz+.012);
  // ---- подкрылки ----
@@ -20171,8 +20337,10 @@ US.BUILD.it_svj=(v)=>{
  pt('sv_fbl',[[-2.47,3.95],[-2.3,3.6],[-2.29,3.72],[-2.465,4.15]],.012,P,6,1);
  for(const sx of [-1,1]){US.box(B,.012,.012,.006,M.amber(),sx*.62,.4,-2.39);US.mesh(B,IT.plate('svci',[[-.11,-.07],[.12,-.07],[.12,.07],[-.07,.03]],.006,0),G,sx*.3,.25,-2.472,0,sx<0?PI:0,0);US.decal(B,'svcim',.2,.11,120,66,(x,w,h)=>IT.hex(x,w,h,'#3a3f46',8),sx*.31,.24,-2.477,PI)}
  pt('sv_fside',[[-2.32,2.2],[-2.05,2.2],[-2.05,3.4],[-2.3,3.2]],.004,G,4,4);
+ if(!buildStyle.kit){
  US.mesh(B,US.plate('svspl',[[-.95,0],[.95,0],[.86,.22],[-.86,.22]],.025,.004),carb,0,.13,-2.36,H,0,0);
  for(const sx of [-1,1])US.box(B,.25,.02,.06,carb,sx*.45,.2,-2.46,.3);
+ }
  pt('sv_hv',[[-1.95,8.3],[-1.55,8.35],[-1.55,8.85],[-1.95,8.85]],.004,hexP,6,3);
  US.decal(B,'svbadge',.08,.09,96,110,(x,w,h)=>{x.fillStyle='#d8b24a';x.beginPath();x.moveTo(6,4);x.lineTo(90,4);x.lineTo(84,72);x.lineTo(48,106);x.lineTo(12,72);x.closePath();x.fill();x.fillStyle='#111';x.beginPath();x.moveTo(14,12);x.lineTo(82,12);x.lineTo(77,68);x.lineTo(48,96);x.lineTo(19,68);x.closePath();x.fill();x.fillStyle='#d8b24a';x.font='900 40px Georgia';x.textAlign='center';x.fillText('♉',48,70)},0,.47,-2.44,PI,-1.1);
  // ---- бок: огромный заборник за дверью с рёбрами, верхний заборник на плече, подрез, зеркала ----
@@ -20194,12 +20362,16 @@ US.BUILD.it_svj=(v)=>{
   US.mesh(g,IT.plate('svth',[[-.18,-.07],[.2,-.07],[.22,.1],[-.16,.06]],.02,.003),G,0,0,0);
   for(const [a,b] of [[[-.15,0],[.02,0]],[[.02,0],[.17,.07]],[[.02,0],[.17,-.05]]]){const dx=b[0]-a[0],dy=b[1]-a[1];US.box(g,Math.hypot(dx,dy),.016,.01,lt,(a[0]+b[0])/2,(a[1]+b[1])/2,.014,0,0,Math.atan2(dy,dx))}}
  for(const sx of [-1,1]){const g=new THREE.Group();g.position.set(sx*.11,.72,rz+.01);B.add(g);US.mesh(g,hvG('svex',()=>{const c=new THREE.CylinderGeometry(.085,.085,.14,6);c.rotateX(H);return c}),M.chrome());US.mesh(g,hvG('svex2',()=>{const c=new THREE.CylinderGeometry(.068,.068,.15,6);c.rotateX(H);return c}),M.mesh())}
+ if(!buildStyle.kit){
  US.mesh(B,IT.plate('svdif',[[-.9,-.1],[.9,-.1],[.86,.12],[-.86,.12]],.3,.01),carb,0,.33,rz-.15);
  for(let i=0;i<6;i++)US.box(B,.014,.16,.32,carb,-.55+i*.22,.3,rz-.12);
+ }
  US.decal(B,'svname',.62,.045,512,38,(x,w,h)=>{x.fillStyle='#d8b24a';x.font='900 28px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('L A M B O R G H I N I',w/2,h/2+2)},0,.88,rz+.006,0);
+ if(!buildStyle.wing){
  {const y=1.24,z=2.2;US.mesh(B,US.plate('svwing',[[-.92,0],[.92,0],[.9,.04],[-.9,.04]],.3,.012),carb,0,y,z,-.1,0,0);
   for(const sx of [-1,1]){US.mesh(B,US.plate('svwe',[[-.17,-.06],[.17,-.06],[.2,.06],[-.15,.05]],.02,.004),carb,sx*.93,y+.01,z,0,-H,0);
    IT.bar({B:(w,h,d,m)=>US.box(B,w,h,d,m)},[sx*.42,.965,2.05],[sx*.42,y-.02,2.18],.035,.1,carb)}}
+ }
  // ---- подкрылки ----
  for(const [cz,r,cy,k] of [[-1.33,.375,.335,'f'],[1.37,.41,.355,'r']])US.mesh(B,hvG('sv_liner'+k,()=>{const q=new THREE.CylinderGeometry(r,r,1.9,18,1,true,0,PI);q.rotateZ(H);return q}),IT.mat.under(),0,cy,cz);
  // ---- колёса 20"/21": тёмные диски с Y-спицами, жёлтые суппорты ----
@@ -20499,7 +20671,9 @@ US.BUILD.it_delta=(v)=>{
   US.mesh(mr,US.plate('dlmir',[[-.07,-.05],[.08,-.05],[.08,.06],[-.06,.06]],.07,.008),T,sx*.11,.06,.01,0,sx<0?PI:0,0);US.box(mr,.004,.09,.13,hvM('dlMg',{color:0x9aa4ad,roughness:.05,metalness:1}),sx*.11,.06,.05)}
  for(const sx of [-1,1]){const p=IT.pos(sec,.6,3.55,sx);US.decal(B,'dlhf',.42,.07,384,64,(x,w,h)=>{x.fillStyle='#fff';x.font='italic 900 40px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('HF integrale',w/2,h/2+2)},p[0]+sx*.006,p[1],p[2],sx*H)}
  // ---- корма: спойлер, фонари, бампер, номер, выхлоп ----
+ if(!buildStyle.wing){
  {const y=1.34,z=1.46;US.mesh(B,US.plate('dlspo',[[-.66,0],[.66,0],[.64,.03],[-.64,.03]],.2,.008),T,0,y+.02,z+.06,-.25,0,0);for(const sx of [-1,1])US.box(B,.03,.05,.1,T,sx*.55,y+.01,z+.02)}
+ }
  const rz=1.952,lt=hvM('dlTL',{color:0xd8241c,emissive:0x8a0a06,emissiveIntensity:.9,roughness:.25});
  for(const sx of [-1,1]){US.box(B,.42,.15,.02,lt,sx*.55,.78,rz);US.box(B,.12,.15,.022,M.amber(),sx*.73,.78,rz+.002);US.box(B,.1,.15,.023,hvM('dlRev',{color:0xf2f2f2,roughness:.2}),sx*.35,.78,rz+.002);US.box(B,.44,.008,.024,G,sx*.55,.71,rz+.002)}
  US.box(B,.3,.15,.02,G,0,.78,rz);US.decal(B,'dlname',.26,.04,256,40,(x,w,h)=>{x.fillStyle='#e9edf0';x.font='900 26px Arial';x.textAlign='center';x.textBaseline='middle';x.fillText('L A N C I A',w/2,h/2+2)},0,.78,rz+.012,0);
@@ -20626,7 +20800,7 @@ US.BUILD.it_panda=(v)=>{
  // ---- серый пластик: широкая полоса по борту, накладки арок ----
  for(const [a,b,n] of [[-1.62,-1.42,4],[-.68,.74,30],[1.48,1.62,3]])pt('pd_side'+a,[[a,2.6],[b,2.6],[b,3.45],[a,3.45]],.012,PL,n,2);
  for(const [cz,k] of [[-1.05,'f'],[1.11,'r']]){for(const sx of [-1,1]){const g=new THREE.Group();g.position.set(sx*.735,.28,cz);B.add(g);
-   US.mesh(g,hvG('pd_flare',()=>{const q=new THREE.TorusGeometry(.375,.03,6,24,PI);q.scale(1,1,.6);return q}),PL,0,0,0,0,H,0)}
+   if(!buildStyle.flare)   US.mesh(g,hvG('pd_flare',()=>{const q=new THREE.TorusGeometry(.375,.03,6,24,PI);q.scale(1,1,.6);return q}),PL,0,0,0,0,H,0)}
   US.mesh(B,hvG('pd_liner'+k,()=>{const q=new THREE.CylinderGeometry(.33,.33,1.4,16,1,true,0,PI);q.rotateZ(H);return q}),IT.mat.under(),0,.28,cz)}
  // ---- перед: тёмная панель, прямоугольные фары, асимметричная решётка, полоски Fiat, бампер ----
  const fz=-1.693;US.box(B,1.36,.24,.012,PL2,0,.66,fz);
@@ -20811,7 +20985,9 @@ US.BUILD.de_kafer=(v)=>{
  // ---- боковые окна: гладкое стекло по форме + чёрный уплотнитель ----
  {const rub=hvM('kfSeal',{color:0x111214,roughness:.6,side:THREE.DoubleSide});KW.forEach((W,i)=>{for(const sx of [-1,1]){const m=hvG('kfwin'+i+sx,()=>DE.winMesh(sec,W,sx,.004,.035));US.mesh(B,m.glass,IT.glass());US.mesh(B,m.ring,rub)}})}
  // ---- подножки и колёсные ниши ----
+ if(!buildStyle.kit){
  for(const sx of [-1,1]){US.box(B,.17,.03,1.06,hvM('kfRub',{color:0x1a1a1a,roughness:.9}),sx*.66,.42,-.03);US.box(B,.012,.035,1.06,ch,sx*.745,.42,-.03)}
+ }
  for(const [cz,k] of [[-1.17,'f'],[1.23,'r']])US.mesh(B,hvG('kf_liner'+k,()=>{const q=new THREE.CylinderGeometry(.35,.35,1.5,16,1,true,0,PI);q.rotateZ(H);return q}),IT.mat.under(),0,.31,cz);
  // ---- перед: фары в крыльях, поворотники, «дудки» сигналов, эмблема, ручка и хром-полоса капота ----
  const hl=hvM('kfHL',{color:0xf4f6f8,emissive:0xe6eeff,emissiveIntensity:.45,roughness:.05,metalness:.35});
@@ -21087,10 +21263,14 @@ US.BUILD.gclass=(v)=>{
   for(const [z,y] of [[-.8,.72],[-.8,1.05],[.43,.72],[.43,1.05]]){const g=new THREE.Group();g.position.set(sx*.935,y,z);B.add(g);US.box(g,.04,.1,.07,BK,0,0,0);US.cyl(g,.012,.012,.12,ch,sx*.02,0,0,0,0,0,10)}
   for(const z of [.25,1.35]){US.box(B,.03,.05,.16,ch,sx*.937,1.07,z);US.cyl(B,.016,.016,.02,BK,sx*.955,1.07,z-.05,0,0,H,10)}
   US.box(B,.025,.07,3.3,BK,sx*.94,.92,.25);US.box(B,.027,.012,3.3,ch,sx*.942,.92,.25);
+ if(!buildStyle.kit){
   US.box(B,.16,.04,1.9,BK,sx*.98,.47,.0);US.box(B,.162,.008,1.9,hvM('gcAlu',{color:0xb8bcc0,roughness:.35,metalness:.8}),sx*.98,.492,.0);
+ }
   for(const dz of [0,.12]){US.cyl(B,.045,.045,.14,ch,sx*.99,.5,.92+dz,0,0,H,14);US.cyl(B,.035,.035,.142,BK,sx*.99,.5,.92+dz,0,0,H,12)}
   const mr=new THREE.Group();mr.position.set(sx*.95,1.3,-.68);B.add(mr);US.box(mr,.06,.06,.1,BK,sx*.02,0,0);US.box(mr,.2,.15,.1,P,sx*.13,.04,.02);US.box(mr,.004,.13,.18,hvM('kfMg',{color:0x9aa4ad,roughness:.05,metalness:1}),sx*.13,.04,.072).rotation.y=H;
+ if(!buildStyle.flare){
   for(const [cz,k] of [[-1.43,'f'],[1.46,'r']]){const g=new THREE.Group();g.position.set(sx*.95,.4,cz);B.add(g);US.mesh(g,hvG('gc_flare',()=>{const q=new THREE.TorusGeometry(.5,.05,4,24,PI);q.scale(1,1,.9);return q}),P,0,0,0,0,H,0)}
+ }
   // водостоки по крыше
   US.box(B,.025,.025,3.0,BK,sx*.795,1.95,.7)}
  for(const [cz,k] of [[-1.43,'f'],[1.46,'r']])US.mesh(B,hvG('gc_liner'+k,()=>{const q=new THREE.CylinderGeometry(.45,.45,1.86,16,1,true,0,PI);q.rotateZ(H);return q}),IT.mat.under(),0,.4,cz);
@@ -22002,9 +22182,11 @@ US.BUILD.porsche911=(v)=>{
  pt('p9_lg',[[1.42,18.5],[1.82,18.5],[1.82,P9.SC],[1.42,P9.SC]],.004,G,8,6);
  for(let i=0;i<13;i++){const x=-.34+i*.0567,z0=1.44,z1=1.8,y0=P9.YT(1.62)+.012;US.box(B,.016,.012,z1-z0,dk,x,y0,(z0+z1)/2,-.12,0,0)}
  US.box(B,.3,.012,.02,M.tail(),0,P9.YT(1.14)+.012,1.12);
+ if(!buildStyle.wing){
  {const wy=1.03,wz=1.99,wg=new THREE.Group();wg.position.set(0,wy,wz);B.add(wg);
   const wm=US.mesh(wg,US.plate('p9wing',[[-.03,-.016],[.24,-.03],[.27,0],[.24,.02],[0,.026],[-.04,.01]],1.62,.008),P,0,0,0,0,H,0);wm.rotation.z=-.05;
   for(const sx of [-1,1]){US.box(wg,.02,.05,.26,P,sx*.81,0,.12);US.box(wg,.03,.12,.06,dk,sx*.42,-.07,.1)}}
+ }
  // ---- корма ----
  const rz=P9.ZR,tl=hvM('p9TL',{color:0xd41818,emissive:0xa00a08,emissiveIntensity:1.1,roughness:.25}),tld=hvM('p9TLd',{color:0x3a0808,roughness:.1,metalness:.4,envMap:ckEnv,envMapIntensity:.8});
  {const y=.83,zz=rz+.006;US.box(B,1.5,.07,.014,tld,0,y,zz);US.box(B,1.46,.012,.016,tl,0,y+.014,zz+.001);
@@ -22014,7 +22196,9 @@ US.BUILD.porsche911=(v)=>{
  US.mesh(B,US.plate('p9rb',[[-.72,0],[.72,0],[.7,.16],[-.7,.16]],.02,.004),dk,0,.33,rz+.002);
  for(const sx of [-1,1]){US.decal(B,'p9rbm',.36,.1,192,52,(x,w,h)=>IT.mesh(x,w,h),sx*.5,.5,rz+.004,0);
   const g=new THREE.Group();g.position.set(sx*.32,.34,rz-.05);B.add(g);US.mesh(g,US.plate('p9ex',[[-.1,-.045],[.1,-.045],[.11,0],[.1,.045],[-.1,.045],[-.11,0]],.12,.012),chr,0,0,0);US.mesh(g,US.plate('p9exi',[[-.085,-.032],[.085,-.032],[.095,0],[.085,.032],[-.085,.032],[-.095,0]],.124,.006),mesh,0,0,.003)}
+ if(!buildStyle.kit){
  US.mesh(B,US.plate('p9dif',[[-.6,-.04],[.6,-.04],[.56,.04],[-.56,.04]],.16,.006),dk,0,.3,rz-.06);for(let i=0;i<6;i++)US.box(B,.012,.1,.14,dk,-.3+i*.12,.28,rz-.05);
+ }
  for(const [cz,r,cy,k] of [[P9.AF,.385,.345,'f'],[P9.AR,.398,.36,'r']])for(const sx of [-1,1])US.mesh(B,hvG('p9_liner'+k,()=>{const q=new THREE.CylinderGeometry(r,r,.24,18,1,true,0,PI);q.rotateZ(H);return q}),IT.mat.under(),sx*.8,cy-.03,cz);
  // ---- колёса ----
  const rim=hvM('p9Rim',{color:0x8c9096,roughness:.28,metalness:.88,envMap:ckEnv,envMapIntensity:.9}),cap=hvM('p9Cap',{color:0x111214,roughness:.4,metalness:.5}),logo=hvM('p9Lg',{color:0xc9a53a,roughness:.3,metalness:.6});
@@ -23914,9 +24098,9 @@ const LS_VID={"fx1": "data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZj
 try{(function(){
 const INV_KEY='gonshchikInv',POT_KEY='gonshchikPot',POT_PRICE=6000;
 const EN_=()=>lang==='en',L=(r,e)=>EN_()?e:r;
-let INV={c:{},p:{}};
-try{const o=JSON.parse(localStorage.getItem(INV_KEY)||'{}');if(o&&typeof o==='object'){if(o.book)INV.book=o.book;if(Array.isArray(o.palette))INV.palette=o.palette;INV.c=o.c&&typeof o.c==='object'?o.c:{};INV.p=o.p&&typeof o.p==='object'?o.p:{}}}catch(e){}
-function invSave(){for(const g of ['c','p'])for(const k of Object.keys(INV[g]))if(!(INV[g][k]>0))delete INV[g][k];try{localStorage.setItem(INV_KEY,JSON.stringify(INV))}catch(e){}invBadge()}
+let INV={c:{},p:{},style:styleStock};
+try{const o=JSON.parse(localStorage.getItem(INV_KEY)||'{}');if(o&&typeof o==='object'){if(o.book)INV.book=o.book;INV.c=o.c&&typeof o.c==='object'?o.c:{};INV.p=o.p&&typeof o.p==='object'?o.p:{}}}catch(e){}
+function invSave(){for(const g of ['c','p','style'])for(const k of Object.keys(INV[g]))if(!(INV[g][k]>0))delete INV[g][k];try{localStorage.setItem(INV_KEY,JSON.stringify(INV))}catch(e){}invBadge()}
 let POT={};try{const o=JSON.parse(localStorage.getItem(POT_KEY)||'{}');if(o&&typeof o==='object')POT=o}catch(e){}
 function potSave(){const now=Date.now();for(const k of Object.keys(POT))if(!(POT[k]>now))delete POT[k];try{localStorage.setItem(POT_KEY,JSON.stringify(POT))}catch(e){}}
 
@@ -24033,7 +24217,7 @@ $('devBack').onclick=()=>{uiSound();showPage(devFromSet?'settingsPage':'mainPage
 const invPage=document.createElement('section');invPage.id='invPage';invPage.className='page';
 invPage.innerHTML='<h1 style="font-size:34px">ИНВЕНТАРЬ</h1><div class="invTabs" id="invTabs"></div><label class="invOrder"><span></span><select id="invSort"></select></label><div id="invStage"></div><div id="invGrid"></div><button class="back secondary" id="invBack">НАЗАД</button>';
 $('devPage').before(invPage);
-const TABS=[['all','ВСЁ','ALL'],['c','КЕЙСЫ','CASES'],['paint','ОКРАСЫ','PAINTS'],['plate','НОМЕРА','PLATES'],['p','ЗЕЛЬЯ','POTIONS'],['ls','ЗАГРУЗОЧНЫЕ ЭКРАНЫ','LOADING SCREENS']];
+const TABS=[['all','ВСЁ','ALL'],['c','КЕЙСЫ','CASES'],['style','СТАЙЛИНГ','STYLING'],['paint','ОКРАСЫ','PAINTS'],['plate','НОМЕРА','PLATES'],['p','ЗЕЛЬЯ','POTIONS'],['ls','ЗАГРУЗОЧНЫЕ ЭКРАНЫ','LOADING SCREENS']];
 let tab='all',busy=0;
 const orderSelect=$('invSort'),orderKey=()=>'gonshchikInvSort.'+tab;
 let sections=[];
@@ -24077,7 +24261,7 @@ function openInv(t){if(t)tab=t;$('invStage').innerHTML='';showPage('invPage');re
 window.addEventListener('storage',e=>{
  if(e.key!==INV_KEY||!e.newValue)return;
  const data=JSON.parse(e.newValue);
- if(data.book){Object.assign(INV,data);invBadge()}
+ if(data.book){readStyleStock(data);Object.assign(INV,data,{style:styleStock});invBadge()}
 });
 function applyMarket(d){
  coins=Number(d.gonshchikCoins);updateCoins();
@@ -24087,17 +24271,19 @@ function applyMarket(d){
  ownedPaints=JSON.parse(d.gonshchikPaints||'[]');
  ownedPlates=JSON.parse(d.gonshchikPlates||'[]');
  const saved=JSON.parse(d.gonshchikInv||'{}');
- INV.c=saved.c||{};INV.p=saved.p||{};invBadge();
+ INV.c=saved.c||{};INV.p=saved.p||{};
+ if(saved.style)readStyleStock(saved);
+ invBadge();
  renderGarage();
 }
-window.__inv={applyMarket,copyTag,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
+window.__inv={styleDrops,styleChip,applyMarket,copyTag,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
 
 function tile(cls){const d=document.createElement('div');d.className='invTile '+(cls||'');return d}
 function cntOf(arr,id){return ownCnt(arr,id)}
 function render(){
  const en=EN_();invPage.querySelector('h1').textContent=L('ИНВЕНТАРЬ','INVENTORY');$('invBack').textContent=L('НАЗАД','BACK');
  const tb=$('invTabs');tb.innerHTML='';
- const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:LSX.owned().length};counts.all=counts.c+counts.paint+counts.plate+counts.p+counts.ls;
+ const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),style:Object.values(styleStock).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:LSX.owned().length};counts.all=counts.style+counts.c+counts.paint+counts.plate+counts.p+counts.ls;
  TABS.forEach(([k,r,e])=>{const b=document.createElement('button');b.className='secondary invTab'+(tab===k?' on':'');b.innerHTML='';b.append(document.createTextNode(en?e:r));if(counts[k]){const s=document.createElement('small');s.textContent=counts[k];b.append(s)}b.onclick=()=>{if(busy)return;uiSound();tab=k;render()};tb.append(b)});
  const g=$('invGrid');g.innerHTML='';
  setupOrder();sections=[];
@@ -24117,13 +24303,14 @@ function render(){
   const ids=ORDER.filter(id=>INV.c[id]>0).concat(Object.keys(INV.c).filter(id=>INV.c[id]>0&&!ORDER.includes(id)&&CASES[id]));
   section('c',ids.map(caseTile));
  }
+ if(tab==='all'||tab==='style')section('style',styleDrops.filter(it=>styleStock[it.id]).map(styleTile));
  if(tab==='all'||tab==='p')section('p',POT_ITEMS.filter(it=>INV.p[it.id]>0).map(potTile));
  if(tab==='all'||tab==='paint')section('paint',[...new Set(ownedPaints)].map(id=>PAINTS.find(p=>p.id===id)).filter(Boolean).map(paintTile));
  if(tab==='all'||tab==='plate')section('plate',[...new Set(ownedPlates)].map(id=>PLATES.find(p=>p.id===id)).filter(Boolean).map(plateTile));
  if(tab==='all'||tab==='ls')section('ls',LSX.tiles());
  sortInventory();
  const any=sections.length>0;
- if(!any){const d=document.createElement('div');d.className='invEmpty';d.textContent=({all:L('Инвентарь пуст. Купи кейсы в магазине — они появятся здесь.','Inventory is empty. Buy cases in the shop and they will appear here.'),c:L('Кейсов нет. Купи их в магазине.','No cases. Buy some in the shop.'),paint:L('Окрасов нет. Открой кейс «Окрас».','No paints. Open a Paint case.'),plate:L('Номеров нет. Открой кейс «Номера».','No plates. Open a Plates case.'),p:L('Зелий нет. Открой кейс «Зелья».','No potions. Open a Potions case.')})[tab];g.append(d);
+ if(!any){const d=document.createElement('div');d.className='invEmpty';d.textContent=({style:L('Открой кейс «СТАЙЛИНГ» или обменяйся деталями на рынке.','Open a Styling case or trade parts on the market.'),all:L('Инвентарь пуст. Купи кейсы в магазине — они появятся здесь.','Inventory is empty. Buy cases in the shop and they will appear here.'),c:L('Кейсов нет. Купи их в магазине.','No cases. Buy some in the shop.'),paint:L('Окрасов нет. Открой кейс «Окрас».','No paints. Open a Paint case.'),plate:L('Номеров нет. Открой кейс «Номера».','No plates. Open a Plates case.'),p:L('Зелий нет. Открой кейс «Зелья».','No potions. Open a Potions case.')})[tab];g.append(d);
   const b=document.createElement('button');b.textContent=L('В МАГАЗИН','TO SHOP');b.className='invShopBtn';b.onclick=()=>{uiSound();$('shopBtn').click()};g.append(b)}
  invBadge()}
 function caseTile(id){const d=CASES[id],n=INV.c[id],t=tile('case');t._count=n;
@@ -24180,6 +24367,48 @@ function carList(){return [{id:'sport',name:L('Стартовая машина',
  return v&&{...v,id};
 }).filter(Boolean)]}
 function carNm(v){return EN_()&&v.en?v.en:v.name}
+function styleTile(item){
+ const t=tile('style'),icon=document.createElement('canvas'),name=document.createElement('b');
+ t.dataset.part=item.id;t._count=styleStock[item.id];t.style.setProperty('--q',item.color);
+ styleChip(icon,item);name.textContent=L(item.name,item.en);
+ const count=document.createElement('span');count.className='invCnt';count.textContent='×'+t._count;
+ const info=document.createElement('small');
+ info.textContent=L('Свободно ','Free ')+styleFree(item)+L(' · Установлено ',' · Fitted ')+styleUsed(item);
+ const row=document.createElement('div'),b=document.createElement('button');row.className='invBtns';
+ b.textContent=styleUsed(item)?L('УПРАВЛЕНИЕ','MANAGE'):L('УСТАНОВИТЬ','EQUIP');
+ b.onclick=()=>pickStyle(item);row.append(b);t.append(icon,name,count,info,row);return t;
+}
+function pickStyle(item){
+ pk.querySelector('h2').textContent=L(item.name,item.en);
+ pk.querySelector('.invPickClose').textContent=L('ГОТОВО','DONE');
+ const head=pk.querySelector('.invPickHead'),list=pk.querySelector('.invPickList');
+ const preferred=window.__SR?.()?.cur||equippedUnit;
+ function draw(){
+  head.textContent=L('Свободно ','Free ')+styleFree(item)+' / '+styleStock[item.id]+L(' · Снятые детали возвращаются в инвентарь',' · Removed parts return to inventory');
+  list.replaceChildren();
+  const rank=id=>id===preferred?3:carStyles[id]?.[item.slot]===item.n?2:id===equippedUnit?1:0;
+  for(const v of carList().filter(v=>styleFits(v.id,item.slot)).sort((a,b)=>rank(b.id)-rank(a.id))){
+   const id=v.id,old=stylePart(item.slot,carStyles[id]?.[item.slot]),on=old===item;
+   const row=document.createElement('div');row.className='invPickRow'+(on?' on':'');
+   const nm=document.createElement('span');nm.className='nm';
+   nm.textContent=carNm(v)+groupTag(id)+(id===equippedUnit?L(' · выбрана',' · equipped'):'');
+   if(old){const small=document.createElement('small');small.textContent=L(old.name,old.en);nm.append(document.createElement('br'),small)}
+   const b=document.createElement('button');b.className=on?'secondary':'';
+   b.textContent=on?L('СНЯТЬ','REMOVE'):old?L('ЗАМЕНИТЬ','REPLACE'):L('УСТАНОВИТЬ','EQUIP');
+   b.disabled=!on&&!styleFree(item);
+   b.onclick=()=>{
+    if(!fitStyle(id,item,on)){head.textContent=L('Не удалось сохранить','Save failed');return}
+    uiSound();draw();
+    const look=document.createElement('button');look.className='secondary';look.textContent=L('Осмотреть в гараже','View in garage');
+    look.onclick=()=>{closePick();$('garageBtn').click();showGarageCar(id)};
+    head.append(look);
+   };
+   row.append(nm,b);list.append(row);
+  }
+ }
+ draw();pk.classList.add('show');
+}
+
 function pickCar(kind,item){
  const en=EN_(),isP=kind==='paint',arr=isP?ownedPaints:ownedPlates,map=isP?carPaints:carPlates,all=isP?PAINTS:PLATES;
  pk.querySelector('h2').textContent=isP?L('Окрас «'+pName(item,en)+'» → на какую машину?','Paint “'+pName(item,en)+'” → which car?'):L('Номер '+item.t+' '+item.r+' → на какую машину?','Plate '+item.t+' '+item.r+' → which car?');
@@ -24212,12 +24441,20 @@ async function openCases(id,k){
  busy=1;
  invPage.querySelectorAll('.invTile button,.invTab').forEach(b=>b.disabled=true);
  let drops=[];
- if(d.k==='car'&&window.GX_ACCT?.openCars){
+ if((d.k==='car'||d.k==='style')&&window.GX_ACCT?.openCars){
   try{drops=await window.GX_ACCT.openCars(id,k)}
   catch(e){busy=0;render();toast(e.message);return}
  }
  // Verified drops have already been credited by the server.
- if(k>drops.length){INV.c[id]-=k-drops.length;invSave()}
+ if(k>drops.length){
+  INV.c[id]-=k-drops.length;
+  // Commit local rewards with the case debit, before animations or navigation.
+  if(d.k==='style')while(drops.length<k){
+   const item=styleDrops[Math.floor(Math.random()*styleDrops.length)];
+   styleStock[item.id]=(styleStock[item.id]||0)+1;drops.push(item.id);
+  }
+  invSave();
+ }
  const st=$('invStage');st.innerHTML='';const head=document.createElement('div');head.className='invStageHead';head.textContent=(k>1?L('ОТКРЫТИЕ ×'+k+' · ','OPENING ×'+k+' · '):L('ОТКРЫТИЕ · ','OPENING · '))+caseName(d);st.append(head);
  render();invPage.querySelectorAll('.invTile button,.invTab').forEach(b=>b.disabled=true);
  st.style.scrollMarginTop='70px';st.scrollIntoView({behavior:'smooth',block:'start'});
@@ -24245,7 +24482,7 @@ function flick(d,box,j,credited){return new Promise(resolve=>{const en=EN_();con
  else if(d.k==='car'){src=d.pool();drawF=(c,v)=>{const p=window.__NYC.carShot(v);if(c.width!==p.width)c.width=p.width;if(c.height!==p.height)c.height=p.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};win=credited?allVehicleVariants.find(x=>x.id===modelOf(credited)):pickBy(src,'chance')}
  else if(d.k==='paint'){src=paintDeck();drawF=drawSwatch;win=pickBy(src,'c')}
  else if(d.k==='plate'){src=plateDeck();drawF=drawPlate;win=pickBy(src,'c')}
- else if(d.k==='style'){src=styleDrops;drawF=styleChip;win=src[Math.floor(Math.random()*src.length)]}
+ else if(d.k==='style'){src=styleDrops;drawF=styleChip;win=src.find(x=>x.id===credited)}
  else if(d.k==='ls'){src=LS_CASE;drawF=(c,it)=>window.__lsDrawNY(c,it);win=pickBy(LS_CASE,'c')}
  else{src=POT_ITEMS;drawF=(c,it)=>drawPotion(c,it,true);win=pickBy(POT_ITEMS,'c')}
  let n=j*3;const iv=setInterval(()=>{drawF(cv,src[((n++)*(d.k==="paint"||d.k==="plate"||d.k==="ny"?17:1))%src.length]);if(j===0)try{if(sfxEnabled&&audioCtx)tickSound(n)}catch(e){}},90);
@@ -24265,9 +24502,8 @@ function flick(d,box,j,credited){return new Promise(resolve=>{const en=EN_();con
   else if(d.k==='paint'){dup=ownedPaints.includes(win.id);ownedPaints.push(win.id);savePaints();cell.style.setProperty('--q',PQC[win.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=PQC[win.q];b.textContent=pName(win,en);info.append(b,document.createElement('br'),document.createTextNode(PQN[win.q][en?1:0]+' · '+boostTxt(PAINT_BOOST[win.q],en)+(dup?L(' · повтор',' · duplicate'):'')))}
   else if(d.k==='plate'){dup=ownedPlates.includes(win.id);ownedPlates.push(win.id);savePlates();cell.style.setProperty('--q',PQC[win.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=PQC[win.q];b.textContent=win.t+' '+win.r;info.append(b,document.createElement('br'),document.createTextNode(PQN[win.q][en?1:0]+' · '+boostTxt(PLATE_BOOST[win.q],en)))}
   else if(d.k==='style'){
-   const i=styleColors.indexOf(win)+1;INV.palette ||= [];dup=INV.palette.includes(i);
-   if(dup){coins+=1500;updateCoins()}else{INV.palette.push(i);invSave()}
-   cell.style.setProperty('--q',win[0]);info.textContent=L(win[1],win[2])+' · '+(dup?L('Повтор +1500 монет','Duplicate +1500 coins'):L('Гараж → Тюнинг','Garage → Tuning'));
+   cell.style.setProperty('--q',win.color);
+   info.textContent=L(win.name,win.en)+' · ×'+styleStock[win.id];
   }
   else if(d.k==='ls'){const comp=Math.round(d.price/2);dup=LSX.has(win.id);if(dup){coins+=comp;updateCoins()}else LSX.add(win.id);const q=win.c<7?'#c084fc':'#7df9ff';cell.style.setProperty('--q',q);info.innerHTML='';const b=document.createElement('b');b.style.color=q;b.textContent=LSX.nm(LSX.get(win.id));info.append(b,document.createElement('br'),document.createTextNode(L('шанс ','chance ')+win.c+'% · '+(dup?L('повтор +'+comp+' 💰','duplicate +'+comp+' 💰'):L('НОВЫЙ экран!','NEW screen!'))))}
   else{INV.p[win.id]=(INV.p[win.id]||0)+1;invSave();cell.style.setProperty('--q',PQC[win.d.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=win.t.c;b.textContent=L(win.t.n[0],win.t.n[1]);info.append(b,document.createElement('br'),document.createTextNode(win.d.m+L(' мин · ',' min · ')+L(win.t.d[0],win.t.d[1])+' · '+L('шанс ','chance ')+win.c+'%'))}
@@ -24282,24 +24518,62 @@ function summary(d,res){const st=$('invStage');const box=document.createElement(
 
 function styleChip(cv,it){
  cv.width=240;cv.height=130;
- const c=cv.getContext('2d');c.fillStyle='#071424';c.fillRect(0,0,240,130);
- c.shadowColor=it[0];c.shadowBlur=18;c.strokeStyle=it[0];c.lineWidth=7;
- for(const r of [36,48]){c.beginPath();c.arc(120,65,r,0,Math.PI*2);c.stroke()}
- for(let i=0;i<5;i++){const a=i*2*Math.PI/5;c.beginPath();c.moveTo(120,65);c.lineTo(120+36*Math.sin(a),65+36*Math.cos(a));c.stroke()}
+ const c=cv.getContext('2d'),n=it.n;
+ const bg=c.createLinearGradient(0,0,210,130);bg.addColorStop(0,'#192d46');bg.addColorStop(1,'#071424');
+ c.fillStyle=bg;c.fillRect(0,0,240,130);c.translate(120,65);
+ c.lineJoin=c.lineCap='round';c.shadowColor=it.color;c.shadowBlur=9;
+ function line(points,w=5,col=it.color){
+  c.strokeStyle=col;c.lineWidth=w;c.beginPath();for(const [x,y] of points)c.lineTo(x,y);c.stroke();
+ }
+ function arc(r,w=5,col=it.color,a=0,b=2*Math.PI){
+  c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.arc(0,0,r,a,b);c.stroke();
+ }
+ const white='#e0f1ff';
+ if(['rim','size','brake','tire'].includes(it.slot)){
+  const r=it.slot==='size'?23+n*5:34;
+  arc(41,16,'#040914');arc(49,2,'#8797aa');arc(r,4,white);
+  if(it.slot==='tire'){
+   arc(42,3);for(let i=0;i<24;i++){if(n!==2)line([[-4,-46],[n===1?4:-4,-39]],3);c.rotate(Math.PI/12)}
+  }else if(it.slot==='brake'){arc(20,16,'#6e8299');arc(25,14,it.color,-.8,.8)}
+  else{const k=it.slot==='rim'?[0,5,7,6,10][n]:5;
+   for(let i=0;i<k;i++){line([[0,0],[n===2?9:0,-r+2]],4);if(n===3)line([[0,-10],[7,-r+2]],2);c.rotate(Math.PI*2/k)}
+  }
+  arc(6,5,white);return;
+ }
+ if(it.slot==='wing'){
+  const y=n===2?-22:4;line([[-71,30],[71,30]],6,white);
+  for(const s of [-1,1])line([[s*36,28],[s*42,y]],5,white);
+  line([[-85,y-7],[-63,y],[63,y],[85,y-7]],9);return;
+ }
+ if(it.slot==='ride'){
+  line([[0,-45],[0,45]],10,white);
+  for(let i=0;i<5;i++){const y=(i-2)*(9+n*3);line([[-21,y+3],[21,y-3]],7)}
+  return;
+ }
+ if(it.slot==='lights'){
+  for(const d of [-1,1])line([[d*18,7],[d*63,7],[d*84,-16],[d*31,-6],[d*18,7]],8);return;
+ }
+ if(it.slot==='flare'){c.translate(0,36);arc(65,n*6,it.color,Math.PI,2*Math.PI);arc(47,8,white,Math.PI,2*Math.PI);return}
+ line([[-91,17],[-88,-4],[-47,-13],[-23,-34],[39,-34],[67,-11],[87,-5],[90,17],[-91,17]],4,white);
+ if(it.slot==='tint'){c.fillStyle=['','#78a1b9','#30506d','#050812'][n];c.fillRect(-21,-29,58,18)}
+ for(const x of [-57,57]){c.save();c.translate(x,18);arc(13,8,'#091526');arc(10,3,white);c.restore()}
+ if(it.slot==='neon'){c.shadowBlur=20;line([[-76,37],[76,37]],9)}
+ if(it.slot==='kit'){line([[-38,23],[38,23]],n*4);line([[-98,22],[-77,22]],6);line([[76,22],[98,22]],6)}
 }
 {const prev=openPrev;openPrev=function(id){
  if(id!=='openStyleCase')return prev.apply(this,arguments);
  const list=$('pvList'),big=$('pvPlate');list.replaceChildren();pv.classList.add('show');pvOpen=false;
  $('pvTitle').textContent=caseName(CASES[id]);$('pvCanvas').style.display='none';big.style.display='block';big.style.width='220px';
  for(const it of styleDrops){
-  const r=document.createElement('button');r.className='pvRow';r.style.color=it[0];
-  r.textContent=L(it[1],it[2])+' · 1/6'+(INV.palette?.includes(styleColors.indexOf(it)+1)?' ✓':'');
-  r.onclick=()=>{styleChip(big,it);$('pvInfo').textContent=L(it[1],it[2])};
+  const r=document.createElement('button');r.className='pvRow';r.style.color=it.color;
+  r.textContent=L(it.name,it.en)+' · 1/'+styleDrops.length+(styleStock[it.id]?' ✓':'');
+  r.onclick=()=>{styleChip(big,it);$('pvInfo').textContent=L(it.name,it.en)};
   list.append(r);
  }
- const note=document.createElement('div');note.className='caseMeta';note.textContent=L('Цвет для всех машин. Повтор приносит 1500 монет.','Color for all cars. Duplicates pay 1,500 coins.');list.append(note);list.firstChild.click();
+ const note=document.createElement('div');note.className='caseMeta';
+ note.textContent=L('Один предмет за открытие. Повторы остаются в инвентаре.','One item per case. You keep duplicates.');
+ list.prepend(note);list.querySelector('button').click();
 }}
-
 // ---------- v296: кейс «ЭКРАНЫ»: состав (кнопка «i») ----------
 {const __op=openPrev;openPrev=function(id){if(id!=='openScreenCase')return __op.apply(this,arguments);const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=(en?'CASE CONTENTS · LOADING SCREENS':'СОСТАВ КЕЙСА · ЗАГРУЗОЧНЫЕ ЭКРАНЫ');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
  const sel=it=>{window.__lsDrawNY(big,it);big.style.width='300px';big.style.height='';$('pvInfo').textContent=LSX.nm(LSX.get(it.id))+(LSX.has(it.id)?L(' · уже есть',' · owned'):'')};
@@ -24422,7 +24696,7 @@ function slotFor(id,i){let s=SR.slots.get(id);if(s){if(s.i!==i){s.i=i;s.g.positi
  garagePreviewScene.add(g);s={i,g,ring,pool,sh,hit,nm,model:null,built:false,on:false};SR.slots.set(id,s);return s}
 function vbox(m){m.updateMatrixWorld(true);const B=new THREE.Box3(),t=new THREE.Box3(),sz=new THREE.Vector3();m.traverse(o=>{if(!o.isMesh||!o.geometry||o.name==='hvGroundGlow')return;let v=true;for(let p=o;p&&p!==m.parent;p=p.parent)if(!p.visible){v=false;break}if(!v||(o.material&&o.material.visible===false))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);t.getSize(sz);if(sz.x>14||sz.y>14||sz.z>14)return;B.union(t)});if(B.isEmpty())B.setFromObject(m);return B}
 function fit(m,s){const b=vbox(m),z=b.getSize(new THREE.Vector3());const L=Math.max(z.x,z.z);if(L>5.3){m.scale.multiplyScalar(5.3/L);vbox(m).getSize(z)}if(s){s.sh.scale.set(Math.max(z.x,z.z)*.62+.6,Math.max(z.x,z.z)*.62+.6,1)}}
-function buildParked(id,s){const v=allVehicleVariants.find(x=>x.id===modelOf(id));let m;try{m=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(m,id);styleCar(m,id)}catch(e){console.warn('showroom',id,e);return}
+function buildParked(id,s){const v=allVehicleVariants.find(x=>x.id===modelOf(id));let m;try{m=garageModel(v,id);attachPlate(m,id);styleCar(m,id)}catch(e){console.warn('showroom',id,e);return}
  if(m.userData.hvd){const c0=m.userData.hvd.v.cls;m.scale.setScalar(c0==='truck'?.6:c0==='pickup'?.8:.74)}
  m.position.set(0,.19,0);m.rotation.y=(s.i%2?-1:1)*.55+Math.PI*.04;s.g.add(m);fit(m,s);s.model=m;s.built=true}
 function dropParked(s){if(!s.model)return;s.g.remove(s.model);s.model.traverse(o=>{if(o.geometry)o.geometry.dispose()});s.model=null;s.built=false}
@@ -24488,17 +24762,6 @@ const styleNav=document.createElement('div'),studio=document.createElement('sect
 styleNav.id='styleNav';studio.id='studio';studio.hidden=true;
 styleNav.innerHTML='<button id="allCars"></button><button id="styling"></button>';
 box.prepend(studio);wrap.after(styleNav);
-const categories=[
- ['rim','Диски','Rims',['Серия','Пять лучей','Турбина','Двойные','Десять лучей'],['Stock','Five spoke','Turbine','Twin spoke','Ten spoke']],
- ['size','Размер','Size',['Серия','S','L','XL'],['Stock','S','L','XL']],
- ['brake','Суппорты','Calipers'],['lights','Фары','Lights'],
- ['wing','Спойлер','Spoiler',['Нет','Лип','GT'],['None','Lip','GT']],
- ['kit','Обвес','Body kit',['Нет','Спорт','Трек'],['None','Sport','Track']],
- ['flare','Арки','Flares',['Нет','Узкие','Широкие'],['None','Slim','Wide']],
- ['tint','Тонировка','Tint',['Серия','Лёгкая','Средняя','Тёмная'],['Stock','Light','Medium','Dark']],
- ['ride','Подвеска','Ride height',['Серия','−75 мм','−35 мм','+85 мм'],['Stock','−75 mm','−35 mm','+85 mm']]
-];
-let category='rim';
 function studioMode(on){
  studio.hidden=!on;
  box.classList.toggle('editing',on);
@@ -24513,52 +24776,24 @@ $('styling').onclick=()=>studioMode(true);
 function drawStudio(){
  $('allCars').textContent=L('МАШИНЫ','CARS');$('styling').textContent=L('ТЮНИНГ','TUNING');
  if(studio.hidden||!SR?.cur)return;
- const id=SR.cur,s=carStyles[id]||{},en=lang==='en',full=garagePreviewObject?.userData.wheels?.length>=4&&!id.startsWith('fx_');
- const list=full?categories.filter(([k])=>!(k==='tint'&&modelOf(id)==='mt_dino')):[];
- if(full&&!list.some(row=>row[0]===category))category=list[0][0];
+ const id=SR.cur,installed=Object.entries(carStyles[id]||{});
  studio.replaceChildren();
- const make=(tag,cls,label)=>{const node=document.createElement(tag);node.className=cls;node.textContent=label;studio.append(node);return node};
+ function make(tag,cls,label){
+  const node=document.createElement(tag);node.className=cls;node.textContent=label;studio.append(node);return node;
+ }
  make('strong','',carNm(id)+copyTag(id));
- function change(next){
-  const cleaned=cleanStyle(next);
-  const data={...carStyles};if(cleaned)data[id]=cleaned;else delete data[id];
-  try{localStorage.setItem(styleKey,JSON.stringify(data))}catch(e){make('p','',L('Не удалось сохранить','Save failed'));return}
-  if(cleaned)carStyles[id]=cleaned;else delete carStyles[id];
-  const yaw=garagePreviewObject.rotation.y;
-  showGarageCar(id);garagePreviewObject.rotation.y=yaw;window.__spin.g=performance.now()+3200;
-  if(id===equippedUnit)applyPlayerCar();
-  uiSound();
- }
- const reset=make('button','styleReset',L('Сбросить','Reset'));reset.disabled=!carStyles[id];reset.onclick=()=>change({});
-
- function option(host,name,on,click){
-  const b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',String(on));b.onclick=click;host.append(b);return b;
- }
- if(full){
-  const tabs=make('div','styleTabs','');
-  for(const [k,ru,eng] of list)option(tabs,L(ru,eng),category===k,()=>{category=k;
-    garagePreviewObject.rotation.y=k==='lights'?Math.PI+.96:k==='wing'?-.45:1.84;
-    window.__spin.g=performance.now()+4200;drawStudio()});
-  const choices=make('div','styleChoices',''),row=list.find(r=>r[0]===category),labels=row[en?4:3];
-  const names=labels||[L('Серия','Stock'),...styleColors.map(c=>c[en?2:1])];
-  names.forEach((name,i)=>{
-   if(!labels&&i>3&&s[category]!==i&&!window.__inv?.INV.palette?.includes(i))return;
-   const b=option(choices,name,(s[category]||0)===i,()=>change({...s,[category]:i}));
-   if(!labels&&i){const dot=document.createElement('i');dot.style.background=styleColor(i);b.prepend(dot)}
-  });
- }
- make('h3','neonTitle',L('Неон','Underglow'));
- const unlocked=styleColors.map((_,i)=>i+1).filter(ownsNeon);
- if(!unlocked.length){
-  make('small','',L('Открой кейс «СТАЙЛИНГ», чтобы получить первый цвет подсветки.','Open a Styling case to unlock your first underglow color.'));
-  return;
- }
- const neon=make('div','styleChoices neonColors','');
- option(neon,L('Выкл.','Off'),!s.neon,()=>change({...s,neon:0}));
- for(const i of unlocked){
-  const b=option(neon,styleColors[i-1][en?2:1],s.neon===i,()=>change({...s,neon:i}));
-  const dot=document.createElement('i');dot.style.background=styleColor(i);b.prepend(dot);
- }
+ if(installed.length){
+  const reset=make('button','styleReset',L('Снять всё','Remove all'));
+  reset.onclick=()=>{if(fitStyle(id,null,true))showGarageCar(id)};
+  make('h3','neonTitle',L('Установлено','Installed'));
+  for(const [slot,n] of installed){
+   const item=stylePart(slot,n);if(!item)continue;
+   const row=make('div','mountedPart',L(item.name,item.en));
+   const off=document.createElement('button');off.textContent=L('Снять','Remove');
+   off.onclick=()=>{if(fitStyle(id,item,true))showGarageCar(id)};row.append(off);
+  }
+ }else make('p','',L('Штатная комплектация','Stock configuration'));
+ make('button','openParts',L('ИНВЕНТАРЬ → СТАЙЛИНГ','INVENTORY → STYLING')).onclick=()=>window.__inv.open('style');
 }
 drawStudio();$('allCars').setAttribute('aria-pressed','true');
 
@@ -24569,12 +24804,12 @@ const spec=id=>allVehicleVariants.find(x=>x.id===modelOf(id));
 const rar=c=>c==null?['#9fb6cc','',''] :c>=30?['#9fb6cc','Обычная','Common']:c>=15?['#4da3ff','Редкая','Rare']:c>=5?['#b565ff','Эпическая','Epic']:['#ffb938','Легендарная','Legendary'];
 // мини-снимки машин: один невидимый рендерер, по одной машине за раз, кэш в памяти и IndexedDB
 const SN=new Map();let snR=null,snS=null,snC=null,snQ=[],snOn=false,db=null;
-const lookKey=id=>id+'|360|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
+const lookKey=id=>id+'|361|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
 try{const r=indexedDB.open('gonshchikGarSnaps',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result}}catch(e){}
 const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
 const dbPut=(k,v)=>{try{db&&db.transaction('s','readwrite').objectStore('s').put(v,k)}catch(e){}};
 function snInit(){snR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});snR.setPixelRatio(1);snR.setSize(320,200,false);snR.setClearColor(0,0);snS=new THREE.Scene();snS.add(new THREE.HemisphereLight(0xdfeaff,0x223044,1.25));const k=new THREE.DirectionalLight(0xffffff,1.3);k.position.set(-4,7,6);snS.add(k);const r=new THREE.DirectionalLight(0x8fd0ff,.6);r.position.set(5,3,-5);snS.add(r);snC=new THREE.PerspectiveCamera(30,1.6,.1,60)}
-function snap(id){if(!snR)snInit();const v=spec(id);let m;try{m=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(m,id);styleCar(m,id)}catch(e){return ''}
+function snap(id){if(!snR)snInit();const v=spec(id);let m;try{m=garageModel(v,id);attachPlate(m,id);styleCar(m,id)}catch(e){return ''}
  if(m.userData.hvd){const c0=m.userData.hvd.v.cls;m.scale.setScalar(c0==='truck'?.6:c0==='pickup'?.8:.74)}
  m.rotation.y=-2.05;const g=new THREE.Group();g.add(m);snS.add(g);const b=vbox(m),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=b.min.y;
  const R=Math.max(z.x,z.z,z.y*1.4)*.5;snC.position.set(R*1.9,R*1.15+z.y*.35,R*2.25);snC.lookAt(0,z.y*.42,0);snR.render(snS,snC);const url=snR.domElement.toDataURL('image/png');
@@ -27227,7 +27462,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   function marketItem(key,host){
     const [kind,unit]=key.split(':'),api=window.__inv,id=kind==='car'?unit.split('~')[0]:unit;
     if(kind==='coins')return money(+id);
-    const item=kind==='c'?api.CASES[id]:({car:api.allVehicleVariants,plate:api.PLATES,paint:api.PAINTS,p:api.POT_ITEMS})[kind].find(x=>x.id===id);
+    const item=kind==='c'?api.CASES[id]:({car:api.allVehicleVariants,plate:api.PLATES,paint:api.PAINTS,p:api.POT_ITEMS,style:api.styleDrops})[kind]?.find(x=>x.id===id);
     if(!item)return id;
     if(host)try{
       const el=document.createElement(kind==='c'?'img':'canvas');
@@ -27239,6 +27474,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(kind==='paint')api.drawSwatch(el,item);
       if(kind==='plate')api.drawPlate(el,item);
       if(kind==='p')api.drawPotion(el,item,true);
+      if(kind==='style')api.styleChip(el,item);
       host.append(el);
     }catch(e){console.warn('market preview',e)}
     if(kind==='c')return api.caseName(item);
@@ -27287,7 +27523,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     }
     if(tab!=='offers'&&!review){
       const select=add(tabs,'select');select.ariaLabel=T('Категория','Category');select.disabled=!!pending;
-      for(const [k,n] of Object.entries({'':T('Все','All'),car:T('Машины','Cars'),paint:T('Окрасы','Paints'),plate:T('Номера','Plates'),p:T('Зелья','Potions'),c:T('Кейсы','Cases')})){
+      for(const [k,n] of Object.entries({'':T('Все','All'),car:T('Машины','Cars'),style:T('Стайлинг','Styling'),paint:T('Окрасы','Paints'),plate:T('Номера','Plates'),p:T('Зелья','Potions'),c:T('Кейсы','Cases')})){
         select.add(new Option(n,k,false,k===filter));
       }
       select.onchange=()=>{filter=select.value;offset=0;selected=null;composing?redraw(true):marketSend()};
@@ -27380,7 +27616,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
         return;
       }
       const groups=grouped(Object.keys(state.bag).filter(k=>state.bag[k]>0&&(!filter||k.startsWith(filter+':'))));
-      add(box,'p',T('Выбери до 9 подтверждённых вещей. Можно смешивать категории. Можно обменять свободную машину без оформления.','Choose up to 9 verified items across categories. Cars must be inactive and free of cosmetics.'));
+      add(box,'p',T('Выбери до 9 подтверждённых вещей. Можно смешивать категории. Перед обменом сними детали. Машина должна быть свободна и без оформления.','Choose up to 9 verified items across categories. Remove parts before trading. Cars must be inactive and free of cosmetics.'));
       if(!groups.length)add(box,'p',T('Нет доступных вещей','No available items'));
       const grid=add(box,'div','','mGrid');
       for(const keys of groups.slice(offset,offset+30)){
@@ -27468,17 +27704,19 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       const n=net(),m=mark();
       if(!n?.online)return fail('offline');
       if(!n.welcome?.features?.includes('barter'))return fail('version');
+      if(!n.welcome.features.includes('styling')&&(args.key==='c:openStyleCase'||args.items?.some(k=>k==='c:openStyleCase'||k.startsWith('style:'))))return fail('version');
       if(!m||m.id!==A.id||A.id!==req.user||frozen||A.saveBlocked)return fail('stale');
       if(putBusy)return setTimeout(send,100);
       if(m.dirty)return flushNow(ok=>ok?send():fail('stale'));
       if(!m.rev){dirty();return setTimeout(send,100)}
       req.at=changes;req.base=m.rev;
-      n.send({t:'market',ref:req.ref,op,base:m.rev,bundles:true,outgoing,filter,offset,...args});
+      n.send({t:'market',ref:req.ref,op,base:m.rev,bundles:true,styling:true,outgoing,filter,offset,...args});
     }
     setTimeout(send,230);
   }
   A.openCars=async function(id,count){
     if(!A.acct?.registered||!net()?.online)return [];
+    if(id==='openStyleCase'&&!net().welcome?.features?.includes('styling'))throw Error(T(...errors.version));
     if(!net().welcome?.features?.includes('car-copies'))throw Error(T(...errors.version));
     const request=(op,args)=>new Promise(resolve=>marketSend(op,args,resolve));
     const key='c:'+id, list=await request('list',{mine:true,offset:0});
@@ -27487,7 +27725,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     if(!n)return [];
     const out=await request('open',{key,count:n,mine:true,offset:0});
     if(out.error)throw Error(T(...(errors[out.error]||errors.offline)));
-    return out.drops.map(key=>key.slice(4));
+    return out.drops.map(key=>key.split(':')[1]);
   };
   marketBox.oncancel=e=>{if(pending)e.preventDefault()};
   marketBox.onpointerdown=e=>e.stopPropagation();
@@ -27598,7 +27836,9 @@ body #mainPage #devBtn.invMain{color:#ffe7a3!important}
 .invSec{grid-column:1/-1;font-weight:900;letter-spacing:2px;color:#7dd3fc;font-size:13px;margin:6px 2px -2px;border-bottom:1px solid #7dd3fc33;padding-bottom:4px}
 .invTile{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:12px 10px 10px;border-radius:14px;background:linear-gradient(160deg,#1b2c44,#0f1a2b);border:1px solid #ffffff1c;box-shadow:inset 0 0 0 1px #ffffff06,0 0 18px color-mix(in srgb,var(--q,#7dd3fc) 18%,transparent);transition:transform .15s}
 .invTile:hover{transform:translateY(-2px)}
-.invTile.paint,.invTile.plate,.invTile.pot{border-color:color-mix(in srgb,var(--q,#7dd3fc) 55%,transparent)}
+.invTile.style canvas{width:100%;max-width:200px;border-radius:9px;margin-bottom:5px}
+.invTile.style .invBtns{margin-top:auto;padding-top:8px}
+.invTile.paint,.invTile.plate,.invTile.pot,.invTile.style{border-color:color-mix(in srgb,var(--q,#7dd3fc) 55%,transparent)}
 .invTile b{font-size:14px;line-height:1.2}
 .invTile small{font-size:11.5px;color:#a9bbd0;line-height:1.3}
 .invTile .invUsed{color:#fcd34d}
@@ -27718,6 +27958,9 @@ body.desktop-mode #garagePage.inStudio #srGridBox{grid-row:5;margin:0}
 #menu #garagePage :is(#styleNav,#studio) button[aria-pressed=true]{background:#73efd9!important;border-color:#9ffff0!important;color:#072236!important}
 #studio{background:#09192bea;border:1px solid #324e69;border-radius:15px;padding:12px;text-align:left;color:white}
 #studio strong{line-height:38px}
+#studio .mountedPart{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:5px 0}
+#menu #garagePage #studio .mountedPart button{flex:none}
+#menu #garagePage #studio .openParts{width:100%!important;margin-top:10px!important;color:#80f6de!important}
 #studio small{color:#aac6e4}
 .styleReset{float:right}
 .styleTabs{clear:both}
@@ -28013,7 +28256,7 @@ body.phone-mode #menu #questList .questHead{min-height:44px!important;font-size:
 body.phone-mode #menu #questPage[data-tab="0"] .questSec:nth-child(2),body.phone-mode #menu #questPage[data-tab="1"] .questSec:first-child{display:none!important}
 body.phone-mode #menu #settingsPage:not([data-tab="2"]) :is(#gxFxRow,#gxSkyRow,#gxReflRow){display:none!important}
 @media(min-width:650px){
- body.phone-mode #menu #invTabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ body.phone-mode #menu #invTabs{grid-template-columns:repeat(7,minmax(0,1fr))!important}
  body.phone-mode #menu #questList .questSec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
  body.phone-mode #menu .questHead{grid-column:1/-1}
 }
