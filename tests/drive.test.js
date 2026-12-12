@@ -3,7 +3,7 @@ const html=require('node:fs').readFileSync('index.html','utf8');
 const {driveLayout,drivePull,driveTurn}=require('node:vm').runInNewContext(
  html.slice(html.indexOf('const frontDrive='),html.indexOf('function roadSteerSpeed'))+'({driveLayout,drivePull,driveTurn})');
 test('Drive layout follows the model and leaves special vehicles alone',()=>{
- for(const [id,type] of [['samara','FWD'],['niva','AWD'],['mustang','RWD'],['impreza','AWD'],['civic','FWD']])
+ for(const [id,type] of [['nsx','AWD'],['ny_comet','AWD'],['sport','FWD'],['samara','FWD'],['niva','AWD'],['mustang','RWD'],['impreza','AWD'],['civic','FWD']])
   assert.equal(driveLayout({id}),type);
  for(const model of ['bike','ural_sidecar','fx'])assert.equal(driveLayout({id:'special',model}),'');
 });

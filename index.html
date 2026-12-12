@@ -3342,10 +3342,11 @@ document.addEventListener('keyup',e=>pressedKeys.delete(e.code));window.addEvent
 function bindPedal(id,type){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);if(type==='gas')gas=true;else brake=true;el.classList.add('down')});const up=()=>{if(type==='gas')gas=false;else brake=false;el.classList.remove('down')};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}bindPedal('gas','gas');bindPedal('brake','brake');
 const sensitivity=()=>$('sensitivity').value/100;
 // Drive layout affects available grip under power, never the speed limiter.
-const frontDrive=new Set(['samara','uk_mini','civic','golf','it_500','fr_205','fr_ds21']);
-const allDrive=new Set(['niva','porsche911','landcruiser','impreza','gtr','gclass','r8','wrangler','trx','it_svj','it_panda','it_delta','hv_taiga','mt_grom','mt_dino','mt_plamya','ny_deer']);
+const frontDrive=new Set(['sport','samara','uk_mini','civic','golf','it_500','fr_205','fr_ds21']);
+const allDrive=new Set(['nsx','ny_comet','niva','porsche911','landcruiser','impreza','gtr','gclass','r8','wrangler','trx','it_svj','it_panda','it_delta','hv_taiga','mt_grom','mt_dino','mt_plamya','ny_deer']);
 function driveLayout(v){
- if(!v?.id||v.model==='bike'||v.model==='ural_sidecar'||v.model==='fx'||v.ny&&!allDrive.has(v.id))return '';
+ if(!v?.id)return 'FWD';
+ if(v.id==='jet'||v.model==='bike'||v.model==='ural_sidecar'||v.model==='fx'||v.ny&&!allDrive.has(v.id))return '';
  return frontDrive.has(v.id)?'FWD':allDrive.has(v.id)?'AWD':'RWD';
 }
 function drivePull(layout,kmh,axis,wet){
@@ -12830,7 +12831,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v378';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v379';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -25653,6 +25654,67 @@ if(!SORTS.some(([k])=>k===sk))sk='def';
 sel.onchange=()=>{sk=sel.value;try{localStorage.setItem('gonshchikGarSort',sk)}catch(e){}try{uiSound()}catch(e){}grid()};
 const spec=id=>allVehicleVariants.find(x=>x.id===modelOf(id));
 
+// Country is based on marque, not the case. Fictional vehicles have their own group.
+const garageCountries=[
+ ['ru','Россия','Russia','brown samara volga vaz2107 niva ural moto_izh'],
+ ['jp','Япония','Japan','civic landcruiser impreza supra rx7 nsx gtr moto_cb'],
+ ['us','США','USA','mustang wrangler charger corvette trx moto_harley rc_hotrod'],
+ ['de','Германия','Germany','golf gclass m3 r8 de_kafer de_300sl porsche911'],
+ ['gb','Великобритания','UK','uk_mini uk_cab uk_etype mclaren'],
+ ['it','Италия','Italy','it_500 it_panda it_delta it_f8 it_svj ferrariF40 countach moto_ducati'],
+ ['fr','Франция','France','fr_205 fr_ds21 fr_a110'],
+ ['at','Австрия','Austria','moto_ktm'],
+ ['other','Прочие','Other','']
+];
+const garageBodies=[
+ ['sedan','Седан','Sedan','brown volga vaz2107 uk_cab fr_ds21 charger impreza m3 de_kafer'],
+ ['hatch','Хетчбэк','Hatchback','samara civic golf uk_mini it_500 it_panda it_delta fr_205'],
+ ['sport','Спорткар','Sports car','sport porsche911 ferrariF40 countach mclaren rc_hotrod uk_etype supra rx7 nsx gtr r8 de_300sl mustang corvette it_f8 it_svj fr_a110'],
+ ['suv','Внедорожник','SUV','niva landcruiser gclass wrangler hv_taiga'],
+ ['pickup','Пикап','Pickup','trx'],
+ ['truck','Грузовик','Truck','hv_magistral hv_sokol mt_grom mt_dino mt_plamya'],
+ ['racer','Болид','Race car','formula rc_lemans rc_jet ny_bolid'],
+ ['bike','Мотоцикл','Motorcycle','ural moto_izh moto_cb moto_harley moto_ducati moto_ktm'],
+ ['other','Прочие','Other','']
+];
+function garageIndex(groups){
+ return new Map(groups.flatMap(([code,,,ids])=>ids.split(' ').map(id=>[id,code])));
+}
+const originById=garageIndex(garageCountries),bodyById=garageIndex(garageBodies);
+function garageMatch(id,v,name,filters,favorites){
+ const model=modelOf(id);
+ return (!filters.star||favorites.has(model))&&
+  (!filters.country||filters.country===(originById.get(model)||'other'))&&
+  (!filters.body||filters.body===(bodyById.get(model)||'other'))&&
+  (!filters.rarity||filters.rarity===carRarity(v).id)&&
+  (!filters.query||[name,v?.name,v?.en,driveLayout(v)].join(' ').toLowerCase().includes(filters.query));
+}
+const favKey='gonshchikFavorites',favorites=new Set();
+try{for(const id of JSON.parse(localStorage.getItem(favKey)||'[]'))favorites.add(id)}catch{}
+const controls=document.createElement('div');
+controls.id='garageFilters';
+controls.innerHTML='<input type="search" maxlength="64"><button class="secondary" type="button" aria-pressed="false">★</button><button type="button" class="secondary"></button><select></select><select></select><select></select>';
+$('srGrid').before(controls);
+const [searchCars,starOnly,resetCars,country,bodyType,rarity]=controls.children;
+function filterLabels(en){
+ searchCars.placeholder=L('Поиск машины','Find vehicle');
+ searchCars.setAttribute('aria-label',searchCars.placeholder);
+ starOnly.title=L('Только избранное','Favorites only');
+ starOnly.setAttribute('aria-label',starOnly.title);
+ resetCars.textContent=L('Сбросить','Reset');
+ function fill(el,label,options){
+  const selected=el.value;
+  el.replaceChildren(new Option(label,''),...options.map(([id,ru,eng])=>new Option(en?eng:ru,id)));
+  el.setAttribute('aria-label',label);el.value=selected;
+ }
+ fill(country,L('Страна','Country'),garageCountries);
+ fill(bodyType,L('Кузов','Body'),garageBodies);
+ fill(rarity,L('Редкость','Rarity'),carRarities.map(t=>[t.id,...t.n]));
+}
+searchCars.oninput=grid;
+country.onchange=bodyType.onchange=rarity.onchange=grid;
+starOnly.onclick=()=>{starOnly.setAttribute('aria-pressed',String(starOnly.getAttribute('aria-pressed')!=='true'));grid()};
+resetCars.onclick=()=>{searchCars.value=country.value=bodyType.value=rarity.value='';starOnly.setAttribute('aria-pressed','false');grid()};
 // мини-снимки машин: один невидимый рендерер, по одной машине за раз, кэш в памяти и IndexedDB
 const SN=new Map();let snR=null,snS=null,snC=null,snQ=[],snOn=false,db=null;
 const lookKey=id=>id+'|363|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
@@ -25682,7 +25744,18 @@ const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEac
 function grid(){const g=$('srGrid');if(!g)return;io?.disconnect();snQ.length=0;g.innerHTML='';const en=lang==='en';
  box.querySelector('.srGridT').textContent=L('ВСЕ МАШИНЫ','ALL CARS')+' · '+(1+carKeys.length);box.querySelector('.srSortL span').textContent=L('СОРТИРОВКА:','SORT:');
  sel.innerHTML='';SORTS.forEach(([k,r,e])=>{const o=document.createElement('option');o.value=k;o.textContent=en?e:r;sel.append(o)});sel.value=sk;
+ if(controls.lang!==lang){filterLabels(en);controls.lang=lang}
+ const filters={star:starOnly.getAttribute('aria-pressed')==='true',query:searchCars.value.trim().toLowerCase(),
+  country:country.value,body:bodyType.value,rarity:rarity.value};
  let ids=carList().map((id,i)=>({id,i,v:spec(id)}));
+ if(Object.values(filters).some(Boolean)){
+  ids=ids.filter(({id,v})=>garageMatch(id,v,carNm(id),filters,favorites));
+  box.querySelector('.srGridT').textContent=L('Найдено','Results')+' · '+ids.length;
+ }
+ if(!ids.length){
+  const note=document.createElement('div');note.className='srEmpty';
+  note.textContent=L('Нет совпадений. Измени фильтры или нажми «Сбросить».','No matches. Change the filters or tap Reset.');g.append(note);
+ }
  const sp=x=>techSpeed(x.id,x.v||starterSpec);
  if(sk==='spD')ids.sort((a,b)=>sp(b)-sp(a)||a.i-b.i);else if(sk==='spA')ids.sort((a,b)=>sp(a)-sp(b)||a.i-b.i);else if(sk==='rD')ids.sort((a,b)=>compareRarity(a.v,b.v)||a.i-b.i);else if(sk==='rA')ids.sort((a,b)=>compareRarity(b.v,a.v)||a.i-b.i);else if(sk==='power'||sk==='copies'){
   const scores=new Map();
@@ -25699,7 +25772,24 @@ function grid(){const g=$('srGrid');if(!g)return;io?.disconnect();snQ.length=0;g
   const sm=document.createElement('small');sm.textContent=L('до ','up to ')+sv(techSpeed(id,v||starterSpec))+' '+su(en)+(driveLayout(v)?' · '+driveLayout(v):'');c.append(sm,carBadge(v,en));
   if(copyTag(id)){const look=document.createElement('small');look.textContent=copyLook(id);look.title=look.textContent;c.append(look)}
   if(id===equippedUnit){const t=document.createElement('i');t.className='srEq';t.textContent=L('✓ ВЫБРАНА','✓ EQUIPPED');c.append(t)}
-  c.onclick=()=>{try{uiSound()}catch(e){}showGarageCar(id);const w=$('srWrap');if(w?.parentNode.querySelector('.phCars'))w.parentNode.querySelector('.phCars').scrollTop=0;else if(w)w.scrollIntoView({behavior:'smooth',block:'center'})};g.append(c)})}
+  c.onclick=()=>{try{uiSound()}catch(e){}showGarageCar(id);const w=$('srWrap');if(w?.parentNode.querySelector('.phCars'))w.parentNode.querySelector('.phCars').scrollTop=0;else if(w)w.scrollIntoView({behavior:'smooth',block:'center'})};
+  const unit=document.createElement('div'),star=document.createElement('button'),model=modelOf(id);
+  unit.className='srUnit';star.className='srStar secondary';star.type='button';
+  function mark(){
+   const on=favorites.has(model);
+   star.textContent=on?'★':'☆';star.setAttribute('aria-pressed',String(on));
+   star.title=L('Избранное','Favorite')+' · '+carNm(id);star.setAttribute('aria-label',star.title);
+  }
+  mark();
+  star.onclick=()=>{
+   if(favorites.has(model))favorites.delete(model);else favorites.add(model);
+   try{localStorage.setItem(favKey,JSON.stringify([...favorites]))}catch{}
+   if(filters.star)grid();
+   else for(const other of g.querySelectorAll('.srStar'))if(other.dataset.model===model)other.refresh();
+  };
+  star.dataset.model=model;star.refresh=mark;
+  unit.append(c,star);g.append(unit);
+ })}
 // The event tab is a view of permanent items, never a second copy.
 function collectionRows(groups){
  const rows=[];
@@ -27850,7 +27940,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- какие ключи localStorage — это прогресс игрока (остальное — настройки устройства) ---------- */
-  var SYNC = ['gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
+  var SYNC = ['gonshchikFavorites','gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
     'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikTech', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates', 'gonshchikStyles',
     'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikCircusUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
     'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
@@ -28932,6 +29022,20 @@ body.phone-mode #studio .neonTitle{padding-top:6px;margin:6px 0 2px}
 .styleChoices.neonColors{padding:0;border:0;margin:6px 0}
 .styleChoices i{display:inline-block;vertical-align:middle;width:16px;height:16px;border:1px solid #fff9;border-radius:50%;margin-right:6px}
 
+#garageFilters{display:grid;grid-template-columns:minmax(0,2fr) 44px repeat(4,minmax(0,1fr));gap:6px;margin:0 0 12px}
+#garageFilters :is(input,select){box-sizing:border-box;width:100%;min-width:0;padding:6px;border-radius:10px;background:#10253b;color:#edf8ff;border:1px solid #85c5ff44;font:600 13px system-ui}
+#menu #garageFilters button,#menu #srGrid button.srStar{font:800 12px system-ui!important;margin:0!important;padding:3px!important;min-height:42px!important;min-width:0!important;letter-spacing:0!important}
+#menu #srGrid button.srStar,#menu #garageFilters button:first-of-type{font-size:21px!important;color:#b4cce3!important}
+#menu #srGrid button.srStar[aria-pressed=true],#menu #garageFilters button[aria-pressed=true]{background:#493719!important;color:#ffda64!important;border:1px solid #e6b34a!important}
+#srGrid .srUnit{position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+#menu #srGrid button.srStar{position:absolute;right:3px;top:3px;width:38px!important;min-height:38px!important;height:38px!important;border-radius:50%!important;background:#071322cf!important;box-shadow:none!important}
+#srGrid .srEmpty{grid-column:1/-1;color:#c9deef;padding:16px}
+#srGridBox.editing #garageFilters{display:none}
+@media(max-width:1020px){
+ #garageFilters{grid-template-columns:repeat(6,minmax(0,1fr))}
+ #garageFilters input{grid-column:span 3}
+ #garageFilters select,#garageFilters button:last-of-type{grid-column:span 2;min-height:40px}
+}
 #srGridBox{margin:14px 0 10px}
 body.desktop-mode #srGridBox{grid-column:1/-1}
 .srGridTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 10px;flex-wrap:wrap}

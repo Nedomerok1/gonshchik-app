@@ -56,3 +56,14 @@ test('Retired achievement cars leave the active garage',()=>{
  g.grantCar('brown');
  assert.equal(garage(save).keys(),'brown,brown~2');
 });
+
+test('Garage search combines copy-independent favorites, country, body, rarity and both names',()=>{
+ const source=html.slice(html.indexOf('const garageCountries='),html.indexOf('const favKey='));
+ const match=vm.runInNewContext(source+';garageMatch',{modelOf:key=>key.split('~')[0],carRarity:v=>({id:'uncommon'}),driveLayout:()=> 'AWD'});
+ const v={id:'niva',name:'Нива',en:'Niva'},fav=new Set(['niva']);
+ const q={star:true,country:'ru',body:'suv',rarity:'uncommon',query:'niva'};
+ const check=patch=>match('niva~2',v,v.name,{...q,...patch},fav);
+ assert.ok(check({}));assert.ok(check({query:'нива'}));
+ for(const patch of [{country:'de'},{body:'sport'},{rarity:'rare'},{query:'golf'}])assert.ok(!check(patch));
+ fav.clear();assert.ok(!check({}));assert.ok(check({star:false}));
+});
