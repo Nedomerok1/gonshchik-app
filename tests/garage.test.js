@@ -1,0 +1,41 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const vm=require('node:vm');
+const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../index.html'),'utf8');
+
+function garage(save){
+ const localStorage={getItem:k=>save[k],setItem:(k,v)=>save[k]=v};
+ const source=html.slice(html.indexOf('function modelOf(key)'),html.indexOf('function applyPlayerCar()'));
+ return vm.runInNewContext(source+`
+ ({grantCar,copyTag,copyLook,selectUnit,
+   selected:()=>[equippedUnit,equippedCar].join(':'),
+   models:()=>ownedCars.join(','),keys:()=>carKeys.join(',')})
+ `,{window:{},localStorage,allVehicleVariants:[{id:'brown'}],lang:'ru',
+  carPaints:{brown:'lime','brown~2':'white'},carPlates:{'brown~2':'plate'},
+  PAINTS:[{id:'lime',n:'Лайм'},{id:'white',n:'Белый'}],pName:p=>p.n,
+  PLATES:[{id:'plate',t:'А123ВС',r:'77'}]});
+}
+test('Old garage, three separate copies and one collection model',()=>{
+ const save={gonshchikOwnedCars:'["brown"]',gonshchikEquippedCar:'brown'};
+ const g=garage(save);
+ assert.equal(g.selected(),'brown:brown');
+ assert.equal(g.copyTag('brown'),'');
+ assert.equal(g.grantCar('brown'),'brown~2');
+ assert.equal(g.grantCar('brown'),'brown~3');
+ assert.equal(g.keys(),'brown,brown~2,brown~3');
+ assert.equal(g.models(),'brown');
+ assert.equal(g.copyLook('brown'),'Лайм');
+ assert.equal(g.copyLook('brown~2'),'Белый · А123ВС 77');
+ assert.equal(g.copyLook('brown~3'),'Без оформления');
+ g.selectUnit('brown~3');
+ assert.equal(g.selected(),'brown~3:brown');
+ save.gonshchikEquippedCar='brown~2';
+ assert.equal(garage(save).selected(),'brown~2:brown');
+});
+test('Removing one copy never renumbers other cars',()=>{
+ const g=garage({gonshchikOwnedCars:'["brown~2","brown~3"]',gonshchikEquippedCar:'brown~2'});
+ assert.equal(g.copyTag('brown~2'),' №2');
+ assert.equal(g.grantCar('brown'),'brown');
+ assert.equal(g.copyLook('brown~2'),'Белый · А123ВС 77');
+ assert.equal(g.selected(),'brown~2:brown');
+});

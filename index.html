@@ -2120,14 +2120,43 @@ function racingRoadCar(v){const g=car(v.color,'sport');const spoilerMat=mat(0x15
 function darkMaterial(){return mat(0x111820,.5,.2)}
 function foreignCar(v){const g=car(v.color,v.body||'sport');if(v.wing){const m=mat(0x15191e,.35,.3),h=v.body==='hatch',y=h?1.3:1.12,z=h?1.62:1.78;const wing=new THREE.Mesh(new THREE.BoxGeometry(1.55,.09,.28),m);wing.position.set(0,y,z);g.add(wing);for(const x of [-.58,.58]){const sp=new THREE.Mesh(new THREE.BoxGeometry(.07,.3,.08),m);sp.position.set(x,y-.15,z-.05);g.add(sp)}}g.userData.kind=v.id;return g}
 function ownedModelCar(v){if(v.model==='fx')return fortunaCar(v);if(v.model==='foreign')return foreignCar(v);if(v.model==='2101')return zhiguliCar(v.color);if(v.model==='ural_sidecar')return uralSidecar();if(v.model==='formula')return formulaCar(v);if(v.model==='ferrariF40'||v.model==='porsche911')return racingRoadCar(v);return russianClassicCar(v.model,v.color)}
-let ownedCars=[];try{ownedCars=JSON.parse(localStorage.getItem('gonshchikOwnedCars')||'[]')}catch(e){ownedCars=[]}
-if(!Array.isArray(ownedCars))ownedCars=[];window.__ownRaw=ownedCars.slice();window.__eqRaw=localStorage.getItem('gonshchikEquippedCar');ownedCars=ownedCars.filter(id=>allVehicleVariants.some(v=>v.id===id));
-let equippedCar=localStorage.getItem('gonshchikEquippedCar')||'sport';if(equippedCar!=='sport'&&!allVehicleVariants.some(v=>v.id===equippedCar))equippedCar='sport';
+// The model drives physics and collection progress. The garage key identifies one copy.
+function modelOf(key){return String(key).split('~')[0]}
+function garageKeys(raw){
+ try{
+  const ids=JSON.parse(raw||'[]');
+  if(Array.isArray(ids))return [...new Set(ids.filter(x=>typeof x==='string'&&/^[a-zA-Z0-9_-]+(?:~(?:[2-9]|[1-9]\d{1,3}))?$/.test(x)&&modelOf(x)!=='sport'))];
+ }catch(e){}
+ return [];
+}
+let carKeys=garageKeys(localStorage.getItem('gonshchikOwnedCars'));
+let ownedCars=[...new Set(carKeys.map(modelOf))];
+let equippedUnit=localStorage.getItem('gonshchikEquippedCar')||'sport';
+if(!carKeys.includes(equippedUnit))equippedUnit='sport';
+function selectUnit(key){equippedUnit=key;equippedCar=modelOf(key)}
+function copyTag(key){
+ const model=modelOf(key);
+ return key.includes('~')||carKeys.some(x=>x.startsWith(model+'~'))?' №'+(key.split('~')[1]||1):'';
+}
+function copyLook(key){
+ const p=PAINTS.find(x=>x.id===carPaints[key]),n=PLATES.find(x=>x.id===carPlates[key]);
+ return [p&&pName(p,lang==='en'),n&&n.t+' '+n.r].filter(Boolean).join(' · ')||(lang==='en'?'Stock':'Без оформления');
+}
+function grantCar(model){
+ let key=model;
+ for(let n=2;carKeys.includes(key);n++)key=model+'~'+n;
+ carKeys.push(key);
+ if(!ownedCars.includes(model))ownedCars.push(model);
+ localStorage.setItem('gonshchikOwnedCars',JSON.stringify(carKeys));
+ return key;
+}
+window.__ownRaw=ownedCars.slice();window.__eqRaw=equippedUnit;ownedCars=ownedCars.filter(id=>allVehicleVariants.some(v=>v.id===id));
+let equippedCar=modelOf(equippedUnit);if(!ownedCars.includes(equippedCar))selectUnit('sport');
 function applyPlayerCar(){
  const variant=allVehicleVariants.find(v=>v.id===equippedCar);
  player.clear();
- const pm=variant?ownedModelCar(variant):car(0x16c7df,'sport');attachPlate(pm,equippedCar);addBrakeLights(pm);window.__gd=true;player.add(pm);if(window.__hl&&!(variant&&variant.model==='fx'))player.add(window.__hl);   // у необычных машин «Фортуны» фар нет — лучи не светят
- localStorage.setItem('gonshchikEquippedCar',equippedCar);
+ const pm=variant?ownedModelCar(variant):car(0x16c7df,'sport');attachPlate(pm,equippedUnit);addBrakeLights(pm);window.__gd=true;player.add(pm);if(window.__hl&&!(variant&&variant.model==='fx'))player.add(window.__hl);   // у необычных машин «Фортуны» фар нет — лучи не светят
+ localStorage.setItem('gonshchikEquippedCar',equippedUnit);
 }
 let garagePreviewRenderer=null,garagePreviewScene=null,garagePreviewCamera=null,garagePreviewObject=null,garagePreviewRAF=0;
 // Шоурум подключается после загрузки каталога машин.
@@ -2141,27 +2170,27 @@ function showGarageCar(id){
  if(!setupGaragePreview)return;
  setupGaragePreview();
  if(garagePreviewObject)garagePreviewScene.remove(garagePreviewObject);
- const v=allVehicleVariants.find(x=>x.id===id);
+ const v=allVehicleVariants.find(x=>x.id===modelOf(id));
  garagePreviewObject=v?ownedModelCar(v):car(0x16c7df,'sport');
  attachPlate(garagePreviewObject,id);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);
- $('garageSelectedName').textContent=v?v.name.toUpperCase()+' · '+(equippedCar===id?'ВЫБРАНА':'В КОЛЛЕКЦИИ'):'СТАРТОВАЯ МАШИНА'+(equippedCar==='sport'?' · ВЫБРАНА':'');
+ $('garageSelectedName').textContent=v?v.name.toUpperCase()+copyTag(id)+' · '+(equippedUnit===id?'ВЫБРАНА':'В КОЛЛЕКЦИИ'):'СТАРТОВАЯ МАШИНА'+(equippedUnit==='sport'?' · ВЫБРАНА':'');
 }
 applyPlayerCar();
 function renderGarage(){
  const target=$('garageList');if(!target)return;
  target.innerHTML='';
- const all=[{id:'sport',name:'Стартовая машина · до '+sv(80)+' '+su(false)},...ownedCars.map(id=>allVehicleVariants.find(x=>x.id===id)).filter(Boolean)];
+ const all=[{id:'sport',name:'Стартовая машина · до '+sv(80)+' '+su(false)},...carKeys.map(id=>{const v=allVehicleVariants.find(x=>x.id===modelOf(id));return v&&{...v,id}}).filter(Boolean)];
  all.forEach(v=>{
   const row=document.createElement('div');row.className='garageEntry';
-  const name=document.createElement('span');const spec=allVehicleVariants.find(x=>x.id===v.id);name.textContent=v.name+(spec?' · до '+sv(spec.maxSpeed)+' '+su(false):' · до '+sv(80)+' '+su(false))+(equippedCar===v.id?' · ВЫБРАНА':'');
+  const name=document.createElement('span');const spec=allVehicleVariants.find(x=>x.id===modelOf(v.id));name.textContent=v.name+copyTag(v.id)+(spec?' · до '+sv(spec.maxSpeed)+' '+su(false):' · до '+sv(80)+' '+su(false))+(equippedUnit===v.id?' · ВЫБРАНА':'');
   const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='6px';
   const view=document.createElement('button');view.className='secondary';view.textContent='ОСМОТР';
   view.onclick=()=>{showGarageCar(v.id);uiSound()};
   actions.append(view);
-  if(equippedCar!==v.id){const choose=document.createElement('button');choose.textContent='ВЫБРАТЬ';choose.onclick=()=>{equippedCar=v.id;applyPlayerCar();renderGarage();showGarageCar(v.id);uiSound()};actions.append(choose)}
+  if(equippedUnit!==v.id){const choose=document.createElement('button');choose.textContent='ВЫБРАТЬ';choose.onclick=()=>{selectUnit(v.id);applyPlayerCar();renderGarage();showGarageCar(v.id);uiSound()};actions.append(choose)}
   row.append(name,actions);target.append(row);
  });
- showGarageCar(equippedCar);
+ showGarageCar(equippedUnit);
 }
 function carRollArt(v){if(v.model==='bike')return bikeArt(v);
  const c='#'+v.color.toString(16).padStart(6,'0'),isVolga=v.model==='gaz24',isHatch=v.model==='2108';
@@ -2266,7 +2295,7 @@ function openVehicleCase(pool,caseName,price,buttonId){
  initAudio();{const lt=caseLockText(buttonId);if(lt){$('caseResult').style.display='block';$('caseResult').textContent=lt;return}}if(coins<price){$('caseResult').style.display='block';$('caseResult').textContent='Не хватает монет. Для открытия кейса нужно '+price+' монет';return}
  coins-=price;updateCoins();activeCaseName=caseName;$('winKicker').textContent='КЕЙС «'+caseName+'» · ВЫПАЛО';
  const roll=Math.random()*100;let cumulative=0;const v=pool.find(item=>{cumulative+=item.chance;return roll<cumulative})||pool[pool.length-1];
- const duplicate=ownedCars.includes(v.id),box=$('rollBox'),track=$('rollTrack'),result=$('caseResult');
+ const box=$('rollBox'),track=$('rollTrack'),result=$('caseResult');
  result.style.display='none';box.style.display='block';track.style.animation='none';track.innerHTML='';
  const sequence=[];for(let i=0;i<34;i++)sequence.push(pool[Math.floor(Math.random()*pool.length)]);sequence[30]=v;sequence[31]=v;sequence[32]=v;
  sequence.forEach(item=>{const el=document.createElement('div');el.className='rollItem';el.innerHTML=carRollArt(item);el.setAttribute('aria-label',item.name);el.title=item.name;track.append(el)});
@@ -2274,10 +2303,10 @@ function openVehicleCase(pool,caseName,price,buttonId){
  const button=$(buttonId);button.disabled=true;let spinTick=0;if(sfxEnabled&&audioCtx){caseSpinInterval=setInterval(()=>{tickSound(spinTick);spinTick++},190)}
  setTimeout(()=>{
   if(caseSpinInterval){clearInterval(caseSpinInterval);caseSpinInterval=null}if(caseReel3D){caseReel3D.stop();caseReel3D=null}box.style.display='none';button.disabled=false;
-  if(!duplicate){ownedCars.push(v.id);localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars))}
-  equippedCar=v.id;applyPlayerCar();renderGarage();result.style.display='none';
+  selectUnit(grantCar(v.id));
+  applyPlayerCar();renderGarage();result.style.display='none';
   $('winName').textContent=v.name;$('winChance').textContent='Шанс выпадения: '+v.chance+'%';
-  $('winDesc').textContent=(duplicate?'Повторное выпадение. ':'Новая техника добавлена в гараж! ')+'Максимальная скорость: '+sv(v.maxSpeed)+' '+su(false)+'. Машина автоматически выбрана для заезда.';
+  $('winDesc').textContent='Машина добавлена в гараж! '+'Максимальная скорость: '+sv(v.maxSpeed)+' '+su(false)+'. Машина автоматически выбрана для заезда.';
   $('winOverlay').classList.add('show');requestAnimationFrame(()=>drawWinVehicle(v));
   winSound();
  },7750);
@@ -3522,7 +3551,7 @@ setTimeout(()=>{clearInterval(iv);drawPlate(cv,win);const dup=ownedPlates.includ
 function renderPlates(){const box=$('plateList');if(!box)return;box.innerHTML='';const en=lang==='en',cv0=allVehicleVariants.find(v=>v.id===equippedCar),cn=cv0?cv0.name:(en?'Starter car':'Стартовая машина');$('plateTitle').textContent=(en?'LICENSE PLATES · ':'НОМЕРА · ')+cn;
 if(!ownedPlates.length){const d=document.createElement('div');d.className='caseMeta';d.textContent=en?'No plates yet. Earn gems with daily quests and open the Plates case in the shop.':'Номеров пока нет. Получи алмазы за задания и открой кейс «Номера» в магазине.';box.append(d);return}
 {const u={};for(const k of Object.keys(carPlates)){const id=carPlates[k];u[id]=(u[id]||0)+1;if(u[id]>ownCnt(ownedPlates,id))delete carPlates[k]}}
-[...new Set(ownedPlates)].filter(id=>freeCnt(ownedPlates,carPlates,id,equippedCar)>0).map(id=>PLATES.find(x=>x.id===id)).filter(Boolean).forEach(pl=>{const row=document.createElement('div');row.className='garageEntry';const c=document.createElement('canvas');c.style.cssText='width:110px;border-radius:4px';drawPlate(c,pl);const t=document.createElement('span');t.textContent=PQN[pl.q][en?1:0]+' · '+boostTxt(PLATE_BOOST[pl.q],en)+(freeCnt(ownedPlates,carPlates,pl.id,equippedCar)>1?' · ×'+freeCnt(ownedPlates,carPlates,pl.id,equippedCar):'');const b=document.createElement('button'),on=carPlates[equippedCar]===pl.id;b.textContent=on?(en?'REMOVE':'СНЯТЬ'):(en?'ATTACH':'ПОВЕСИТЬ');if(!on&&carPlates[equippedCar])b.disabled=true;b.onclick=()=>{if(on){delete carPlates[equippedCar];const i=ownedPlates.indexOf(pl.id);if(i>=0)ownedPlates.splice(i,1)}else if(!carPlates[equippedCar])carPlates[equippedCar]=pl.id;savePlates();uiSound();applyPlayerCar();showGarageCar(equippedCar);renderPlates()};row.append(c,t,b);box.append(row)})}
+[...new Set(ownedPlates)].filter(id=>freeCnt(ownedPlates,carPlates,id,equippedUnit)>0).map(id=>PLATES.find(x=>x.id===id)).filter(Boolean).forEach(pl=>{const row=document.createElement('div');row.className='garageEntry';const c=document.createElement('canvas');c.style.cssText='width:110px;border-radius:4px';drawPlate(c,pl);const t=document.createElement('span');t.textContent=PQN[pl.q][en?1:0]+' · '+boostTxt(PLATE_BOOST[pl.q],en)+(freeCnt(ownedPlates,carPlates,pl.id,equippedUnit)>1?' · ×'+freeCnt(ownedPlates,carPlates,pl.id,equippedUnit):'');const b=document.createElement('button'),on=carPlates[equippedUnit]===pl.id;b.textContent=on?(en?'REMOVE':'СНЯТЬ'):(en?'ATTACH':'ПОВЕСИТЬ');if(!on&&carPlates[equippedUnit])b.disabled=true;b.onclick=()=>{if(on){delete carPlates[equippedUnit];const i=ownedPlates.indexOf(pl.id);if(i>=0)ownedPlates.splice(i,1)}else if(!carPlates[equippedUnit])carPlates[equippedUnit]=pl.id;savePlates();uiSound();applyPlayerCar();showGarageCar(equippedUnit);renderPlates()};row.append(c,t,b);box.append(row)})}
 const __rg=renderGarage;renderGarage=function(){__rg();renderPlates()};
 Object.assign(EN,{'АЛМАЗОВ':'GEMS','КЕЙС «НОМЕРА»':'CASE “PLATES”','НОМЕРА':'LICENSE PLATES','Номера за алмазы из ежедневных и еженедельных заданий':'Plates for gems earned from daily and weekly quests'});
 apply([document.body]);
@@ -3806,7 +3835,7 @@ function batchRoadside(){
 
 function garageFrame(){
  if(!garageScene)buildGarage();
- if(window.__gd){window.__gd=false;if(garageCar)garageTurn.remove(garageCar);const v=allVehicleVariants.find(x=>x.id===equippedCar);garageCar=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(garageCar,equippedCar);garageCar.position.y=.14;garageTurn.add(garageCar);const n=$('garageCarName');if(n)n.textContent=(v?v.name:'Стартовая машина').toUpperCase()}
+ if(window.__gd){window.__gd=false;if(garageCar)garageTurn.remove(garageCar);const v=allVehicleVariants.find(x=>x.id===equippedCar);garageCar=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(garageCar,equippedUnit);garageCar.position.y=.14;garageTurn.add(garageCar);const n=$('garageCarName');if(n)n.textContent=(v?v.name:'Стартовая машина').toUpperCase()+copyTag(equippedUnit)}
  const w=innerWidth,h=innerHeight;if(garageSize!==w+'x'+h){garageSize=w+'x'+h;const a=w/h;garageCam.aspect=a;garageCam.clearViewOffset();
   if(deviceMode==='phone'){
    const wide=w>h;
@@ -9345,7 +9374,7 @@ function addLegacyTrim(m,p,projection){
 function patchPaint(m,p,rel){if(p.mode===15)return seriesShader(m,p,rel);m.onBeforeCompile=function(sh){sh.uniforms.uRel={value:rel};sh.uniforms.uMode={value:p.mode};sh.uniforms.uT={value:0};sh.uniforms.uA={value:new THREE.Color(p.a)};sh.uniforms.uB={value:new THREE.Color(p.b!==undefined?p.b:p.a)};sh.uniforms.uC={value:new THREE.Color(p.c2!==undefined?p.c2:(p.b!==undefined?p.b:p.a))};
  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vPP;\nuniform mat4 uRel;').replace('#include <begin_vertex>','#include <begin_vertex>\nvPP=(uRel*vec4(position,1.0)).xyz;');
  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vPP;\nuniform float uMode;uniform float uT;uniform vec3 uA;uniform vec3 uB;uniform vec3 uC;\nvec3 gEmi;\n'+PGLSL_N+PGLSL_R).replace('#include <color_fragment>','#include <color_fragment>\n'+PGLSL_B).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=gEmi;');m.userData.sh=sh};m.customProgramCacheKey=()=>'gpaintfx2'}
-function applyPaint(root,carId,forced){const p=forced||PAINTS.find(x=>x.id===carPaints[carId]);if(!p)return;const v=allVehicleVariants.find(x=>x.id===carId),base=v?v.color:0x16c7df,dk=new THREE.Color(base).multiplyScalar(.6).getHex();root.updateMatrixWorld(true);let inv=new THREE.Matrix4().copy(root.matrixWorld).invert();const cache=new Map();const legacy=p.mode!==15&&premium(p.q),frame=legacy?seriesFrame(root,inv,base):null;if(p.mode===15)inv=seriesFrame(root,inv,base);
+function applyPaint(root,carId,forced){const p=forced||PAINTS.find(x=>x.id===carPaints[carId]);if(!p)return;const v=allVehicleVariants.find(x=>x.id===modelOf(carId)),base=v?v.color:0x16c7df,dk=new THREE.Color(base).multiplyScalar(.6).getHex();root.updateMatrixWorld(true);let inv=new THREE.Matrix4().copy(root.matrixWorld).invert();const cache=new Map();const legacy=p.mode!==15&&premium(p.q),frame=legacy?seriesFrame(root,inv,base):null;if(p.mode===15)inv=seriesFrame(root,inv,base);
  root.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material;if(!m||!m.isMeshStandardMaterial||m.transparent)return;const h=m.color.getHex();
   if(h===base){let nm;if(p.mode===0){nm=cache.get(m);if(!nm){nm=m.clone();nm.color.setHex(p.a);nm.metalness=p.m;nm.roughness=p.r;if(p.emi){nm.emissive.setHex(p.a);nm.emissiveIntensity=p.emi}if(p.env){nm.envMap=getPaintEnv();nm.envMapIntensity=1.3;nm.emissive.setHex(p.a);nm.emissiveIntensity=.2}cache.set(m,nm)}}
    else{nm=m.clone();nm.color.setHex(p.a);nm.metalness=p.m;nm.roughness=p.r;patchPaint(nm,p,new THREE.Matrix4().copy(inv).multiply(o.matrixWorld));if(p.mode>=5&&(p.mode!==15||p.tier>=4))o.onBeforeRender=function(){const s=nm.userData.sh;if(s)s.uniforms.uT.value=performance.now()/1000}}
@@ -9386,7 +9415,7 @@ $('openPaintCase').onclick=function(){const res=$('caseResult'),btn=this,en=lang
 function renderPaints(){const box=$('paintList');if(!box)return;box.innerHTML='';const en=lang==='en',cv0=allVehicleVariants.find(v=>v.id===equippedCar),cn=cv0?cv0.name:(en?'Starter car':'Стартовая машина');$('paintTitle').textContent=(en?'PAINTS · ':'ОКРАСЫ · ')+cn;
  if(!ownedPaints.length){const d=document.createElement('div');d.className='caseMeta';d.textContent=en?'No paints yet. Open the Paint case in the shop for coins.':'Окрасов пока нет. Открой кейс «Окрас» в магазине за монеты.';box.append(d);return}
  {const u={};for(const k of Object.keys(carPaints)){const id=carPaints[k];u[id]=(u[id]||0)+1;if(u[id]>ownCnt(ownedPaints,id))delete carPaints[k]}}
- [...new Set(ownedPaints)].filter(id=>freeCnt(ownedPaints,carPaints,id,equippedCar)>0).map(id=>PAINTS.find(x=>x.id===id)).filter(Boolean).forEach(p=>{const row=document.createElement('div');row.className='garageEntry';const c=document.createElement('canvas');c.style.cssText='width:92px;border-radius:5px;flex:none';drawSwatch(c,p);const t=document.createElement('span');t.style.flex='1';t.textContent=pName(p,en)+' · '+PQN[p.q][en?1:0]+' · '+boostTxt(PAINT_BOOST[p.q],en)+(freeCnt(ownedPaints,carPaints,p.id,equippedCar)>1?' · ×'+freeCnt(ownedPaints,carPaints,p.id,equippedCar):'');t.style.color=PQC[p.q];const b=document.createElement('button'),on=carPaints[equippedCar]===p.id;b.textContent=on?(en?'REMOVE':'СНЯТЬ'):(en?'APPLY':'НАНЕСТИ');if(!on&&carPaints[equippedCar])b.disabled=true;b.onclick=()=>{if(on){delete carPaints[equippedCar];const i=ownedPaints.indexOf(p.id);if(i>=0)ownedPaints.splice(i,1)}else if(!carPaints[equippedCar])carPaints[equippedCar]=p.id;savePaints();uiSound();applyPlayerCar();showGarageCar(equippedCar);renderPaints()};row.append(c,t,b);box.append(row)})}
+ [...new Set(ownedPaints)].filter(id=>freeCnt(ownedPaints,carPaints,id,equippedUnit)>0).map(id=>PAINTS.find(x=>x.id===id)).filter(Boolean).forEach(p=>{const row=document.createElement('div');row.className='garageEntry';const c=document.createElement('canvas');c.style.cssText='width:92px;border-radius:5px;flex:none';drawSwatch(c,p);const t=document.createElement('span');t.style.flex='1';t.textContent=pName(p,en)+' · '+PQN[p.q][en?1:0]+' · '+boostTxt(PAINT_BOOST[p.q],en)+(freeCnt(ownedPaints,carPaints,p.id,equippedUnit)>1?' · ×'+freeCnt(ownedPaints,carPaints,p.id,equippedUnit):'');t.style.color=PQC[p.q];const b=document.createElement('button'),on=carPaints[equippedUnit]===p.id;b.textContent=on?(en?'REMOVE':'СНЯТЬ'):(en?'APPLY':'НАНЕСТИ');if(!on&&carPaints[equippedUnit])b.disabled=true;b.onclick=()=>{if(on){delete carPaints[equippedUnit];const i=ownedPaints.indexOf(p.id);if(i>=0)ownedPaints.splice(i,1)}else if(!carPaints[equippedUnit])carPaints[equippedUnit]=p.id;savePaints();uiSound();applyPlayerCar();showGarageCar(equippedUnit);renderPaints()};row.append(c,t,b);box.append(row)})}
 const __rgPaint=renderGarage;renderGarage=function(){__rgPaint();renderPaints()};
 const __opPaint=openPrev;
 openPrev=function(id){if(id!=='openPaintCase')return __opPaint(id);const en=lang==='en',list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=true;$('pvTitle').textContent=(en?'CASE CONTENTS · ':'СОСТАВ КЕЙСА · ')+(en?'PAINT':'ОКРАС');$('pvPlate').style.display='none';const cv=$('pvCanvas');cv.style.display='block';if(!pvR)pvInit();const w=Math.max(280,cv.clientWidth||400);pvR.setSize(w,220,false);pvCam.aspect=w/220;pvCam.updateProjectionMatrix();
@@ -9431,7 +9460,7 @@ const DIFFN={easy:['ЛЕГКО','EASY','#4ade80'],medium:['СРЕДНИЙ','MEDI
 function showDiffToast(){let el=$('diffToast');if(!el){el=document.createElement('div');el.id='diffToast';document.body.append(el)}
  const en=lang==='en',n=DIFFN[difficulty];el.textContent=(en?'DIFFICULTY: ':'СЛОЖНОСТЬ: ')+n[en?1:0]+' · '+(en?'coins':'монеты')+' ×'+dcfg().mul+(coinBoost()>1?' · '+(en?'boost':'буст')+' +'+Math.round((coinBoost()-1)*100)+'%':'');el.style.color=n[2];el.style.opacity=1;clearTimeout(showDiffToast.t);showDiffToast.t=setTimeout(()=>el.style.opacity=0,2600)}
 // Буст монет: номер + окрас на выбранной машине (по редкости). Действует на монеты заезда: дистанция, комбо, километры, подбор монет.
-function boostParts(){let p=0,n=0;try{const pl=PLATES.find(x=>x.id===carPlates[equippedCar]);if(pl)p=PLATE_BOOST[pl.q]||0}catch(e){}try{const pn=PAINTS.find(x=>x.id===carPaints[equippedCar]);if(pn)n=PAINT_BOOST[pn.q]||0}catch(e){}return{plate:p,paint:n}}
+function boostParts(){let p=0,n=0;try{const pl=PLATES.find(x=>x.id===carPlates[equippedUnit]);if(pl)p=PLATE_BOOST[pl.q]||0}catch(e){}try{const pn=PAINTS.find(x=>x.id===carPaints[equippedUnit]);if(pn)n=PAINT_BOOST[pn.q]||0}catch(e){}return{plate:p,paint:n}}
 function coinBoost(){const b=boostParts();return 1+b.plate+b.paint}
 function dm(n){return Math.max(1,Math.round(n*dcfg().mul*coinBoost()*(puTc>0?2:1)))}
 function paintDiff(){document.querySelectorAll('.diffBtn').forEach(b=>b.classList.toggle('on',b.dataset.d===difficulty));document.querySelectorAll('.diffInfo').forEach(e=>e.classList.toggle('show',e.dataset.for===difficulty))}
@@ -9751,8 +9780,8 @@ function fxGrant(it){
  else if(it.t==='ls'){if(window.__ls&&__ls.has(it.id)){out.dup=['coins',2000];coins+=2000;updateCoins()}else{try{__ls.add(it.id)}catch(e){}out.fresh=true}}
  else{
   const list=it.t==='paint'?ownedPaints:it.t==='plate'?ownedPlates:ownedCars;
-  if(it.t==='car'&&list.includes(it.id)){const d=FX_DUP[it.t];out.dup=d;if(d[0]==='coins'){coins+=d[1];updateCoins()}else{gems+=d[1];saveGems();updateGems()}}
-  else{list.push(it.id);if(it.t==='paint')savePaints();else if(it.t==='plate')savePlates();else localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars));out.fresh=true}
+  if(it.t==='car'){grantCar(it.id);out.fresh=true}
+  else{list.push(it.id);if(it.t==='paint')savePaints();else savePlates();out.fresh=true}
   try{renderGarage()}catch(e){}
  }
  return out}
@@ -9942,8 +9971,8 @@ function reel3DIn(host,seq,targetIndex,duration){
  return{stop(){stopped=true;cancelAnimationFrame(raf);sc.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}});renderer.dispose();canvas.remove()}}}
 function showNextWin(){
  const ov=$('winOverlay');if(ov.classList.contains('show')||!winQueue.length)return;
- const r=winQueue.shift(),v=r.v;$('winKicker').textContent='КЕЙС «'+r.name+'» · ВЫПАЛО';$('winName').textContent=v.name;$('winChance').textContent='Шанс выпадения: '+v.chance+'%';
- $('winDesc').textContent=(r.dup?(lang==='en'?'Duplicate! Compensation: +'+r.comp+' coins. ':'Повторное выпадение. Компенсация: +'+r.comp+' монет. '):'Новая техника добавлена в гараж! ')+'Максимальная скорость: '+sv(v.maxSpeed)+' '+su(false)+'. Машина автоматически выбрана для заезда.';
+ const r=winQueue.shift(),v=r.v;$('winKicker').textContent='КЕЙС «'+r.name+'» · ВЫПАЛО';$('winName').textContent=v.name+copyTag(r.unit);$('winChance').textContent='Шанс выпадения: '+v.chance+'%';
+ $('winDesc').textContent='Машина добавлена в гараж! '+'Максимальная скорость: '+sv(v.maxSpeed)+' '+su(false)+'. Машина автоматически выбрана для заезда.';
  ov.classList.add('show');requestAnimationFrame(()=>drawWinVehicle(v));winSound()}
 $('winClose').onclick=()=>{$('winOverlay').classList.remove('show');uiSound();setTimeout(showNextWin,200)};
 openVehicleCase=function(pool,caseName,price,buttonId){
@@ -9955,10 +9984,8 @@ openVehicleCase=function(pool,caseName,price,buttonId){
  const roll=Math.random()*100;let cum=0;const v=pool.find(it=>{cum+=it.chance;return roll<cum})||pool[pool.length-1];
  const seq=[];for(let i=0;i<34;i++)seq.push(pool[Math.floor(Math.random()*pool.length)]);seq[30]=v;seq[31]=v;seq[32]=v;
  const el=caseNewPanel(buttonId,'rollBox','ОТКРЫТИЕ КЕЙСА «'+caseName+'»'),reel=reel3DIn(el.querySelector('.rollWindow'),seq,31,6400,buttonId);
- reel.onDone(()=>{reel.stop();el.remove();const dup=ownedCars.includes(v.id);
-  if(!dup){ownedCars.push(v.id);localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars))}
-  const comp=dup?Math.round(price*.25):0;if(comp){coins+=comp;updateCoins()}
-  equippedCar=v.id;applyPlayerCar();renderGarage();winQueue.push({v:v,dup:dup,comp:comp,name:caseName});showNextWin();caseEnd()})};
+ reel.onDone(()=>{reel.stop();el.remove();selectUnit(grantCar(v.id));
+  applyPlayerCar();renderGarage();winQueue.push({v,unit:equippedUnit,name:caseName});showNextWin();caseEnd()})};
 $('openPlateCase').onclick=function(){
  const en=lang==='en';initAudio();
  if(!caseTryStart('openPlateCase'))return;
@@ -10843,7 +10870,7 @@ function applyReward(r){
  else if(r.k==='plate'){if(ownedPlates.includes(r.id)){coins+=150;updateCoins();return{k:'coins',n:150,dup:1}}ownedPlates.push(r.id);savePlates();try{renderPlates()}catch(e){}}
   else if(r.k==='paint'){if(ownedPaints.includes(r.id)){coins+=150;updateCoins();return{k:'coins',n:150,dup:1}}ownedPaints.push(r.id);savePaints()}
  else if(r.k==='car'){if(!allVehicleVariants.some(v=>v.id===r.id)){coins+=500;updateCoins();return{k:'coins',n:500,dup:1}}
-  if(ownedCars.includes(r.id)){coins+=500;updateCoins();return{k:'coins',n:500,dup:1}}ownedCars.push(r.id);localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars));try{updateCaseLocks()}catch(e){}}
+  grantCar(r.id);try{updateCaseLocks()}catch(e){}}
  }catch(e){console.error('reward',e)}
  return r}
 function levelUp(l){
@@ -11564,10 +11591,10 @@ function open(){
  res.innerHTML='';const cv=document.createElement('canvas'),info=document.createElement('div');info.style.marginTop='8px';res.append(cv,info);
  let n=0;const iv=setInterval(()=>{draw(cv,POOL[(n++*17)%POOL.length]);if(sfxEnabled&&audioCtx)tickSound(n)},90);
  setTimeout(()=>{clearInterval(iv);draw(cv,win);
-  const owned=win.k==='car'?ownedCars:win.k==='paint'?ownedPaints:ownedPlates,dup=win.k==='car'&&owned.includes(win.id),copy=(win.k==='paint'||win.k==='plate')&&owned.includes(win.id);
-  if(win.k==='gift'){G.add(win.it.n)}else if(dup){G.add(NY_REFUND)}else{owned.push(win.id);if(win.k==='car')localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars));else win.k==='paint'?savePaints():savePlates()}bal();
+  const owned=win.k==='car'?ownedCars:win.k==='paint'?ownedPaints:ownedPlates,copy=owned.includes(win.id);
+  if(win.k==='gift'){G.add(win.it.n)}else if(win.k==='car')grantCar(win.id);else{owned.push(win.id);win.k==='paint'?savePaints():savePlates()}bal();
   info.innerHTML='';const b=document.createElement('b');b.style.color=LIM;b.textContent=win.k==='gift'?title(win,en):title(win,en)+' · '+PQN.limited[en?1:0]+' · '+boost(win,en);
-  info.append(b,document.createElement('br'),document.createTextNode((en?'chance ':'шанс ')+win.w+'%. '+(win.k==='gift'?(en?'Gifts added to your balance!':'Подарки зачислены на баланс!'):dup?(en?'Duplicate: +'+NY_REFUND+' gifts refunded.':'Повтор: возвращено подарков: '+NY_REFUND+'.'):(copy?(en?'Extra copy added to your collection!':'Копия добавлена в коллекцию!'):(en?'Added to your collection!':'Добавлено в коллекцию!')))));
+  info.append(b,document.createElement('br'),document.createTextNode((en?'chance ':'шанс ')+win.w+'%. '+(win.k==='gift'?(en?'Gifts added to your balance!':'Подарки зачислены на баланс!'):(copy?(en?'Extra copy added to your collection!':'Копия добавлена в коллекцию!'):(en?'Added to your collection!':'Добавлено в коллекцию!')))));
   res.classList.add('win');if(win.k==='car'){renderGarage();try{updateCaseLocks()}catch(e){}}else if(win.k==='paint')renderPaints();else if(win.k==='plate')renderPlates();if(sfxEnabled&&audioCtx)rewardSound();busy=false;btn.disabled=false},2600)}
 window.__NYC={get POOL(){return winterPool()},draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen').onclick=open;
 function installCalendar(){
@@ -11844,7 +11871,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v354';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v355';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -11886,8 +11913,8 @@ render();setInterval(render,500);
   function myLook() {
     let paint = null, plate = null;
     try {
-      paint = (typeof carPaints === 'object' && carPaints[equippedCar]) || null;
-      const pl = PLATES.find((x) => x.id === carPlates[equippedCar]);
+      paint = (typeof carPaints === 'object' && carPaints[equippedUnit]) || null;
+      const pl = PLATES.find((x) => x.id === carPlates[equippedUnit]);
       if (pl) plate = { id: pl.id, t: pl.t, r: pl.r, q: pl.q };
     } catch (_) {}
     return paint || plate ? { paint, plate } : null;
@@ -11968,7 +11995,7 @@ render();setInterval(render,500);
     const sel = $('olCar'); if (!sel) return;
     const key = carIds().join('|') + '|' + lang + '|' + SPU;
     if (sel.dataset.key !== key) { sel.innerHTML = carOptionsHtml(); sel.dataset.key = key; }
-    if (document.activeElement !== sel || sel.value !== equippedCar) sel.value = equippedCar;
+    if (document.activeElement !== sel || sel.value !== equippedUnit) sel.value = equippedUnit;
     sel.disabled = !rm || rm.phase !== 'lobby' || NET.st !== 'online';
   }
   function openOnline() {
@@ -12017,20 +12044,20 @@ render();setInterval(render,500);
   $('olStart').onclick = () => NET.net.send({ t: 'room.start' });
   /** Смена машины из лобби (обычного или совместных режимов): та же машина станет выбранной и в гараже. */
   function pickCar(id) {
-    if (!id || id === equippedCar) return;
-    if (id !== 'sport' && !carSpec(id)) return;
+    if (!id || id === equippedUnit) return;
+    if (id !== 'sport' && !carKeys.includes(id)) return;
     if (NET.race || (NET.room && NET.room.phase !== 'lobby')) return;
-    equippedCar = id; applyPlayerCar(); uiSound();
+    selectUnit(id); applyPlayerCar(); uiSound();
     try { if (typeof renderGarage === 'function') renderGarage(); } catch (_) {}
     NET.equipErr = null; syncEquip(); NET.api.renderRoom();
   }
   function carIds() {
-    const ids = ['sport'].concat(ownedCars.filter((id) => id !== 'sport' && carSpec(id)));
-    if (!ids.includes(equippedCar)) ids.push(equippedCar);
+    const ids = ['sport'].concat(carKeys.filter(id=>carSpec(modelOf(id))));
+    if (!ids.includes(equippedUnit)) ids.push(equippedUnit);
     return ids;
   }
   function carOptionsHtml() {
-    return carIds().map((id) => { const sp = carSpec(id); return `<option value="${esc(id)}"${id === equippedCar ? ' selected' : ''}>${esc(carName(id))}${sp ? ' · ' + T('до ', 'up to ') + sv(sp.maxSpeed) + ' ' + su(false) : ''}</option>`; }).join('');
+    return carIds().map((id) => { const sp = carSpec(modelOf(id)); return `<option value="${esc(id)}"${id === equippedUnit ? ' selected' : ''}>${esc(carName(modelOf(id))+copyTag(id)+(copyTag(id)?" · "+copyLook(id):""))}${sp ? ' · ' + T('до ', 'up to ') + sv(sp.maxSpeed) + ' ' + su(false) : ''}</option>`; }).join('');
   }
   $('olCar').onchange = () => pickCar($('olCar').value);
   $('olLink').onclick = () => {
@@ -16018,7 +16045,7 @@ function hvInfoFor(id){let el=$('hvInfo');if(!el){el=document.createElement('div
  el.innerHTML=`${v.cls==='pickup'?hvT('Свой звук, подвеска и физика','Own sound, suspension and physics'):'<b>'+hvClsName(v)+'</b> · '+hvT('свой звук, подвеска и физика','own sound, suspension and physics')}<div class="d">${hvT(v.ru,v.enD)}</div>`+hvBars(v).map(([n,k,t])=>`<div class="r"><span>${n}</span><span class="bar"><i style="width:${Math.round(Math.min(1,k)*100)}%"></i></span><span>${t}</span></div>`).join('')+
   (v.cls==='monster'?`<div class="d">🏟️ ${hvT('Лучше всего раскрывается на «Арене монстров» (Играть → выбор карты).','Shines in the Monster Arena (Play → map select).')}</div>`:'');
  el.style.display='block'}
-{const _sg=showGarageCar;showGarageCar=function(id){_sg(id);try{if(garagePreviewObject&&garagePreviewObject.userData.hvd){const c0=garagePreviewObject.userData.hvd.v.cls,k=c0==='truck'?.6:c0==='pickup'?.8:.74;garagePreviewObject.scale.setScalar(k)}hvInfoFor(id)}catch(e){console.error(e)}}}
+{const _sg=showGarageCar;showGarageCar=function(id){_sg(id);try{if(garagePreviewObject&&garagePreviewObject.userData.hvd){const c0=garagePreviewObject.userData.hvd.v.cls,k=c0==='truck'?.6:c0==='pickup'?.8:.74;garagePreviewObject.scale.setScalar(k)}hvInfoFor(modelOf(id))}catch(e){console.error(e)}}}
 {const _rg=renderGarage;renderGarage=function(){_rg.apply(this,arguments);try{
  document.querySelectorAll('#garageList .garageEntry').forEach(row=>{const sp=row.querySelector('span');if(!sp||sp.querySelector('.hvBadge'))return;const v=heavyVariants.find(h=>sp.textContent.startsWith(h.name)||(h.en&&sp.textContent.startsWith(h.en)));if(!v)return;const b=document.createElement('span');b.className='hvBadge '+v.cls;b.textContent=hvClsName(v);sp.append(b)});
  hvInfoFor(garagePreviewObject&&garagePreviewObject.userData.kind)}catch(e){}}}
@@ -16259,7 +16286,7 @@ function arStart(again){
  arBuild();const W=AW,{v,rent}=arPick();
  if(AG&&AG.m)W.sc.remove(AG.m);
  arResetWorld();
- const m=hvBuild(v,v.color);try{if(typeof carPaints!=='undefined'&&carPaints[v.id])applyPaint(m,v.id);addBrakeLights(m);m.userData.bl=window.__bl;attachPlate(m,v.id)}catch(e){}
+ const m=hvBuild(v,v.color);try{if(typeof carPaints!=='undefined'&&carPaints[equippedUnit])applyPaint(m,equippedUnit);addBrakeLights(m);m.userData.bl=window.__bl;attachPlate(m,equippedUnit)}catch(e){}
  m.userData.hvMine=true;m.userData.hvExt={air:false,land:0,rough:1.2};m.rotation.order='YXZ';m.traverse(o=>{if(o.isMesh)o.castShadow=W.shadows});W.sc.add(m);
  const c=arCar(v,-24,-42,-Math.PI/2);
  AG={v,rent,m,c,t:-3,dur:180,score:0,stars:0,crushed:0,flips:0,bestAir:0,combo:1,comboT:0,lastF:performance.now(),camPos:new THREE.Vector3(),camLook:new THREE.Vector3(),camInit:false,paused:false,over:false,cd:4};
@@ -18735,7 +18762,7 @@ const SOFA={};
   const knit=new THREE.MeshStandardMaterial({color:0x3a4a5e,roughness:.97}),cuff=new THREE.MeshStandardMaterial({color:0x34445a,roughness:.97}),skin=new THREE.MeshStandardMaterial({color:0xc98c6c,roughness:.7});
   function build(){if(model){body.remove(model)}
    model=SOFA.build(v,{fp:true,tvTex:tt});
-   try{const cur=typeof carPaints!=='undefined'&&carPaints?carPaints[v.id]:null;if(cur)applyPaint(model,v.id)}catch(e){}
+   try{const cur=typeof carPaints!=='undefined'&&carPaints?carPaints[equippedUnit]:null;if(cur)applyPaint(model,equippedUnit)}catch(e){}
    model.position.set(0,-SOFA_EYE.y,-SOFA_EYE.z);body.add(model);
    // зеркала: картинка с задней камеры
    for(const gl of model.userData.mirrors){const ge=gl.geometry.clone(),uv=ge.attributes.uv,[a,b]=gl.userData.side<0?[1,.45]:[.55,0];
@@ -18751,7 +18778,7 @@ const SOFA={};
     K.rod([hx*.72,hy*.72-.03,.05],[sg*.32,-.56,.34],.034,knit);K.S(.026,1,1,1.3,skin,hx*.82,hy*.82-.02,.035)}
    g.userData.wheel=ws;fxCkWheel=g.visible?ws:fxCkWheel;
    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
-   paintKey=(typeof carPaints!=='undefined'&&carPaints&&carPaints[v.id])||'-'}
+   paintKey=(typeof carPaints!=='undefined'&&carPaints&&carPaints[equippedUnit])||'-'}
   function drawTV(s){const W=256,H=200,x=cx,en=typeof lang!=='undefined'&&lang==='en';
    const gr=x.createRadialGradient(W/2,H/2,20,W/2,H/2,170);gr.addColorStop(0,'#2b3b36');gr.addColorStop(1,'#0b110f');x.fillStyle=gr;x.fillRect(0,0,W,H);
    x.fillStyle='#d8ffe9';x.shadowColor='#7dffc0';x.shadowBlur=14;x.textAlign='center';x.textBaseline='middle';
@@ -18763,7 +18790,7 @@ const SOFA={};
    x.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<90;i++)x.fillRect(Math.random()*W,Math.random()*H,2,1);
    tt.needsUpdate=true}
   g.userData.tick=(dt,joy)=>{
-   const pk=(typeof carPaints!=='undefined'&&carPaints&&carPaints[v.id])||'-';if(!model||pk!==paintKey)build();
+   const pk=(typeof carPaints!=='undefined'&&carPaints&&carPaints[equippedUnit])||'-';if(!model||pk!==paintKey)build();
    if(fxCkWheel!==model.userData.steer)fxCkWheel=model.userData.steer;
    const s=Math.abs(typeof hvCkSpd==='function'?hvCkSpd():speed)||0;
    for(const q of model.userData.wheels){q.s.rotation.x-=Math.min(s/3.6/q.r,55)*dt;if(q.f)q.t.rotation.y+=(-joy*.42-q.t.rotation.y)*Math.min(1,dt*10)}
@@ -19032,7 +19059,7 @@ const TUB={};
   const foamM=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.6}),skin=new THREE.MeshStandardMaterial({color:0xc98c6c,roughness:.7});
   function build(){if(model){body.remove(model)}
    model=TUB.build(v,{fp:true});
-   try{const cur=typeof carPaints!=='undefined'&&carPaints?carPaints[v.id]:null;if(cur)applyPaint(model,v.id)}catch(e){}
+   try{const cur=typeof carPaints!=='undefined'&&carPaints?carPaints[equippedUnit]:null;if(cur)applyPaint(model,equippedUnit)}catch(e){}
    model.position.set(0,-TUB_EYE.y,-TUB_EYE.z);body.add(model);
    // зеркала: картинка с задней камеры
    for(const gl of model.userData.mirrors){const ge=gl.geometry.clone(),uv=ge.attributes.uv,[a,b]=gl.userData.side<0?[1,.45]:[.55,0];
@@ -19048,9 +19075,9 @@ const TUB={};
     K.rod([hx*.8,hy*.8-.02,.04],[sg*.32,-.56,.34],.03,skin);K.S(.024,1,1,1.3,skin,hx*.84,hy*.84-.02,.03);for(let i=0;i<3;i++)K.S(.012+i*.004,1,.7,1,foamM,sg*(.2+i*.04),-.3-i*.07,.22+i*.04)}
    g.userData.wheel=ws;fxCkWheel=g.visible?ws:fxCkWheel;
    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
-   paintKey=(typeof carPaints!=='undefined'&&carPaints&&carPaints[v.id])||'-'}
+   paintKey=(typeof carPaints!=='undefined'&&carPaints&&carPaints[equippedUnit])||'-'}
   g.userData.tick=(dt,joy)=>{
-   const pk=(typeof carPaints!=='undefined'&&carPaints&&carPaints[v.id])||'-';if(!model||pk!==paintKey)build();
+   const pk=(typeof carPaints!=='undefined'&&carPaints&&carPaints[equippedUnit])||'-';if(!model||pk!==paintKey)build();
    if(fxCkWheel!==model.userData.steer)fxCkWheel=model.userData.steer;
    const s=Math.abs(typeof hvCkSpd==='function'?hvCkSpd():speed)||0;
    for(const q of model.userData.wheels){q.s.rotation.x-=Math.min(s/3.6/q.r,55)*dt;if(q.f)q.t.rotation.y+=(-joy*.42-q.t.rotation.y)*Math.min(1,dt*10)}
@@ -19228,7 +19255,7 @@ const PK={};
   const sleeve=new THREE.MeshStandardMaterial({color:0x9cc4ea,roughness:.6,metalness:.1}),skin=new THREE.MeshStandardMaterial({color:0xfbfbf8,roughness:.55});
   function build(){if(model){body.remove(model)}
    model=PK.build(v,{fp:true});
-   try{const cur=typeof carPaints!=='undefined'&&carPaints?carPaints[v.id]:null;if(cur)applyPaint(model,v.id)}catch(e){}
+   try{const cur=typeof carPaints!=='undefined'&&carPaints?carPaints[equippedUnit]:null;if(cur)applyPaint(model,equippedUnit)}catch(e){}
    model.position.set(0,-PK_EYE.y,-PK_EYE.z);body.add(model);
    // зеркала: картинка с задней камеры
    for(const gl of model.userData.mirrors){const ge=gl.geometry.clone(),uv=ge.attributes.uv,[a,b]=gl.userData.side<0?[1,.45]:gl.userData.side>0?[.55,0]:[1,0];
@@ -19244,9 +19271,9 @@ const PK={};
     K.rod([hx*.8,hy*.8-.02,.04],[sg*.3,-.48,.3],.03,skin);K.rod([sg*.26,-.4,.25],[sg*.34,-.6,.4],.042,sleeve);K.S(.03,1,1,1.2,skin,hx*.84,hy*.84-.02,.03)}
    g.userData.wheel=ws;fxCkWheel=g.visible?ws:fxCkWheel;
    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
-   paintKey=(typeof carPaints!=='undefined'&&carPaints&&carPaints[v.id])||'-'}
+   paintKey=(typeof carPaints!=='undefined'&&carPaints&&carPaints[equippedUnit])||'-'}
   g.userData.tick=(dt,joy)=>{
-   const pk=(typeof carPaints!=='undefined'&&carPaints&&carPaints[v.id])||'-';if(!model||pk!==paintKey)build();
+   const pk=(typeof carPaints!=='undefined'&&carPaints&&carPaints[equippedUnit])||'-';if(!model||pk!==paintKey)build();
    if(fxCkWheel!==model.userData.steer)fxCkWheel=model.userData.steer;
    const s=Math.abs(typeof hvCkSpd==='function'?hvCkSpd():speed)||0;
    for(const q of model.userData.wheels){q.s.rotation.x-=Math.min(s/3.6/q.r,55)*dt;if(q.f)q.t.rotation.y+=(-joy*.42-q.t.rotation.y)*Math.min(1,dt*10)}
@@ -19427,7 +19454,7 @@ const UFO={};
   const glove=new THREE.MeshStandardMaterial({color:0xd8dde4,roughness:.35,metalness:.6,envMap:ckEnv}),suit=new THREE.MeshStandardMaterial({color:0x1d6f8a,roughness:.7,metalness:.1});
   function build(){if(model)body.remove(model);
    model=UFO.build(v,{fp:true});
-   try{const cur=typeof carPaints!=='undefined'&&carPaints?carPaints[v.id]:null;if(cur)applyPaint(model,v.id)}catch(e){}
+   try{const cur=typeof carPaints!=='undefined'&&carPaints?carPaints[equippedUnit]:null;if(cur)applyPaint(model,equippedUnit)}catch(e){}
    model.position.set(0,-UFO_EYE.y,-UFO_EYE.z);body.add(model);
    for(const gl of model.userData.mirrors){const ge=gl.geometry.clone(),uv=ge.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,1-uv.getX(i));uv.needsUpdate=true;gl.geometry=ge;gl.material=new THREE.MeshBasicMaterial({map:ckMirrorRT.texture,color:0xd8fff8})}
    // руки на рогах штурвала
@@ -19438,9 +19465,9 @@ const UFO={};
     K.rod([hx,.02,.04],[sx*.28,-.22,.36],.03,glove);K.rod([sx*.27,-.18,.33],[sx*.34,-.42,.55],.045,suit)}
    g.userData.wheel=ws;fxCkWheel=g.visible?ws:fxCkWheel;
    model.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=false}});
-   paintKey=(typeof carPaints!=='undefined'&&carPaints&&carPaints[v.id])||'-'}
+   paintKey=(typeof carPaints!=='undefined'&&carPaints&&carPaints[equippedUnit])||'-'}
   g.userData.tick=(dt,joy)=>{
-   const pk=(typeof carPaints!=='undefined'&&carPaints&&carPaints[v.id])||'-';if(!model||pk!==paintKey)build();
+   const pk=(typeof carPaints!=='undefined'&&carPaints&&carPaints[equippedUnit])||'-';if(!model||pk!==paintKey)build();
    if(fxCkWheel!==model.userData.steer)fxCkWheel=model.userData.steer;
    const s=Math.abs(typeof hvCkSpd==='function'?hvCkSpd():speed)||0;
    for(const q of model.userData.wheels){q.s.rotation.x-=Math.min(s/3.6/q.r,55)*dt;if(q.f)q.t.rotation.y+=(-joy*.42-q.t.rotation.y)*Math.min(1,dt*10)}
@@ -20890,7 +20917,7 @@ function itInfoFor(id){let el=$('itInfo');if(!el){el=document.createElement('div
  const v=italyVariants.find(x=>x.id===id),S=v&&IT_SPEC[id];if(!v){el.style.display='none';return}const en=typeof lang!=='undefined'&&lang==='en';
  const rows=[[en?'Top speed':'Скорость',v.maxSpeed/380,sv(v.maxSpeed)+''],[en?'0–100 km/h':'0–100 км/ч',Math.min(1,3/parseFloat(S.t100.replace(',','.'))),S.t100+(en?' s':' с')],[en?'Power':'Мощность',S.hp/800,S.hp+(en?' hp':' л.с.')],[en?'Weight':'Масса',S.kg/2000,S.kg+(en?' kg':' кг')]];
  el.innerHTML=`<b>🇮🇹 ${en?'Italy':'Италия'}</b> · ${en?S.drive[1]:S.drive[0]}<div class="d">${en?v.enD:v.ru}</div>`+rows.map(([n,k,t])=>`<div class="r"><span>${n}</span><span class="bar"><i style="width:${Math.round(Math.min(1,k)*100)}%"></i></span><span>${t}</span></div>`).join('');el.style.display='block'}
-{const _sg=showGarageCar;showGarageCar=function(id){_sg(id);try{itInfoFor(id)}catch(e){console.error(e)}}}
+{const _sg=showGarageCar;showGarageCar=function(id){_sg(id);try{itInfoFor(modelOf(id))}catch(e){console.error(e)}}}
 Object.assign(EN,{'КЕЙС «ИТАЛИЯ»':'CASE “ITALY”','ИТАЛИЯ':'ITALY','Fiat 500 Abarth, Panda 4x4, Lancia Delta Integrale, Ferrari F8 и Lamborghini SVJ: свои салоны и характер':'Fiat 500 Abarth, Panda 4x4, Lancia Delta Integrale, Ferrari F8 and Lamborghini SVJ: own cabins and character'});
 /* France · three road cars with distinct coachwork, interiors and suspension. */
 const franceVariants = [
@@ -21383,9 +21410,9 @@ $('frCasePrice').textContent=FR_PRICE+' монет';
 /* ---------- машины из поздних модулей (тяжеловесы, TRX, Италия) не терялись после перезагрузки ----------
  Список купленных машин читается раньше, чем эти модули добавляют свои машины, и неизвестные id отбрасывались.
  Сырой список сохранён до фильтра (window.__ownRaw) — возвращаем то, что теперь известно, и выбранную машину. */
-try{const raw=window.__ownRaw||[];let ch=false;for(const id of raw)if(!ownedCars.includes(id)&&allVehicleVariants.some(v=>v.id===id)){ownedCars.push(id);ch=true}
- const eq=window.__eqRaw;if(eq&&eq!==equippedCar&&ownedCars.includes(eq)){equippedCar=eq;localStorage.setItem('gonshchikEquippedCar',eq);ch=true}
- if(ch)localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars));}catch(e){console.error('owned restore',e)}
+try{const raw=window.__ownRaw||[];for(const id of raw)if(!ownedCars.includes(id)&&allVehicleVariants.some(v=>v.id===id)){ownedCars.push(id)}
+ const eq=window.__eqRaw;if(eq&&eq!==equippedUnit&&ownedCars.includes(modelOf(eq))){selectUnit(eq);applyPlayerCar()}
+}catch(e){console.error('owned restore',e)}
 
 /* ===== v255: карточка характеристик в гараже — для ВСЕХ машин =====
    Та же карточка, что у итальянских машин (описание, привод, скорость, разгон 0–100, мощность, масса),
@@ -21489,7 +21516,7 @@ const CAR_SPEC={
    rows.map(([n,k,t])=>`<div class="r"><span>${n}</span><span class="bar"><i style="width:${Math.round(Math.max(.02,Math.min(1,k))*100)}%"></i></span><span>${t}</span></div>`).join('')+
    (v.cls==='monster'?`<div class="d">🏟️ ${en?'Shines in the Monster Arena (Play → map select).':'Лучше всего раскрывается на «Арене монстров» (Играть → выбор карты).'}</div>`:'');
   el.style.display='block'};
- {const _sg=showGarageCar;showGarageCar=function(id){_sg(id);try{carInfoFor(id||'sport')}catch(e){console.error(e)}}}
+ {const _sg=showGarageCar;showGarageCar=function(id){_sg(id);try{carInfoFor(modelOf(id||'sport'))}catch(e){console.error(e)}}}
  {const _rg=renderGarage;renderGarage=function(){_rg.apply(this,arguments);try{const k=garagePreviewObject&&garagePreviewObject.userData.kind;if(k)carInfoFor(k)}catch(e){}}}}
 
 /* v260: меню ивента на ПК — широкое, как магазин (на телефоне без изменений) */
@@ -23757,14 +23784,14 @@ window.addEventListener('storage',e=>{
 });
 function applyMarket(d){
  coins=Number(d.gonshchikCoins);updateCoins();
- ownedCars=JSON.parse(d.gonshchikOwnedCars||'[]');
+ carKeys=garageKeys(d.gonshchikOwnedCars);ownedCars=[...new Set(carKeys.map(modelOf))];
  ownedPaints=JSON.parse(d.gonshchikPaints||'[]');
  ownedPlates=JSON.parse(d.gonshchikPlates||'[]');
  const saved=JSON.parse(d.gonshchikInv||'{}');
  INV.c=saved.c||{};INV.p=saved.p||{};invBadge();
  renderGarage();
 }
-window.__inv={applyMarket,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
+window.__inv={applyMarket,copyTag,allVehicleVariants,PAINTS,PLATES,caseImg,caseName,drawPotion,drawPlate,drawSwatch,potName,refreshBadge:invBadge,open:openInv,INV,POT,save:invSave,potSave,potHud,CASES,POT_ITEMS,render:()=>render()};
 
 function tile(cls){const d=document.createElement('div');d.className='invTile '+(cls||'');return d}
 function cntOf(arr,id){return ownCnt(arr,id)}
@@ -23849,7 +23876,10 @@ function askCount(id){const d=CASES[id],n=INV.c[id]||0;ask.querySelector('img').
 const pk=document.createElement('div');pk.id='invPick';pk.innerHTML='<div class="invPickCard"><h2></h2><div class="invPickHead"></div><div class="invPickList"></div><button class="secondary invPickClose"></button></div>';document.body.appendChild(pk);
 pk.addEventListener('click',e=>{if(e.target===pk)closePick()});pk.querySelector('.invPickClose').onclick=()=>{uiSound();closePick()};
 function closePick(){pk.classList.remove('show');render()}
-function carList(){return [{id:'sport',name:L('Стартовая машина','Starter car')},...ownedCars.map(id=>allVehicleVariants.find(v=>v.id===id)).filter(Boolean)]}
+function carList(){return [{id:'sport',name:L('Стартовая машина','Starter car')},...carKeys.map(id=>{
+ const v=allVehicleVariants.find(v=>v.id===modelOf(id));
+ return v&&{...v,id};
+}).filter(Boolean)]}
 function carNm(v){return EN_()&&v.en?v.en:v.name}
 function pickCar(kind,item){
  const en=EN_(),isP=kind==='paint',arr=isP?ownedPaints:ownedPlates,map=isP?carPaints:carPlates,all=isP?PAINTS:PLATES;
@@ -23860,9 +23890,9 @@ function pickCar(kind,item){
  const info=document.createElement('span');head.append(info);
  const list=pk.querySelector('.invPickList');
  const draw=()=>{info.textContent=L('Свободно: ','Free: ')+free()+' · '+L('на машинах: ','on cars: ')+used();list.innerHTML='';
-  const cars=carList().sort((a,b)=>(map[b.id]===item.id)-(map[a.id]===item.id)||(b.id===equippedCar)-(a.id===equippedCar));
+  const cars=carList().sort((a,b)=>(map[b.id]===item.id)-(map[a.id]===item.id)||(b.id===equippedUnit)-(a.id===equippedUnit));
   cars.forEach(v=>{const row=document.createElement('div');row.className='invPickRow'+(map[v.id]===item.id?' on':'');
-   const nm=document.createElement('span');nm.className='nm';nm.textContent=carNm(v)+(v.id===equippedCar?L(' · выбрана',' · equipped'):'');row.append(nm);
+   const nm=document.createElement('span');nm.className='nm';nm.textContent=carNm(v)+copyTag(v.id)+(copyTag(v.id)?' · '+copyLook(v.id):'')+(v.id===equippedUnit?L(' · выбрана',' · equipped'):'');row.append(nm);
    const cur=map[v.id]?all.find(x=>x.id===map[v.id]):null;
    const cc=document.createElement('span');cc.className='cur';if(cur){const c2=document.createElement('canvas');c2.style.cssText=isP?'width:58px;border-radius:4px':'width:70px;border-radius:3px';(isP?drawSwatch:drawPlate)(c2,cur);cc.append(c2)}else{cc.textContent=isP?L('заводской цвет','stock paint'):L('без номера','no plate')}row.append(cc);
    const b=document.createElement('button');
@@ -23871,40 +23901,49 @@ function pickCar(kind,item){
    else{b.textContent=cur?L('ЗАМЕНИТЬ','REPLACE'):(isP?L('НАНЕСТИ','APPLY'):L('ПОВЕСИТЬ','ATTACH'));b.disabled=free()<=0;if(cur)b.title=L('Старый окрас/номер будет снят и пропадёт','The old one will be removed and lost');
     b.onclick=()=>{if(free()<=0)return;if(cur){const i=arr.indexOf(cur.id);if(i>=0)arr.splice(i,1)}map[v.id]=item.id;done(v.id)}}
    row.append(b);list.append(row)})};
- const done=id=>{(isP?savePaints:savePlates)();uiSound();try{window.__srDirty&&__srDirty(id)}catch(e){}try{if(id===equippedCar)applyPlayerCar()}catch(e){}try{isP?renderPaints():renderPlates()}catch(e){}if(!ownCnt(arr,item.id)){closePick();return}draw()};
+ const done=id=>{(isP?savePaints:savePlates)();uiSound();try{window.__srDirty&&__srDirty(id)}catch(e){}try{if(id===equippedUnit)applyPlayerCar();renderGarage()}catch(e){}try{isP?renderPaints():renderPlates()}catch(e){}if(!ownCnt(arr,item.id)){closePick();return}draw()};
  draw();pk.classList.add('show')}
 
 // ---------- открытие кейсов из инвентаря ----------
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const rarOf=c=>c>=30?['#9fb6cc','Обычная','Common']:c>=15?['#4da3ff','Редкая','Rare']:c>=5?['#b565ff','Эпическая','Epic']:['#ffb938','Легендарная','Legendary'];
 function pickBy(arr,key){const tot=arr.reduce((a,x)=>a+x[key],0);let r=Math.random()*tot,acc=0;return arr.find(x=>(acc+=x[key])>r)||arr[arr.length-1]}
-async function openCases(id,k){const d=CASES[id];if(!(INV.c[id]>=k))return;busy=1;INV.c[id]-=k;invSave();
+async function openCases(id,k){
+ const d=CASES[id];if(busy||!(INV.c[id]>=k))return;
+ busy=1;
+ invPage.querySelectorAll('.invTile button,.invTab').forEach(b=>b.disabled=true);
+ let drops=[];
+ if(d.k==='car'&&window.GX_ACCT?.openCars){
+  try{drops=await window.GX_ACCT.openCars(id,k)}
+  catch(e){busy=0;render();toast(e.message);return}
+ }
+ // Verified drops have already been credited by the server.
+ if(k>drops.length){INV.c[id]-=k-drops.length;invSave()}
  const st=$('invStage');st.innerHTML='';const head=document.createElement('div');head.className='invStageHead';head.textContent=(k>1?L('ОТКРЫТИЕ ×'+k+' · ','OPENING ×'+k+' · '):L('ОТКРЫТИЕ · ','OPENING · '))+caseName(d);st.append(head);
  render();invPage.querySelectorAll('.invTile button,.invTab').forEach(b=>b.disabled=true);
  st.style.scrollMarginTop='70px';st.scrollIntoView({behavior:'smooth',block:'start'});
  const res=[];
  try{
-  if(d.k==='car'&&k===1)res.push(await rollCar(d,st,false));
-  else{const box=document.createElement('div');box.className='invFlick n'+Math.min(k,3)+(d.k==='car'?' car':'');st.append(box);const ps=[];for(let j=0;j<k;j++)ps.push(flick(d,box,j));(await Promise.all(ps)).forEach(r=>res.push(r));if(d.k==='paint')try{renderPaints()}catch(e){};if(d.k==='plate')try{renderPlates()}catch(e){}}
+  if(d.k==='car'&&k===1)res.push(await rollCar(d,st,false,drops[0]));
+  else{const box=document.createElement('div');box.className='invFlick n'+Math.min(k,3)+(d.k==='car'?' car':'');st.append(box);const ps=[];for(let j=0;j<k;j++)ps.push(flick(d,box,j,drops[j]));(await Promise.all(ps)).forEach(r=>res.push(r));if(d.k==='paint')try{renderPaints()}catch(e){};if(d.k==='plate')try{renderPlates()}catch(e){}}
  }catch(e){console.error('inv open',e)}
  busy=0;
  if(d.k==='car'){
-  const fresh=res.filter(r=>!r.dup);
-  if(k===1&&res[0]){const r=res[0];equippedCar=r.v.id;applyPlayerCar();try{renderGarage()}catch(e){}winQueue.push({v:r.v,dup:r.dup,comp:r.comp,name:d.n[0]});showNextWin()}
+  if(k===1&&res[0]){const r=res[0];selectUnit(r.unit);applyPlayerCar();try{renderGarage()}catch(e){}winQueue.push({v:r.v,unit:r.unit,name:d.n[0]});showNextWin()}
   else{try{renderGarage()}catch(e){}summary(d,res)}
  }else if(k>1)summary(d,res);
  render();try{rewardSound()}catch(e){}
 }
-function rollCar(d,host,small){return new Promise(resolve=>{
- const pool=d.pool();const v=pickBy(pool,'chance');const seq=[];for(let i=0;i<34;i++)seq.push(pool[Math.floor(Math.random()*pool.length)]);seq[30]=v;seq[31]=v;seq[32]=v;
+function rollCar(d,host,small,credited){return new Promise(resolve=>{
+ const pool=d.pool();const v=credited?allVehicleVariants.find(x=>x.id===modelOf(credited)):pickBy(pool,'chance');const seq=[];for(let i=0;i<34;i++)seq.push(pool[Math.floor(Math.random()*pool.length)]);seq[30]=v;seq[31]=v;seq[32]=v;
  const el=document.createElement('div');el.className='rollBox invRoll';el.style.display='block';el.innerHTML='<div class="rollTitle"></div><div class="rollWindow"></div><div class="rollMarker"></div>';el.querySelector('.rollTitle').textContent=caseName(d);host.append(el);
  let reel=null;try{reel=reel3DIn(el.querySelector('.rollWindow'),seq,31,small?5200:6400,d.id)}catch(e){console.error(e)}
- const fin=()=>{try{reel&&reel.stop()}catch(e){}el.remove();const dup=ownedCars.includes(v.id);if(!dup){ownedCars.push(v.id);localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars))}const comp=dup?Math.round(d.price*.25):0;if(comp){coins+=comp;updateCoins()}resolve({v,dup,comp})};
+ const fin=()=>{try{reel&&reel.stop()}catch(e){}el.remove();resolve({v,unit:credited||grantCar(v.id)})};
  if(reel&&reel.onDone)reel.onDone(fin);else setTimeout(fin,1500)})}
-function flick(d,box,j){return new Promise(resolve=>{const en=EN_();const cell=document.createElement('div');cell.className='invFCell';const cv=document.createElement('canvas');cell.append(cv);const info=document.createElement('div');info.className='invFInfo';cell.append(info);box.append(cell);
+function flick(d,box,j,credited){return new Promise(resolve=>{const en=EN_();const cell=document.createElement('div');cell.className='invFCell';const cv=document.createElement('canvas');cell.append(cv);const info=document.createElement('div');info.className='invFInfo';cell.append(info);box.append(cell);
  let src,drawF,win;
  if(d.k==='ny'){const N=window.__NYC;src=N.POOL;drawF=N.draw;win=pickBy(src,'w')}
- else if(d.k==='car'){src=d.pool();drawF=(c,v)=>{const p=window.__NYC.carShot(v);if(c.width!==p.width)c.width=p.width;if(c.height!==p.height)c.height=p.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};win=pickBy(src,'chance')}
+ else if(d.k==='car'){src=d.pool();drawF=(c,v)=>{const p=window.__NYC.carShot(v);if(c.width!==p.width)c.width=p.width;if(c.height!==p.height)c.height=p.height;const x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);x.drawImage(p,0,0)};win=credited?allVehicleVariants.find(x=>x.id===modelOf(credited)):pickBy(src,'chance')}
  else if(d.k==='paint'){src=paintDeck();drawF=drawSwatch;win=pickBy(src,'c')}
  else if(d.k==='plate'){src=plateDeck();drawF=drawPlate;win=pickBy(src,'c')}
  else if(d.k==='ls'){src=LS_CASE;drawF=(c,it)=>window.__lsDrawNY(c,it);win=pickBy(LS_CASE,'c')}
@@ -23912,14 +23951,15 @@ function flick(d,box,j){return new Promise(resolve=>{const en=EN_();const cell=d
  let n=j*3;const iv=setInterval(()=>{drawF(cv,src[((n++)*(d.k==="paint"||d.k==="plate"||d.k==="ny"?17:1))%src.length]);if(j===0)try{if(sfxEnabled&&audioCtx)tickSound(n)}catch(e){}},90);
  setTimeout(()=>{clearInterval(iv);drawF(cv,win);cell.classList.add('done');
   let dup=false;
-  if(d.k==='car'){const v=win;dup=ownedCars.includes(v.id);if(!dup){ownedCars.push(v.id);localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars))}const comp=dup?Math.round(d.price*.25):0;if(comp){coins+=comp;updateCoins()}
-   const rr=rarOf(v.chance);cell.style.setProperty('--q',rr[0]);info.innerHTML='';const b=document.createElement('b');b.style.color=rr[0];b.textContent=carNm(v);info.append(b,document.createElement('br'),document.createTextNode((EN_()?rr[2]:rr[1])+' · '+v.chance+'% · '+(dup?L('повтор +'+comp+' 💰','duplicate +'+comp+' 💰'):L('НОВАЯ!','NEW!'))));resolve({v,dup,comp});return}
+  if(d.k==='car'){const v=win,unit=credited||grantCar(v.id);
+   const rr=rarOf(v.chance);cell.style.setProperty('--q',rr[0]);info.innerHTML='';const b=document.createElement('b');b.style.color=rr[0];b.textContent=carNm(v)+copyTag(unit);info.append(b,document.createElement('br'),document.createTextNode((EN_()?rr[2]:rr[1])+' · '+v.chance+'% · '+L('В ГАРАЖЕ','IN GARAGE')));resolve({v,unit});return}
   if(d.k==='ny'){const N=window.__NYC,G=window.__nyGifts;let note='';
    if(win.k==='gift'){G.add(win.it.n);note=L('Подарки зачислены','Gifts added')}
    else if(win.k==='pot'){INV.p[win.id]=(INV.p[win.id]||0)+1;invSave();note=L('Зелье — во вкладке «Зелья»','Potion is in the Potions tab')}
    else if(win.k==='ls'){if(LSX.has(win.id)){dup=true;G.add(N.NY_REFUND);note=L('Повтор: +'+N.NY_REFUND+' 🎁','Duplicate: +'+N.NY_REFUND+' 🎁')}else{LSX.add(win.id);note=L('Экран — во вкладке «Загрузочные экраны»','Screen is in the Loading screens tab')}}
-   else{const owned=win.k==='car'?ownedCars:win.k==='paint'?ownedPaints:ownedPlates;dup=win.k==='car'&&owned.includes(win.id);
-    if(dup){G.add(N.NY_REFUND);note=L('Повтор: +'+N.NY_REFUND+' 🎁','Duplicate: +'+N.NY_REFUND+' 🎁')}else{owned.push(win.id);if(win.k==='car'){localStorage.setItem('gonshchikOwnedCars',JSON.stringify(ownedCars));try{renderGarage()}catch(e){}}else win.k==='paint'?savePaints():savePlates();note=L('Добавлено!','Added!')}}
+   else{const owned=win.k==='car'?ownedCars:win.k==='paint'?ownedPaints:ownedPlates;dup=false;
+    if(win.k==='car'){grantCar(win.id);try{renderGarage()}catch(e){}}
+    else{owned.push(win.id);win.k==='paint'?savePaints():savePlates()}note=L('Добавлено!','Added!')}
    try{__nyUpdate&&__nyUpdate()}catch(e){}
    cell.style.setProperty('--q',N.LIM);info.innerHTML='';const b=document.createElement('b');b.style.color=N.LIM;b.textContent=N.title(win,en);info.append(b,document.createElement('br'),document.createTextNode(L('шанс ','chance ')+win.w+'% · '+note))}
   else if(d.k==='paint'){dup=ownedPaints.includes(win.id);ownedPaints.push(win.id);savePaints();cell.style.setProperty('--q',PQC[win.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=PQC[win.q];b.textContent=pName(win,en);info.append(b,document.createElement('br'),document.createTextNode(PQN[win.q][en?1:0]+' · '+boostTxt(PAINT_BOOST[win.q],en)+(dup?L(' · повтор',' · duplicate'):'')))}
@@ -23929,8 +23969,8 @@ function flick(d,box,j){return new Promise(resolve=>{const en=EN_();const cell=d
   resolve({it:win,dup})},2200+j*260)})}
 function summary(d,res){const st=$('invStage');const box=document.createElement('div');box.className='invSum';
  const h=document.createElement('div');h.className='invSumH';h.textContent=L('ВЫПАЛО','YOU GOT')+' ×'+res.length;box.append(h);
- if(d.k==='car'){const g=document.createElement('div');g.className='invSumG';res.slice().sort((a,b)=>a.v.chance-b.v.chance).forEach(r=>{const c=document.createElement('div');const rr=rarOf(r.v.chance);c.className='invSumC';c.style.setProperty('--q',rr[0]);const b=document.createElement('b');b.textContent=carNm(r.v);const s=document.createElement('small');s.textContent=(EN_()?rr[2]:rr[1])+' · '+r.v.chance+'%'+(r.dup?L(' · повтор +'+r.comp+' 💰',' · duplicate +'+r.comp+' 💰'):L(' · НОВАЯ!',' · NEW!'));c.append(b,s);g.append(c)});box.append(g);
-  const fresh=res.filter(r=>!r.dup);if(fresh.length){const best=fresh.slice().sort((a,b)=>a.v.chance-b.v.chance)[0];const bb=document.createElement('button');bb.textContent=L('СЕСТЬ В ','DRIVE ')+carNm(best.v).toUpperCase();bb.onclick=()=>{uiSound();equippedCar=best.v.id;applyPlayerCar();try{renderGarage()}catch(e){}bb.disabled=true;bb.textContent=L('ВЫБРАНА ✓','EQUIPPED ✓')};box.append(bb)}}
+ if(d.k==='car'){const g=document.createElement('div');g.className='invSumG';res.slice().sort((a,b)=>a.v.chance-b.v.chance).forEach(r=>{const c=document.createElement('div');const rr=rarOf(r.v.chance);c.className='invSumC';c.style.setProperty('--q',rr[0]);const b=document.createElement('b');b.textContent=carNm(r.v)+copyTag(r.unit);const s=document.createElement('small');s.textContent=(EN_()?rr[2]:rr[1])+' · '+r.v.chance+'%'+L(' · В ГАРАЖЕ',' · IN GARAGE');c.append(b,s);g.append(c)});box.append(g);
+  const fresh=res;if(fresh.length){const best=fresh.slice().sort((a,b)=>a.v.chance-b.v.chance)[0];const bb=document.createElement('button');bb.textContent=L('СЕСТЬ В ','DRIVE ')+carNm(best.v).toUpperCase()+copyTag(best.unit);bb.onclick=()=>{uiSound();selectUnit(best.unit);applyPlayerCar();try{renderGarage()}catch(e){}bb.disabled=true;bb.textContent=L('ВЫБРАНА ✓','EQUIPPED ✓')};box.append(bb)}}
  const ok=document.createElement('button');ok.className='secondary';ok.textContent=L('ЗАКРЫТЬ','CLOSE');ok.onclick=()=>{uiSound();st.innerHTML=''};box.append(ok);
  if(d.k!=='car'){const fl=st.querySelector('.invFlick');if(fl){fl.after(box);return}}
  st.append(box)}
@@ -23998,9 +24038,9 @@ const SP=7.2;   // шаг между подиумами
 const L=(r,e)=>lang==='en'?e:r;
 let SR=null;    // {list, idx, slots:Map(id->{i,g,model,plate,ring}), camX, tgtX}
 function canvasTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
-function carList(){return ['sport',...ownedCars.filter(id=>allVehicleVariants.some(v=>v.id===id))]}
-function carNm(id){if(id==='sport')return L('Стартовая машина','Starter car');const v=allVehicleVariants.find(x=>x.id===id);return v?(lang==='en'&&v.en?v.en:v.name):id}
-function nameTex(id,on){const v=allVehicleVariants.find(x=>x.id===id);return canvasTex(512,96,(x,w,h)=>{x.fillStyle=on?'rgba(14,40,64,.92)':'rgba(10,18,30,.85)';x.beginPath();x.roundRect?x.roundRect(4,4,w-8,h-8,18):x.rect(4,4,w-8,h-8);x.fill();x.strokeStyle=on?'#7dd3fc':'#ffffff33';x.lineWidth=4;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';let fs=38;x.font='900 '+fs+'px Arial,sans-serif';const t=carNm(id);while(x.measureText(t).width>w-40&&fs>16){fs-=2;x.font='900 '+fs+'px Arial,sans-serif'}x.fillText(t,w/2,h/2-(v?8:0));if(v){x.font='700 20px Arial,sans-serif';x.fillStyle='#9fc6e6';x.fillText(L('до ','up to ')+sv(v.maxSpeed)+' '+su(lang==='en'),w/2,h/2+24)}})}
+function carList(){return ['sport',...carKeys.filter(id=>allVehicleVariants.some(v=>v.id===modelOf(id)))]}
+function carNm(id){if(id==='sport')return L('Стартовая машина','Starter car');const v=allVehicleVariants.find(x=>x.id===modelOf(id));return v?(lang==='en'&&v.en?v.en:v.name)+copyTag(id):id}
+function nameTex(id,on){const v=allVehicleVariants.find(x=>x.id===modelOf(id));return canvasTex(512,96,(x,w,h)=>{x.fillStyle=on?'rgba(14,40,64,.92)':'rgba(10,18,30,.85)';x.beginPath();x.roundRect?x.roundRect(4,4,w-8,h-8,18):x.rect(4,4,w-8,h-8);x.fill();x.strokeStyle=on?'#7dd3fc':'#ffffff33';x.lineWidth=4;x.stroke();x.fillStyle='#fff';x.textAlign='center';x.textBaseline='middle';let fs=38;x.font='900 '+fs+'px Arial,sans-serif';const t=carNm(id);while(x.measureText(t).width>w-40&&fs>16){fs-=2;x.font='900 '+fs+'px Arial,sans-serif'}x.fillText(t,w/2,h/2-(v?8:0));if(v){x.font='700 20px Arial,sans-serif';x.fillStyle='#9fc6e6';x.fillText(L('до ','up to ')+sv(v.maxSpeed)+' '+su(lang==='en'),w/2,h/2+24)}})}
 function build(){
  const c=$('garagePreview');
  garagePreviewRenderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:false});
@@ -24057,7 +24097,7 @@ function slotFor(id,i){let s=SR.slots.get(id);if(s){if(s.i!==i){s.i=i;s.g.positi
  garagePreviewScene.add(g);s={i,g,ring,pool,sh,hit,nm,model:null,built:false,on:false};SR.slots.set(id,s);return s}
 function vbox(m){m.updateMatrixWorld(true);const B=new THREE.Box3(),t=new THREE.Box3(),sz=new THREE.Vector3();m.traverse(o=>{if(!o.isMesh||!o.geometry)return;let v=true;for(let p=o;p&&p!==m.parent;p=p.parent)if(!p.visible){v=false;break}if(!v||(o.material&&o.material.visible===false))return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();t.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);t.getSize(sz);if(sz.x>14||sz.y>14||sz.z>14)return;B.union(t)});if(B.isEmpty())B.setFromObject(m);return B}
 function fit(m,s){const b=vbox(m),z=b.getSize(new THREE.Vector3());const L=Math.max(z.x,z.z);if(L>5.3){m.scale.multiplyScalar(5.3/L);vbox(m).getSize(z)}if(s){s.sh.scale.set(Math.max(z.x,z.z)*.62+.6,Math.max(z.x,z.z)*.62+.6,1)}}
-function buildParked(id,s){const v=allVehicleVariants.find(x=>x.id===id);let m;try{m=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(m,id)}catch(e){console.warn('showroom',id,e);return}
+function buildParked(id,s){const v=allVehicleVariants.find(x=>x.id===modelOf(id));let m;try{m=v?ownedModelCar(v):car(0x16c7df,'sport');attachPlate(m,id)}catch(e){console.warn('showroom',id,e);return}
  if(m.userData.hvd){const c0=m.userData.hvd.v.cls;m.scale.setScalar(c0==='truck'?.6:c0==='pickup'?.8:.74)}
  m.position.set(0,.19,0);m.rotation.y=(s.i%2?-1:1)*.55+Math.PI*.04;s.g.add(m);fit(m,s);s.model=m;s.built=true}
 function dropParked(s){if(!s.model)return;s.g.remove(s.model);s.model.traverse(o=>{if(o.geometry)o.geometry.dispose()});s.model=null;s.built=false}
@@ -24107,9 +24147,9 @@ const mk=(cls,txt)=>{const b=document.createElement('button');b.className='srBtn
 const bl=mk('srL','‹'),br=mk('srR','›'),bs=mk('srSel',''),cnt=document.createElement('div');cnt.className='srCnt';wrap.append(cnt);
 const go=d=>{if(!SR)return;const l=SR.list,i=l.indexOf(SR.cur)+d;if(i<0||i>=l.length)return;try{uiSound()}catch(e){}showGarageCar(l[i])};
 bl.onclick=()=>go(-1);br.onclick=()=>go(1);
-bs.onclick=()=>{if(!SR||SR.cur===equippedCar)return;equippedCar=SR.cur;applyPlayerCar();try{uiSound()}catch(e){}renderGarage();showGarageCar(SR.cur)};
+bs.onclick=()=>{if(!SR||SR.cur===equippedUnit)return;selectUnit(SR.cur);applyPlayerCar();try{uiSound()}catch(e){}renderGarage();showGarageCar(SR.cur)};
 addEventListener('keydown',e=>{if(!$('garagePage').classList.contains('active')||running)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
-function navUi(){if(!SR)return;const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedCar;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
+function navUi(){if(!SR)return;const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
 // ---------- снизу: все машины в маленьком масштабе (вместо старых списков) ----------
 ['garageList','plateTitle','plateList','paintTitle','paintList','sortCars','sortPlates','sortPaints'].forEach(i=>{const e=$(i);if(e)e.classList.add('srHide')});
 const box=document.createElement('div');box.id='srGridBox';box.innerHTML='<div class="srGridTop"><b class="srGridT"></b><label class="srSortL"><span></span><select id="srSort"></select></label></div><div id="srGrid"></div>';
@@ -24117,7 +24157,7 @@ $('garageBack').before(box);
 const SORTS=[['def','По умолчанию','Default'],['spD','Скорость: быстрые','Speed: fastest'],['spA','Скорость: медленные','Speed: slowest'],['rD','Редкость: высокая','Rarity: highest'],['rA','Редкость: низкая','Rarity: lowest'],['nm','Название','Name']];
 const sel=box.querySelector('select');let sk=localStorage.getItem('gonshchikGarSort')||'def';
 sel.onchange=()=>{sk=sel.value;try{localStorage.setItem('gonshchikGarSort',sk)}catch(e){}try{uiSound()}catch(e){}grid()};
-const spec=id=>allVehicleVariants.find(x=>x.id===id);
+const spec=id=>allVehicleVariants.find(x=>x.id===modelOf(id));
 const rar=c=>c==null?['#9fb6cc','',''] :c>=30?['#9fb6cc','Обычная','Common']:c>=15?['#4da3ff','Редкая','Rare']:c>=5?['#b565ff','Эпическая','Epic']:['#ffb938','Легендарная','Legendary'];
 // мини-снимки машин: один невидимый рендерер, по одной машине за раз, кэш в памяти и IndexedDB
 const SN=new Map();let snR=null,snS=null,snC=null,snQ=[],snOn=false,db=null;
@@ -24143,11 +24183,12 @@ function grid(){const g=$('srGrid');if(!g)return;io?.disconnect();snQ.length=0;g
  let ids=carList().map((id,i)=>({id,i,v:spec(id)}));
  const sp=x=>x.v?x.v.maxSpeed:80,ch=x=>x.v&&x.v.chance!=null?x.v.chance:100;
  if(sk==='spD')ids.sort((a,b)=>sp(b)-sp(a)||a.i-b.i);else if(sk==='spA')ids.sort((a,b)=>sp(a)-sp(b)||a.i-b.i);else if(sk==='rD')ids.sort((a,b)=>ch(a)-ch(b)||a.i-b.i);else if(sk==='rA')ids.sort((a,b)=>ch(b)-ch(a)||a.i-b.i);else if(sk==='nm')ids.sort((a,b)=>carNm(a.id).localeCompare(carNm(b.id),'ru'));
- ids.forEach(({id,v})=>{const c=document.createElement('button');c.className='secondary srCard'+(id===equippedCar?' eq':'')+(SR&&id===SR.cur?' cur':'');const rr=rar(v&&v.chance);c.style.setProperty('--q',rr[0]);
+ ids.forEach(({id,v})=>{const c=document.createElement('button');c.className='secondary srCard'+(id===equippedUnit?' eq':'')+(SR&&id===SR.cur?' cur':'');const rr=rar(v&&v.chance);c.style.setProperty('--q',rr[0]);
   const img=document.createElement('img');img.alt='';img.dataset.id=id;const k=lookKey(id);img.dataset.k=k;if(SN.get(k))img.src=SN.get(k);else if(io)io.observe(img);c.append(img);
   const nm=document.createElement('b');nm.textContent=carNm(id);c.append(nm);
   const sm=document.createElement('small');sm.textContent=L('до ','up to ')+sv(v?v.maxSpeed:80)+' '+su(en)+(rr[1]?' · '+(en?rr[2]:rr[1]):'');c.append(sm);
-  if(id===equippedCar){const t=document.createElement('i');t.className='srEq';t.textContent=L('✓ ВЫБРАНА','✓ EQUIPPED');c.append(t)}
+  if(copyTag(id)){const look=document.createElement('small');look.textContent=copyLook(id);look.title=look.textContent;c.append(look)}
+  if(id===equippedUnit){const t=document.createElement('i');t.className='srEq';t.textContent=L('✓ ВЫБРАНА','✓ EQUIPPED');c.append(t)}
   c.onclick=()=>{try{uiSound()}catch(e){}showGarageCar(id);const w=$('srWrap');if(w?.parentNode.querySelector('.phCars'))w.parentNode.querySelector('.phCars').scrollTop=0;else if(w)w.scrollIntoView({behavior:'smooth',block:'center'})};g.append(c)})}
 // The event tab is a view of permanent items, never a second copy.
 function collectionRows(groups){
@@ -24234,7 +24275,7 @@ function renderBookRewards(total,size){
 function openBook(){
  const en=lang==='en',ls=window.__ls;
  const rows=collectionRows([
-  ['car',[{id:'sport',maxSpeed:80},...allVehicleVariants],new Set(carList())],
+  ['car',[{id:'sport',maxSpeed:80},...allVehicleVariants],new Set(carList().map(modelOf))],
   ['paint',PAINTS,new Set(ownedPaints)],['plate',PLATES,new Set(ownedPlates)],
   ['screen',ls.LIST,new Set(ls.owned().map(x=>x.id))]
  ]);
@@ -26771,7 +26812,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     version:['Сервер ещё не поддерживает рынок','Market requires a newer server']
   };
   function marketItem(key,host){
-    const [kind,id]=key.split(':'), api=window.__inv;
+    const [kind,unit]=key.split(':'),api=window.__inv,id=kind==='car'?unit.split('~')[0]:unit;
     if(kind==='coins')return money(+id);
     const item=kind==='c'?api.CASES[id]:({car:api.allVehicleVariants,plate:api.PLATES,paint:api.PAINTS,p:api.POT_ITEMS})[kind].find(x=>x.id===id);
     if(!item)return id;
@@ -26824,7 +26865,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     if(tab==='mine'){
       const pay=add(box,'p');
       btn(pay,T('Забрать выручку · ','Collect proceeds · ')+money(state.proceeds),()=>marketSend('claim'),true).disabled=!state.proceeds;
-    }else add(box,'p',tab==='sell'?T('Здесь только подтверждённые вещи. Сними окрасы и номера, смени активную машину. Открывай кейсы здесь, чтобы торговать выигрышами.','Verified items only. Unequip cars and cosmetics first. Open cases here for tradable rewards.'):T('Доступны подтверждённые монеты. Пополняй баланс в онлайн-заездах. Выручка ждёт в «Моих лотах».','Use verified coins from online races. Collect proceeds in My listings.'));
+    }else add(box,'p',tab==='sell'?T('Здесь только подтверждённые вещи. Сними окрасы и номера, смени активную машину. Подтверждённые автокейсы можно открывать и в инвентаре онлайн.','Verified items only. Unequip cars and cosmetics first. Verified car cases also work in your inventory online.'):T('Доступны подтверждённые монеты. Пополняй баланс в онлайн-заездах. Выручка ждёт в «Моих лотах».','Use verified coins from online races. Collect proceeds in My listings.'));
     const bag=Object.entries(state.bag).filter(([k,n])=>n>0&&(!filter||k.startsWith(filter+':')));
     const total=tab==='sell'?bag.length:state.total;
     const entries=tab==='sell'?bag.slice(offset,offset+30).map(([key,n])=>({key,n})):state.lots;
@@ -26832,7 +26873,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     const grid=add(box,'div','','mGrid');
     for(const lot of entries){
       const card=add(grid,'article'), id=lot.id||lot.key;
-      const title=marketItem(lot.key,add(card,'div','','mImage'));
+      const title=marketItem(lot.key,add(card,'div','','mImage'))+(lot.n&&lot.key.startsWith('car:')?window.__inv.copyTag(lot.key.slice(4)):'');
       add(card,'b',title);
       add(card,'small',lot.n?'× '+lot.n:lot.own?T('Твой лот','Your listing'):lot.seller);
       if(lot.price)add(card,'span',money(lot.price),'mGold');
@@ -26864,7 +26905,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   function marketReply(msg){
     if(!pending||pending.ref!==msg.ref)return;
     const req=pending;pending=null;
-    if(req.user!==A.id)return marketBox.close();
+    if(req.user!==A.id){req.finish?.({error:'login'});return marketBox.close()}
     if(!msg.error&&!msg.save&&msg.rev!==req.base)msg.error='stale';
     if(msg.error){
       notice=T(...(errors[msg.error]||errors.offline));
@@ -26874,7 +26915,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       if(msg.save){
         const m=mark();
         if(!m||m.id!==A.id||m.rev!==req.base||m.dirty||changes!==req.at){
-          marketBox.close();applyWhenIdle(msg.save,'synced');return;
+          req.finish?.({error:'stale'});marketBox.close();applyWhenIdle(msg.save,'synced');return;
         }
         const d=msg.save.data;
         for(const k of ['gonshchikCoins','gonshchikOwnedCars','gonshchikPaints','gonshchikPlates','gonshchikInv'])
@@ -26885,12 +26926,13 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
       state=msg;
       notice=msg.result?T('Получено · ','Received · ')+marketItem(msg.result):msg.save?T('Готово','Done'):'';
     }
+    if(req.finish)return req.finish(msg);
     marketRender();marketBox.scrollTop=0;
   }
-  function marketSend(op='list',args={}){
-    if(pending)return;
-    const req=pending={ref:'m'+Date.now(),user:A.id};
-    selected=null;notice='';marketRender();
+  function marketSend(op='list',args={},finish){
+    if(pending)return finish?.({error:'busy'});
+    const req=pending={ref:'m'+Date.now(),user:A.id,finish};
+    selected=null;notice='';if(!finish)marketRender();
     const fail=error=>marketReply({ref:req.ref,error});
     setTimeout(()=>fail('offline'),13000);
     function send(){
@@ -26907,6 +26949,18 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     }
     setTimeout(send,230);
   }
+  A.openCars=async function(id,count){
+    if(!A.acct?.registered||!net()?.online)return [];
+    if(!net().welcome?.features?.includes('car-copies'))throw Error(T(...errors.version));
+    const request=(op,args)=>new Promise(resolve=>marketSend(op,args,resolve));
+    const key='c:'+id, list=await request('list',{mine:true,offset:0});
+    if(list.error)throw Error(T(...(errors[list.error]||errors.offline)));
+    const n=Math.min(count,list.bag[key]||0);
+    if(!n)return [];
+    const out=await request('open',{key,count:n,mine:true,offset:0});
+    if(out.error)throw Error(T(...(errors[out.error]||errors.offline)));
+    return out.drops.map(key=>key.slice(4));
+  };
   marketBox.oncancel=e=>{if(pending)e.preventDefault()};
   marketBox.onpointerdown=e=>e.stopPropagation();
   marketBox.onkeydown=e=>e.stopPropagation();
