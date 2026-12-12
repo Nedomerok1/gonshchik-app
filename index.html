@@ -10546,7 +10546,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v331';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v332';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -25442,6 +25442,77 @@ body.phone-mode #menu #mdJoinBox #mdCodeIn{font-size:16px!important;min-width:0!
  update();
  // Quick return for long collections.
  heading.onclick=()=>{const page=current();if(page)page.scrollTop=0;details.scrollTop=0};
+})();
+</script>
+<script id="autoUpdate">
+// Skip intermediate releases after two missed builds. Never interrupt a race.
+(()=>{
+ const current=Number(window.NET?.build?.slice(1));
+ if(!Number.isSafeInteger(current)||current<1)return;
+ const desktop=location.protocol==='app:';
+ if(!desktop&&!/^https?:$/.test(location.protocol))return;
+ const ready=()=>!document.hidden&&document.querySelector('#mainPage.active #play')?.offsetWidth>0
+   &&!window.__mapLoad?.busy&&!window.__TX?.on&&!window.KOTH?.active
+   &&!window.NET.race&&!window.NET.room&&!document.querySelector('#gqQuit')
+   &&!document.activeElement?.matches('input,textarea,[contenteditable=true]')
+   &&![...document.querySelectorAll('#gxAcct.show input')].some(el=>el.value);
+ let pending=0,waiting=0,leaving=false;
+ function apply(){
+   if(leaving||!pending||!ready())return;
+   clearInterval(waiting);waiting=0;
+   leaving=true;
+   if(desktop){location.reload();return}
+   // A newer release may have appeared during the race. Fetch the live entry point.
+   const url=new URL(location.href);
+   url.searchParams.set('_gbuild',String(pending));
+   url.searchParams.set('_gtime',String(Date.now()));
+   location.replace(url.href);
+ }
+ function accept(build){
+   if(!Number.isSafeInteger(build)||build-current<2)return false;
+   pending=Math.max(pending,build);
+   if(!waiting)waiting=setInterval(apply,500);
+   apply();
+   return true;
+ }
+ if(desktop){
+   window.gonshchikUpdateReady=accept;
+   // Older Windows installers only signal a completed download via their prompt.
+   new MutationObserver(records=>{
+     for(const record of records)for(const el of record.addedNodes){
+       if(el.nodeName!=='DIV'||el.querySelectorAll('button').length!==2)continue;
+       const match=/^Скачана новая версия игры v(\d+)$/.exec(el.firstChild?.nodeValue||'');
+       if(match&&accept(Number(match[1])))el.remove();
+     }
+   }).observe(document.body,{childList:true});
+   return;
+ }
+ const url=new URL(location.href);
+ const attempted=Number(url.searchParams.get('_gbuild')),stamp=Number(url.searchParams.get('_gtime'));
+ if(attempted&&current>=attempted){
+   url.searchParams.delete('_gbuild');url.searchParams.delete('_gtime');
+   history.replaceState(history.state,'',url.href);
+ }
+ let checking=false;
+ async function check(){
+   if(checking||leaving||document.hidden||navigator.onLine===false)return;
+   checking=true;
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),10000);
+   try{
+     const res=await fetch('./version.json?t='+Date.now(),{cache:'no-store',signal:controller.signal});
+     if(!res.ok)return;
+     const {build}=await res.json();
+     // Limit retries if a slow connection or an edge cache returned the old HTML.
+     if(build===attempted&&Date.now()-stamp<300000)return;
+     accept(build);
+   }catch(e){ /* offline: keep the current game */ }
+   finally{clearTimeout(timer);checking=false}
+ }
+ addEventListener('online',check);
+ addEventListener('pageshow',e=>{if(e.persisted){leaving=false;pending=0;check()}});
+ document.addEventListener('visibilitychange',check);
+ setInterval(check,300000);
+ check();
 })();
 </script>
 </body></html>

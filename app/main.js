@@ -28,27 +28,37 @@ function activeIndex() {
   return buildOf(UPD_DIR) > BUNDLED_BUILD && fs.existsSync(path.join(UPD_DIR, 'index.html'))
     ? path.join(UPD_DIR, 'index.html') : path.join(GAME_DIR, 'index.html');
 }
+let checking = false;
 async function checkUpdate() {
+  if (checking || !win || win.isDestroyed()) return;
+  checking = true;
   try {
     const r = await net.fetch(UPDATE_BASE + 'version.json?t=' + Date.now(), { cache: 'no-store' });
     if (!r.ok) return;
     const v = await r.json();
-    const have = Math.max(BUNDLED_BUILD, buildOf(UPD_DIR));
-    if (!v.build || v.build <= have) return;
+    const have = buildOf(path.dirname(activeIndex()));
+    if (!Number.isSafeInteger(v.build) || v.build <= have || !/^[a-f0-9]{64}$/.test(v.sha256)) return;
     const h = await net.fetch(UPDATE_BASE + 'index.html?b=' + v.build, { cache: 'no-store' });
     if (!h.ok) return;
     const buf = Buffer.from(await h.arrayBuffer());
-    if (v.sha256 && crypto.createHash('sha256').update(buf).digest('hex') !== v.sha256) return;
+    if (crypto.createHash('sha256').update(buf).digest('hex') !== v.sha256) return;
     fs.mkdirSync(UPD_DIR, { recursive: true });
     fs.writeFileSync(path.join(UPD_DIR, 'index.html.tmp'), buf);
     fs.renameSync(path.join(UPD_DIR, 'index.html.tmp'), path.join(UPD_DIR, 'index.html'));
-    fs.writeFileSync(path.join(UPD_DIR, 'version.json'), JSON.stringify(v));
+    fs.writeFileSync(path.join(UPD_DIR, 'version.json.tmp'), JSON.stringify(v));
+    fs.renameSync(path.join(UPD_DIR, 'version.json.tmp'), path.join(UPD_DIR, 'version.json'));
     offerReload(v.build);
   } catch (e) { /* нет интернета — играем в то, что есть */ }
+  finally { checking = false; }
 }
 function offerReload(build) {
-  if (!win) return;
-  const js = `(function(){var d=document.createElement('div');d.style.cssText='position:fixed;z-index:2147483647;left:50%;top:14px;transform:translateX(-50%);background:#0d1b2a;color:#fff;border:2px solid #29d3ff;border-radius:12px;padding:10px 14px;font:600 15px sans-serif;box-shadow:0 4px 20px #0008;display:flex;gap:10px;align-items:center';d.innerHTML='Скачана новая версия игры v${build}<button style="background:#29d3ff;border:0;border-radius:8px;padding:6px 12px;font:700 14px sans-serif;cursor:pointer">Обновить</button><button style="background:#333;color:#fff;border:0;border-radius:8px;padding:6px 10px;font:600 14px sans-serif;cursor:pointer">Потом</button>';var b=d.querySelectorAll('button');b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d);})()`;
+  if (!win || win.isDestroyed()) return;
+  const js = `(function(){
+    const old = document.getElementById('gameUpdatePrompt');
+    if (old) old.remove();
+    if (window.gonshchikUpdateReady?.(${build})) return;
+    if (Number(window.NET?.build?.slice(1)) >= ${build}) return;
+    var d=document.createElement('div');d.id='gameUpdatePrompt';d.style.cssText='position:fixed;z-index:2147483647;left:50%;top:14px;transform:translateX(-50%);background:#0d1b2a;color:#fff;border:2px solid #29d3ff;border-radius:12px;padding:10px 14px;font:600 15px sans-serif;box-shadow:0 4px 20px #0008;display:flex;gap:10px;align-items:center';d.innerHTML='Скачана новая версия игры v${build}<button style="background:#29d3ff;border:0;border-radius:8px;padding:6px 12px;font:700 14px sans-serif;cursor:pointer">Обновить</button><button style="background:#333;color:#fff;border:0;border-radius:8px;padding:6px 10px;font:600 14px sans-serif;cursor:pointer">Потом</button>';var b=d.querySelectorAll('button');b[0].onclick=function(){location.reload()};b[1].onclick=function(){d.remove()};document.body.appendChild(d);})()`;
   win.webContents.executeJavaScript(js).catch(() => {});
 }
 let win = null;
@@ -105,7 +115,11 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((wc, perm, cb) =>
     cb(['fullscreen', 'clipboard-sanitized-write', 'clipboard-read', 'pointerLock', 'media'].includes(perm)));
   createWindow();
-  win.webContents.once('did-finish-load', () => setTimeout(checkUpdate, 3000));
+  win.webContents.once('did-finish-load', () => {
+    checkUpdate();
+    const timer = setInterval(checkUpdate, 300000);
+    win.on('closed', () => clearInterval(timer));
+  });
 });
 
 ipcMain.on('gonshchik-quit', () => app.quit());

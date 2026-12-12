@@ -22,15 +22,17 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // сервер игры (wss) и прочее — мимо
-  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/version.json');
+  // Build checks always use the network. Don't retain timestamped manifests.
+  if (url.pathname.endsWith('/version.json')) return;
+  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html');
   if (isPage) {
     const key = req.mode === 'navigate' ? 'index.html' : req;
     // сеть, но если она молчит дольше 5 с — отдаём сохранённую версию
     e.respondWith(new Promise(resolve => {
       let done = false;
       const fallback = () => caches.match(key).then(c => { if (!done && c) { done = true; resolve(c); } });
-      const t = setTimeout(fallback, 5000);
-      fromNet(req, key).then(r => { clearTimeout(t); if (!done) { done = true; resolve(r); } })
+      const t = setTimeout(fallback, url.searchParams.has('_gbuild') ? 30000 : 5000);
+      fromNet(req, key).then(r => { clearTimeout(t); if (!done) { done = true; resolve(r.ok ? r : caches.match(key).then(c => c || r)); } })
         .catch(() => { clearTimeout(t); caches.match(key).then(c => { if (!done) { done = true; resolve(c || Response.error()); } }); });
     }));
     return;
