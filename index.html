@@ -673,7 +673,7 @@ ML.busy=false;window.__mapLoad=ML})();
 
   /* ------------------------------------------------------------------ геометрия арены */
   const A = {
-    VERSION: 2,
+    VERSION: 3,
     R: 64,                 // радиус арены (внешняя стена)
     TOP_H: 9, TOP_R: 9.5,  // вершина: высота и радиус площадки
     ZONE_R: 7,             // зона «трона» на вершине
@@ -758,13 +758,31 @@ ML.busy=false;window.__mapLoad=ML})();
   function grad(x, z) { const e = 0.35; return { x: (H(x + e, z) - H(x - e, z)) / (2 * e), z: (H(x, z + e) - H(x, z - e)) / (2 * e) }; }
 
   /* ------------------------------------------------------------------ машина */
-  /** Характеристики на арене из характеристик машины игры (км/ч, разгон). Разброс сжат: в «Царе горы» решает тактика. */
-  function carStats(maxSpeedKmh, accel) {
+  // Kilograms from the garage (CAR_SPEC and IT_SPEC). Limit extreme event vehicles for arena play.
+  const weights = {
+    fr_205:875, fr_ds21:1280, fr_a110:680, sport:980, brown:955, samara:900,
+    volga:1420, vaz2107:1030, niva:1150, ural:335, porsche911:1640, ferrariF40:1100,
+    countach:1490, mclaren:1140, formula:798, rc_hotrod:1050, rc_lemans:930, rc_jet:1300,
+    uk_mini:650, uk_cab:1500, uk_etype:1230, civic:1430, landcruiser:2600, impreza:1500,
+    supra:1570, rx7:1280, nsx:1725, gtr:1750, de_kafer:840, de_300sl:1295,
+    golf:1430, gclass:2560, m3:1730, r8:1590, mustang:1750, wrangler:2000,
+    charger:2050, corvette:1655, trx:2900, moto_izh:165, moto_cb:218, moto_ducati:198,
+    moto_harley:317, moto_ktm:230, fx_pumpkin:400, fx_ufo:0, fx_tub:450, fx_sofa:320,
+    fx_tank:26500, fx_rocket:287000, fx_emerald:720, ny_ginger:900, ny_elka:1600, ny_deer:1700,
+    ny_sleigh:500, ny_comet:1100, ny_bolid:750, hv_magistral:8500, hv_sokol:7800, hv_taiga:12000,
+    mt_dino:5000, mt_grom:4800, mt_plamya:4700, it_panda:750, it_delta:1340, it_500:600,
+    it_f8:1435, it_svj:1525,
+  };
+  function carMass(id) {
+    const kg = weights[id];
+    return Number.isFinite(kg) ? clamp(kg, 500, 12000) : 1400;
+  }
+  function carStats(maxSpeedKmh, accel, id) {
     const ms = Number(maxSpeedKmh) || 120, ac = Number(accel) || 30;
-    return { vmax: clamp(13.5 + ms * 0.028, 15, 23), acc: clamp(7 + ac * 0.07, 8, 12.5) };
+    return { mass: carMass(id), vmax: clamp(13.5 + ms * 0.028, 15, 23), acc: clamp(7 + ac * 0.07, 8, 12.5) };
   }
   function makeCar(stats, spawn) {
-    const c = { x: spawn.x, z: spawn.z, y: 0, yaw: spawn.yaw || 0, v: 0, px: 0, pz: 0, vy: 0, air: false, vmax: stats.vmax, acc: stats.acc, bump: 0, landT: 0 };
+    const c = { x: spawn.x, z: spawn.z, y: 0, yaw: spawn.yaw || 0, v: 0, px: 0, pz: 0, vy: 0, air: false, mass: stats.mass || 1400, contact: 0, rebound: 0, vmax: stats.vmax, acc: stats.acc, bump: 0, landT: 0 };
     c.y = H(c.x, c.z); return c;
   }
   const fwd = (yaw) => ({ x: -Math.sin(yaw), z: -Math.cos(yaw) });
@@ -772,12 +790,46 @@ ML.busy=false;window.__mapLoad=ML})();
   function vel(c) { const f = fwd(c.yaw); return { x: f.x * c.v + c.px, z: f.z * c.v + c.pz }; }
   function setVel(c, vx, vz) { const f = fwd(c.yaw); c.v = clamp(vx * f.x + vz * f.z, -c.vmax * 0.6, c.vmax * 1.6); c.px = vx - f.x * c.v; c.pz = vz - f.z * c.v; }
 
+  // The normal points into free space. Only an incoming velocity causes an impulse.
+  function wallImpact(c, nx, nz) {
+    const v = vel(c), incoming = -(v.x * nx + v.z * nz);
+    if (incoming <= 0) return;
+    const tx = v.x + incoming * nx, tz = v.z + incoming * nz;
+    const along = Math.hypot(tx, tz);
+    const bounce = incoming < 1.2 ? 0 : incoming * clamp(0.41 * Math.pow(1400 / c.mass, 0.38), 0.18, 0.56);
+    const slide = 1 - Math.min(0.22, 0.09 * incoming / Math.max(1, along));
+    c.wallX = nx; c.wallZ = nz; c.contact = 0.24;
+    if (bounce) {
+      c.rebound = Math.min(0.36, bounce * 0.065);
+      c.bump = Math.max(c.bump, Math.min(1, incoming / 12));
+    }
+    // Turn the body toward the tangent while sliding, but never pull a departing nose back.
+    if (along > 0.5) {
+      const f = fwd(c.yaw), side = f.x * nz - f.z * nx;
+      const into = -(f.x * nx + f.z * nz) * Math.sign(c.v);
+      if (into > 0) {
+        const angle = Math.min(into + 0.05, 0.38, incoming * 0.12);
+        c.yaw -= side * Math.sign(c.v) * angle * Math.min(1, along / 3);
+      }
+    }
+    setVel(c, tx * slide + nx * bounce, tz * slide + nz * bounce);
+  }
+  function cliffImpact(c, x, z) {
+    const g = grad(x,z), len = Math.hypot(g.x,g.z);
+    if (len > 0.01) wallImpact(c, -g.x / len, -g.z / len);
+    else {
+      const d = Math.hypot(c.x-x,c.z-z);
+      if (d > 0) wallImpact(c, (c.x-x)/d, (c.z-z)/d);
+    }
+  }
+
   /** Препятствие в точке? Возвращает нормаль выталкивания или null. */
   function hitObstacle(x, z, y, obst) {
     for (const o of obst) {
       const dx = x - o.x, dz = z - o.z, m = o.r + A.CAR_R, d2 = dx * dx + dz * dz;
       if (d2 >= m * m || y > H(o.x, o.z) + o.top) continue;
-      const d = Math.sqrt(d2) || 0.001;
+      const d = Math.sqrt(d2);
+      if (!d) return { o, nx: 1, nz: 0, pen: m };
       return { o, nx: dx / d, nz: dz / d, pen: m - d };
     }
     return null;
@@ -786,6 +838,8 @@ ML.busy=false;window.__mapLoad=ML})();
   /** Один шаг физики. inp = {t: газ(+)/тормоз(−) −1…1, s: руль −1 (влево)…1 (вправо)}. */
   function sub(c, inp, dt, obst) {
     const thr = clamp(Number(inp.t) || 0, -1, 1), st = clamp(Number(inp.s) || 0, -1, 1);
+    c.contact = Math.max(0, c.contact - dt);
+    c.rebound = Math.max(0, c.rebound - dt);
     let f = fwd(c.yaw);
     if (!c.air) {
       const g = grad(c.x, c.z), slopeF = g.x * f.x + g.z * f.z;
@@ -793,14 +847,16 @@ ML.busy=false;window.__mapLoad=ML})();
       if (thr > 0) a = c.v < -0.3 ? 16 * thr : c.acc * thr * (1 - Math.max(0, c.v) / c.vmax);
       else if (thr < 0) a = c.v > 0.3 ? -16 * -thr : -c.acc * 0.55 * -thr * (1 + c.v / (c.vmax * 0.45));
       else a = -Math.sign(c.v) * Math.min(Math.abs(c.v) / dt, 2.5);
+      // Let the car recoil even with the throttle down. Driving away stays available.
+      if (c.rebound && a * (f.x * c.wallX + f.z * c.wallZ) < 0) a *= 0.12;
       a -= 9.8 * 0.75 * slopeF;
       c.v = clamp(c.v + a * dt, -c.vmax * 0.45, c.vmax * 1.25);
-      const sp = Math.abs(c.v), turn = 2.35 * Math.min(1, sp / 4.5) * (1 - 0.32 * Math.min(1, sp / c.vmax));
+      const sp = Math.max(Math.abs(c.v), c.contact ? 2.4 * Math.abs(thr) : 0), turn = 2.35 * Math.min(1, sp / 4.5) * (1 - 0.32 * Math.min(1, sp / c.vmax));
       c.yaw -= st * turn * dt * (c.v < -0.2 ? -1 : 1);
       if (c.yaw > Math.PI) c.yaw -= 2 * Math.PI; else if (c.yaw < -Math.PI) c.yaw += 2 * Math.PI;
       f = fwd(c.yaw);
       // боковой занос гасится сцеплением шин
-      const k = Math.exp(-5 * dt); c.px *= k; c.pz *= k;
+      const k = Math.exp(-(c.rebound ? 1.4 : 5) * dt); c.px *= k; c.pz *= k;
     } else { const k = Math.exp(-0.25 * dt); c.px *= k; c.pz *= k; }
     let vx = f.x * c.v + c.px, vz = f.z * c.v + c.pz;
     let nx = c.x + vx * dt, nz = c.z + vz * dt;
@@ -808,25 +864,25 @@ ML.busy=false;window.__mapLoad=ML})();
     const ho = hitObstacle(nx, nz, c.y, obst);
     if (ho) {
       nx += ho.nx * ho.pen; nz += ho.nz * ho.pen;
-      const vn = vx * ho.nx + vz * ho.nz;
-      if (vn < 0) { vx -= 1.45 * vn * ho.nx; vz -= 1.45 * vn * ho.nz; c.bump = Math.max(c.bump, Math.min(1, -vn / 12)); }
-      setVel(c, vx * 0.92, vz * 0.92);
+      wallImpact(c, ho.nx, ho.nz);
     }
     // внешняя стена
     const r = Math.sqrt(nx * nx + nz * nz), rMax = A.R - A.CAR_R;
     if (r > rMax) {
       const ux = nx / r, uz = nz / r; nx = ux * rMax; nz = uz * rMax;
-      const vn = vx * ux + vz * uz; if (vn > 0) { vx -= 1.4 * vn * ux; vz -= 1.4 * vn * uz; c.bump = Math.max(c.bump, Math.min(1, vn / 12)); }
-      setVel(c, vx * 0.9, vz * 0.9);
+      wallImpact(c, -ux, -uz);
     }
     const dist = Math.sqrt((nx - c.x) * (nx - c.x) + (nz - c.z) * (nz - c.z));
     let hN = H(nx, nz);
     if (!c.air) {
       if (hN - c.y > 0.1 + dist * A.MAX_CLIMB) {
         // слишком круто: обрыв вверх работает как стена (пробуем скользить вдоль)
-        const okX = H(nx, c.z) - c.y <= 0.1 + Math.abs(nx - c.x) * A.MAX_CLIMB, okZ = H(c.x, nz) - c.y <= 0.1 + Math.abs(nz - c.z) * A.MAX_CLIMB;
-        if (okX && Math.abs(nx - c.x) > Math.abs(nz - c.z)) nz = c.z; else if (okZ) nx = c.x; else if (okX) nz = c.z; else { nx = c.x; nz = c.z; }
-        c.v *= -0.15; c.px *= 0.3; c.pz *= 0.3; c.bump = Math.max(c.bump, 0.35);
+        cliffImpact(c, nx, nz);
+        const out = vel(c);
+        nx = c.x + out.x * dt; nz = c.z + out.z * dt;
+        if (H(nx,nz) - c.y > 0.1 + Math.hypot(out.x,out.z) * dt * A.MAX_CLIMB) {
+          nx = c.x; nz = c.z;
+        }
         hN = H(nx, nz);
       }
       if (c.y - hN > 0.3 + dist * 0.95) { c.air = true; }          // земля ушла из-под колёс: прыжок/падение с края
@@ -838,7 +894,7 @@ ML.busy=false;window.__mapLoad=ML})();
       if (ny <= hg) {
         if (hg - c.y > 1.1) {
           // в полёте упёрлись в склон выше себя — это стена, а не посадка
-          nx = c.x; nz = c.z; const v2 = vel(c); setVel(c, -v2.x * 0.2, -v2.z * 0.2); ny = Math.max(ny, H(nx, nz));
+          cliffImpact(c, nx, nz); nx = c.x; nz = c.z; ny = Math.max(ny, H(nx, nz));
           if (ny <= H(nx, nz)) { ny = H(nx, nz); c.air = false; c.vy = 0; }
         } else { ny = hg; c.air = false; c.landT = Math.min(1, -c.vy / 14); c.vy = 0; c.v *= 0.9; }
       }
@@ -867,7 +923,7 @@ ML.busy=false;window.__mapLoad=ML})();
     if (c.y < A.TOP_H - 1.5 || c.y > A.TOP_H + 3) return false;
     if (r < M.POLE + A.CAR_R) {                 // столб: выталкиваем
       const ux = r > 0.01 ? c.x / r : 1, uz = r > 0.01 ? c.z / r : 0, m = M.POLE + A.CAR_R;
-      c.x = ux * m; c.z = uz * m; const v = vel(c), vn = v.x * ux + v.z * uz; if (vn < 0) setVel(c, v.x - 1.4 * vn * ux, v.z - 1.4 * vn * uz);
+      c.x = ux * m; c.z = uz * m; wallImpact(c, ux, uz);
     }
     if (c.hamT && t < c.hamT) return false;
     if (r > M.R1 + A.CAR_R) return false;
@@ -882,22 +938,45 @@ ML.busy=false;window.__mapLoad=ML})();
     return true;
   }
 
-  /** Столкновение двух машин (одинаковая масса). both=false — двигаем только a (b — чужая машина из сети). */
+  // A shove can move a car beyond the rim after the driving step, before the next snapshot.
+  function separate(c, nx, nz, distance) {
+    const x = c.x + nx * distance, z = c.z + nz * distance;
+    // Position correction must not push a car through the side of the hill.
+    if (H(x,z) - c.y > Math.min(0.5, 0.1 + distance * A.MAX_CLIMB)) {
+      cliffImpact(c, x, z);
+      return;
+    }
+    c.x = x; c.z = z;
+    const limit = A.R - A.CAR_R, r2 = c.x*c.x + c.z*c.z;
+    if (r2 <= limit*limit) return;
+    const r = Math.sqrt(r2), ux = c.x/r, uz = c.z/r;
+    c.x = ux*limit; c.z = uz*limit;
+    wallImpact(c, -ux, -uz);
+  }
+
+  /** Столкновение двух машин с учётом массы. both=false — двигаем только a (b — чужая машина из сети). */
   function collide(a, b, both) {
     const dx = a.x - b.x, dz = a.z - b.z, m = 2 * A.CAR_R;
     if (Math.abs(a.y - b.y) > 1.6) return 0;
     const d2 = dx * dx + dz * dz; if (d2 >= m * m) return 0;
-    const d = Math.sqrt(d2) || 0.001, nx = dx / d, nz = dz / d, pen = m - d;
+    const d = Math.sqrt(d2), nx = d ? dx / d : 1, nz = d ? dz / d : 0, pen = m - d;
     const vA = vel(a);
     const vb = b.yaw == null || b.vx != null ? { x: Number(b.vx) || 0, z: Number(b.vz) || 0 } : vel(b);   // чужая машина из сети: скорость вектором
     const rel = (vA.x - vb.x) * nx + (vA.z - vb.z) * nz;
-    if (both) { a.x += nx * pen / 2; a.z += nz * pen / 2; b.x -= nx * pen / 2; b.z -= nz * pen / 2; }
-    else { a.x += nx * pen * 0.6; a.z += nz * pen * 0.6; }
-    if (rel >= 0) return 0;
-    const J = -(1 + 0.45) * rel / 2;                 // упругость 0.45
-    const push = 1.15;                                 // толчок чуть сильнее реального — «царь горы» про вытеснение
-    setVel(a, vA.x + J * nx * push, vA.z + J * nz * push); a.bump = Math.max(a.bump || 0, Math.min(1, J / 8));
-    if (both) { const vB = vel(b); setVel(b, vB.x - J * nx * push, vB.z - J * nz * push); b.bump = Math.max(b.bump || 0, Math.min(1, J / 8)); }
+    const ma = a.mass || 1400, mb = b.mass || 1400;
+    const share = mb / (ma + mb);
+    const delta = Math.max(0, -1.45 * rel), J = delta * share;
+    if (rel < 0) {
+      setVel(a, vA.x + J * nx, vA.z + J * nz);
+      a.bump = Math.max(a.bump || 0, Math.min(1, J / 8));
+      if (both) {
+        const kick = delta * (1-share);
+        setVel(b, vb.x - kick * nx, vb.z - kick * nz);
+        b.bump = Math.max(b.bump || 0, Math.min(1, kick / 8));
+      }
+    }
+    separate(a, nx, nz, pen * share);
+    if (both) separate(b, -nx, -nz, pen * (1-share));
     return J;
   }
 
@@ -921,7 +1000,7 @@ ML.busy=false;window.__mapLoad=ML})();
     });
     return best;
   }
-  function respawn(c, s) { c.x = s.x; c.z = s.z; c.yaw = s.yaw; c.v = 0; c.px = c.pz = 0; c.vy = 0; c.air = false; c.y = H(s.x, s.z); return c; }
+  function respawn(c, s) { c.contact = c.rebound = 0; c.x = s.x; c.z = s.z; c.yaw = s.yaw; c.v = 0; c.px = c.pz = 0; c.vy = 0; c.air = false; c.y = H(s.x, s.z); return c; }
 
   /* ------------------------------------------------------------------ навигация (общая для ботов) */
   /** Направление на точку относительно машины: угол (−π…π, «+» — влево) и дистанция. */
@@ -952,7 +1031,7 @@ ML.busy=false;window.__mapLoad=ML})();
     return 'ground';
   }
 
-  return { A, H, grad, hammer, hammerStep, carStats, makeCar, step, collide, vel, setVel, fwd, inZone, insane, safeSpawn, respawn, aim, probe, level, clamp };
+  return { A, H, grad, hammer, hammerStep, carMass, carStats, makeCar, step, collide, vel, setVel, fwd, inZone, insane, safeSpawn, respawn, aim, probe, level, clamp };
 });
 
 </script>
@@ -12911,7 +12990,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v385';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v386';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -16119,7 +16198,7 @@ function motion(g,t) {
       K.cars.set(g.id, v); if ((ice||territory) && g.out) v.outAt = -2000;
       if (g.id === me) {
         const sp = API.carSpec(g.car) || { maxSpeed: 150, accel: 30 };
-        const st = P.carStats(sp.maxSpeed, sp.accel);
+        const st = P.carStats(sp.maxSpeed, sp.accel, g.car);
         const sl = m.slot || { x: g.x, z: g.z, yaw: g.yaw };
         v.c = P.makeCar(st, { x: sl.x, z: sl.z, yaw: sl.yaw });
         K.me = v; KOTH.maxKmh = Math.round(st.vmax * 3.6 * 1.05);
@@ -16308,7 +16387,7 @@ function motion(g,t) {
   });
   net.on('koth.fix', (m) => {
     if (!K || !K.me || m.raceId !== K.id) return;
-    Object.assign(K.me.c, { x: m.x, z: m.z, y: m.y, yaw: m.yaw, v: 0, px: 0, pz: 0, vy: 0, air: false });
+    Object.assign(K.me.c, { x: m.x, z: m.z, y: m.y, yaw: m.yaw, v: 0, px: 0, pz: 0, vy: 0, air: false, contact: 0, rebound: 0 });
   });
   net.on('room.left', () => { if (K) { stop(); NET.view = 'main'; showPage('mainPage'); } });
   net.on('room.closed', () => { if (K) { stop(); NET.view = 'main'; showPage('mainPage'); } });
@@ -16415,7 +16494,7 @@ function motion(g,t) {
       // толчки с чужими машинами (их положение — по снимкам с досчётом)
       for (const v of K.cars.values()) {
         if (v.mine || v.left || !v.seen || !v.on) continue;
-        const J = P.collide(c, { x: v.x, z: v.z, y: v.y, vx: v.vx, vz: v.vz }, false);
+        const J = P.collide(c, { mass: P.carMass(v.car), x: v.x, z: v.z, y: v.y, vx: v.vx, vz: v.vz }, false);
         if (J > 3 && nowP - K.bumpT > 250) { K.bumpT = nowP; try { navigator.vibrate && navigator.vibrate(40); crashSound_old && J > 9 && crashSound_old(); } catch (_) {} }
       }
       // упал с арены / провалился — на безопасную точку (сервер это разрешает только на стартовые места)
