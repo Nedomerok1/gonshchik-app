@@ -353,7 +353,7 @@ ML.busy=false;window.__mapLoad=ML})();
 
  /* ---------- 3) все 3D-окна игры проходят через эту обёртку ---------- */
  var R0=THREE.WebGLRenderer,mainR=null;
- PF.prFor=function(v,main){if(!isPhone())return v;return Math.min(v,main?PF.dyn:1.25)};
+ PF.prFor=function(v,main){if(main&&PF.arenaLimit)v=Math.min(v,PF.arenaLimit);if(!isPhone())return v;return Math.min(v,main?PF.dyn:1.25)};
  function R(p){var r=new R0(p),c=r.domElement,main=!!(c&&c.id==='game');
   var sp=r.setPixelRatio;r.__pfWant=1;r.setPixelRatio=function(v){r.__pfWant=v;var w=PF.prFor(v,main);if(w!==r.getPixelRatio())sp.call(r,w)};
   var rd=r.render;r.render=function(s,cam){if(s){var v=PF.scenes.get(s);if(!v)PF.scenes.set(s,v={t:0,main:main});v.t=performance.now();if(main)v.main=true}
@@ -10914,11 +10914,11 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v337';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v338';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
-    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4', 'territory'] }));
+    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4', 'territory', 'paint-bombs'] }));
     net.on('state', (s) => { NET.st = s; renderStatus(); netBannerUpdate(); });
     net.on('welcome', onWelcome);
     net.on('profile.update', (m) => { NET.profile = m.profile; if (NET.profile.equipped === equippedCar) NET.equipErr = null; renderRoom(); });
@@ -11487,7 +11487,7 @@ window.__NYC={POOL,draw,title,boost,LIM,NY_PRICE,NY_REFUND,carShot};$$('nyOpen')
       r: ['Места по времени финиша. Награда за места: 400 / 200 / 100 монет и алмазы.', 'Places by finishing time. Rewards: 400 / 200 / 100 coins and gems.'] },
     territory: { ico:'⬢', ru:'ЗАХВАТ ТЕРРИТОРИЙ', en:'TERRITORY CAPTURE', min:2, max:8, def:8, bots:true, noDiff:true, feat:'territory', isNew:true, c:['#40eace','#637aff'],
       d:['Обведи участок и вернись на свой цвет. Пересеки след соперника, чтобы выбить его!', 'Loop back to your colour to claim land. Cut a rival’s trail to knock them out!'],
-      r:['Свой полупрозрачный след пересекать нельзя. Чужую землю можно захватить. Потеря последней клетки тоже выбивает игрока. На время — возврат через 3 с с одной клеткой. До первого выбывания — сразу финиш. Побеждает тот, у кого больше клеток. Вид из салона — C или кнопка камеры.', 'Avoid your own translucent trail. Rival land can be captured. Losing your last cell knocks you out. Timed games give you a fresh cell after 3 s. First out ends on the first elimination. Most cells wins. Press C or tap the camera button.'] },
+      r:['💣 Забери 19 клеток вокруг бомбочки. Незакрытый след снаружи исчезнет. Цвет кольца под машиной — твой цвет на карте. Свой полупрозрачный след пересекать нельзя. Чужую землю можно захватить. Потеря последней клетки тоже выбивает игрока. На время — возврат через 3 с с одной клеткой. До первого выбывания — сразу финиш. Побеждает тот, у кого больше клеток. Вид из салона — C или кнопка камеры.', '💣 Claim 19 cells around the pickup. Any open trail outside disappears. Your ring shows your map colour. Avoid your own translucent trail. Rival land can be captured. Losing your last cell knocks you out. Timed games give you a fresh cell after 3 s. First out ends on the first elimination. Most cells wins. Press C or tap the camera button.'] },
     cliff: { ico:'🌉', ru:'НА КРАЮ', en:'ON THE EDGE', min:2, max:3, def:3, bots:true, noDiff:true, feat:'cliff4', isNew:true, c:['#c596ff','#ff496f'],
       d:['Каждый заезд — новый мост. Пройди 60 испытаний. Зелёные огни отмечают проходы в подвижных воротах.','A new bridge every race. Beat 60 trials. Green lights mark openings in moving gates.'],
       r:['Удар или падение — проигрыш. Проезжай, как только откроется проход между пилами. Монстр тянется к остановившейся машине и хватает её через 10 секунд. При поражении появится скример. Камера — кнопкой или C. Лимит 5 минут, после первого финиша — до 45 секунд.', 'One hit or fall ends your run. Slip past the saws as soon as a gap opens. Stop and the creature reaches for you, catching you at 10 seconds. A brief jump scare plays on defeat. Change view with C or the camera button. Five minutes, up to 45 seconds after the first finish.'] },
@@ -13387,22 +13387,86 @@ function motion(g,t) {
     const cells=[],width=side*Math.sqrt(3);
     for(let r=-R;r<=R;r++) for(let q=Math.max(-R,-R-r);q<=Math.min(R,R-r);q++)
       cells.push({x:width*(q+r/2),z:1.5*side*r,edge:Math.max(Math.abs(q),Math.abs(r),Math.abs(q+r))===R});
-    const matrix=new THREE.Matrix4();
+    // Rebuild the nearby part of the board only after travelling several cells.
+    const matrix=new THREE.Matrix4(),far=isPhone()?85:112;
+    scene.fog.near=far*.55;scene.fog.far=far;
+    cam.far=far+12;cam.updateProjectionMatrix();
+    window.__PF?.skipHidden(scene);
     function layer(scale,y,opacity){
       const geo=new THREE.CircleGeometry(side*scale,6,Math.PI/6).rotateX(-Math.PI/2);
       const mat=new THREE.MeshBasicMaterial({transparent:opacity<1,opacity,depthWrite:opacity===1});
       const obj=new THREE.InstancedMesh(geo,mat,cells.length);
       obj.frustumCulled=false;
-      cells.forEach((c,i)=>{
-        obj.setMatrixAt(i,matrix.makeTranslation(c.x,y,c.z));
-        obj.setColorAt(i,new THREE.Color(y===0?(c.edge?0x294575:0xb2c4d7):0xffffff));
-      });
+      obj.position.y=y;
+      obj.setColorAt(0,new THREE.Color(0xffffff));
+      obj.count=0;
       scene.add(obj);
       return obj;
     }
-    layer(1.001,0,1);
-    const land=layer(.967,.006,1),trail=layer(.84,.014,.54);
-    trail.count=0;
+    const grid=layer(1.001,0,1),land=layer(.967,.006,1),trail=layer(.84,.014,.54);
+    const border=new THREE.Color(0x294575),joint=new THREE.Color(0xb2c4d7);
+    let cx=Infinity,cz=Infinity,colors,dirty=false;
+    const nearby=[];
+    function refreshBoard(){
+      if(!colors) return;
+      const x=cam.position.x,z=cam.position.z;
+      const moved=(x-cx)**2+(z-cz)**2>16**2;
+      if(!moved&&!dirty) return;
+      if(moved){
+        cx=x;cz=z;nearby.length=0;
+        cells.forEach((cell,i)=>{
+          if((cell.x-x)**2+(cell.z-z)**2>(far+21)**2) return;
+          const j=nearby.length;
+          nearby.push(i);
+          matrix.makeTranslation(cell.x,0,cell.z);
+          grid.setMatrixAt(j,matrix);land.setMatrixAt(j,matrix);
+          grid.setColorAt(j,cell.edge?border:joint);
+        });
+        grid.count=land.count=nearby.length;
+        grid.instanceMatrix.needsUpdate=grid.instanceColor.needsUpdate=land.instanceMatrix.needsUpdate=true;
+      }
+      let count=0;
+      for(let j=0;j<nearby.length;j++){
+        const i=nearby[j],line=+K.trail[i];
+        if(moved||dirty===2) land.setColorAt(j,colors[+K.land[i]]);
+        if(line){
+          const c=cells[i];
+          trail.setMatrixAt(count,matrix.makeTranslation(c.x,0,c.z));
+          trail.setColorAt(count++,colors[line]);
+        }
+      }
+      if(moved||dirty===2) land.instanceColor.needsUpdate=true;
+      trail.count=count;
+      if(count){
+        trail.instanceMatrix.updateRange.count=count*16;
+        trail.instanceColor.updateRange.count=count*3;
+        trail.instanceColor.needsUpdate=trail.instanceMatrix.needsUpdate=true;
+      }
+      dirty=false;
+    }
+    // All pickups share a single sprite texture. No light or particle system per item.
+    const icon=canvasTex(128,128,g=>{
+      g.fillStyle='#ffcf36';g.strokeStyle='#352342';g.lineWidth=6;
+      g.beginPath();g.arc(64,64,57,0,Math.PI*2);g.fill();g.stroke();
+      g.fillStyle='#282139';g.fillRect(64,34,18,16);
+      g.beginPath();g.arc(59,72,33,0,Math.PI*2);g.fill();
+      g.strokeStyle='#bca4fc';g.beginPath();g.arc(59,72,22,3.45,4.6);g.stroke();
+      g.fillStyle='white';g.font='bold 29px sans-serif';g.textAlign='center';g.fillText('+',60,82);
+      g.strokeStyle='#812a51';g.beginPath();g.moveTo(74,36);g.lineTo(87,23);g.stroke();
+      g.fillStyle='#ff495d';g.font='bold 32px sans-serif';g.fillText('✦',89,35);
+    });
+    const bonusMat=new THREE.SpriteMaterial({map:icon,depthWrite:false});
+    const bonuses=Array.from({length:5},()=>{
+      const sprite=new THREE.Sprite(bonusMat);
+      sprite.scale.setScalar(3.4);sprite.visible=false;scene.add(sprite);return sprite;
+    });
+    function pickups(ids){
+      bonuses.forEach((obj,j)=>{
+        const c=cells[ids[j]];
+        obj.visible=!!c;
+        if(c) obj.position.set(c.x,2.15,c.z);
+      });
+    }
     const mini=document.createElement('canvas');
     mini.width=mini.height=mapCv.width;
     const g=mini.getContext('2d'),k=(mini.width/2-5)/(width*(R+1));
@@ -13413,29 +13477,26 @@ function motion(g,t) {
       hex.lineTo(Math.cos(a)*side*k*1.19,Math.sin(a)*side*k*1.19);
     }
     function update(st){
-      if(!st || (st.land===K.land && st.trail===K.trail)) return;
-      const colors=[new THREE.Color(0xffffff),...[...K.cars.values()].map(v=>new THREE.Color(v.color))];
-      let count=0;
+      if(!st) return;
+      pickups(st.bombs||[]);
+      if(st.land===K.land && st.trail===K.trail) return;
+      if(st.land!==K.land) dirty=2;else if(!dirty) dirty=1;
+      colors??=[new THREE.Color(0xffffff),...[...K.cars.values()].map(v=>new THREE.Color(v.color))];
       cells.forEach(({x,z},i)=>{
-        const owner=+st.land[i],line=+st.trail[i];
-        if(line){
-          trail.setMatrixAt(count,matrix.makeTranslation(x,.014,z));
-          trail.setColorAt(count++,colors[line]);
-        }
         if(st.land[i]===K.land?.[i] && st.trail[i]===K.trail?.[i]) return;
-        land.setColorAt(i,colors[owner]);
+        const owner=+st.land[i],line=+st.trail[i];
         g.fillStyle=line||owner?'#'+colors[line||owner].getHexString():'#dce8f5';
         g.save();g.translate(x*k,z*k);
         if(line){g.fillStyle='#fff';g.fill(hex);g.fillStyle='#'+colors[line].getHexString();g.globalAlpha=.64;}
         g.fill(hex);g.restore();
       });
-      land.instanceColor.needsUpdate=trail.instanceColor.needsUpdate=trail.instanceMatrix.needsUpdate=true;
-      trail.count=count;
+
       K.land=st.land;K.trail=st.trail;
     }
     function map(){
       const g=mapG,s=mapCv.width;
       g.clearRect(0,0,s,s);g.drawImage(mini,0,0);g.save();g.translate(s/2,s/2);
+      for(const b of bonuses) if(b.visible) g.drawImage(icon.image,b.position.x*k-7,b.position.z*k-7,14,14);
       for(const v of K.cars.values()) if(!v.outAt){
         g.save();g.translate(v.x*k,v.z*k);g.rotate(-v.yaw);
         g.fillStyle=hex6(v.color);g.strokeStyle='#0b1830';g.lineWidth=1.6;g.beginPath();
@@ -13455,7 +13516,7 @@ function motion(g,t) {
       oval.rotation.x=-Math.PI/2;oval.renderOrder=1;scene.add(oval);return oval;
     }
     scene.add(cam);
-    return {scene,cam,sun,hemi,previous,contactShadow,update,map,shadows:false};
+    return {scene,cam,sun,hemi,previous,contactShadow,update,map,refreshBoard,shadows:false};
   }
   // Borrow the road cockpit only while driving. Detach before arena disposal.
   function releaseInterior(){
@@ -13477,7 +13538,7 @@ function motion(g,t) {
       cam.add(...K.interior);
       cam.fov=62;
       cam.updateProjectionMatrix();
-      K.mirrorFrame=0;
+      K.nextMirror=0;
     }
     const c=Math.cos(me.yaw),s=Math.sin(me.yaw);
     const local=(x,y,z)=>new THREE.Vector3(me.x+c*x+s*z,y,me.z-s*x+c*z);
@@ -13495,7 +13556,8 @@ function motion(g,t) {
     }finally{
       [equippedCar,speed,joy,gas,brake]=prev;
     }
-    if(bike||formula||K.mirrorFrame++%(isPhone()?3:2)) return;
+    if(bike||formula||now<K.nextMirror) return;
+    K.nextMirror=now+(isPhone()?125:90);
     ckRearCam.position.copy(local(-.1,1.5,.3));
     ckRearCam.lookAt(local(-.1+inp.s*2.5,-.4,40));
     const target=renderer.getRenderTarget();
@@ -13523,6 +13585,7 @@ function motion(g,t) {
     $('kNet').textContent=T('Нет связи','Offline');
     $('kBoardT').textContent=T('КЛЕТКИ','CELLS');
     cars.forEach((v,i)=>v.pts=st?.scores[i]??1);
+    $('kCount').style.borderColor=hex6(K.me.color);
     $('kCount').textContent='⬢ '+K.me.pts+' / '+(st?.land.length||'…');
     const html=cars.sort((a,b)=>b.pts-a.pts).map(v=>`<div class="kRow${v.mine?' me':''}${v.outAt?' left':''}"><span class="c" style="background:${hex6(v.color)}"></span><span class="n">${v.bot?'🤖 ':''}${v.mine?T('Ты','You'):esc(pname(v.name))}</span>${v.pts}</div>`).join('');
     if(K.lastRows!==html){$('kRows').innerHTML=html;K.lastRows=html;}
@@ -13653,7 +13716,19 @@ function motion(g,t) {
       }
       const u=v.outAt?clamp((now-v.outAt)/1050,0,1):0;
       if(!v.shadow) v.shadow=W.contactShadow();
-      v.shadow.visible=true;v.shadow.position.set(v.x,.02,v.z);
+      if(K.territory){
+        const dist2=(v.x-cam.position.x)**2+(v.z-cam.position.z)**2;
+        v.accent.visible=!v.outAt;
+        if(v.far){
+          v.far.visible=dist2>K.detail2;
+          v.body.visible=!v.far.visible;
+        }
+        v.shadow.visible=dist2<K.detail2;
+        if(!v.mine && dist2>(W.scene.fog.far+6)**2){
+          v.root.visible=false;continue;
+        }
+      }else v.shadow.visible=true;
+      v.shadow.position.set(v.x,.02,v.z);
       v.shadow.rotation.z=v.yaw;
       v.shadow.scale.setScalar(1-u);
       v.root.visible=u<1;
@@ -13693,7 +13768,8 @@ function motion(g,t) {
       window.engineLevel.gain.setTargetAtTime(.04+.12*rpm,audioCtx.currentTime,.07);
       engineOsc.frequency.setTargetAtTime(27+153*rpm,audioCtx.currentTime,.075);
     }
-    if(now-K.lastMap>90){ if(K.territory) W.map(); else iceMap(knives); K.lastMap=now; }
+    if(K.territory) W.refreshBoard();
+    if(now-K.lastMap>(K.territory?125:90)){ if(K.territory) W.map(); else iceMap(knives); K.lastMap=now; }
     const asp=innerWidth/Math.max(1,innerHeight);
     if(cam.aspect!==asp){cam.aspect=asp;cam.updateProjectionMatrix();}
     renderer.render(W.scene,cam);
@@ -13809,6 +13885,28 @@ function motion(g,t) {
   const SKY = { day: [0x8ec5ea, 0xfff1d6, 1.15, 0.75], sunset: [0xf2a76b, 0xffb27a, 1.0, 0.6], dawn: [0xb9c6e8, 0xffd2b0, 0.95, 0.65] };
 
   /* ============================== машины ============================== */
+  // Stable grid order also survives reconnects. A conflicting paint gets the
+  // most distant available accent; garage paints are never changed.
+  function territoryColor(base,used){
+    const distance=(a,b)=>Math.hypot((a>>16)-(b>>16),((a>>8)&255)-((b>>8)&255),(a&255)-(b&255));
+    const score=c=>Math.min(distance(c,0xffffff),...used.map(u=>distance(c,u)));
+    if(score(base)>=115) return base;
+    const pool=[...PALETTE,0x174bba,0x9d209b,0x157d45,0x38283e,0xff3615,0x008d9d,0xc69a18];
+    return pool.reduce((a,b)=>score(b)>score(a)?b:a);
+  }
+  function territoryMarkers(v){
+    const ring=new THREE.Mesh(new THREE.RingGeometry(2.55,2.78,32),new THREE.MeshBasicMaterial({color:v.color}));
+    ring.rotation.x=-Math.PI/2;ring.position.y=.045;v.root.add(ring);
+    v.accent=ring;
+    if(v.mine || !v.body) return;
+    const far=new THREE.Group(),shape=new THREE.BoxGeometry();
+    for(const [w,h,d,y,color] of [[1.97,.29,4,.28,0x1a2338],[2,.72,4.5,.8,v.color],[1.7,.57,2.45,1.43,0x324357]]){
+      const m=new THREE.Mesh(shape,new THREE.MeshLambertMaterial({color}));
+      m.scale.set(w,h,d);m.position.y=y;far.add(m);
+    }
+    v.far=far;far.visible=false;v.root.add(far);
+    window.__PF?.skipHidden(v.root);
+  }
   function makeCarView(g, color, mine) {
     const v = { id: g.id, name: g.name, bot: !!g.bot, car: g.car, look: g.look || null, color, root: new THREE.Group(), body: null, tag: null, bl: null,
       c: null, buf: [], x: g.x, z: g.z, y: 0, yaw: g.yaw || 0, vx: 0, vz: 0, s: 0, pitch: 0, roll: 0, flags: 0, left: !!g.left, on: true, last: null, mine, pts: g.pts || 0 };
@@ -13824,7 +13922,13 @@ function motion(g,t) {
     W.scene.add(v.root);
     return v;
   }
-  function dropCar(v) { try { W.scene.remove(v.root); } catch (_) {} if (v.hm) { try { W.scene.remove(v.hm); } catch (_) {} v.hm = null; } }
+  function dropCar(v) {
+    if(v.accent){
+      const dispose=m=>{m.geometry.dispose();m.material.dispose();};
+      dispose(v.accent);
+      if(v.far) v.far.children.forEach(dispose);
+    }
+    try { W.scene.remove(v.root); } catch (_) {} if (v.hm) { try { W.scene.remove(v.hm); } catch (_) {} v.hm = null; } }
   /* v301: молоты на земле. Подобрал — держишь над машиной до 20 с, первым тараном отбрасываешь соперника. */
   let HMG = null;
   function hamModel(s) {
@@ -13899,15 +14003,10 @@ function motion(g,t) {
         if(base!=null) color=new THREE.Color(base).getHex();
       }
       if(territory){
-        const used=[...K.cars.values()].map(v=>v.color);
-        const distinct=c=>[0,8,16].some(b=>((c>>b)&255)<220) && used.every(u=>Math.hypot(...[0,8,16].map(b=>((u>>b)&255)-((c>>b)&255)))>55);
-        if(!distinct(color)){
-          // Keep the paint hue where possible, including pearl and chrome on white ground.
-          const shades=[.72,.48].map(f=>new THREE.Color(color).multiplyScalar(f).getHex());
-          color=shades.find(distinct)??PALETTE.find(distinct)??color;
-        }
+        color=territoryColor(color,[...K.cars.values()].map(v=>v.color));
       }
       const v = makeCarView(g,color,g.id===me);
+      if(territory) territoryMarkers(v);
       K.cars.set(g.id, v); if ((ice||territory) && g.out) v.outAt = -2000;
       if (g.id === me) {
         const sp = API.carSpec(g.car) || { maxSpeed: 150, accel: 30 };
@@ -13918,6 +14017,18 @@ function motion(g,t) {
       } else { v.root.position.set(g.x, P.H(g.x, g.z), g.z); v.root.rotation.y = g.yaw || 0; }
     });
     if (!K.me) { console.warn('koth: меня нет в сетке'); K = null; return; }
+    if(territory){
+      const small=isPhone(),low=small||gfxQ()==='low';
+      K.detail2=(low?38:58)**2;
+      K.frameMs=1000/(low?30:45);
+      K.nextFrame=0;
+      K.resizeBudget=()=>{
+        __PF.arenaLimit=Math.min(small?1:1.25,Math.sqrt((small?900000:1800000)/(innerWidth*innerHeight)));
+        renderer.setPixelRatio(renderer.__pfWant);
+      };
+      K.resizeBudget();
+      addEventListener('resize',K.resizeBudget);
+    }
     if (cliff||territory) {
       K.cab=true;toggleCab();cabSwitch.style.display='block';KOTH.maxKmh=86.4;
     }
@@ -13941,6 +14052,7 @@ function motion(g,t) {
     try { initAudio(); startSound(); } catch (_) {}
     NET.view = 'koth';
     const resumed = m.goAt < NET.net.serverNow() - 1500;
+    if(territory && K.rules.bombCount===0) banner(T('Без бомбочек · в комнате есть старая версия','No pickups · older client in room'),2600);
     if (!remote && !resumed) banner(T('👑 ЦАРЬ ГОРЫ — ЗАБИРАЙСЯ НА ВЕРШИНУ!', '👑 KING OF THE HILL — CLAIM THE TOP!'), 2600);
     renderHud(true);
   }
@@ -13952,7 +14064,12 @@ function motion(g,t) {
     for (const v of K.cars.values()) dropCar(v);
     hpClear();
     if (K.remote) {
-      if(K.territory) releaseInterior();
+      if(K.territory){
+        releaseInterior();
+        removeEventListener('resize',K.resizeBudget);
+        delete __PF.arenaLimit;
+        renderer.setPixelRatio(renderer.__pfWant);
+      }
       if(K.cliff||K.territory) cabSwitch.style.display='none';
       W.scene.background?.dispose?.();
       clearInterval(K.iceTimer);
@@ -14034,6 +14151,12 @@ function motion(g,t) {
   net.on('mode.event', (m) => {
     if (!K || m.raceId !== K.id) return;
     const nm = (id) => { const v = K.cars.get(id); return id === NET.me ? T('Ты', 'You') : v ? (v.bot ? '🤖 ' : '') + pname(v.name) : '?'; };
+    if(K.territory && m.k==='paint'){
+      const msg='💣 '+nm(m.id)+'  +'+m.gained+' ⬢';
+      if(m.id===NET.me) banner(msg,1100);
+      else feed(msg,'#ffc93c');
+      return;
+    }
     if (m.k === 'king') {
       K.king = m.id;
       if (m.id === NET.me) { banner(T('👑 ТЫ НА ТРОНЕ! ДЕРЖИСЬ!', '👑 YOU HOLD THE THRONE!'), 1800); try { coinSound(); } catch (_) {} }
@@ -14141,7 +14264,12 @@ function motion(g,t) {
   };
   const v3 = new THREE.Vector3();
   function frame() {
-    const nowP = performance.now(), dt = clamp((nowP - K.lastF) / 1000, 0.001, 0.05); K.lastF = nowP;
+    const nowP=performance.now();
+    if(K.territory){
+      if(document.hidden || nowP+1<K.nextFrame) return;
+      K.nextFrame=(nowP-K.nextFrame>K.frameMs?nowP:K.nextFrame)+K.frameMs;
+    }
+    const dt = clamp((nowP - K.lastF) / 1000, 0.001, 0.05); K.lastF = nowP;
     const sNow = NET.net.serverNow(), t = (sNow - K.goAt) / 1000, me = K.me, c = me.c;
     // результат закрыли («В комнату» / «Меню») — арену убираем
     if (K.showingResult) { const r = $('mdRes'); if (!r || r.style.display === 'none') { stop(); return; } }
@@ -14239,7 +14367,7 @@ function motion(g,t) {
     } else { pitch = v.pitch * 0.98; }
     const k = Math.min(1, dt * 10); v.pitch += (pitch - v.pitch) * k; v.roll += (roll - v.roll) * k;
     v.root.rotation.x = v.pitch; v.root.rotation.z = v.roll;
-    try { if (v.body && v.body.userData.wheels) v2Spin(v.body, Math.abs(sp), dt, steer != null ? -steer * 0.45 : (v.body.userData.hvd ? null : 0)); } catch (_) {}
+    try { if (!v.far?.visible && v.body && v.body.userData.wheels) v2Spin(v.body, Math.abs(sp), dt, steer != null ? -steer * 0.45 : (v.body.userData.hvd ? null : 0)); } catch (_) {}
   }
   function camera3(dt, c) {
     const cam = W.cam, f = P.fwd(c.yaw), back = isPhone() ? 10 : 9, up = isPhone() ? 5 : 4.4;
