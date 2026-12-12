@@ -56,3 +56,14 @@ test('Skipping parallel car drops grants local cars once and never duplicates a 
  assert.deepEqual(grants,['formula','formula']);
  assert.equal(timers.size,0);
 });
+test('Drop log keeps only the 50 most recent results and stores no ownership',()=>{
+ const save={};
+ const code=html.slice(html.indexOf('function recentCars()'),html.indexOf('function showNextWin()'));
+ const log=vm.runInNewContext(code+'({recentCars,rememberCar})',{localStorage:{getItem:k=>save[k],setItem:(k,v)=>save[k]=v}});
+ for(let i=0;i<55;i++)log.rememberCar({id:'test'+i,chance:5},'Japan');
+ const rows=log.recentCars();
+ assert.equal(rows.length,50);
+ assert.equal(rows[0].id,'test54');
+ assert.equal(rows.at(-1).id,'test5');
+ assert.deepEqual(Object.keys(save),['gonshchikDrops']);
+});
