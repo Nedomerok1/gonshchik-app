@@ -111,18 +111,29 @@ test('Frame pacing holds 60 Hz on high refresh displays and recovers after a sta
 });
 
 test('Resolution adapts to sustained load and respects display and arena limits',()=>{
- const PF={dyn:1.5},context={PF,innerWidth:844,innerHeight:390,isPhone:()=>true,
+ const PF={dyn:1.5,auto:true,inGame:()=>true},context={PF,innerWidth:844,innerHeight:390,isPhone:()=>true,
   document:{addEventListener(){}},window:{devicePixelRatio:3},setInterval:fn=>context.step=fn,
   mainR:{__pfWant:2,setPixelRatio(){}}};
  const a=html.indexOf(' PF.prFor=function'),b=html.indexOf(' var okWin=0,lastPh');
  vm.runInNewContext(html.slice(a,html.indexOf(' function R(p)',a))+html.slice(b,html.indexOf(' /* ---------- 6)',b)),context);
- for(let i=0;i<8;i++){PF.ft=[50,50,50];context.step()}
- assert.equal(PF.prFor(2,true),1.1);
- for(let i=0;i<20;i++){PF.ft=[16,16,17];context.step()}
+ const sample=(n,ms)=>{for(let i=0;i<n;i++){PF.ft=Array(Math.round(1000/ms)).fill(ms);context.step()}};
+ sample(4,50);assert.equal(PF.prFor(2,true),1.5);
+ context.window.__mapLoad={busy:true};sample(12,50);assert.equal(PF.dyn,1.5);
+ context.window.__mapLoad.busy=false;sample(5,50);assert.equal(PF.prFor(2,true),1.35);
+ sample(29,1000/60);assert.equal(PF.prFor(2,true),1.35);
+ sample(2,1000/60);assert.ok(Math.abs(PF.dyn-1.45)<1e-6);
+ sample(60,50);assert.equal(PF.prFor(2,true),.75);
+ PF.auto=false;sample(40,50);assert.equal(PF.prFor(2,true),2);
+ PF.auto=true;sample(400,1000/60);
  assert.equal(PF.prFor(2,true),1.85);
  PF.arenaLimit=1.25;assert.equal(PF.prFor(2,true),1.25);
  delete PF.arenaLimit;
  context.isPhone=()=>false;
+ PF.dyn=2;sample(5,40);assert.equal(PF.dyn,1.85);
+ PF.inGame=()=>false;sample(40,16);assert.equal(PF.dyn,1.85);
+ PF.inGame=()=>true;PF.ft=[7000];context.step();assert.equal(PF.dyn,1.85);
+ for(let i=0;i<3;i++){PF.ft=[2000];context.step()}
+ assert.ok(Math.abs(PF.dyn-1.7)<1e-6);
  context.innerWidth=3840;context.innerHeight=2160;
  assert.ok(PF.prFor(2,true)**2*3840*2160<=4100001);
  assert.equal(PF.prFor(1.5,false),1.5);

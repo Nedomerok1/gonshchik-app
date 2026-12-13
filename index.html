@@ -140,7 +140,7 @@ body.desktop-mode #controls{display:none!important}
 .pvCard h2{margin:0 0 8px;font-size:18px;letter-spacing:1px}#pvCanvas{width:100%;height:220px;display:block;border-radius:14px;background:radial-gradient(ellipse at 50% 80%,#27425e,#0a1523)}#pvPlate{width:78%;margin:60px auto;display:none;border-radius:6px}
 #pvInfo{margin:8px 0;font-weight:900;color:#ffe08a}.pvOwn{font-style:normal;display:inline-block;margin-left:6px;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:#2ecc71;color:#06210f;font-size:10px;font-weight:900;vertical-align:middle}.pvRow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:5px 0;padding:9px 12px;border-radius:12px;background:#1d3048;border:1px solid #ffffff20;color:#e5f1ff;font-size:13px;text-align:left}.pvRow.sel{border-color:#22d3ee;background:#16405a}.pvRow b{color:#7de3ff;white-space:nowrap}
 
-#gfxSettings{display:none;margin:18px 0;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff08;text-align:left}body.desktop-mode #gfxSettings{display:block}#gfxSettings h3{margin:0 0 10px;color:#7dd3fc;font-size:15px}#gfxSettings .toggleRow:last-child{margin-bottom:2px}
+#gfxSettings{display:none;margin:18px 0;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff08;text-align:left}body.desktop-mode #gfxSettings,body.phone-mode #gfxSettings{display:block}body.phone-mode #gfxSettings .toggleRow:has(#shadowToggle){display:none!important}#gfxSettings .gfxQ{min-width:0;padding-inline:4px;font-size:clamp(10px,2.8vw,14px);letter-spacing:0}#gfxHelp{font-size:13px;line-height:1.4;color:#b5cde5}#gfxSettings h3{margin:0 0 10px;color:#7dd3fc;font-size:15px}#gfxSettings .toggleRow:last-child{margin-bottom:2px}
 .segRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.segRow button{padding:10px 4px;font-size:12px}.segRow button.on{background:linear-gradient(135deg,#22d3ee,#2563eb);color:#061322}
 #phoneCtl,#keyPart{display:none}body.phone-mode #phoneCtl,body.desktop-mode #keyPart{display:block}.segRow.two{grid-template-columns:1fr 1fr}#tiltMsg{margin:8px 0 0;font-size:12px;color:#fbbf24}body.desktop-mode #horn{display:none!important}body.tilt-mode #controls{display:none!important}.tiltNote{display:none;margin:8px 0 0;font-size:12px;color:#7de3ff}body.tilt-mode .tiltNote{display:block}
 #garagePreview,#pvCanvas{touch-action:none;cursor:grab}#garagePreview.grabbing,#pvCanvas.grabbing{cursor:grabbing}#mainPage{touch-action:none}
@@ -364,10 +364,10 @@ var hideT=0,MIN=650;
 function raf2(f){requestAnimationFrame(function(){requestAnimationFrame(f)})}
 function ML(cb){
  if(ML.busy){try{cb&&cb()}catch(e){console.error(e)}return}
- clearTimeout(hideT);var t0=performance.now();el.style.display='block';void el.offsetWidth;el.classList.add('on');
+ clearTimeout(hideT);window.__PF?.resetWindows?.();var t0=performance.now();el.style.display='block';void el.offsetWidth;el.classList.add('on');
  // ждём, пока экран реально нарисуется, потом грузим карту
  raf2(function(){setTimeout(function(){ML.busy=true;try{cb&&cb()}catch(e){console.error(e)}finally{ML.busy=false}
-  raf2(function(){var w=Math.max(0,MIN-(performance.now()-t0));hideT=setTimeout(function(){el.classList.remove('on');hideT=setTimeout(function(){el.style.display='none'},280)},w)})},0)})}
+  raf2(function(){var w=Math.max(0,MIN-(performance.now()-t0));hideT=setTimeout(function(){el.classList.remove('on');hideT=setTimeout(function(){el.style.display='none';window.__PF?.resetWindows?.()},280)},w)})},0)})}
 ML.busy=false;window.__mapLoad=ML})();
 </script>
 <canvas id="game"></canvas>
@@ -457,6 +457,8 @@ ML.busy=false;window.__mapLoad=ML})();
  <div class="setting"><div class="settingTop"><span>Единицы скорости</span></div><div class="segRow two"><button class="secondary spdUnitBtn" data-u="kmh">КМ/Ч</button><button class="secondary spdUnitBtn" data-u="mph">МИЛИ/Ч</button></div></div>
  <div id="gfxSettings"><h3>ГРАФИКА</h3>
  <div class="setting"><div class="settingTop"><span>Качество графики</span></div><div class="segRow"><button class="secondary gfxQ" data-q="low">НИЗКОЕ</button><button class="secondary gfxQ" data-q="medium">СРЕДНЕЕ</button><button class="secondary gfxQ" data-q="high">ВЫСОКОЕ</button></div></div>
+ <div class="toggleRow"><span id="gfxAutoLabel"></span><button class="rocker" id="gfxAuto" role="switch" aria-checked="false" aria-labelledby="gfxAutoLabel" aria-describedby="gfxHelp"></button></div>
+ <p id="gfxHelp"></p>
  <div class="toggleRow"><span>Тени</span><button class="rocker" id="shadowToggle" role="switch" aria-checked="true" aria-label="Тени"></button></div>
  <div class="toggleRow"><span>Счётчик FPS</span><button class="rocker" id="fpsToggle" role="switch" aria-checked="false" aria-label="Счётчик FPS"></button></div></div>
  <div class="keySettings" id="controlSettings"><h3>УПРАВЛЕНИЕ</h3>
@@ -527,7 +529,11 @@ ML.busy=false;window.__mapLoad=ML})();
   // Carry the fractional interval across refreshes (90/144 Hz).
   if(t<deadline-1){pend=ra(pump);return}
   deadline=(t-deadline>1000/60?t:deadline)+1000/60;
-  if(lastFire&&isPhone()){var fd=t-lastFire;if(fd<1500&&!document.hidden)PF.ft.push(Math.min(fd,100))}
+  if(lastFire&&PF.auto&&!document.hidden){
+   var fd=t-lastFire;
+   if(fd<10000&&PF.ft.length<120)PF.ft.push(fd);
+   else PF.resetWindows()
+  }
   lastFire=t;var a=q;q=[];
   for(var i=0;i<a.length;i++){var e=a[i];if(e.dead)continue;map.delete(e.id);try{e.f(t)}catch(err){setTimeout(function(){throw err})}}}
  window.requestAnimationFrame=function(f){var e={id:++seq,f:f};map.set(e.id,e);q.push(e);if(!pend)pend=ra(pump);return e.id};
@@ -548,7 +554,7 @@ ML.busy=false;window.__mapLoad=ML})();
   // Limit the total framebuffer size on large high-DPI screens.
   var pixels=Math.max(1,innerWidth*innerHeight);
   var budget=phone?(PF.lightStart?950000:1500000):4100000;
-  return Math.min(v,phone?PF.dyn:Infinity,Math.sqrt(budget/pixels),PF.arenaLimit||Infinity);
+  return Math.min(v,PF.auto?PF.dyn:Infinity,Math.sqrt(budget/pixels),PF.arenaLimit||Infinity);
  };
  function R(p){var r=new R0(p),c=r.domElement,main=!!(c&&c.id==='game');
   var sp=r.setPixelRatio;r.__pfWant=1;r.setPixelRatio=function(v){r.__pfWant=v;var w=PF.prFor(v,main);if(w!==r.getPixelRatio())sp.call(r,w)};
@@ -582,16 +588,37 @@ ML.busy=false;window.__mapLoad=ML})();
   PF.stat.culled=hid.length;
   try{return rd.call(r,s,cam)}finally{for(var j=0;j<hid.length;j++)hid[j].visible=true;hid.length=0}}
 
- /* ---------- 5) телефон: разрешение подстраивается, чтобы держать плавность и не перегревать ---------- */
- var okWin=0,lastPh=null;
- document.addEventListener('visibilitychange',function(){lastFire=deadline=0;PF.ft.length=0;okWin=0});
- setInterval(function(){var ph=isPhone();
-  if(mainR&&ph!==lastPh){lastPh=ph;mainR.setPixelRatio(mainR.__pfWant)}
-  if(!ph&&!PF.ft.length)return;var a=PF.ft;PF.ft=[];if(!ph||!mainR||a.length<3||document.hidden)return;
-  var sum=0;for(var i=0;i<a.length;i++)sum+=a[i];var avg=sum/a.length,hi=Math.min(PF.lightStart?1.5:1.85,window.devicePixelRatio||1,mainR.__pfWant);
-  if(avg>29&&PF.dyn>1.1){PF.dyn=Math.max(1.1,+(PF.dyn-(avg>40?.2:.1)).toFixed(2));okWin=0;mainR.setPixelRatio(mainR.__pfWant)}
-  else if(avg<20&&PF.dyn<hi){if(++okWin>=2){okWin=0;PF.dyn=Math.min(hi,+(PF.dyn+.1).toFixed(2));mainR.setPixelRatio(mainR.__pfWant)}}
-  else okWin=0},2000);
+ /* ---------- 5) Авторазрешение во время поездки ---------- */
+ var okWin=0,lastPh=null,slowWin=0;
+ PF.resetWindows=function(){PF.ft.length=0;okWin=slowWin=0};
+ document.addEventListener('visibilitychange',function(){lastFire=deadline=0;PF.resetWindows()});
+ setInterval(function(){
+  const phone=isPhone();
+  if(mainR&&phone!==lastPh){lastPh=phone;mainR.setPixelRatio(mainR.__pfWant)}
+  if(!mainR||!PF.auto||document.hidden||window.__mapLoad?.busy||!PF.inGame?.()){
+   PF.resetWindows();return;
+  }
+  const frames=PF.ft;
+  let elapsed=0;
+  for(const delta of frames)elapsed+=delta;
+  // Accumulate partial windows, including isolated frames on slow GPUs.
+  if(elapsed<700)return;
+  const avg=elapsed/frames.length;
+  frames.length=0;
+  // A single stall is not five seconds of sustained pressure.
+  elapsed=Math.min(elapsed,1250);
+  const hi=Math.min(phone?(PF.lightStart?1.5:1.85):2,window.devicePixelRatio||1,mainR.__pfWant,
+    Math.sqrt((phone?(PF.lightStart?950000:1500000):4100000)/Math.max(1,innerWidth*innerHeight)));
+  const floor=Math.min(.75,hi);
+  slowWin=avg>1000/45?slowWin+elapsed:0;
+  okWin=avg<=1000/57?okWin+elapsed:0;
+  if(slowWin>=5000||okWin>=30000){
+   const current=Math.min(hi,PF.dyn);
+   const next=slowWin?Math.max(floor,current-.15):Math.min(hi,current+.1);
+   PF.resetWindows();
+   if(Math.abs(next-current)>.001){PF.dyn=next;mainR.setPixelRatio(mainR.__pfWant)}
+  }
+ },1000);
 
  /* ---------- 6) если видеокарта всё-таки сбросила картинку — показываем сообщение и восстанавливаем ---------- */
  function setupLost(c,r){var ov=null,tm=0;
@@ -4104,18 +4131,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v449'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v450'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в гараже','Show in garage'));
   demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v449')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v450')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -10944,19 +10971,35 @@ renderPaints();
 // ===== Настройки графики (компьютер) =====
 (function(){
  const Q={low:{pr:.75,shadow:false,map:1024},medium:{pr:1,shadow:true,map:1024},high:{pr:2,shadow:true,map:1024}};
- let cfg={q:'high',shadow:true,fps:false};
- try{Object.assign(cfg,JSON.parse(localStorage.getItem('gonshchikGfx')||'{}'))}catch(e){}
- if(!Q[cfg.q])cfg.q='high';
+ const phone=deviceMode==='phone',store=phone?'gonshchikMobileGfx':'gonshchikGfx';
+ let cfg={q:'high',shadow:!phone,fps:false,auto:phone};
+ try{Object.assign(cfg,JSON.parse(localStorage.getItem(store)||'{}'))}catch(e){}
+ if(!Object.hasOwn(Q,cfg.q))cfg.q='high';
+ if(typeof cfg.auto!=='boolean')cfg.auto=phone;
+ const pf=window.__PF;
+ pf.inGame=()=>!$('mapLoad').classList.contains('on')&&$('mapLoad').style.display!=='block'&&
+  (running||window.HVA?.snd?.on||window.__TX?.on&&!window.__TX.S?.paused&&!window.__TX.S?.mapOpen&&!window.__TX.S?.crashed);
+ function autoLabels(){
+  const en=document.documentElement.lang==='en';
+  $('gfxAutoLabel').textContent=en?'Adaptive resolution':'Авторазрешение';
+  $('gfxHelp').textContent=en?'In a ride, reduce resolution after 5 s below 45 FPS. Restore it after 30 s at 57 FPS or more, up to your selected quality.':'В поездке разрешение снижается через 5 с ниже 45 FPS и растёт через 30 с при 57 FPS и выше. Предел задаёт выбранное качество.';
+ }
+ autoLabels();new MutationObserver(autoLabels).observe(document.documentElement,{attributeFilter:['lang']});
  const fpsEl=document.createElement('div');fpsEl.id='fpsMeter';document.body.append(fpsEl);
- function applyGfx(){
+ function applyGfx(reset=false){
+  if(reset){
+   pf.auto=cfg.auto;pf.resetWindows();
+   pf.dyn=phone?(pf.lightStart?1.25:1.5):2;
+  }
+  setRocker('gfxAuto',cfg.auto);
   renderer.setPixelRatio(Math.min(devicePixelRatio||1,Q[cfg.q].pr));renderer.setSize(innerWidth,innerHeight);
-  sun.castShadow=!!cfg.shadow;
+  sun.castShadow=!phone&&!!cfg.shadow;
   document.querySelectorAll('.gfxQ').forEach(b=>b.classList.toggle('on',b.dataset.q===cfg.q));
   setRocker('shadowToggle',cfg.shadow);setRocker('fpsToggle',cfg.fps);
   fpsEl.style.display=cfg.fps?'block':'none';
  }
- function save(){try{localStorage.setItem('gonshchikGfx',JSON.stringify(cfg))}catch(e){}}
- document.querySelectorAll('.gfxQ').forEach(b=>b.addEventListener('click',()=>{cfg.q=b.dataset.q;cfg.shadow=Q[cfg.q].shadow;save();applyGfx();uiSound()}));
+ function save(){try{localStorage.setItem(store,JSON.stringify(cfg))}catch(e){}}
+ document.querySelectorAll('.gfxQ').forEach(b=>b.addEventListener('click',()=>{cfg.q=b.dataset.q;cfg.shadow=!phone&&Q[cfg.q].shadow;save();applyGfx(true);uiSound()}));
  $('shadowToggle').addEventListener('click',()=>{cfg.shadow=!cfg.shadow;save();applyGfx();uiSound()});
  $('fpsToggle').addEventListener('click',()=>{cfg.fps=!cfg.fps;save();applyGfx();uiSound()});
  let fr=0,t0=performance.now(),seen;
@@ -10966,9 +11009,9 @@ renderPaints();
   if(seen!==__PF.lastDraw){fr++;seen=__PF.lastDraw}
   if(now-t0>=500){fpsEl.textContent=Math.round(fr*1000/(now-t0))+' FPS';fr=0;t0=now}
  })(t0);
- // Телефон использует автоматические настройки.
- if(deviceMode==='computer')applyGfx();
- addEventListener('resize',()=>{if(deviceMode==='computer')renderer.setPixelRatio(Math.min(devicePixelRatio||1,Q[cfg.q].pr))});
+ $('gfxAuto').onclick=()=>{cfg.auto=!cfg.auto;save();applyGfx(true);uiSound()};
+ applyGfx(true);
+ addEventListener('resize',()=>{pf.resetWindows();renderer.setPixelRatio(Math.min(devicePixelRatio||1,Q[cfg.q].pr))});
 })();
 Object.assign(EN,{'ГРАФИКА':'GRAPHICS','Качество графики':'Graphics quality','НИЗКОЕ':'LOW','СРЕДНЕЕ':'MEDIUM','ВЫСОКОЕ':'HIGH','Тени':'Shadows','Счётчик FPS':'FPS counter'});
 
@@ -13814,7 +13857,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v449';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v450';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -18510,7 +18553,7 @@ function arUpdateGuide(G){
  pin.visible=true;pin.position.set(p.x,arH(p.x,p.z,AR.DECK)+4.7,p.z);
  hint.hidden=false;
  $('arArrow').style.transform='rotate('+p.angle+'rad)';
- $('arNext').textContent=(deck?hvT('Вид с моста','Bridge view'):hvT('Лунный путь','Moon trail'))+' · '+p.metres+hvT(' м',' m');
+ setGauge('arNext',(deck?hvT('Вид с моста','Bridge view'):hvT('Лунный путь','Moon trail'))+' · '+p.metres+hvT(' м',' m'));
 }
 function arSetTrail(on){
  AG.waypoint=on?0:null;
@@ -18612,7 +18655,7 @@ function arFrame(){
   try{if(audioCtx&&window.engineLevel&&engineOsc){const at=audioCtx.currentTime,hz=HVA.snd.rpm/60*2;window.engineLevel.gain.setTargetAtTime(.05+r*.1,at,.07);engineOsc.frequency.setTargetAtTime(hz,at,.08);if(window.engineHarmonics)engineHarmonics.forEach(h=>h.o.frequency.setTargetAtTime(hz*h.ratio,at,.08))}}catch(e){}
   hvAudioTick();
   // интерфейс
-  if(now-(G.hudT||0)>120){G.hudT=now;if(G.waypoint!=null)arUpdateGuide(G);if(!G.casual){$('arTime').textContent=arFmt(G.dur-Math.max(0,G.t));$('arScore').textContent=G.score;$('arStars').textContent=G.stars+'/12'}$('arSpd').textContent=sv(Math.abs(c.v)*3.6/(c.st.vmax/(G.v.maxSpeed/3.6))*1)}
+  if(now-(G.hudT||0)>120){G.hudT=now;if(G.waypoint!=null)arUpdateGuide(G);if(!G.casual){setGauge('arTime',arFmt(G.dur-Math.max(0,G.t)));setGauge('arScore',G.score);setGauge('arStars',G.stars+'/12')}setGauge('arSpd',sv(Math.abs(c.v)*G.v.maxSpeed/c.st.vmax))}
  }else{HVA.snd.on=false;hvAudioTick()}
  // камера
  if(arFpOn()&&G.m){arFpCam(G,dt);return}

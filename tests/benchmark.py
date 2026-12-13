@@ -14,8 +14,8 @@ def measure(browser, revision):
     # Only the isolated copy gets a map selector and fixed daytime.
     html = html.replace("currentTod=['day','dawn','sunset','night'][Math.random()*4|0]",
                         "currentTod='day'")
-    html = html.replace("function start(){if(window.__mapLoad",
-                        "window.testMap=m=>{selectedMap=m;start()};function start(){if(window.__mapLoad")
+    html = html.replace("function start(){",
+                        "window.testMap=m=>{selectedMap=m;start()};function start(){", 1)
     page = browser.new_page(viewport={"width": 844, "height": 390}, device_scale_factor=3,
                             is_mobile=True, has_touch=True, service_workers="block")
     errors = []
