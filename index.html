@@ -3974,18 +3974,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v442'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v443'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в гараже','Show in garage'));
   demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v442')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v443')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -12201,7 +12201,7 @@ function trkDress(b,spec){
  try{addBrakeLights(body);b.bl=window.__bl;addTrafficLights(body)}catch(e){console.error(e)}window.__bl=keep;
  if(b.look){try{if(b.look.paint&&b.own){const pn=PAINTS.find(x=>x.id===b.look.paint);if(pn)applyPaint(body,spec.id,pn)}
   if(b.look.plate){const pl=PLATES.find(p=>p.id===b.look.plate.id);if(pl)__apPaint(body,spec.id,pl)}}catch(e){console.error('look',e)}}
- b.body=body;b.key=spec.id;b.lkKey=lk;b.m.add(body)}
+ prepareRoadWheels(body);b.body=body;b.key=spec.id;b.lkKey=lk;b.m.add(body)}
 function trkPickCars(mine){const pool=allVehicleVariants.filter(v=>!v.fx&&!v.lv&&v.model!=='ural_sidecar'&&!isBikeId(v.id)&&!nyVariants.includes(v)).sort((a,c)=>Math.abs(a.maxSpeed-mine)-Math.abs(c.maxSpeed-mine)).slice(0,9);
  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}return pool}
 
@@ -13684,7 +13684,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v442';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v443';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -14906,6 +14906,7 @@ render();setInterval(render,500);
       o = ownedModelCar(spec); o.userData.trafficModel = spec.id;
       o.scale.setScalar(spec.model === 'ural_sidecar' ? 0.82 : spec.model === 'formula' ? 0.78 : 0.94);
     }
+    prepareRoadWheels(o);
     if (!o.userData.isTruck && !o.userData.isBus) { o.rotation.y = Math.PI; if (o.userData.setTraffic) o.userData.setTraffic(); }
     { const ry = o.rotation.y; o.rotation.y = 0; o.position.set(0, 0, 0); o.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(o), sz = bb.getSize(new THREE.Vector3()); o.rotation.y = ry; const half=o.userData.collisionHalf; o.userData.mW=half?2*half.x*o.scale.x:sz.x; o.userData.mL=half?2*half.z*o.scale.z:sz.z; }
     try { addTrafficLights(o); addBlinkers(o); } catch (e) { console.error(e); }
@@ -14928,6 +14929,13 @@ render();setInterval(render,500);
         const rel = c.m - M;
         o.userData.r0 = o.userData.r1 == null ? rel : o.userData.r1; o.userData.r1 = rel;
         o.position.set(c.x, 0, pz - rel);
+        // c.m is the vehicle's own road coordinate, independent of the player's speed.
+        const previous=o.userData.lastRoadM;
+        o.userData.lastRoadM=c.m;
+        if(previous!=null&&dt>0&&o.userData.wheels){
+          const travel=previous-c.m;
+          if(Math.abs(travel)<8)v2Spin(o,travel/(dt*o.scale.x),dt,0);
+        }
         if (!o.userData.passed && rel < 0 && o.userData.r0 >= 0 && Math.abs(c.x - player.position.x) < 5.8) {
           o.userData.passed = true;
           if (audioCtx && nowP - (G.lastPass || 0) > 450) { G.lastPass = nowP; try { passSound(c.x - player.position.x); } catch (_) {} }
@@ -30887,8 +30895,7 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000||0
  for(let k=0;k<6&&!isFree(want.x,want.z,-1.5);k++){want.lerp(new V3(S.x,up,S.z),.3)}
  if(!camPos.lengthSq())camPos.copy(want);camPos.lerp(want,Math.min(1,dt*(FL.act?14:5)));cam.position.copy(camPos);if(S.giants&&GI.shake>0){cam.position.x+=(Math.random()-.5)*GI.shake;cam.position.y+=(Math.random()-.5)*GI.shake;cam.position.z+=(Math.random()-.5)*GI.shake}
  camLook.lerp(new V3(S.x+rfx*4,1.1,S.z+rfz*4),Math.min(1,dt*(FL.act?16:8)));cam.lookAt(camLook);
- carModel?.userData.tailLights?.(window.__night);
- if(!S.paused&&!S.mapOpen&&carModel?.userData.kind==='rx7')carModel.userData.popupLights?.(Math.abs(S.v)>.01||!!window.__night,dt);
+ if(S.paused||S.crashed||window.__txSet)carModel?.userData.tailLights?.(window.__night);
  if(!S.paused&&!S.mapOpen)wheelieTick(dt,S.crashed?0:S.v*3.6,!!S.inG&&!S.crashed,!!S.inB);
  if(S.fp&&!S.crashed)fpCam(cam,dt,now);else fpOff();
  if(window.__txCam){const q=window.__txCam;cam.position.set(q[0],q[1],q[2]);cam.lookAt(q[3],q[4],q[5])}

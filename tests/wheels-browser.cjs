@@ -33,15 +33,24 @@ function wheelChecks(){
  running=true;paused=false;speed=36;const before=angle();v2Tick(.02);
  assert(angle()<before,'road');
  running=false;paused=true;const still=angle();v2Tick(.02);assert(angle()===still,'paused road');
- paused=false;window.__mapLoad.busy=true;window.__TX.start();window.__mapLoad.busy=false;
+ paused=false;
+ window.HVA.start();
+ const arena=window.HVA.testState(),hub=arena.m.userData.wheels[0].s;
+ const startAngle=hub.rotation.x;
+ arena.t=1;arena.c.v=7;arena.lastF=performance.now()-20;window.HVA.frame();
+ assert(hub.rotation.x<startAngle,'free drive roll');
+ const freeze=hub.rotation.x;arena.paused=true;window.HVA.frame();
+ assert(hub.rotation.x===freeze,'free drive pause');window.HVA.stop();
+ window.__mapLoad.busy=true;window.__TX.start();window.__mapLoad.busy=false;
  const tx=window.__TX;assert(tx.on,'taxi start');
  const tick=()=>{tx.testFrame();assert(!tx.v2e,'taxi update failed');return angle()};
  tx.S.v=8;const forward=tick();assert(forward<still,'taxi forward');
  tx.S.paused=true;assert(tick()===forward,'taxi pause');tx.S.paused=false;
  tx.S.v=-3;assert(tick()>forward,'taxi reverse');
- return {models:allVehicleVariants.length+1,count,service,taxi:true};
+ return {models:allVehicleVariants.length+1,count,service,taxi:true,arena:true};
 }
 const page=fs.readFileSync('index.html','utf8')
+ .replace('function arFrame(){','HVA.testState=()=>AG;function arFrame(){')
  .replace('function taxiWheels(', 'TX.testFrame=()=>{lastT=performance.now()-20;frame()};function taxiWheels(')
  .replace('batchRoadside();\n})();',()=> 'batchRoadside();\nwindow.testWheels='+wheelChecks.toString()+';\n})();');
 (async()=>{

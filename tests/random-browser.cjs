@@ -20,8 +20,8 @@ function review(){
   const news=document.getElementById('patchNotes'),popup=document.getElementById('patchDialog');
   ok(news&&news.dataset.new==='1','unread');
   news.click();
-  ok(popup.open&&popup.textContent.includes('v442'),'notes shown');
-  ok(localStorage.getItem('gonshchikSeenNews')==='v442','read');
+  ok(popup.open&&popup.textContent.includes('v443'),'notes shown');
+  ok(localStorage.getItem('gonshchikSeenNews')==='v443','read');
   popup.querySelector('button').click();
   ok(!popup.open&&document.getElementById('garagePage').classList.contains('active'),'demo');
   initAudio();
