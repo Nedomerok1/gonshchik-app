@@ -13468,7 +13468,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v403';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v404';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -25984,6 +25984,18 @@ function nInterp(r,t){const b=r.buf;if(!b.length)return;let a=b[0],z=b[b.length-
  if(t<=a.t){r.x=a.x;r.z=a.z;r.yaw=a.yaw;r.s=a.s;return}if(t>=z.t){const k=Math.min(.25,(t-z.t)/1000);const v=z.s/3.6;r.x=z.x-Math.sin(z.yaw)*v*k;r.z=z.z-Math.cos(z.yaw)*v*k;r.yaw=z.yaw;r.s=z.s;return}
  for(let i=1;i<b.length;i++){if(b[i].t>=t){a=b[i-1];z=b[i];break}}const u=(t-a.t)/Math.max(1,z.t-a.t);r.x=a.x+(z.x-a.x)*u;r.z=a.z+(z.z-a.z)*u;let d=z.yaw-a.yaw;d=Math.atan2(Math.sin(d),Math.cos(d));r.yaw=a.yaw+d*u;r.s=a.s+(z.s-a.s)*u}
 /* панель слева сверху: цель, мой счёт, таблица, лента событий */
+function setupTaxiStandings(){
+ const toggle=document.createElement('button'),details=document.createElement('div');
+ toggle.type='button';toggle.className='nCompact';
+ toggle.setAttribute('aria-label','Цель и таблица мест');
+ toggle.setAttribute('aria-expanded','false');
+ details.className='nDetails';details.hidden=true;
+ toggle.onclick=()=>{
+  details.hidden=!details.hidden;
+  toggle.setAttribute('aria-expanded',String(!details.hidden));
+ };
+ hud.stats.replaceChildren(toggle,details);
+}
 function nPanel(force){const N=TX.net;if(!N||!hud.stats)return;const now=performance.now();if(!force&&now-N.panAt<250)return;N.panAt=now;const n=N.rides.length;
  const rows=[{id:'me',name:'Ты',done:N.done,me:1,fin:N.fin,place:N.place}];for(const r of N.rem.values())if(!r.left)rows.push({id:r.id,name:(r.bot?'🤖 ':'')+nName(r.name),done:r.done,fin:r.fin,place:r.place});
  rows.sort((a,b)=>(a.fin&&b.fin?a.place-b.place:a.fin?-1:b.fin?1:b.done-a.done)||(a.me?-1:b.me?1:0));
@@ -25992,7 +26004,17 @@ function nPanel(force){const N=TX.net;if(!N||!hud.stats)return;const now=perform
  let h='<div class="nG">🎯 Доставь '+n+' пассажиров быстрее всех</div><div class="nMe">🚕 <b>'+N.done+'/'+n+'</b> · ⏱ '+(nNow()<N.goAt?'0:00':nFmt(N.finT!=null?N.finT:t))+(N.left>0?' · <span style="color:#ffd21f">ещё '+Math.ceil(N.left)+' с</span>':'')+'</div>';
  h+='<div class="nT">'+show.map((r,i)=>'<div class="'+(r.me?'me':'')+'"><span>'+(rows.indexOf(r)+1)+'. '+nEsc(r.name)+'</span><b>'+(r.fin?'🏁':r.done+'/'+n)+'</b></div>').join('')+'</div>';
  const fd=N.feed.filter(f=>now-f.at<6000);if(fd.length)h+='<div class="nF">'+fd.map(f=>'<div style="color:'+f.c+'">'+nEsc(f.t)+'</div>').join('')+'</div>';
- if(h!==N.panH){N.panH=h;hud.stats.innerHTML=h}}
+ const toggle=hud.stats.querySelector('.nCompact');
+ if(toggle){
+  const leader=rows[0],event=fd[fd.length-1];
+  const clock=N.left>0?Math.ceil(N.left)+' с':nFmt(N.finT??t);
+  const summary='<span class="nScore"><b>№'+(myI+1)+'</b><span>🚕 '+N.done+'/'+n+'</span><span>'+clock+'</span></span>'+
+   (event?'<span class="nNews">'+nEsc(event.t)+'</span>':
+    '<span class="nLead"><span>1. '+nEsc(leader.name)+'</span><b>'+(leader.fin?'🏁':leader.done+'/'+n)+'</b></span>');
+  if(summary!==N.summary){N.summary=summary;toggle.innerHTML=summary}
+ }
+ if(h!==N.panH){N.panH=h;(toggle?toggle.nextElementSibling:hud.stats).innerHTML=h}
+}
 function netTick(dt,now){const N=TX.net;if(!N)return;
  if(N.imm>0)N.imm-=dt;if(S.stun>0)S.stun-=dt;
  const sNow=nNow();
@@ -26025,7 +26047,7 @@ TX.startNet=function(m){
  if(!TX.on){TX.net=null;return}
  if(!C.nodes||!m.city||m.city!==C.netCity)console.warn('taxi net: подпись города',m.city);
  for(const g of m.grid||[]){if(g.id===me)continue;try{N.rem.set(g.id,nRemote(g))}catch(e){console.warn('taxi remote',e)}}
- document.body.classList.add('txNet');try{NET.view='taxi'}catch(e){}
+ document.body.classList.add('txNet');if(isPhone())setupTaxiStandings();try{NET.view='taxi'}catch(e){}
  S.phase='free';S.lock=true;hud.state.innerHTML='🚦 <b>Приготовься</b>';nPanel(true)};
 TX.onNetResult=function(m){const N=TX.net;if(!N||N.id!==m.raceId)return;N.over=true;S.lock=true;nState();
  const w=m.rows&&m.rows[0];if(w)nFeed(w.id===(window.NET&&NET.me)?'🏆 Ты победил!':'🏆 Победил '+(w.bot?'🤖 ':'')+nName(w.name),'#ffd21f');
@@ -26050,7 +26072,31 @@ function netCleanup(){const N=TX.net;if(!N)return;for(const r of N.rem.values())
  net.on('room.closed',()=>{if(TX.net&&!TX.net.over){TX.exit(true);try{NET.view='main'}catch(e){}showPage('mainPage')}});
 })();
 
-{const st=document.createElement('style');st.textContent=`body.txNet #txStats{left:64px;top:10px;max-width:min(290px,60vw);padding:8px 11px;font-size:12px;font-weight:700;line-height:1.35;border:1px solid #ffd21f55}body.txNet #txStats .nG{color:#ffd21f;font-weight:900;font-size:12.5px}body.txNet #txStats .nMe{font-size:14px;margin:2px 0 4px}body.txNet #txStats .nT div{display:flex;justify-content:space-between;gap:10px;opacity:.9}body.txNet #txStats .nT .me{color:#7dff9a;opacity:1}body.txNet #txStats .nF{margin-top:4px;border-top:1px solid #ffffff22;padding-top:3px;font-size:11.5px}body.txNet #txTimer{font-size:20px}@media (max-width:700px){body.txNet #txStats{left:56px;top:8px;font-size:11px;padding:6px 9px;max-width:52vw}body.txNet #txStats .nT div:nth-child(n+4){display:none}}`;document.head.appendChild(st)}
+{const st=document.createElement('style');st.textContent=`body.txNet #txStats{left:64px;top:10px;max-width:min(290px,60vw);padding:8px 11px;font-size:12px;font-weight:700;line-height:1.35;border:1px solid #ffd21f55}body.txNet #txStats .nG{color:#ffd21f;font-weight:900;font-size:12.5px}body.txNet #txStats .nMe{font-size:14px;margin:2px 0 4px}body.txNet #txStats .nT div{display:flex;justify-content:space-between;gap:10px;opacity:.9}body.txNet #txStats .nT .me{color:#7dff9a;opacity:1}body.txNet #txStats .nF{margin-top:4px;border-top:1px solid #ffffff22;padding-top:3px;font-size:11.5px}body.txNet #txTimer{font-size:20px}@media (max-width:700px){body.txNet #txStats{left:56px;top:8px;font-size:11px;padding:6px 9px;max-width:52vw}body.txNet #txStats .nT div:nth-child(n+4){display:none}}
+body.phone-mode.txNet #txStats{
+ left:calc(56px + var(--sal));top:8px;width:min(148px,calc(100vw - 176px - var(--sal) - var(--sar)));
+ padding:0;max-width:none;line-height:1.2;background:#071220df;border-radius:10px;box-sizing:border-box;
+}
+body.phone-mode.txNet #txStats .nCompact{
+ display:block;width:100%;min-height:42px;padding:4px 7px;margin:0;border:0;background:none;box-shadow:none;
+ color:#fff;font:700 12px/16px system-ui;letter-spacing:0;text-align:left;touch-action:manipulation;
+}
+.nCompact>*{display:flex;justify-content:space-between;align-items:center;gap:4px;white-space:nowrap}
+.nCompact .nScore{color:#ffda40}
+.nCompact .nScore:after{content:'▾'}
+.nCompact[aria-expanded=true] .nScore:after{content:'▴'}
+.nCompact .nLead span,.nCompact .nNews,.nDetails .nT span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nCompact .nLead,.nCompact .nNews{font-size:11px}
+body.phone-mode.txNet #txStats .nDetails{
+ position:absolute;left:0;top:100%;width:min(228px,calc(100vw - 76px));padding:8px;
+ border-radius:10px;background:#071220f5;font-size:12px;overflow-wrap:anywhere;
+}
+body.phone-mode.txNet #txStats .nT div:nth-child(n+4){display:flex}
+body.phone-mode.txNet #txStats:has(.nDetails:not([hidden])){z-index:6}
+@media(orientation:landscape){
+ body.phone-mode.txNet #txStats{left:56px}
+}
+`;document.head.appendChild(st)}
 // рисуем вместо меню, пока режим включён
 {const __g=garageOrRender;garageOrRender=function(){if(TX.on){try{frame()}catch(e){console.error('taxi frame',e);TX.exit()}return}return __g.apply(this,arguments)}}
 // v272: клавиши «Вид» и «Карта города» — в настройках вместе с остальными (переназначаются, сбрасываются)
