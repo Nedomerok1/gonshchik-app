@@ -306,6 +306,10 @@ ML.busy=false;window.__mapLoad=ML})();
    ||(navigator.platform==='MacIntel'&&touch>1);
  const coarse=window.matchMedia?.('(pointer: coarse)').matches;
  document.body.classList.add(mobile||(touch>0&&coarse)?'phone-mode':'desktop-mode');
+ if(navigator.standalone && document.body.classList.contains('phone-mode')){
+  document.documentElement.classList.add('iosStandalone');
+  history.scrollRestoration='manual';
+ }
 })();
 </script>
 <div id="winOverlay"><button id="winExit" class="secondary" aria-label="Закрыть">×</button><div class="winCard"><div class="winKicker" id="winKicker">КЕЙС «РОССИЯ» · ВЫПАЛО</div><span class="carBadge" id="winRarity"></span><div class="winName" id="winName"></div><canvas id="winVehicle" class="winVehicle"></canvas><div class="winChance" id="winChance"></div><div class="winDesc" id="winDesc"></div><button id="winClose">ОТЛИЧНО!</button></div></div>
@@ -3693,6 +3697,27 @@ function resizeGame(){
 }
 addEventListener('resize',resizeGame);
 if(deviceMode==='phone'){
+ if(document.documentElement.classList.contains('iosStandalone')){
+  // WebKit can finish moving the viewport after the initial resize or focusout.
+  let frame,settled;
+  function alignViewport(){
+   frame=0;
+   if(document.hidden||document.activeElement?.matches('input,textarea,[contenteditable]'))return;
+   window.scrollTo(0,0);
+   if(canvas.style.width!==innerWidth+'px'||canvas.style.height!==innerHeight+'px')resizeGame();
+  }
+  function restoreViewport(){
+   if(!frame)frame=requestAnimationFrame(alignViewport);
+   clearTimeout(settled);
+   settled=setTimeout(alignViewport,450);
+  }
+  for(const event of ['pageshow','focus','focusout','orientationchange','resize','scroll'])
+   window.addEventListener(event,restoreViewport);
+  document.addEventListener('visibilitychange',restoreViewport);
+  window.visualViewport?.addEventListener('resize',restoreViewport);
+  window.visualViewport?.addEventListener('scroll',restoreViewport);
+  restoreViewport();
+ }
  addEventListener('orientationchange',()=>requestAnimationFrame(resizeGame));
  window.visualViewport?.addEventListener('resize',()=>{
   if(canvas.style.width!==innerWidth+'px'||canvas.style.height!==innerHeight+'px')resizeGame();
@@ -13407,7 +13432,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v400';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v401';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -31096,6 +31121,14 @@ body.phone-mode #menu #mdJoinBox #mdCodeIn{font-size:16px!important;min-width:0!
 </script>
 <style>
 body.phone-mode #game{width:100vw!important;height:100dvh!important}
+/* Keep scrolling inside individual pages, including after iOS keyboard dismissal. */
+html.iosStandalone,html.iosStandalone body{overscroll-behavior:none;overflow:clip}
+html.iosStandalone body{position:fixed;inset:0;height:auto}
+@layer mobileNavigation {
+ html.iosStandalone body.phone-mode #menu,html.iosStandalone body.phone-mode #game{
+  position:fixed!important;inset:0!important;width:100%!important;height:100%!important;
+ }
+}
 @media (orientation:landscape){
  body.phone-mode{--sat:0px}
  body.phone-mode #hud{left:calc(14px + var(--sal));right:calc(14px + var(--sar))}

@@ -69,3 +69,26 @@ test('light startup on constrained phones and complete loading screen assets',()
   if(key.endsWith('_t')&&key!=='fx1_t')assert.ok(pics[key.slice(0,-2)]);
  }
 });
+
+test('Home Screen layout restores the root after rotation, resume and keyboard dismissal',()=>{
+ const start=html.indexOf("if(document.documentElement.classList.contains('iosStandalone'))");
+ const source=html.slice(start,html.indexOf(" addEventListener('orientationchange'",start));
+ const win=new EventTarget(),doc=new EventTarget(),viewport=new EventTarget();
+ win.visualViewport=viewport;
+ doc.documentElement={classList:{contains:()=>true}};
+ let y=60,frame,settled;
+ win.scrollTo=(x,top)=>{y=top};
+ vm.runInNewContext(source,{window:win,document:doc,innerWidth:844,innerHeight:390,
+  canvas:{style:{width:'844px',height:'390px'}},
+  requestAnimationFrame:fn=>{frame=fn;return 1},setTimeout:fn=>{settled=fn},clearTimeout(){}});
+ frame();
+ assert.equal(y,0);
+ for(const [target,name] of [[win,'orientationchange'],[win,'pageshow'],[doc,'visibilitychange'],[viewport,'scroll']]){
+  y=60;frame=null;target.dispatchEvent(new Event(name));frame();assert.equal(y,0);
+ }
+ doc.activeElement={matches:()=>true};
+ y=60;viewport.dispatchEvent(new Event('resize'));frame();settled();assert.equal(y,60);
+ doc.activeElement=null;
+ win.dispatchEvent(new Event('focusout'));frame();assert.equal(y,0);
+ y=60;settled();assert.equal(y,0);
+});
