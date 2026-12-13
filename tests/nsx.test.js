@@ -1024,3 +1024,48 @@ test('Sleigh switches LOD only in traffic and restores close detail',()=>{
  a.userData.tailLights(true);
  assert.equal(far.getObjectByName('farRear').material.color.getHex(),0xff2411);
 });
+
+const comet=()=>game.winterModel({id:'ny_comet',color:0xbfe9ff});
+test('Comet clears its arch trim through all tire, ride and steering settings',()=>checkTires(comet,.925,.29,.012));
+test('Comet preserves the apex wheelbase, hitbox, paint, lamps and removable aero',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/comet.js'),'utf8');
+ assert.equal(section(' // <src/cars/comet.js>\n',' // </src/cars/comet.js>'),' // <src/cars/comet.js>\n'+src);
+ const a=comet(),b=comet(),u=a.userData;
+ assert.equal(u.wheels.length,4);assert.equal(u.collisionHalf.x,1.11);assert.equal(u.collisionHalf.z,2.4575);
+ for(const w of u.wheels){
+  assert.equal(w.r,.37);assert.equal(Math.abs(w.t.position.x),.91);
+  assert.equal(w.t.position.z,w.f?-1.364:1.364);
+ }
+ game.v2Spin(a,15,.1,.4);
+ for(const w of u.wheels){assert.ok(w.s.rotation.x<0);assert.equal(w.t.rotation.y,w.f?.4:0)}
+ let tuned;
+ game.buildStyle={kit:1,wing:1};
+ try{tuned=comet()}finally{game.buildStyle={}}
+ for(const n of ['ny_cometKit','ny_cometWing']){
+  assert.ok(a.getObjectByName(n));assert.equal(tuned.getObjectByName(n),undefined);
+ }
+ const paint=g=>g.getObjectByName('ny_cometExterior').children.find(o=>o.material?.name==='bodyPaint').material;
+ assert.notEqual(paint(a),paint(b));assert.equal(paint(a).userData.stockPaint,0xbfe9ff);
+ u.tailLights(true);
+ assert.equal(a.getObjectByName('cometIce').material.emissiveIntensity,.68);
+ assert.equal(b.getObjectByName('cometIce').material.emissiveIntensity,.075);
+ assert.notEqual(a.getObjectByName('ny_cometBeam').material.color.getHex(),b.getObjectByName('ny_cometBeam').material.color.getHex());
+ game.addBrakeLights(a);game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ game.attachPlate(a,'ny_comet~2',{});
+ assert.equal(a.getObjectByName('ny_cometPlaques').visible,false);
+ assert.equal(a.children.filter(o=>o.name==='plateMount').length,2);
+});
+test('Comet traffic changes detail without affecting the player',()=>{
+ const g=comet(),cam=new THREE.PerspectiveCamera();
+ g.userData.setTraffic();g.userData.setTraffic();
+ assert.equal(g.children.length,1);
+ const lod=g.children[0],far=g.getObjectByName('ny_cometFar');
+ assert.equal(comet().getObjectByName('ny_cometFar'),undefined);
+ for(const d of [43.9,44.1,5]){
+  cam.position.z=d;cam.updateMatrixWorld(true);lod.update(cam);assert.equal(far.visible,d>=44);
+ }
+ let tris=0;
+ far.traverse(o=>{if(o.isMesh)tris+=o.geometry.attributes.position.count/3});
+ assert.ok(tris<600&&far.children.length<=8);
+});
