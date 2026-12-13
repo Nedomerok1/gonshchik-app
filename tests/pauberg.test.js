@@ -86,3 +86,18 @@ test('Pauberg blocks slopes, open water and structures while keeping approaches 
     assert.ok(pos.array.every(Number.isFinite));
   }
 });
+
+test('Passing a pedestrian at speed does not change their sidewalk path',()=>{
+  const pm=new THREE.Object3D();
+  const p={pm,e:0,s:30,o:6.3,sg:1,dir:1,sp:1.2,wait:0};
+  const S={x:24,z:3,v:20};
+  const tick=vm.runInNewContext(section('function pedsTick(dt)','/* ---------- карта (2D)')+';pedsTick',
+    {C:{nodes:[{x:0,z:0}],edges:[{a:0,dx:1,dz:0,len:80}]},PEDS:[p],S,RW:5,H:8,walk(){}});
+  for(let i=0;i<60;i++){
+    S.x+=S.v/60;
+    tick(1/60);
+    assert.equal(pm.position.z,6.3);
+    assert.equal(p.cz,6.3);
+  }
+  assert.ok(Math.abs(pm.position.x-31.2)<1e-8);
+});

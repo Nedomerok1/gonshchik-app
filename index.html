@@ -13401,7 +13401,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v397';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v398';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24509,12 +24509,12 @@ function streetLife(gb,trees){const{nodes,edges}=C,rr=rng(276001),c=col;
      const kc=AWN[Math.floor(rr()*AWN.length)];B(s-1.1,s+1.1,6.5,7.9,0,2.4,kc);B(s-1.2,s+1.2,6.4,8.0,2.4,2.55,LWHITE);B(s-.8,s+.8,6.45,6.5,1.0,1.9,SHOPGL);B(s-1.3,s+1.3,5.9,6.5,1.95,2.05,kc)}
     else if(k<.86){// урна у бордюра и столбик с указателем
      B(s-.2,s+.2,5.7,6.1,0,.8,MET);B(s+1.4,s+1.48,5.75,5.83,0,2.3,MET);B(s+1.0,s+1.9,5.74,5.84,2.0,2.3,c(0x1e6b3a))}}}}}
-// пешеходы: гуляют по тротуарам рядом с игроком, уступают дорогу машине
+// пешеходы: гуляют по тротуарам рядом с игроком
 const PEDS=[];
 function pedPlace(p,minD,maxD){const cand=C.edges.filter(e=>{if(e.bridge||e.forest||e.len<40)return false;const A=C.nodes[e.a],sp=Math.max(0,Math.min(e.len,(S.x-A.x)*e.dx+(S.z-A.z)*e.dz));return Math.hypot(S.x-A.x-e.dx*sp,S.z-A.z-e.dz*sp)<maxD});if(!cand.length)return false;
  for(let t=0;t<60;t++){const e=cand[Math.floor(Math.random()*cand.length)],A0=C.nodes[e.a],sp=(S.x-A0.x)*e.dx+(S.z-A0.z)*e.dz;
   const s=Math.max(RW+4,Math.min(e.len-RW-4,sp+R(-maxD,maxD))),sg=Math.random()<.5?1:-1,A=C.nodes[e.a],o=RW+1.2+Math.random()*1.2,x=A.x+e.dx*s-e.dz*sg*o,z=A.z+e.dz*s+e.dx*sg*o,d=Math.hypot(x-S.x,z-S.z);
-  if(d<minD||d>maxD)continue;Object.assign(p,{e:e.id,s,sg,o,dir:Math.random()<.5?1:-1,sp:R(1,1.5),dg:0,wait:0});return true}return false}
+  if(d<minD||d>maxD)continue;Object.assign(p,{e:e.id,s,sg,o,dir:Math.random()<.5?1:-1,sp:R(1,1.5),wait:0});return true}return false}
 // дальний пешеход: упрощённая фигура тех же цветов одним мешем (~150 треугольников, 1 вызов отрисовки)
 function pedLod(sp){try{const g=new THREE.Group(),f=!!sp.f,top=sp.top||0x2b4f8a,bot=sp.bot||0x2b3445,skin=sp.skin||0xe6b996,hair=sp.hair||0x2a1a10,lc=sp.skirt?(sp.skirtC||bot):bot,sw=f?.165:.2;
  const add=(geo,c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(hGeo(geo,c),HUMAT);m.position.set(x,y,z);m.scale.set(sx||1,sy||1,sz||1);g.add(m)};
@@ -24534,9 +24534,8 @@ function pedsInit(n){if(!TX.scene)return;while(PEDS.length<n){let pm,sp=randSpec
 function pedsTick(dt){for(const p of PEDS){if(p.off||p.e==null)continue;const E=C.edges[p.e],A=C.nodes[E.a];
  if(p.wait>0)p.wait-=dt;else{p.s+=p.dir*p.sp*dt;if(p.s<RW+3||p.s>E.len-RW-3){p.dir*=-1;p.wait=R(.6,2.5);p.s=Math.max(RW+3,Math.min(E.len-RW-3,p.s))}}
  if(p.down>0){p.down-=dt;if(p.down<=0){p.pm.rotation.set(0,0,0);p.pm.position.y=0;p.pm.visible=false;if(!pedPlace(p,28,68))pedPlace(p,20,150)}continue}
- const o=p.o+p.dg,x=A.x+E.dx*p.s-E.dz*p.sg*o,z=A.z+E.dz*p.s+E.dx*p.sg*o,d=Math.hypot(x-S.x,z-S.z);p.cx=x;p.cz=z;
+ const o=p.o,x=A.x+E.dx*p.s-E.dz*p.sg*o,z=A.z+E.dz*p.s+E.dx*p.sg*o,d=Math.hypot(x-S.x,z-S.z);p.cx=x;p.cz=z;
  if(d>80){p.pm.visible=false;if(p.lod)p.lod.visible=false;if(!pedPlace(p,28,68))pedPlace(p,20,150);continue}
- if(d<4.5&&Math.abs(S.v)>1)p.dg=Math.min(H-.35-p.o,p.dg+dt*5);else p.dg=Math.max(0,p.dg-dt*.7);
  const far=!!p.lod&&d>24;if(p.lod){p.lod.visible=far&&d<72;if(far){p.pm.visible=false;if(!p.lod.visible)continue;const L=p.lod;if(p.wait<=0){L.rotation.y=Math.atan2(E.dx*p.dir,E.dz*p.dir);p.ph=(p.ph||0)+dt*p.sp*10.4}L.position.set(x,Math.abs(Math.sin(p.ph||0))*.03,z);continue}}
  const pm=p.pm;pm.visible=d<72;if(!pm.visible)continue;pm.position.set(x,0,z);
  if(p.wait>0){pose(pm,0,0);faceTo(pm,-E.dz*p.sg*-1,E.dx*p.sg*-1,dt,3)}else{pm.rotation.y=Math.atan2(E.dx*p.dir,E.dz*p.dir);walk(pm,dt,p.sp)}}}
