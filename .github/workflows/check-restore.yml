@@ -1,4 +1,4 @@
-name: Verify v433 restore
+name: Dashboard fix v436
 on:
   push:
     branches: [restore-from-v433]
@@ -11,22 +11,35 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: 5e666c24759a167f6434608c397f3939e0d01f9a
+          ref: 6eadd20eb63fb34d493a4100d505eac69bdc486f
       - run: |
-          git show 5e666c24759a167f6434608c397f3939e0d01f9a:scripts/prepare-rollback.js > scripts/prepare-rollback.js
-          git rev-parse --verify refs/tags/rollback-before-v434 || git tag rollback-before-v434 47551482a2f69df52ec0ec2db7dafe8c430da9c0
-          node scripts/prepare-rollback.js 434 435 ../restore-v433
-          cat ../restore-v433/version.json
-          echo "21cc10b2f8ddf0346ee786d49d79c5d9b7525451ef0e38966dc36c0f6df90f2b  ../restore-v433/index.html" | sha256sum -c
-          git restore --source=47551482a2f69df52ec0ec2db7dafe8c430da9c0 -- src/cars tests docs/FLEET.md
-          cp ../restore-v433/tests/cache.test.js tests/
-          cp ../restore-v433/{index.html,version.json} .
-          git show 63af72905a0f11bb9419124c5dd90e9456fdea8a:docs/TZ-from-v433.txt > docs/TZ-v435.txt
-          sed -i '/^Публичная версия/c\v435 возвращает код v433. Изменён только номер GAME_BUILD в клиенте. Резерв rollback-before-v435. Проверки Node 167 из 167, SHA-256 21cc10b2f8ddf0346ee786d49d79c5d9b7525451ef0e38966dc36c0f6df90f2b. Проверить обновление Windows и телефон. Следующий шаг — приборы rc_lemans и mt_grom.' docs/TZ-v435.txt
-          sed -i '/^1\. Из v434 выполнить/d' docs/TZ-v435.txt
+          git tag v435 HEAD
+          git tag rollback-before-v436 HEAD
+          cat > tests/dashboard.test.js <<'EOF'
+          const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
+          const html=require('node:fs').readFileSync('index.html','utf8');
+          for(const marker of ["make('lemans')","hvCkMake('mt_grom')"])test(marker+' LCD',()=>{
+            const start=html.indexOf('g.userData.tick=',html.indexOf(marker));
+            const code=html.slice(start,html.indexOf('lcd.t.needsUpdate=true}',start)+'lcd.t.needsUpdate=true}'.length);
+            const g={userData:{}},noop=()=>{},texts=[],lcd={t:{},x:{fillText:v=>texts.push(v),fillRect:noop}};
+            vm.runInNewContext(code,{g,lcd,body:{},fit:noop,hvCkBase:noop,hvCkSpd:()=>80,speed:80,distance:0,lang:'ru',rpmOf:()=>.5,hvCkRpm:()=>.5,performance:{now:()=>100},leds:[],t:0,sv:String,su:()=>'km/h',gearOf:()=>3,hvCkGear:()=>3});
+            for(let i=0;i<2;i++){
+              texts.length=0;lcd.t.needsUpdate=false;g.userData.tick(.1,0);
+              assert.equal(lcd.t.needsUpdate,true);assert.deepEqual(texts.slice(0,2),[3,'80']);
+            }
+          });
+          EOF
+          if node --test tests/dashboard.test.js > /tmp/before; then exit 1; fi
+          grep 'number is not defined' /tmp/before
+          sed -i '8796,8798{8796s/const digit=number.x;//;8797,8798d;};18455,18457{18455s/const digit=number.x;//;18456,18457d;};' index.html
+          sed -i "s/GAME_BUILD = 'v435'/GAME_BUILD = 'v436'/" index.html
+          cp index.html gonshchik_v436.html
+          node publish.js gonshchik_v436.html
           node --test tests/*.test.js
+          cat version.json
+          node -e "const m=require('./version.json');if(m.build!==436||m.sha256!==require('crypto').createHash('sha256').update(require('fs').readFileSync('index.html')).digest('hex'))process.exit(1)"
           git config user.name github-actions[bot]
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html version.json src/cars tests docs/FLEET.md docs/TZ-v435.txt
-          git commit -m "v435 — возврат клиента v433 с сохранением обновления Windows"
-          git push --atomic origin HEAD:refs/heads/release-435-restore HEAD~1:refs/tags/rollback-before-v435
+          git add index.html version.json tests/dashboard.test.js
+          git commit -m "v436 — восстановить обновление приборов Стрелы и Грома"
+          git push --atomic origin HEAD:refs/heads/main refs/tags/v435 refs/tags/rollback-before-v436 HEAD:refs/tags/v436
