@@ -13,7 +13,7 @@ const ctx={
  beginPath(){},lineTo(){},fill(){},stroke(){},transform(){},fillText(){}
 };
 const game={
- THREE,document:{createElement:()=>({getContext:()=>ctx})},
+ THREE,ckEnv:new THREE.CubeTexture(),ckGrainC:{},document:{createElement:()=>({getContext:()=>ctx})},
  mat:(color,roughness,metalness)=>new THREE.MeshStandardMaterial({color,roughness,metalness}),
  ckTex:c=>new THREE.CanvasTexture(c),buildStyle:{},foreignCar:v=>v.id,racingRoadCar:v=>v.id,
  carPlates:{},modelOf:id=>id.split("~")[0],drawPlate:cv=>{cv.width=256;cv.height=56},
@@ -30,6 +30,7 @@ require('node:vm').runInNewContext([
  section('function panelProbe(g,hubs)','function styleCar(g,'),
  section('function isBikeModel(g)',"$('openPlateCase').onclick="),
  section('function roadCamera(cam,','// ===== Деревня:'),
+ section('function xKit(g)','const xM='),
  section('function hvMerge(group)','/* ---------- колёса ---------- */'),
  section('function seriesFrame(', '// Preserve the original procedural'),
  section('function applyPaint(', 'const __apPaint'),
@@ -144,32 +145,126 @@ test('R35 factory wing and kit can be removed independently',()=>{
 });
 function cockpitFixture(){
  const values=[];
- Object.assign(ctx,{arc(){},moveTo(){},closePath(){},scale(){},createRadialGradient:ctx.createLinearGradient,
+ Object.assign(ctx,{arcTo(){},save(){},restore(){},rotate(){},translate(){},arc(){},moveTo(){},closePath(){},scale(){},createRadialGradient:ctx.createLinearGradient,
   fillText(value){values.push(String(value))}});
  Object.assign(game,{
   ckEnv:new THREE.CubeTexture(),ckGrainC:{},ckMirrorRT:{texture:new THREE.Texture()},
   camera:new THREE.PerspectiveCamera(62,16/9,.1,300),player:new THREE.Group(),
   fxCk:new THREE.Group(),fxCkSets:{},fxCkWheel:null,
+  CK:{look:0},performance,lang:'ru',suU:()=>game.spdK()===1?'км/ч':'mph',
   speed:114,gas:true,brake:false,spdK:()=>1,audioCtx:{},eg_gear:3,eg_rpm:7219,
   allVehicleVariants:[{id:'nsx'},{id:'gtr',maxSpeed:315},{id:'rx7',maxSpeed:285}]
  });
  // Keep the factory in the vehicle module and the view switch in the outer game scope.
  require('node:vm').runInNewContext([
   section('function ckCvs(w,h)','function ckTex('),
+  section('function ckRR(', 'function ckMat('),
   section('function ckRoundShape','function ckMirrorGlass'),
-  section('function xKit(g)','const B=(w,h,d,m,x,y,z,par)=>')+'return {P}}',
+  section('function ckMirrorGlass','function ckMirrorUnit'),
+  section('function hvCkMake(key)','// стандартный «подгон»'),
+  section('function hvCkScreen','function hvCkDecal'),
   section('let makeSportCockpit;','function updateFxCk').replace('let makeSportCockpit','var makeSportCockpit'),
   html.match(/function updateFxCk\(dt,joy\).*\n/)[0],
   ';(function(){',
-  section('function hvCkMake(key)','// стандартный «подгон»'),
   section('/* ===== R35 · вид','/* ===== Конец салона R35'),
   '})();'
  ].join('\n'),game);
  return values;
 }
+test('NSX cabin, mirrored views, speed, gears and bonnet follow the active car',()=>{
+ const values=cockpitFixture(),spec=game.allVehicleVariants[0];
+ assert.ok(spec.camX<0&&spec.camY>1);
+ game.camera.add(game.fxCk);
+ const car=build();
+ game.player.add(car);
+ assert.ok(car.getObjectByName('nsxCabin'));
+ assert.equal(game.fxCkSets.nsx,undefined);
+ game.fxCk.userData.l='nsx';
+ game.fxCkShow('nsx');
+ const view=game.fxCkSets.nsx;
+ game.updateFxCk(.1,.67);
+ assert.ok(values.includes('114')&&values.includes('D3')&&values.includes('7219'));
+ assert.ok(view.userData.wheel.rotation.z<0);
+ const hood=view.getObjectByName('nsxHood');
+ assert.notEqual(hood,car.getObjectByName('nsxHood'));
+ const paint=o=>o.getObjectByName('nsxHood').children.find(m=>m.material?.name==='bodyPaint').material;
+ assert.equal(paint(view),paint(car));
+ let mirrors=0,cluster;
+ view.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.material.map===game.ckMirrorRT.texture)mirrors++;
+  if(o.material.map?.image?.width===768)cluster=o;
+  assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));
+ });
+ assert.equal(mirrors,3);
+ assert.ok(cluster);
+ game.fxCkShow('rx7');
+ assert.equal(view.visible,false);
+ game.fxCkShow('nsx');
+ assert.equal(game.fxCkSets.nsx,view);
+ game.spdK=()=>.621371;
+ game.speed=160;
+ game.audioCtx=null;
+ game.player.remove(car);
+ game.player.add(game.foreignCar({id:'nsx',color:0xc40000}));
+ for(const aspect of [16/9,390/844]){
+  values.length=0;
+  game.camera.rotation.set(0,0,0);
+  game.camera.aspect=aspect;
+  game.camera.updateProjectionMatrix();
+  game.updateFxCk(.12,0);
+  assert.ok(values.includes('99')&&values.includes('mph'));
+  assert.equal(paint(view).color.getHex(),0xc40000);
+  game.camera.updateMatrixWorld(true);
+  for(const x of [.74,.8,.84,.87]){
+   const ray=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(x,-.22,-1).normalize(),.1,3);
+   assert.ok(ray.intersectObject(view,true).length,'gap at the right edge of the hood');
+  }
+  cluster.geometry.computeBoundingBox();
+  for(const x of [0,-.1,.1]){
+   const p=cluster.localToWorld(cluster.geometry.boundingBox.getCenter(new THREE.Vector3()).add(new THREE.Vector3(x,.007,0)));
+   assert.ok(Math.abs(p.clone().project(game.camera).y)<1);
+   const ray=new THREE.Raycaster(new THREE.Vector3(),p.normalize(),.1,2);
+   const hit=ray.intersectObject(view,true)[0];
+   assert.ok(hit.object===cluster,'instruments obscured at '+x+' by '+hit.object.material.color.getHexString());
+  }
+ }
+ const pivot=new THREE.Group();
+ game.camera.add(pivot);
+ pivot.add(game.fxCk);
+ game.window.__TX={on:true,cam:game.camera,S:{v:-2,inB:true,inG:false}};
+ game.camera.rotation.set(-.24,.93,0,'YXZ');
+ pivot.rotation.set(.24,-.93,0,'XYZ');
+ values.length=0;
+ game.updateFxCk(.1,0);
+ assert.ok(values.includes('R'));
+ assert.ok(view.getWorldQuaternion(new THREE.Quaternion()).angleTo(new THREE.Quaternion())<1e-6);
+ delete game.window.__TX;
+});
+
+test('NSX rear bulkhead and roof surround the glass in free look',()=>{
+ cockpitFixture();
+ game.camera.add(game.fxCk);
+ game.fxCkShow('nsx');
+ const view=game.fxCkSets.nsx;
+ view.updateMatrixWorld(true);
+ const ray=(x,y)=>new THREE.Raycaster(
+  new THREE.Vector3(),new THREE.Vector3(x,y,1).normalize(),.1,2.5
+ ).intersectObject(view,true);
+ for(const x of [-1.2,-.8,-.4,0,.32,.65,1]){
+  for(const y of [-.28,-.46,-.75,-1.1,-1.6,.4]){
+   assert.ok(ray(x,y).some(hit=>!hit.object.material.transparent),`rear gap at ${x},${y}`);
+  }
+ }
+ for(const x of [-.32,0,.34]){
+  const hits=ray(x,.025);
+  assert.ok(hits.length&&hits.every(hit=>hit.object.material.transparent));
+ }
+});
+
 test('R35 driver view loads once, follows the painted bonnet and updates the instruments',()=>{
  const values=cockpitFixture();
- assert.equal(game.allVehicleVariants[0].ck,undefined);
+ assert.equal(game.allVehicleVariants[0].ck,'nsx');
  const spec=game.allVehicleVariants[1];
  assert.equal(spec.ck,'gtr');
  assert.ok(spec.camX<0&&spec.camY>1);

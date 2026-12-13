@@ -26,10 +26,10 @@ test('NC1, R35, F40, FD3S and A80 photos bypass old entries without invalidating
  const {lookKey,stockKey,shotKey}=vm.runInNewContext(source+'({lookKey,stockKey,shotKey})',
   {carStyles:{},SNKEY:'v326:'});
  for(const id of ['nsx','nsx~2']){
-  assert.ok(lookKey(id).startsWith(id+':nc1|'));
-  assert.equal(stockKey(id),'stock:'+id+':nc1');
+  assert.ok(lookKey(id).startsWith(id+':nc1:2|'));
+  assert.equal(stockKey(id),'stock:'+id+':nc1:2');
  }
- assert.equal(shotKey('nsx'),'v326:nsx:nc1');
+ assert.equal(shotKey('nsx'),'v326:nsx:nc1:2');
  for(const id of ['gtr','gtr~2']){
   assert.ok(lookKey(id).startsWith(id+':r35c|'));
   assert.equal(stockKey(id),'stock:'+id+':r35c');
