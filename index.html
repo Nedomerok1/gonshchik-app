@@ -2810,7 +2810,7 @@ function styleCar(g,id,preview){
 
 function modelOf(key){return String(key).split('~')[0]}
 // Меняем ключ снимка только при смене внешней модели, включая её дубликаты.
-function photoRevision(id){return modelOf(id)==='nsx'?':nc1':''}
+function photoRevision(id){const model=modelOf(id);return model==='nsx'?':nc1':model==='gtr'?':r35':''}
 function itemSortOptions(select,tab){
  const option=(key,ru,en)=>select.add(new Option(lang==='en'?en:ru,key));
  option('default','По умолчанию','Default');
@@ -3695,8 +3695,8 @@ if(firstPerson){
 }else{
  player.children.forEach(o=>{o.visible=o===vlShield?!!vlShield.userData.on:true});
  cockpit.visible=false;bikeCockpit.visible=false;fCockpit.visible=false;fxCk.visible=false;
- // Запас под задний свес NC1 при минимальном угле обзора на старте.
- roadCamera(camera,player.position.x,5,dt,false,activeSpec.id==='nsx'?9.65:undefined);
+ // Запас под задний свес NC1 и R35 при минимальном угле обзора на старте.
+ roadCamera(camera,player.position.x,5,dt,false,activeSpec.id==='nsx'?9.65:activeSpec.id==='gtr'?9.85:undefined);
 }}
 if(firstPerson&&running&&!isBikeId(equippedCar)&&!isFormulaId(equippedCar))ckMirrorPass();
 if(!running&&!paused&&!window.__TX?.on&&(WHL.a||WHL.was))wheelieTick(dt,0,false,false);
@@ -4494,7 +4494,7 @@ function bikeTailOf(g){if(g.userData.kind==='ural_sidecar')return{y:.74,z:.96};c
 function isBikeModel(g){return !!(g&&g.userData&&(g.userData.isBike||g.userData.kind==='ural_sidecar'))}
 function attachPlate(g,carId,forced){if(!carPlates)return;const pl=forced||PLATES.find(x=>x.id===carPlates[carId]);if(!pl)return;const cv=document.createElement('canvas');drawPlate(cv,pl);if(isBikeModel(g)){const T=bikeTailOf(g),bt=new THREE.CanvasTexture(cv),bm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.105),new THREE.MeshBasicMaterial({map:bt}));bm.position.set(0,T.y-.14,T.z+.074);g.add(bm);const dm=new THREE.MeshStandardMaterial({color:0x0c0f13,roughness:.6}),bb=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,.014),dm),br=new THREE.Mesh(new THREE.BoxGeometry(.04,.12,.05),dm);bb.position.set(0,T.y-.14,T.z+.064);br.position.set(0,T.y-.09,T.z+.03);g.add(bb,br);return}
  const T=THREE,tex=new T.CanvasTexture(cv),ud=g.userData,heavy=ud.hvd;
- if(ud.kind==='nsx'){const plaques=g.getObjectByName('nsxPlaques');if(plaques)plaques.visible=false}
+ if(ud.kind==='nsx'||ud.kind==='gtr'){const plaques=g.getObjectByName(ud.kind+'Plaques');if(plaques)plaques.visible=false}
  const hubs=heavy?.hubs||ud.wheels?.map(w=>w.t)||[],probe=panelProbe(g,hubs);
  const PFIX={hv_magistral:{fy:.82},hv_sokol:{fy:.85},hv_taiga:{fy:1.25},mt_grom:{fy:1.9},mt_dino:{fy:1.72},mt_plamya:{fy:1.9},trx:{fy:.71},wrangler:{ry:.56}};
  const box=new T.Box3().setFromObject(g),at=ud.plateAt,adjust=PFIX[modelOf(carId)]||PFIX[ud.kind];
@@ -5208,7 +5208,7 @@ function glowTex(rgb){_glowCache=_glowCache||{};if(_glowCache[rgb])return _glowC
 function glowSprite(rgb,size){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(size,size,1);return sp}
 function addBrakeLights(pm){
  // У фасонных фонарей подсвечиваем штатный контур.
- const strip=pm.userData.kind==='nsx'&&pm.getObjectByName('brakeStrip');
+ const strip=(pm.userData.kind==='nsx'||pm.userData.kind==='gtr')&&pm.getObjectByName('brakeStrip');
  if(strip){
   const {x,y,z}=pm.userData.tailLamp,halos=[];
   strip.material=strip.material.clone();
@@ -13490,7 +13490,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v406';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v407';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -23648,9 +23648,9 @@ function p9Cabin(K,par,full){const L=P9I.lth(),Pl=P9I.pl(),A=P9I.alc();
  I.traverse(o=>{if(o.isMesh){o.castShadow=false;o.receiveShadow=true}});return d}}
 setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const m=_te()||{};m.porsche911=P9_EYE;return m}}catch(e){}},0);
 
-/* ===== Honda NSX NC1 · 2019–2021. Координаты в метрах, перед по -Z. ===== */
+/* ===== Honda NSX NC1 и Nissan GT-R R35. Координаты в метрах, перед по -Z. ===== */
 {
- const T=THREE,PI=Math.PI,cache=new Map();
+ const T=THREE,PI=Math.PI;
  const mix=(a,b,t)=>a+(b-a)*t,clamp=t=>Math.max(0,Math.min(1,t));
  const between=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t));
  const range=n=>Array.from({length:n+1},(_,i)=>i/n);
@@ -23668,9 +23668,9 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
    return mix(a[k],b[k],t*t*(3-2*t))+h*t*(1-t)*mix(tangent[i][k],-tangent[i+1][k],t);
   };
  }
- const axles=[{z:-1.235,r:.327,w:.245,x:.819,arch:.362,rim:.247},
+ const nsxAxles=[{z:-1.235,r:.327,w:.245,x:.819,arch:.362,rim:.247},
               {z:1.395,r:.351,w:.305,x:.802,arch:.386,rim:.260}];
- // Карта отражений только для кузова NSX. Светлые полосы подчёркивают кривизну панелей.
+ // Локальная карта отражений для NSX и GT-R. Светлые полосы подчёркивают кривизну панелей.
  let reflection;
  function finishEnv(){
   if(reflection)return reflection;
@@ -23686,7 +23686,7 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
   reflection=new T.CanvasTexture(c);reflection.encoding=T.sRGBEncoding;
   reflection.mapping=T.EquirectangularReflectionMapping;return reflection;
  }
- function nsxBody(color){
+ function panelTools(color){
   const body=new T.Group(),aero=new T.Group(),lip=new T.Group(),env=finishEnv();
   let panel=body;
   const metal=(c,roughness,metalness,intensity=0)=>new T.MeshStandardMaterial({
@@ -23696,6 +23696,7 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
    seam=metal(0x090d11,.46,.42),chrome=metal(0xbec6cf,.16,.84,1.12),
    glass=metal(0x020509,.075,.53,.32),smoke=metal(0x030509,.087,.52,.3),
    mesh=metal(0xa6a9ad,.61,.27),ruby=metal(0x770205,.23,.38,.26);
+  paint.name='bodyPaint';
   Object.assign(glass,{transparent:true,opacity:.829,depthWrite:false});
   const lit=c=>new T.MeshBasicMaterial({color:c,side:T.DoubleSide});
   const led=lit(0xe7f5ff),red=lit(0xed110c),stop=lit(0x5a0c0c),amber=lit(0xf89321);
@@ -23738,6 +23739,12 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
     const [a,b,c,d]=rows[j];return map(mix(a,c,u),mix(b,d,u));
    });
   }
+  const select=group=>{panel=group};
+  return {body,aero,lip,paint,piano,carbon,black,seam,chrome,glass,smoke,mesh,ruby,led,red,stop,amber,put,box,oval,grid,line,ribbon,select};
+ }
+ function nsxBody(color){
+  const axles=nsxAxles;
+  const {body,aero,lip,paint,piano,carbon,black,seam,chrome,glass,smoke,mesh,ruby,led,red,stop,amber,put,box,oval,grid,line,ribbon,select}=panelTools(color);
   const F=-1.805,R=1.96;
   // z, полуширина, линия плеча, центр капота/деки, гребень крыла.
   const sec=profile([
@@ -23818,13 +23825,13 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
    ribbon(chrome,(z,y)=>side(z,y,.011),[[.342,.734,.593,.754],[.311,.749,.592,.769]],12);
    if(s<0)line(seam,.0023,range(38).map(t=>side(1.39+.072*Math.cos(2*PI*t),.802+.057*Math.sin(2*PI*t),.003)));
    {
-    panel=aero;
+    select(aero);
     const skirt=(t,u)=>{const z=mix(-.87,1.01,t),rise=(t-.45)**2;
      return [s*(.937-.051*Math.sin(PI*t)-.087*u*u),.13+rise*.053+u*(.078+rise*.155),z]};
     grid(paint,24,5,skirt);
     grid(carbon,30,2,(t,u)=>{const p=skirt(t,0);p[0]-=s*u*.19;p[1]-=.016*u;return p});
    }
-   panel=body;
+   select(body);
    // Швы капота и симметричные вытяжки у основания стекла.
    line(seam,.0026,range(26).map(t=>top(mix(F,front,t),.455+.278*t,.002)));
    ribbon(piano,top,[[-1.62,.53,-1.61,.535],[-1.4,.533,-1.40,.596],[-1.12,.526,-1.12,.641],[-1.09,.53,-1.09,.613]],10);
@@ -23929,11 +23936,11 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
    line(seam,.0026,[side(F+.106,.654,.004),side(-1.665,.633,.005),side(-1.569,.513,.005)],6);
    ribbon(piano,(z,y)=>side(z,y,.005),[[-1.074,.734,-1.033,.731],[-1.129,.759,-.841,.752]],14);
    {
-    panel=aero;
+    select(aero);
     grid(carbon,38,1,(u,t)=>{const p=nose(u,.15,.009);
      p[1]-=.008+.018*t;p[2]+=.11*t-.013*(1-u);p[0]+=s*.014*u;return p});
    }
-   panel=body;
+   select(body);
    // Непрерывная перемычка задних фонарей и световые скобы по краям.
    const rearStrip=(m,rows,d)=>ribbon(m,(u,y)=>tail(u,y,d),rows,26);
    rearStrip(piano,[[0,.802,.41,.802],[0,.896,.957,.852],[0,.909,.96,.874]],.008);
@@ -23958,19 +23965,19 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
    rearStrip(mesh,[[.612,.247,.84,.26],[.546,.319,.872,.283],[.466,.435,.875,.499]],.014);
    rearStrip(ruby,[[.866,.266,.903,.284],[.885,.499,.917,.507]],.016);
    {
-    panel=aero;
+    select(aero);
     grid(carbon,40,3,(u,v)=>{
      const p=tail(u,sill,.006);p[1]-=.029*Math.sin(v*PI*.7);p[2]-=.19*v;return p;
     });
     for(const u of [.32,.53,.743])box(carbon,tail(u,.157,-.092),[.016,.088,.205]).rotation.x=.15;
    }
-   panel=lip;
+   select(lip);
    grid(piano,42,10,(u,v)=>{
     const p=top(R,u*.905);
     p[1]+=.006+.026*Math.sin(PI*v)-.009*u**6;
     p[2]-=.094*Math.max(0,1-1.8*v);return p;
    });
-   panel=body;
+   select(body);
    for(const x of [.055,.158]){
     const pipe=(r,t,z)=>[s*x+r*Math.cos(t*PI*2),.213+.86*r*Math.sin(t*PI*2),z];
     grid(chrome,28,1,(t,u)=>pipe(.0515,t,mix(2.154,2.224,u)));
@@ -24017,9 +24024,9 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
   return body;
  }
  // Разноширокие колёса 19/20". Суппорт остаётся на поворотной ступице.
- function nsxWheel({w,r,rim}){
+ function sportWheel({w,r,rim,forged}){
   const spin=new T.Group(),h=w/2;
-  const rubber=mat(0x030405,.86,0),alloy=mat(0xbfc3cb,.19,.64),gun=mat(0x191e26,.32,.68),
+  const rubber=mat(0x030405,.86,0),alloy=mat(forged?0x777f8c:0xbfc3cb,.19,.64),gun=mat(forged?0x15191f:0x191e26,.32,.68),
    disc=mat(0x1c1d1e,.49,.84);
   alloy.envMap=gun.envMap=finishEnv();
   const add=(geo,m,x=0,y=0,z=0)=>{
@@ -24037,8 +24044,13 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
   const disk=(m,radius,x,depth,n=40,y=0,z=0)=>add(new T.CylinderGeometry(radius,radius,depth,n).rotateZ(PI/2),m,x,y,z);
   disk(disc,rim*.79,h-.078,.012);disk(gun,.087,h-.069,.019);
   disk(gun,.058,h-.042,.047);disk(alloy,.031,h-.015,.01);disk(gun,.024,h-.008,.006);
-  for(const y of [-.01,.01])add(new T.BoxGeometry(.003,.004,.029),alloy,h-.004,y,0);
-  add(new T.BoxGeometry(.003,.02,.004),alloy,h-.004,0,0);
+  if(forged){
+   add(new T.TorusGeometry(.016,.0025,4,18),alloy,h-.004,0,0).rotation.y=PI/2;
+   add(new T.BoxGeometry(.005,.009,.041),alloy,h-.003,0,0);
+  }else{
+   for(const y of [-.01,.01])add(new T.BoxGeometry(.003,.004,.029),alloy,h-.004,y,0);
+   add(new T.BoxGeometry(.003,.02,.004),alloy,h-.004,0,0);
+  }
   for(let i=0;i<32;i++){
    const a=i*PI/16,d=rim*(i%2?.677:.735);add(new T.CircleGeometry(.0045,5).rotateY(PI/2),rubber,h-.071,d*Math.cos(a),d*Math.sin(a));
   }
@@ -24047,8 +24059,10 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
    disk(alloy,.009,h-.018,.012,6,.043*Math.cos(a),.043*Math.sin(a));
    for(const side of [-1,1]){
     const shape=new T.Shape();
-    [[.032,0],[.038,.024],[.094,.039],[.19,.043],[.231,.082],[.239,.059],[.197,.018],[.096,.014]]
-     .forEach(([y,z],i)=>shape[i?'lineTo':'moveTo'](-z*side*rim/.247,y*rim/.247));
+    const outline=forged?
+     [[.034,.002],[.04,.026],[.081,.034],[.187,.065],[.24,.09],[.242,.063],[.19,.043],[.105,.011],[.057,.003]]:
+     [[.032,0],[.038,.024],[.094,.039],[.19,.043],[.231,.082],[.239,.059],[.197,.018],[.096,.014]];
+    outline.forEach(([y,z],i)=>shape[i?'lineTo':'moveTo'](-z*side*rim/.247,y*rim/.247));
     const spoke=new T.ExtrudeGeometry(shape,{depth:.026,bevelThickness:.003,bevelSize:.002,bevelSegments:1});
     spoke.rotateY(PI/2);
     const p=spoke.attributes.position;
@@ -24063,29 +24077,376 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
   const pad=new T.Shape();
   pad.absarc(0,0,rim*.825,-.52,.52,false);pad.absarc(0,0,rim*.56,.52,-.52,true);pad.closePath();
   const caliper=new T.Mesh(new T.ExtrudeGeometry(pad,{depth:.042,bevelSize:.006,bevelThickness:.006,bevelSegments:1,curveSegments:6})
-   .translate(0,0,-.021).rotateY(-PI/2),mat(0xa00402,.29,.35));
+   .translate(0,0,-.021).rotateY(-PI/2),mat(forged?0xd35106:0xa00402,.29,.35));
   caliper.position.x=h-.08;
   return {spin:hvMerge(spin),caliper};
  }
- const previous=foreignCar;
- let cabin,wheelSets;
- foreignCar=function(v){
-  if(v.id!=='nsx')return previous(v);
-  // Оставляем штатный двухместный салон v404, включая вариант для трафика.
-  if(!cabin){
-   cabin=buildCar(SPECS.nsx,v.color,v.id,{cabinOnly:true});
-   for(const part of Object.values(cabin))hvMerge(part);
-   wheelSets=axles.map(nsxWheel);
+ // Nissan GT-R R35, рестайлинг 2017. Колея и база в метрах, шины 255/40 и 285/35 R20.
+ const gtrAxles=[{z:-1.37,x:.795,r:.356,w:.255,rim:.26,arch:.395,forged:true},
+                 {z:1.41,x:.8,r:.354,w:.285,rim:.26,arch:.396,forged:true}];
+ function gtrBody(color){
+  const {body,aero,lip:wing,paint,piano,carbon,black,seam,chrome,glass,smoke,mesh,ruby,led,red,stop,amber,
+   put,box,oval,grid,line,ribbon,select}=panelTools(color);
+  paint.roughness=.216;paint.envMapIntensity=.79;
+  glass.opacity=.865;
+  mesh.color.setHex(0x828990);
+  const F=-1.965,R=2.135,front=-.94,rear=1.72,sill=.158,belt=.876;
+  // Продольные сечения: ширина, верх борта, высота по центру, гребень крыла.
+  const sec=profile([
+   [F,.86,.673,.675,.705],[-1.8,.919,.737,.724,.79],[-1.46,.946,.801,.79,.848],
+   [-1.22,.945,.828,.836,.873],[front,.92,.854,.874,.892],[-.64,.907,.871,.879,.904],
+   [.03,.904,.901,.9,.932],[.66,.917,.94,.944,.974],[1.04,.941,.968,.966,1.004],
+   [1.42,.948,.983,.986,1.025],[rear,.94,.989,1.01,1.029],[2.02,.93,.977,1.014,1.015],
+   [R,.903,.94,.986,.98]
+  ]);
+  function end(z,u){
+   const f=clamp((-z-1.44)/(-F-1.44)),b=clamp((z-1.59)/(R-1.59));
+   return z-f*f*(.095*(1-u*u)+.265*(1-u**6))+b*b*(.072*(1-u*u)+.116*(1-u**16));
   }
-  if(!cache.has(v.color))cache.set(v.color,nsxBody(v.color));
-  const exterior=cache.get(v.color).clone();
-  if(buildStyle.kit)exterior.remove(exterior.getObjectByName('nsxKit'));
-  if(buildStyle.wing)exterior.remove(exterior.getObjectByName('nsxLip'));
+  function crown(z,u){
+   const v=clamp((u-.58)/(belt-.58)),t=clamp((u-belt)/(1-belt));
+   const hood=clamp((front-z)*8);
+   return mix(sec(z,3),sec(z,4),v*v*(3-2*v))-.014*hood*Math.sin(PI*clamp(u/.62))**2
+     -.017*hood*Math.exp(-(((u-.668)/.053)**2))+(sec(z,2)-sec(z,4))*(1-Math.sqrt(1-t*t));
+  }
+  const flank=(z,y)=>{
+   const d=clamp((sec(z,2)-y)/(sec(z,2)-sill)),door=clamp((z+1)*4)*clamp((1.16-z)*3);
+   const groove=Math.exp(-(((d-.735+.131*z)/.111)**2));
+   const crease=.012*Math.sin(PI*clamp((d-.153)*1.82));
+   return sec(z,1)+(.022+crease)*door+.004*Math.sin(d*PI)-.03*d**3-door*(.01*d+.017*groove)
+    +.012*Math.exp(-(((d-.09)/.076)**2));
+  };
+  const cap=profile([
+   [front,.874,.892,.92*belt],[-.7,.991,.962,.772],[-.44,1.161,1.112,.721],
+   [-.17,1.3,1.246,.676],[.04,1.353,1.306,.654],[.33,1.37,1.323,.648],
+   [.65,1.356,1.306,.658],[.88,1.317,1.262,.679],[1.15,1.226,1.187,.715],
+   [1.48,1.084,1.093,.775],[rear,1.01,1.029,.94*belt]
+  ]);
+  const stations=new Set([front,rear,F,R,...range(60).slice(1,-1).map(t=>mix(F,R,t))]);
+  for(const {z,arch} of gtrAxles){
+   for(const t of range(24))stations.add(z+arch*Math.cos(t*PI));
+   for(const d of [-1,1])stations.add(z+d*(arch+.0005));
+  }
+  const zs=[...stations].sort((a,b)=>a-b);
+  const bottom=z=>{
+   for(const a of gtrAxles){
+    const h=a.arch*a.arch-(a.z-z)**2;
+    if(h>=-1e-9)return a.r+Math.sqrt(Math.max(0,h));
+   }
+   return sill;
+  };
+  box(black,[0,.174,0],[1.27,.034,4.09]);
+  box(black,[0,.635,1.984],[1.681,.54,.03]);
+  box(black,[0,.177,1.965],[1.67,.036,.301]);
+  box(black,[0,.177,-1.873],[1.59,.036,.201]);
+  for(const s of [-1,1]){
+   const top=(z,u,d=0)=>{
+    const w=mix(sec(z,1),flank(z,sec(z,2)),clamp((u-belt)/(1-belt))**2);
+    return [s*u*w,crown(z,u)+d,end(z,u)];
+   };
+   const side=(z,y,d=0)=>[s*(flank(z,y)+d),y,z];
+   grid(paint,16,zs.length-1,(u,v,i,j)=>{
+    const z=zs[j];return side(z,mix(bottom(z),sec(z,2),u));
+   });
+   for(const [a,b,u0] of [[F,front,0],[front,rear,belt],[rear,R,0]]){
+    const rows=zs.filter(z=>z>=a&&z<=b);
+    grid(paint,u0?6:32,rows.length-1,(u,v,i,j)=>top(rows[j],mix(u0,1,u)));
+   }
+   // Отбортовка и затемнённая ниша идут точно по вырезу арки.
+   for(const a of gtrAxles){
+    const arc=(t,r)=>side(a.z+r*Math.cos(t*PI),a.r+r*Math.sin(t*PI),.002);
+    grid(paint,24,4,(t,v)=>{
+     const p=arc(t,a.arch+.028*v);p[0]+=s*.009*Math.sin(v*PI);return p;
+    });
+    grid(black,24,1,(t,v)=>{const p=arc(t,a.arch);p[0]=mix(p[0],s*.59,v);return p});
+    grid(black,24,1,(t,v)=>between([s*.59,sill,a.z],[s*.59,...arc(t,a.arch).slice(1)],v));
+    for(const d of [-1,1])grid(black,1,6,(t,v)=>{
+     const p=side(a.z+d*a.arch,mix(sill,a.r,v));p[0]=mix(p[0],s*.59,t);return p;
+    });
+   }
+   const seamAlong=(pts,map,r=.0026)=>{
+    for(let i=1;i<pts.length;i++){
+     const [x,y]=pts[i],n=Math.max(2,Math.ceil(Math.hypot(x-pts[i-1][0],y-pts[i-1][1])*17));
+     line(seam,r,range(n).map(t=>map(...between(pts[i-1],pts[i],t),.004)));
+    }
+   };
+   seamAlong([[-.693,.9],[-.73,.74],[-.723,.43],[-.688,.245],[-.63,.235],[.585,.247],
+    [.658,.291],[.74,.583],[.757,.812],[.728,.975]],side);
+   // Вертикальный канал за передней аркой, полированная накладка и ручка двери.
+   const vent=(m,pts,d)=>{
+    const strip=[pts[0]];
+    for(let i=1;i<pts.length;i++)for(let k=1;k<=5;k++)strip.push(between(pts[i-1],pts[i],k/5));
+    ribbon(m,(z,y)=>side(z,y,d),strip,5);
+   };
+   vent(piano,[[-.842,.284,-.81,.285],[-.925,.529,-.795,.539],[-.94,.72,-.76,.762],[-.925,.747,-.762,.786]],.007);
+   vent(mesh,[[-.843,.347,-.836,.355],[-.913,.56,-.826,.57],[-.915,.709,-.794,.733]],.009);
+   vent(chrome,[[-.837,.298,-.825,.306],[-.838,.495,-.79,.541],[-.849,.69,-.769,.752],[-.931,.737,-.763,.773]],.014);
+   vent(carbon,[[-.894,.71,-.789,.735],[-.916,.737,-.785,.761]],.016);
+   vent(piano,[[.478,.802,.663,.815],[.432,.826,.681,.849],[.471,.84,.656,.85]],.005);
+   vent(chrome,[[.48,.815,.67,.83],[.46,.838,.664,.853]],.01);
+   if(s>0)line(seam,.0024,range(42).map(t=>side(1.46+.081*Math.cos(2*PI*t),.872+.078*Math.sin(2*PI*t),.003)));
+   select(aero);
+   const skirt=(t,u)=>{
+    const z=mix(-.967,1.008,t),rise=t**5;
+    return [s*(.947-.021*Math.sin(PI*t)+.021*rise-.068*u**3),.119+u*(.116+.121*rise),z];
+   };
+   grid(carbon,26,5,skirt);
+   for(const t of [0,1])grid(carbon,5,1,(u,v)=>{
+    const p=skirt(t,u);p[0]-=s*v*.113;return p;
+   });
+   grid(piano,26,2,(t,u)=>[s*(.948-.025*Math.sin(PI*t)-.19*u),.122-.014*u,mix(-.964,1.009,t)]);
+   line(seam,.008,range(26).map(t=>[s*(.95-.021*Math.sin(PI*t)+.02*t**5),.144+.013*t**5,mix(-.963,1.005,t)]));
+   select(body);
+   // Остекление, чёрная передняя стойка и широкая окрашенная задняя.
+   const roof=(z,u,d=0)=>{
+    const k=clamp((z-front)/.16)*clamp((rear-z)/.19);
+    return [s*u*cap(z,3),mix(crown(z,u*belt),mix(cap(z,1),cap(z,2),u**2.6),k)+d,
+     mix(end(z,u*belt),z+.092*u*u*clamp(.66-z),k)];
+   };
+   const windowAt=(z,t,d=0)=>{
+    const p=between(top(z,belt),roof(z,1),t);p[0]+=s*(.014*Math.sin(PI*t)+d);return p;
+   };
+   for(const [a,b,m,w,edge] of [[front,-.871,piano,.92,piano],[-.871,-.073,glass,.919,piano],
+    [-.073,-.03,piano,.919,piano],[-.03,.762,paint,.91,paint],[.762,.813,piano,.863,paint],
+    [.813,1.58,glass,.863,paint],[1.58,1.63,piano,.863,paint],[1.63,rear,paint,.863,paint]]){
+    for(const [l,r,material] of [[0,w,m],[w,1,edge]])
+     grid(material,l?5:16,Math.max(2,Math.ceil((b-a)*26)),(u,v)=>roof(mix(a,b,v),mix(l,r,u)));
+   }
+   for(const [a,b,m] of [[-.94,-.699,piano],[-.699,.664,glass],[.664,.735,piano],[.735,1.26,glass],[1.26,rear,paint]]){
+    grid(m,Math.ceil((b-a)*30),8,(u,t)=>windowAt(mix(a,b,u),t));
+   }
+   grid(paint,20,10,(u,t)=>windowAt(mix(1.266-.442*t,1.44,u),t,.004));
+   line(piano,.017,range(19).map(t=>windowAt(1.26-.442*t,t,.004)));
+   line(piano,.014,range(44).map(t=>windowAt(mix(-.78,1.26,t),.018,.004)));
+   line(chrome,.004,range(44).map(t=>windowAt(mix(-.774,1.261,t),.008,.016)));
+   line(piano,.016,range(42).map(t=>windowAt(mix(-.79,.837,t),.937,.005)));
+   line(paint,.021,range(28).map(t=>windowAt(mix(-.043,1.18,t),.995,.003)));
+   line(seam,.003,range(18).map(t=>windowAt(.719+.012*(1-t),t,.007)));
+   line(seam,.004,range(27).map(t=>roof(mix(-.027,.777,t),.914,.003)));
+   // Двухцветные зеркала с повторителями.
+   line(piano,.024,[windowAt(-.68,.29),[s*.898,.975,-.619],[s*.997,1.001,-.544]],5);
+   oval(piano,[s*1.006,1.011,-.542],[.128,.062,.08]);
+   grid(paint,26,8,(u,t)=>[s*(1.006+.13*Math.cos(2*PI*u)*Math.cos(t*PI/2)),1.014+.068*Math.sin(t*PI/2),-.542+.083*Math.sin(2*PI*u)*Math.cos(t*PI/2)]);
+   oval(chrome,[s*1.006,1.014,-.485],[.104,.047,.021]);
+   line(chrome,.005,[[s*1.135,1.012,-.54],[s*1.11,1.012,-.591],[s*1.036,1.012,-.622]],5);
+   // Капот с парой утопленных треугольных каналов NACA.
+   seamAlong([[F,.55],[-1.68,.659],[-1.36,.718],[front,.794]],top);
+   line(seam,.0026,range(28).map(t=>top(F,t*.551,.004)));
+   for(const [m,d,rows] of [
+    [piano,.005,[[-1.59,.397,-1.59,.408],[-1.414,.392,-1.414,.468],[-1.265,.381,-1.265,.544],[-1.24,.399,-1.24,.54]]],
+    [black,.009,[[-1.545,.404,-1.545,.41],[-1.4,.401,-1.4,.462],[-1.267,.396,-1.267,.519]]],
+    [mesh,.012,[[-1.315,.403,-1.315,.49],[-1.271,.401,-1.271,.518]]]
+   ])ribbon(m,(z,u)=>top(z,u,d),rows,10);
+   line(paint,.007,[top(-1.57,.413,.008),top(-1.424,.476,.011),top(-1.264,.55,.016)],6);
+   function face(z,u,y,d=0){
+    const v=clamp((crown(z,u)-y)/(crown(z,u)-sill)),nose=z===F;
+    const recess=nose?.022*Math.sin(PI*v)+.036*v**4:
+     .054*Math.exp(-(((y-.53)/.145)**2))*clamp((.52-u)*8)+.067*v**3;
+    const x=flank(z,Math.min(y,sec(z,2)));
+    return [s*u*x,y,end(z,u)+(nose?-1:1)*(d-recess*(1-u**4)*clamp(v*14))];
+   }
+   const nose=(...args)=>face(F,...args),tail=(...args)=>face(R,...args);
+   for(const z of [F,R])grid(paint,46,18,(u,v)=>face(z,u,mix(sill,crown(z,u),v)));
+   // Решётка V-motion, нижний раструб, боковые воздуховоды и дневные огни.
+   const grille=(m,rows,d)=>ribbon(m,(u,y)=>nose(u,y,d),rows,18);
+   grille(piano,[[0,.157,.693,.158],[0,.235,.638,.229],[0,.402,.536,.412],[0,.471,.548,.47],[0,.655,.584,.659]],.008);
+   grille(mesh,[[0,.472,.392,.479],[0,.634,.502,.639]],.014);
+   grille(mesh,[[0,.197,.612,.202],[0,.274,.557,.277],[0,.32,.493,.32]],.014);
+   grille(chrome,[[0,.439,.403,.439],[0,.467,.38,.471]],.022);
+   grille(chrome,[[.374,.445,.405,.439],[.386,.469,.454,.464],[.494,.638,.572,.652]],.023);
+   grille(seam,[[.428,.459,.46,.456],[.537,.638,.56,.645]],.026);
+   grille(carbon,[[0,.318,.501,.318],[0,.416,.526,.416]],.02);
+   for(const u of [.215,.423])line(piano,.007,[nose(u,.195,.023),nose(u-.018,.322,.023)]);
+   const duct=[[.672,.214,.874,.236],[.617,.265,.906,.255],[.574,.356,.92,.322],[.575,.397,.9,.45],[.582,.418,.858,.475]];
+   grille(piano,duct,.009);
+   grille(mesh,[[.68,.232,.861,.25],[.597,.362,.881,.335],[.601,.387,.87,.42]],.016);
+   grille(carbon,[[.57,.378,.877,.418],[.596,.433,.887,.483]],.022);
+   line(led,.010,[nose(.61,.414,.033),nose(.731,.436,.033),nose(.865,.459,.033)],8);
+   line(paint,.013,duct.map(([u,y])=>nose(u,y,.024)),4);
+   line(paint,.011,[nose(.661,.229,.018),nose(.832,.243,.024),nose(.919,.335,.016)],6);
+   // Линзы и ломаный световод огибают переход от бампера к крылу.
+   const lamp=(u,t,d)=>{
+    if(t<=1)return nose(u,mix(.568,crown(F,u),t),d);
+    const p=top(F+(t-1)*.39,u,d*.48);p[2]-=d*clamp(1-(t-1)*8);return p;
+   };
+   const light=(m,rows,d)=>{
+    const strip=[rows[0]];
+    for(let i=1;i<rows.length;i++){
+     const steps=Math.ceil((rows[i][1]-rows[i-1][1])*10);
+     for(let j=1;j<=steps;j++)strip.push(between(rows[i-1],rows[i],j/steps));
+    }
+    ribbon(m,(u,t)=>lamp(u,t,d),strip,16);
+   };
+   light(piano,[[.559,.05,.78,.05],[.55,.49,.895,.45],[.56,1,.954,1],
+    [.609,1.32,.97,1.32],[.738,1.69,.951,1.69],[.936,1.965,.94,1.965]],.009);
+   light(smoke,[[.59,.18,.773,.18],[.586,1,.932,1],[.648,1.33,.944,1.33],[.902,1.86,.924,1.86]],.014);
+   for(const [u,t,r] of [[.664,.66,.049],[.792,.71,.04]]){
+    const p=lamp(u,t,.009);
+    oval(chrome,p,[r,r,.024]);oval(piano,[p[0],p[1],p[2]-.007],[r*.9,r*.9,.022]);
+    oval(led,[p[0],p[1],p[2]-.019],[r*.53,r*.53,.014]);
+   }
+   for(let i=0;i<3;i++){
+    const t=1.17+i*.14,u=.707+i*.061;
+    light(chrome,[[u,t,u+.069,t],[u+.036,t+.071,u+.088,t+.071]],.021);
+   }
+   line(led,.009,[[.585,.16],[.79,.18],[.865,.48],[.919,1],[.93,1.19],[.928,1.52],[.929,1.825]]
+    .map(([u,t])=>lamp(u,t,.017)),5);
+   line(led,.007,[[.59,.91],[.61,1.03],[.724,1.11],[.8,1.32],[.917,1.795]].map(([u,t])=>lamp(u,t,.016)),4);
+   light(amber,[[.939,1.13,.963,1.13],[.938,1.51,.954,1.51]],.028);
+   seamAlong([[.901,.387],[.959,.474],[1,.593]],nose);
+   seamAlong([[F,.593],[-1.846,.559],[-1.707,.557],[-1.643,.63]],side);
+   select(aero);
+   grid(carbon,44,6,(u,t)=>{
+    const p=nose(u,sill,.01);p[2]-=.057-.183*t*t;p[1]-=.05*Math.sin(PI*t);p[0]+=s*.019*u;return p;
+   });
+   grid(piano,44,2,(u,t)=>{
+    const p=nose(u,sill,.012+.054*t);p[1]+=(1-t)*(.028+.035*u**4);p[0]+=s*.018*u*t;return p;
+   });
+   grid(carbon,6,3,(t,v)=>{
+    const p=nose(1,sill,.012+.054*t);
+    p[0]+=s*.018*t;p[1]+=(1-v)*(1-t)*.063-.041*v;return p;
+   });
+   grid(carbon,18,3,(t,v)=>{
+    const z=mix(F,-1.77,t),p=side(z,sill+.035*(1-v)*(1-t));
+    p[1]-=.042*v*(1-t);p[0]+=s*(.009+.01*v)*(1-t);p[2]-=.057*(1-t)**5;return p;
+   });
+   select(body);
+   // Задняя панель. У каждой пары колец свой диаметр, тёмный стакан и светящийся обод.
+   const back=(m,rows,d)=>ribbon(m,(u,y)=>tail(u,y,d),rows,22);
+   seamAlong([[0,.659],[.399,.66],[.436,.691],[.449,.923],[.483,.98]],tail);
+   seamAlong([[.483,.98],[.76,.966],[.97,.939]],tail);
+   seamAlong([[.416,.666],[.675,.659],[.941,.664],[1,.677]],tail);
+   seamAlong([[R,.677],[1.872,.669],[1.679,.635]],side);
+   for(const [u,y,r] of [[.566,.816,.088],[.809,.816,.111]]){
+    const ring=(m,profile)=>{
+     grid(m,32,profile.length-1,(t,v,i,j)=>{
+      const [k,d]=profile[j],a=2*PI*t;
+      const x=k*r*Math.cos(a),p=tail(u,y,d);
+      p[0]+=s*x;p[1]+=k*r*Math.sin(a);p[2]-=x*.11;
+      return p;
+     });
+    };
+    ring(piano,[[1.065,-.055],[1.065,.006],[1.015,.014],[.965,.017],[0,.014]]);
+    ring(ruby,[[.985,.017],[.915,.024],[.56,.023],[.48,.02]]);
+    ring(red,[[.886,.025],[.844,.027],[.696,.027],[.66,.025]]);
+    ring(stop,[[.649,.025],[.525,.025]]);
+    ring(smoke,[[.495,.027],[.401,.026],[.19,.028],[0,.028]]);
+    ring(chrome,[[.391,.027],[.337,.028]]);
+    ring(u>.7?ruby:chrome,[[.282,.029],[0,.032]]);
+   }
+   back(piano,[[0,.149,.937,.184],[0,.308,.973,.304],[0,.435,.938,.432],[0,.457,.569,.451],
+    [0,.492,.532,.484],[0,.559,.49,.553],[0,.622,.446,.616]],.011);
+   back(mesh,[[0,.289,.879,.283],[0,.403,.896,.406],[0,.443,.559,.44],[0,.481,.507,.476],
+    [0,.541,.473,.536],[0,.598,.429,.593]],.018);
+   back(carbon,[[0,.141,.853,.16],[0,.218,.876,.205],[0,.346,.465,.349],[0,.435,.398,.429]],.025);
+   back(black,[[0,.432,.436,.43],[0,.482,.427,.48],[0,.536,.414,.536],
+    [0,.57,.404,.568],[0,.602,.399,.598]],.027);
+   back(ruby,[[.716,.49,.893,.477],[.712,.515,.923,.515]],.009);
+   back(black,[[.491,.181,.848,.191],[.453,.298,.912,.281],[.498,.382,.888,.369]],.033);
+   for(const u of [.57,.78]){
+    const origin=tail(u,.289,.079);origin[2]=2.324-.095*(u-.57);
+    const pipe=(m,profile)=>grid(m,32,profile.length-1,(t,v,i,j)=>{
+     const [r,z]=profile[j],a=t*2*PI;
+     return [origin[0]+r*Math.cos(a),origin[1]+r*Math.sin(a),origin[2]+z];
+    });
+    pipe(seam,[[.085,-.102],[.085,-.02],[.084,0]]);
+    pipe(chrome,[[.086,-.029],[.086,0],[.082,.004],[.074,.003],[.073,-.011]]);
+    pipe(black,[[.074,-.01],[.07,-.039],[0,-.04]]);
+   }
+   select(aero);
+   grid(carbon,38,4,(u,v)=>{
+    const p=tail(u,sill,.036);p[1]-=.036*Math.sin(v*PI*.8);p[2]-=.24*v;return p;
+   });
+   for(const x of [.155,.33,.769])box(carbon,[s*x,.169,2.14],[.017,.1,.216]).rotation.x=.18;
+   // Сквозное антикрыло с опорами на крышке багажника.
+   select(wing);
+   const blade=(u,v,h)=>[s*.825*u,1.148-.076*u**4+.032*v+.017*Math.sin(PI*v)+h,2.044+.203*v-.103*u**3];
+   for(const h of [0,-.032])grid(paint,32,8,(u,v)=>blade(u,v,h));
+   for(const v of [0,1])grid(paint,32,1,(u,t)=>blade(u,v,-.032*t));
+   grid(paint,8,1,(v,t)=>blade(1,v,-.032*t));
+   {
+    const support=(u,v,t)=>between(top(1.94+.178*v,mix(.548,.851,u)),blade(mix(.716,.954,u),v,-.029),t);
+    for(const u of [0,1])grid(paint,10,4,(v,t)=>support(u,v,t));
+    for(const v of [0,1])grid(paint,8,4,(u,t)=>support(u,v,t));
+   }
+   select(body);
+  }
+  box(piano,[0,.955,2.328],[.36,.023,.011]);
+  box(stop,[0,.956,2.335],[.335,.012,.005]);
+  box(black,[0,.256,2.313],[.174,.088,.018]);
+  box(ruby,[0,.257,2.325],[.154,.069,.012]);
+  box(red,[0,.26,2.332],[.116,.036,.004]);
+  // Векторный шильдик GT над красной R на решётке и крышке багажника.
+  const mark=document.createElement('canvas');mark.width=mark.height=256;
+  const ctx=mark.getContext('2d');
+  function stroke(c,paths,width,ink){
+   c.strokeStyle=ink;c.lineWidth=width;c.lineJoin='bevel';
+   for(const path of paths){c.beginPath();for(const pt of path)c.lineTo(...pt);c.stroke()}
+  }
+  const gt=[[[120,39],[32,39],[32,98],[111,98],[111,72],[72,72]],
+   [[131,39],[237,39]],[[184,39],[184,109]]];
+  const letter=[[[66,232],[66,133],[187,133],[202,146],[202,170],[183,182],[66,182]],[[146,181],[213,232]]];
+  stroke(ctx,gt,30,'#15161a');stroke(ctx,gt,19,'#fafbff');
+  stroke(ctx,letter,44,'#141519');stroke(ctx,letter,37,'#ffffff');stroke(ctx,letter,25,'#e41723');
+  const badge=new T.MeshBasicMaterial({map:ckTex(mark),alphaTest:.45});
+  put(new T.PlaneGeometry(.113,.11),badge,[0,.552,-2.342]).rotation.y=PI;
+  put(new T.PlaneGeometry(.088,.086),badge,[.303,.803,2.326]);
+  put(new T.TorusGeometry(.043,.0065,8,36),chrome,[0,.821,2.331]);
+  box(chrome,[0,.821,2.334],[.116,.029,.012]);
+  const name=document.createElement('canvas');name.width=256;name.height=64;
+  const label=name.getContext('2d');
+  label.fillStyle='#abb3bc';label.fillRect(0,0,256,64);
+  label.fillStyle='#151922';label.font='bold 54px sans-serif';label.textAlign='center';label.fillText('NISSAN',128,52);
+  put(new T.PlaneGeometry(.108,.026),new T.MeshBasicMaterial({map:ckTex(name)}),[0,.821,2.341]);
+  const plate=document.createElement('canvas');plate.width=512;plate.height=120;
+  const ink=plate.getContext('2d');
+  ink.fillStyle='#0c1016';ink.fillRect(0,0,512,120);
+  ink.strokeStyle='#777e85';ink.lineWidth=4;ink.strokeRect(4,4,504,112);
+  ink.transform(1,0,-.3,1,19,0);
+  stroke(ink,[[[189,31],[98,31],[98,89],[177,89],[177,61],[144,61]],[[205,31],[293,31]],
+   [[249,31],[249,96]],[[284,64],[322,64]]],14,'#f0f3fb');
+  stroke(ink,[[[347,97],[347,31],[427,31],[427,63],[347,63]],[[386,63],[433,95]]],16,'#ef2432');
+  const plateMat=new T.MeshBasicMaterial({map:ckTex(plate)});
+  for(const d of [-1,1]){
+   const p=[0,d<0?.385:.535,d<0?-2.321:2.319];
+   box(carbon,p,[.534,.132,.024]);
+   put(new T.PlaneGeometry(.52,.122),plateMat,[0,p[1],p[2]+d*.013]).rotation.y=d<0?PI:0;
+  }
+  hvMerge(body);
+  aero.name='gtrKit';wing.name='gtrWing';body.add(hvMerge(aero),hvMerge(wing));
+  body.children.find(o=>o.material===stop).name='brakeStrip';
+  body.children.find(o=>o.material===plateMat).name='gtrPlaques';
+  body.name='gtrExterior';
+  return body;
+ }
+
+ // Геометрия собирается один раз для каждой модели. У копий свои узлы поворота и торможения.
+ const previous=foreignCar,templates=new Map();
+ foreignCar=function(v){
+  if(v.id!=='nsx'&&v.id!=='gtr')return previous(v);
+  const gtr=v.id==='gtr',axles=gtr?gtrAxles:nsxAxles;
+  if(!templates.has(v.id)){
+   const cabin=buildCar(SPECS[v.id],v.color,v.id,{cabinOnly:true});
+   for(const part of Object.values(cabin))hvMerge(part);
+   const body=gtr?gtrBody(v.color):nsxBody(v.color);
+   templates.set(v.id,{cabin,body,wheelSets:axles.map(sportWheel)});
+  }
+  const {cabin,body,wheelSets}=templates.get(v.id),exterior=body.clone();
+  if(buildStyle.kit)exterior.remove(exterior.getObjectByName(v.id+'Kit'));
+  if(buildStyle.wing)exterior.remove(exterior.getObjectByName(gtr?'gtrWing':'nsxLip'));
+  let paint;
+  exterior.traverse(o=>{
+   if(o.material?.name==='bodyPaint'){
+    if(!paint){paint=o.material.clone();paint.color.set(v.color)}
+    o.material=paint;
+   }
+  });
   const g=new T.Group(),show=cabin.show.clone(),traffic=cabin.traffic.clone();
   g.add(exterior,cabin.shell.clone(),show,traffic);
-  g.userData={kind:'nsx',low:true,wheels:[],
-   plateAt:{fy:.381,fz:-2.238,ry:.369,rz:2.202},
-   headLamp:{x:.618,y:.54,z:-2.14,a:0,integrated:true},tailLamp:{x:.596,y:.849,z:2.22},
+  g.userData={kind:v.id,low:!gtr,wheels:[],
+   plateAt:gtr?{fy:.385,fz:-2.334,ry:.535,rz:2.332}:{fy:.381,fz:-2.238,ry:.369,rz:2.202},
+   headLamp:gtr?{x:.65,y:.669,z:-2.24,a:0,integrated:true}:{x:.618,y:.54,z:-2.14,a:0,integrated:true},
+   tailLamp:gtr?{x:.605,y:.815,z:2.31}:{x:.596,y:.849,z:2.22},
    setTraffic(){show.visible=false;traffic.visible=true}
   };
   axles.forEach(({x,z,r},i)=>{
@@ -24101,7 +24462,7 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
   return g;
  };
 }
-/* ===== Конец Honda NSX NC1 ===== */
+/* ===== Конец Honda NSX NC1 и Nissan GT-R R35 ===== */
 
 /* ===== v253: пересборка машины игрока после подключения ВСЕХ модулей =====
    Машина, выбранная при прошлом запуске, строится при загрузке игры, когда новые модели (диван, ванна, тыква и др.)
