@@ -1,0 +1,88 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const THREE=require('../three.min.js');
+const html=fs.readFileSync(path.join(__dirname,'..','index.html'),'utf8');
+const section=(a,b)=>{
+  const i=html.indexOf(a,html.indexOf('const TX={on:false,built:false}')),j=html.indexOf(b,i);
+  assert.ok(i>=0&&j>i);
+  return html.slice(i,j);
+};
+// Собираем настоящую сцену Three.js без WebGL. Холст нужен только для вывесок и карты.
+const ctx=new Proxy({measureText:()=>({width:100}),createLinearGradient:()=>({addColorStop(){}})},
+  {get:(o,key)=>o[key]||(()=>{})});
+const world={THREE,innerWidth:960,innerHeight:540,window:{},document:{createElement:()=>({getContext:()=>ctx})}};
+vm.runInNewContext(section('const TX={on:false,built:false}', 'const PEDS=[];')+
+  section('const MS=1.0;', 'function matKey(')+
+  section('function corners(x,z,th)', 'function crash(why)')+
+  'buildScene();Object.assign(this,{TX,C,route,isFree,corners})',world);
+const {C,TX,isFree,route,corners}=world;
+
+test('Pauberg keeps the taxi protocol and all 13 original stops',()=>{
+  assert.equal(C.netCity,'144:214:13');
+  const stops=[
+    ['Магазин «Автозапчасти»',4,-493,-314.3],['Больница №3',38,-448.7,249],
+    ['Ресторан «Арарат»',22,-493,489.7],['Университет',45,-362.3,-447.5],
+    ['Школа №12',74,-282.7,52.5],['Городской музей',88,-172.7,-204],
+    ['Кафе «Ромашка»',94,-129.5,205.7],['Спорт-бар «Гол»',157,225.7,-363],
+    ['Центральный рынок',163,277.5,107.7],['Офис «Экспресс-Доставка»',167,277.5,489.7],
+    ['Драмтеатр',187,496,-483.3],['Бизнес-центр «Кристалл»',196,496,-70.3],
+    ['Театр кукол',211,537.3,249]
+  ];
+  for(const [name,e,x,z] of stops){
+    const t=TX.lms.find(l=>l.name===name).T;
+    assert.deepEqual([t.e,t.x,t.z],[e,x,z]);
+  }
+  assert.equal(TX.lms.length,15);
+  for(const l of TX.lms){
+    assert.ok(isFree(l.T.x,l.T.z),l.name);
+    for(const n of [C.nodes[C.nid[1][6]],C.nodes[C.nid[16][16]]])
+      assert.ok(route(n.x,n.z,l.T).len<4000,l.name);
+  }
+});
+
+test('Pauberg is connected, has five bridges and clearance on both lanes of every road',()=>{
+  const seen=new Set([0]),pairs=new Set();
+  for(const id of seen)for(const k of C.nodes[id].adj){
+    const e=C.edges[k];
+    assert.ok(e.a===id||e.b===id);
+    seen.add(e.a);seen.add(e.b);
+  }
+  assert.equal(seen.size,C.nodes.length);
+  assert.equal(C.nodes.length,256);
+  assert.equal(C.edges.filter(e=>e.bridge).length,5);
+  assert.ok(C.edges.reduce((v,e)=>v+e.len,0)>35000);
+  for(const e of C.edges){
+    const key=e.a+','+e.b;
+    assert.ok(!pairs.has(key));pairs.add(key);
+    const a=C.nodes[e.a];
+    for(const o of [-2.4,2.4])for(let t=0;t<=e.len;t+=4){
+      const x=a.x+e.dx*t-e.dz*o,z=a.z+e.dz*t+e.dx*o;
+      for(const [u,v] of corners(x,z,Math.atan2(-e.dx,-e.dz)))
+        if(!isFree(u,v))assert.fail('blocked lane '+e.id+' at '+[u,v]);
+    }
+  }
+});
+
+test('Pauberg blocks slopes, open water and structures while keeping approaches open',()=>{
+  const {west,east,north,south}=C.border;
+  for(let z=-650;z<=650;z+=2){
+    assert.ok(!isFree(west.at(z)-.01,z)&&!isFree(east.at(z)+.01,z));
+    assert.ok(isFree(west.at(z)+1,z)&&isFree(east.at(z)-1,z));
+  }
+  for(let x=-710;x<=720;x+=2){
+    assert.ok(!isFree(x,north.at(x)-.01)&&!isFree(x,south.at(x)+.01));
+    if(x<C.xR0||x>C.xR1)assert.ok(isFree(x,north.at(x)+1)&&isFree(x,south.at(x)-1));
+  }
+  for(let z=-690;z<=696;z++)
+    assert.equal(isFree(60,z),C.edges.some(e=>e.bridge&&Math.abs(C.nodes[e.a].z-z)<=8));
+  for(const kind of ['stadium','wheel','square','tower','fuel','depot','yard','park','cottages','courts']){
+    const lot=[...C.plots.values()].find(p=>p.kind===kind);
+    assert.ok(lot,kind);
+    for(const [a,b,c,d] of lot.solid)assert.ok(!isFree((a+b)/2,(c+d)/2),kind);
+  }
+  for(const mesh of TX.scene.children)if(mesh.geometry){
+    const pos=mesh.geometry.attributes.position;
+    assert.ok(pos.array.every(Number.isFinite));
+  }
+});
