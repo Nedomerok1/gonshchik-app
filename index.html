@@ -13563,7 +13563,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v437';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v438';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -32096,11 +32096,33 @@ const go=d=>{if(!SR)return;const l=SR.list,i=l.indexOf(SR.cur)+d;if(i<0||i>=l.le
 bl.onclick=()=>go(-1);br.onclick=()=>go(1);
 bs.onclick=()=>{if(!SR||SR.cur===equippedUnit)return;selectUnit(SR.cur);applyPlayerCar();try{uiSound()}catch(e){}renderGarage()};
 addEventListener('keydown',e=>{if(!$('garagePage').classList.contains('active')||running)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
-function navUi(){if(!SR)return;exitGarage.setAttribute('aria-label',L('Закрыть гараж','Close garage'));passportBtn.textContent=L('Паспорт','Passport');const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
+function navUi(){if(!SR)return;roll.textContent=L('Случайная машина','Random car');exitGarage.setAttribute('aria-label',L('Закрыть гараж','Close garage'));passportBtn.textContent=L('Паспорт','Passport');const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
 // ---------- снизу: все машины в маленьком масштабе (вместо старых списков) ----------
 ['garageList','plateTitle','plateList','paintTitle','paintList','sortCars','sortPlates','sortPaints'].forEach(i=>{const e=$(i);if(e)e.classList.add('srHide')});
 const box=document.createElement('div');box.id='srGridBox';box.innerHTML='<div class="srGridTop"><b class="srGridT"></b><label class="srSortL"><span></span><select id="srSort"></select></label></div><div id="srGrid"></div>';
 $('garageBack').before(box);
+function garageRoll(keys,current,allowed,random=Math.random){
+ const pool=[...new Set(keys)].filter(allowed);
+ const other=pool.filter(key=>modelOf(key)!==modelOf(current));
+ const choices=other.length?other:pool.length>1?pool.filter(key=>key!==current):pool;
+ return choices[Math.floor(random()*choices.length)];
+}
+const roll=document.createElement('button'),rollMsg=document.createElement('span');
+roll.id='randomGarageCar';roll.type='button';roll.className='secondary';
+roll.style.cssText='width:auto;max-width:100%;min-height:36px;padding:6px 12px;font-size:13px;white-space:normal';
+rollMsg.setAttribute('role','status');rollMsg.hidden=true;
+box.querySelector('.srGridTop').append(roll,rollMsg);
+roll.onclick=()=>{
+ const net=window.NET;
+ const locked=running||net?.race||net?.room;
+ const available=new Set(carList().map(k=>modelOf(k)));
+ const pick=garageRoll(['sport',...carKeys],equippedUnit,key=>!locked&&available.has(modelOf(key)));
+ rollMsg.hidden=false;
+ if(!pick){rollMsg.textContent=L('В этом режиме смена недоступна. Выйдите в главное меню.','Cannot switch in this mode. Return to the main menu.');return}
+ if(pick===equippedUnit){rollMsg.textContent=L('В гараже доступна только эта машина.','Only this car is available.');return}
+ rollMsg.hidden=true;
+ selectUnit(pick);applyPlayerCar();renderGarage();showGarageCar(pick);uiSound();
+};
 const styleNav=document.createElement('div'),studio=document.createElement('section');
 styleNav.id='styleNav';studio.id='studio';studio.hidden=true;
 styleNav.innerHTML='<button id="allCars"></button><button id="styling"></button>';
