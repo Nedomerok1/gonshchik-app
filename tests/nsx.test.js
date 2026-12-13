@@ -138,3 +138,84 @@ test('R35 factory wing and kit can be removed independently',()=>{
   assert.ok(buildR35().getObjectByName(part));
  }
 });
+test('R35 driver view loads once, follows the painted bonnet and updates the instruments',()=>{
+ const values=[];
+ Object.assign(ctx,{arc(){},moveTo(){},closePath(){},scale(){},createRadialGradient:ctx.createLinearGradient,
+  fillText(value){values.push(String(value))}});
+ Object.assign(game,{
+  ckEnv:new THREE.CubeTexture(),ckGrainC:{},ckMirrorRT:{texture:new THREE.Texture()},
+  camera:new THREE.PerspectiveCamera(62,16/9,.1,300),player:new THREE.Group(),
+  fxCk:new THREE.Group(),fxCkSets:{},fxCkWheel:null,
+  speed:114,gas:true,brake:false,spdK:()=>1,audioCtx:{},eg_gear:3,eg_rpm:7219,
+  allVehicleVariants:[{id:'nsx'},{id:'gtr',maxSpeed:315}]
+ });
+ // Keep the factory in the vehicle module and the view switch in the outer game scope.
+ require('node:vm').runInNewContext([
+  section('function ckCvs(w,h)','function ckTex('),
+  section('function ckRoundShape','function ckMirrorGlass'),
+  section('function xKit(g)','const B=(w,h,d,m,x,y,z,par)=>')+'return {P}}',
+  section('let makeR35Cockpit;','function updateFxCk'),
+  html.match(/function updateFxCk\(dt,joy\).*\n/)[0],
+  ';(function(){',
+  section('function hvCkMake(key)','// стандартный «подгон»'),
+  section('/* ===== R35 · вид','/* ===== Конец салона R35'),
+  '})();'
+ ].join('\n'),game);
+ assert.equal(game.allVehicleVariants[0].ck,undefined);
+ const spec=game.allVehicleVariants[1];
+ assert.equal(spec.ck,'gtr');
+ assert.ok(spec.camX<0&&spec.camY>1);
+ game.camera.add(game.fxCk);
+ const car=buildR35();
+ game.player.add(car);
+ game.fxCkShow('nsx');
+ assert.equal(game.fxCkSets.gtr,undefined);
+ game.fxCk.userData.l='gtr';
+ game.fxCkShow('gtr');
+ const g=game.fxCkSets.gtr;
+ const tick=()=>{
+  game.camera.rotation.set(0,0,0);
+  values.length=0;
+  game.updateFxCk(.1,.65);
+ };
+ tick();
+ assert.ok(g.userData.wheel.rotation.z<0);
+ assert.ok(values.includes('114')&&values.includes('3')&&values.includes('7219 rpm'));
+ const hood=g.getObjectByName('r35Hood');
+ assert.notEqual(hood,car.getObjectByName('r35Hood'));
+ const paint=car=>car.getObjectByName('r35Hood').children.find(o=>o.material?.name==='bodyPaint').material;
+ assert.equal(paint(g),paint(car));
+ let mirrors=0;
+ g.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.material.map===game.ckMirrorRT.texture)mirrors++;
+  for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
+ });
+ assert.ok(mirrors>0);
+ game.fxCkShow('nsx');
+ assert.equal(g.visible,false);
+ game.fxCkShow('gtr');
+ assert.equal(game.fxCkSets.gtr,g);
+ game.player.remove(car);
+ game.player.add(buildR35(0xbc0205));
+ game.spdK=()=>.621371;
+ game.audioCtx=null;
+ game.speed=160;
+ tick();
+ assert.notEqual(g.getObjectByName('r35Hood'),hood);
+ assert.equal(paint(g).color.getHex(),0xbc0205);
+ assert.ok(!values.some(v=>v.includes('NaN')));
+ assert.ok(values.includes('99')&&values.includes('MPH')&&values.includes('4'));
+ // The taxi camera can turn independently. The dashboard stays fixed in the vehicle.
+ const pivot=new THREE.Group();
+ game.camera.add(pivot);
+ pivot.add(game.fxCk);
+ game.window.__TX={on:true,cam:game.camera,S:{v:-2,inB:true,inG:false}};
+ const yaw=.93,pitch=-.26;
+ game.camera.rotation.set(pitch,yaw,0,'YXZ');
+ pivot.rotation.set(-pitch,-yaw,0,'XYZ');
+ values.length=0;
+ game.updateFxCk(.1,0);
+ assert.ok(values.includes('R'));
+ assert.ok(g.getWorldQuaternion(new THREE.Quaternion()).angleTo(new THREE.Quaternion())<1e-6);
+});
