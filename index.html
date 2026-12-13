@@ -3897,6 +3897,37 @@ if($('horn'))$('horn').addEventListener('pointerdown',()=>{if(running&&!paused)q
 function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 $('questBtn').onclick=()=>{uiSound();renderQuests();showPage('questPage')};$('questBack').onclick=()=>{uiSound();showPage('mainPage')};
 const lb=document.createElement('button');lb.id='langBtn';lb.className='secondary';$('menu').append(lb);
+{
+ const news=document.createElement('button'),panel=document.createElement('dialog'),css=document.createElement('style');
+ news.id='patchNotes';news.className='secondary';panel.id='patchDialog';
+ css.textContent=`#menu #patchNotes{position:absolute;right:82px;bottom:14px;z-index:19;padding:9px 13px;min-height:34px;font-size:13px;width:auto;border-radius:18px}
+ #menu.sub #patchNotes,#menu:has(.page.active:not(#mainPage)) #patchNotes{display:none}
+ #patchNotes[data-new="1"]::before{content:"";display:inline-block;background:#ffb52d;border-radius:50%;height:8px;width:8px;margin-right:7px}
+ #patchDialog{background:#101e32;color:white;padding:22px;border:1px solid #40546b;border-radius:20px;width:min(410px,90vw);max-height:84dvh;overflow:auto;text-align:left;box-sizing:border-box}
+ #patchDialog::backdrop{background:#030916ba}
+ #patchDialog h2{font-size:22px;margin:0 0 14px}
+ #patchDialog p{line-height:1.45;margin:6px 0 16px;font-size:15px}
+ #patchDialog b{color:#ffbf62;font-size:14px}
+ #patchDialog button{font-size:14px;min-height:40px;padding:8px;margin:3px 0;width:100%}
+ body.phone-mode #menu #patchNotes{position:fixed;left:calc(82px + var(--sal,0px));top:calc(6px + var(--sat,0px));right:auto;bottom:auto;height:36px;font-size:12px;padding:5px 9px}`;
+ document.head.append(css);lb.after(news);document.body.append(panel);
+ const tr=(ru,en)=>lang==='en'?en:ru;
+ const title=()=>news.textContent=tr('Что нового','What’s new');
+ title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v440'?'0':'1'}catch{news.dataset.new='1'}
+ news.onclick=()=>{
+  panel.replaceChildren();
+  function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
+  add('h2',news.textContent);
+  for(const [v,ru,en] of [[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+   add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))
+  }
+  const demo=add('button',tr('Показать в гараже','Show in garage'));
+  demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
+  const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v440')}catch{}
+ };
+}
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
 // Переводим только добавленные узлы. Изменение счётчика не требует обхода всего родителя.
 const mo=new MutationObserver(records=>{
@@ -13566,7 +13597,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v439';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v440';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;

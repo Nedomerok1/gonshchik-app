@@ -17,6 +17,18 @@ function review(){
   const v=allVehicleVariants.find(x=>x.id===id),kind=id==='ural'?'ural_sidecar':id;
   ok(equippedUnit===unit&&equippedCar===id,'restored '+equippedUnit);
   const balance=coins;
+  const news=document.getElementById('patchNotes'),popup=document.getElementById('patchDialog');
+  ok(news&&news.dataset.new==='1','unread');
+  news.click();
+  ok(popup.open&&popup.textContent.includes('v440'),'notes shown');
+  ok(localStorage.getItem('gonshchikSeenNews')==='v440','read');
+  popup.querySelector('button').click();
+  ok(!popup.open&&document.getElementById('garagePage').classList.contains('active'),'demo');
+  initAudio();
+  for(const [key,n] of [['masterVolume',61],['ambientVolume',17]]){
+   const slider=document.getElementById(key);slider.value=n;slider.dispatchEvent(new Event('input'));
+   ok(JSON.parse(localStorage.getItem('gonshchikPlayerSettings'))[key]===n,'save '+key);
+  }
   step='garage';
   showPage('garagePage');renderGarage();
   const button=document.getElementById('randomGarageCar');
