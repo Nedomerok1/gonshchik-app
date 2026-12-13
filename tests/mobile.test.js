@@ -50,13 +50,14 @@ test('Offline installation stores only one game and keeps unrelated caches',asyn
  assert.deepEqual(deleted,['gonshchik-v1']);
 });
 
-test('Main menu keeps all eleven actions visible in keyboard order without a submenu',()=>{
- const menu=html.slice(html.indexOf('<section id="mainPage"'),html.indexOf('<section id="profilePage"'));
- const ids=[...menu.matchAll(/<button [^>]*id="(\w+)"/g)].map(m=>m[1]);
- assert.match(html,/\$\('play'\)\.insertAdjacentElement\('afterend', btn\)/);
- ids.splice(1,0,'onlineBtn');
- assert.deepEqual(ids,['play','onlineBtn','garageBtn','shopBtn','marketBtn','devBtn','bookBtn','questBtn','profileBtn','eventBtn','settingsBtn']);
- assert.ok(!html.includes('navMore'));
+test('Main menu prioritizes three driving actions and retains every other section',()=>{
+ const ids=fragment=>[...fragment.matchAll(/<button [^>]*id="(\w+)"/g)].map(m=>m[1]);
+ const home=ids(html.slice(html.indexOf('<section id="mainPage"'),html.indexOf('<section id="profilePage"')));
+ assert.ok(html.includes("$('garageBtn').insertAdjacentElement('afterend', btn)"));
+ home.splice(2,0,'onlineBtn');
+ assert.deepEqual(home,['play','garageBtn','onlineBtn','profileBtn','shopBtn','marketBtn','settingsBtn','devBtn','bookBtn','questBtn','eventBtn']);
+ assert.ok(!/navMore|homeMore/.test(html));
+ for(const id of home.filter(k=>k!=='onlineBtn'))assert.equal(html.split('id="'+id+'"').length,2,id);
 });
 
 test('light startup on constrained phones and complete loading screen assets',()=>{

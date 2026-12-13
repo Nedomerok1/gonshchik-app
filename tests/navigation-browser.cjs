@@ -30,6 +30,16 @@ async function run(browser,mobile){
  const active=()=>tab.evaluate(()=>document.querySelector('.page.active')?.id);
  const frames=()=>tab.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  assert.equal(await tab.evaluate(()=>!!window.navTest),true,errors.join('\n'));
+ await frames();
+ const menu=await tab.locator('#homeDeck>button').evaluateAll(list=>list.filter(e=>e.offsetWidth).map(e=>{
+  const {left,top,right,bottom}=e.getBoundingClientRect();
+  return {id:e.id,label:e.innerText,inView:left>=0&&top>=0&&right<=innerWidth+1&&bottom<=innerHeight+1,overflow:e.scrollWidth-e.clientWidth};
+ }));
+ assert.equal(menu.length,await tab.locator('#eventBtn').isVisible()?11:10);
+ for(const e of menu)assert.ok(e.inView&&e.overflow<=1,JSON.stringify(e));
+ assert.equal(menu[2].label,mobile?'ONLINE':'ОНЛАЙН');
+ await click('#questBtn');assert.equal(await active(),'questPage');
+ await click('#questBack');assert.equal(await active(),'mainPage');
  await click('#garageBtn');await frames();await click('.passBtn');
  assert.equal(await tab.locator('dialog[open]').count(),1);
  await tab.keyboard.press('Escape');await frames();

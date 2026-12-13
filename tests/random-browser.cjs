@@ -20,8 +20,8 @@ function review(){
   const news=document.getElementById('patchNotes'),popup=document.getElementById('patchDialog');
   ok(news&&news.dataset.new==='1','unread');
   news.click();
-  ok(popup.open&&popup.textContent.includes('v443'),'notes shown');
-  ok(localStorage.getItem('gonshchikSeenNews')==='v443','read');
+  ok(popup.open&&popup.textContent.includes(window.testBuild),'notes shown');
+  ok(localStorage.getItem('gonshchikSeenNews')===window.testBuild,'read');
   popup.querySelector('button').click();
   ok(!popup.open&&document.getElementById('garagePage').classList.contains('active'),'demo');
   initAudio();
@@ -70,7 +70,7 @@ if(!source.includes(insertion))throw Error('Main game scope missing');
 const page=source.replace('function snapCar(v){','window.testCase=snapCar;function snapCar(v){')
  .replace('function snap(id,stock=false){','window.testBook=snap;function snap(id,stock=false){')
  .replace(insertion,()=> 'batchRoadside();\nwindow.addEventListener("load",'+review.toString()+');\n})();')
- .replace('<head>','<head><script>window.testID="'+id+'";localStorage.setItem("gonshchikOwnedCars",JSON.stringify([testID,testID+"~2"]));localStorage.setItem("gonshchikEquippedCar",testID+"~2");window.requestAnimationFrame=()=>1;window.addEventListener("error",e=>document.title=e.message+" line "+e.lineno)</script>');
+ .replace('<head>','<head><script>window.testBuild="v'+JSON.parse(fs.readFileSync("version.json")).build+'";window.testID="'+id+'";localStorage.setItem("gonshchikOwnedCars",JSON.stringify([testID,testID+"~2"]));localStorage.setItem("gonshchikEquippedCar",testID+"~2");window.requestAnimationFrame=()=>1;window.addEventListener("error",e=>document.title=e.message+" line "+e.lineno)</script>');
 const server=http.createServer((req,res)=>{
  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'");
  if(req.url==='/'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(page)}
