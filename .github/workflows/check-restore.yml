@@ -1,16 +1,53 @@
-name: Verify public v437
+name: Garage v438
 on:
   push:
     branches: [restore-from-v433]
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: 376b31332df0ad1a304c8a719fc0f0ac337bf512
       - run: |
-          curl -fsSL 'https://nedomerok1.github.io/gonshchik-app/?_gbuild=437' -o index.html
-          curl -fsSL 'https://nedomerok1.github.io/gonshchik-app/version.json?_gbuild=437' -o version.json
+          git show 5e666c24759a167f6434608c397f3939e0d01f9a:tests/road-browser.cjs > tests/random-browser.cjs
+          node <<'JS'
+          const fs=require('fs');
+          let s=fs.readFileSync('index.html','utf8');
+          function edit(a,b){if(s.split(a).length!==2)throw Error(a);s=s.replace(a,()=>b)}
+          edit("GAME_BUILD = 'v437'","GAME_BUILD = 'v438'");
+          const anchor="$('garageBack').before(box);";
+          edit(anchor,anchor+'\n'+"function garageRoll(keys,current,allowed,random=Math.random){\n const pool=[...new Set(keys)].filter(allowed);\n const other=pool.filter(key=>modelOf(key)!==modelOf(current));\n const choices=other.length?other:pool.length>1?pool.filter(key=>key!==current):pool;\n return choices[Math.floor(random()*choices.length)];\n}\nconst roll=document.createElement('button'),rollMsg=document.createElement('span');\nroll.id='randomGarageCar';roll.type='button';roll.className='secondary';\nroll.style.cssText='width:auto;max-width:100%;min-height:36px;padding:6px 12px;font-size:13px;white-space:normal';\nrollMsg.setAttribute('role','status');rollMsg.hidden=true;\nbox.querySelector('.srGridTop').append(roll,rollMsg);\nroll.onclick=()=>{\n const net=window.NET;\n const locked=running||net?.race||net?.room;\n const available=new Set(carList().map(k=>modelOf(k)));\n const pick=garageRoll(['sport',...carKeys],equippedUnit,key=>!locked&&available.has(modelOf(key)));\n rollMsg.hidden=false;\n if(!pick){rollMsg.textContent=L('В этом режиме смена недоступна. Выйдите в главное меню.','Cannot switch in this mode. Return to the main menu.');return}\n if(pick===equippedUnit){rollMsg.textContent=L('В гараже доступна только эта машина.','Only this car is available.');return}\n rollMsg.hidden=true;\n selectUnit(pick);applyPlayerCar();renderGarage();showGarageCar(pick);uiSound();\n};");
+          edit("function navUi(){if(!SR)return;","function navUi(){if(!SR)return;roll.textContent=L('Случайная машина','Random car');");
+          fs.writeFileSync('gonshchik_v438.html',s);
+          const p='tests/random-browser.cjs';
+          fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace("  for(const pick of","  const button=document.getElementById('randomGarageCar');\n  const prior=JSON.stringify([carKeys,tech,carPaints,carPlates]);\n  ok(button&&button.textContent.length>0,'button label');\n  button.click();ok(equippedUnit==='sport','no repeat including copies');\n  button.click();ok([id,unit].includes(equippedUnit),'owned car');\n  ok(localStorage.getItem('gonshchikEquippedCar')===equippedUnit,'saved');\n  ok(JSON.stringify([carKeys,tech,carPaints,carPlates])===prior&&balance===coins,'unchanged inventory');\n  selectUnit(unit);applyPlayerCar();renderGarage();\n  for(const pick of"));
+          JS
+          cat > tests/random.test.js <<'EOF'
+          const assert=require('node:assert/strict'),test=require('node:test');
+          const s=require('node:fs').readFileSync('index.html','utf8');
+          const roll=Function('modelOf','return '+s.slice(s.indexOf('function garageRoll('),s.indexOf('const roll=document.createElement'))) (x=>x.split('~')[0]);
+          test('garage random respects eligibility, copies and empty list',()=>{
+            const keys=['sport','ural','ural~2'];
+            assert.equal(roll(keys,'sport',()=>false),undefined);
+            assert.equal(roll(keys,'sport',k=>k==='sport'),'sport');
+            assert.equal(roll(keys,'ural',()=>true),'sport');
+            assert.equal(roll(keys,'ural',k=>k!=='sport'),'ural~2');
+            assert.equal(roll(keys,'sport',()=>true,()=>.99),'ural~2');
+          });
+          EOF
+          node publish.js gonshchik_v438.html
+          node --test tests/*.test.js
+          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts playwright@1.56.1
+          export NODE_PATH="$RUNNER_TEMP/qa/node_modules" CHROME="$(which google-chrome)"
+          node tests/random-browser.cjs ural
           cat version.json
-          echo "f738d4c22f766d7ba5313bf1e63195d807268e53627c05870b8fdb406435f05e  index.html" | sha256sum -c
-          node -e "const m=require('./version.json');if(m.build!==437||m.sha256!==require('crypto').createHash('sha256').update(require('fs').readFileSync('index.html')).digest('hex'))process.exit(1)"
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag rollback-before-v438 HEAD
+          git add index.html version.json tests/random*
+          git commit -m 'v438 — случайный выбор машины из гаража'
+          git push --atomic origin HEAD:refs/heads/main refs/tags/rollback-before-v438 HEAD:refs/tags/v438
