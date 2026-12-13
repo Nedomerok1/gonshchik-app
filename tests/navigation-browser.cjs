@@ -1,0 +1,66 @@
+// Isolated browser run. Only the local game and bundled Three.js are served.
+const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+const source=fs.readFileSync('index.html','utf8').replace('batchRoadside();\n})();',`batchRoadside();
+window.navTest={
+ result(){showRunResult('Finish',1200,90,20,false)},
+ balance(){return coins},
+ race(){selectedMap='city';window.__mapLoad.busy=true;start()},
+ state(){return {paused,running}}
+};
+})();`);
+async function run(browser,mobile){
+ const tab=await browser.newPage({viewport:mobile?{width:844,height:390}:{width:1152,height:640},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block'});
+ const errors=[];tab.on('pageerror',e=>errors.push(e.message));
+ await tab.route('**/*',route=>{
+  const url=route.request().url();
+  if(url==='http://localhost/')return route.fulfill({contentType:'text/html',body:source});
+  if(url==='http://localhost/three.min.js')return route.fulfill({path:'three.min.js',contentType:'text/javascript'});
+  return route.abort();
+ });
+ await tab.addInitScript(phone=>{
+  localStorage.setItem('gonshchikLang',phone?'en':'ru');
+  if(phone)localStorage.setItem('gonshchikOwnedCars','["ural","ural~2"]');
+  // Stop the expensive renderer while retaining DOM animation frames.
+  const raf=requestAnimationFrame;
+  window.requestAnimationFrame=f=>f.name==='animate'?1:raf(f);
+ },mobile);
+ await tab.goto('http://localhost/',{timeout:100000});
+ const click=selector=>tab.locator(selector).evaluate(e=>e.click());
+ const active=()=>tab.evaluate(()=>document.querySelector('.page.active')?.id);
+ const frames=()=>tab.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+ assert.equal(await tab.evaluate(()=>!!window.navTest),true,errors.join('\n'));
+ await click('#garageBtn');await frames();await click('.passBtn');
+ assert.equal(await tab.locator('dialog[open]').count(),1);
+ await tab.keyboard.press('Escape');await frames();
+ assert.equal(await tab.locator('dialog[open]').count(),0);
+ assert.equal(await active(),'garagePage');
+ await tab.keyboard.press('Escape');assert.equal(await active(),'mainPage');
+ await click('#settingsBtn');await frames();
+ const scroll=()=>tab.evaluate(()=>['#menu .modal','#settingsPage'].map(q=>document.querySelector(q).scrollTop));
+ await tab.evaluate(()=>{for(const q of ['#menu .modal','#settingsPage'])document.querySelector(q).scrollTop=110});
+ const position=await scroll();
+ console.log({mobile,position});
+ await click('#devFromSettings');await frames();assert.equal(await active(),'devPage');
+ await tab.keyboard.press('Escape');await frames();
+ assert.equal(await active(),'settingsPage');assert.deepEqual(await scroll(),position);
+ await tab.keyboard.press('Escape');
+ await tab.evaluate(()=>navTest.race());await tab.keyboard.press('Escape');
+ assert.deepEqual(await tab.evaluate(()=>navTest.state()),{running:false,paused:true});
+ assert.equal(await active(),'pausePage');
+ await click('#home');
+ const result=await tab.evaluate(()=>{
+  const before=navTest.balance();navTest.result();
+  const skip=document.querySelector('#skipCount');skip.click();skip.click();
+  const details=document.querySelector('#runBreakdown'),closed=!details.open;
+  details.querySelector('summary').click();
+  return {closed,opened:details.open,total:document.querySelector('#result').textContent.includes('+110'),same:before===navTest.balance()};
+ });
+ assert.deepEqual(result,{closed:true,opened:true,total:true,same:true});
+ await tab.keyboard.press('Escape');assert.equal(await active(),'mainPage');
+ await tab.emulateMedia({reducedMotion:'reduce'});
+ await tab.evaluate(()=>navTest.result());assert.equal(await tab.locator('#skipCount').count(),0);
+ assert.deepEqual(errors,[]);await tab.close();
+}
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ try{for(const mobile of [false,true])await run(browser,mobile)}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

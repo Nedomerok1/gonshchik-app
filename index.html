@@ -232,6 +232,16 @@ window.GONSHCHIK_CONFIG = Object.assign({ server: 'wss://gonshchik-server.onrend
 #marketBox .mBundle+.mGold{border-top:1px solid #34516b;padding-top:8px}
 @media(max-width:550px){#marketBox .mSummary{margin:8px}#marketBox .mDraft{font-size:12px}}
 </style>
+<style>
+#runBreakdown{max-width:340px;margin:6px auto;font-size:14px}
+#runBreakdown summary{color:#9cdfff;font-weight:700;cursor:pointer;padding:8px}
+#overPage #skipCount{width:auto;min-height:34px;padding:6px 14px;margin:5px auto;font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes menuReveal{from{opacity:.4}to{opacity:1}}
+ #menu.sub .page.active, #patchDialog[open]{animation:menuReveal .16s ease-out}
+ #overPage.active .menuBtns{animation:menuReveal .24s ease-out}
+}
+</style>
 </head>
 <body>
 <style>
@@ -3162,7 +3172,30 @@ $('winClose').onclick=()=>{$('winOverlay').classList.remove('show');uiSound()};
 let winRenderer=null,winScene=null,winCamera=null,winModel=null;
 function drawWinVehicle(v){const c=$('winVehicle'),w=Math.max(1,c.clientWidth),h=Math.max(1,c.clientHeight);if(!winRenderer){winRenderer=new THREE.WebGLRenderer({canvas:c,antialias:true,alpha:true});winRenderer.setPixelRatio(Math.min(devicePixelRatio||1,2));winScene=new THREE.Scene();winScene.background=new THREE.Color(0x14283b);winScene.add(new THREE.HemisphereLight(0xe4f4ff,0x263344,2));const l=new THREE.DirectionalLight(0xffffff,2.2);l.position.set(-4,7,5);winScene.add(l);winCamera=new THREE.PerspectiveCamera(38,w/h,.1,100);winCamera.position.set(5,3.2,6);winCamera.lookAt(0,.8,0)}winRenderer.setSize(w,h,false);winCamera.aspect=w/h;winCamera.updateProjectionMatrix();if(winModel)winScene.remove(winModel);winModel=ownedModelCar(v);winScene.add(winModel);winRenderer.render(winScene,winCamera);}
 updateCoins();
-function showPage(id){if($('winOverlay'))$('winOverlay').classList.remove('show');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');$('menu').style.display='grid'}
+// Keep only the current menu path. Subscreens retain their own Back handlers.
+const menuPath=[];
+let pageChange=0;
+function rememberMenu(id){
+ const from=document.querySelector('#menu .page.active'),modal=document.querySelector('#menu .modal');
+ if(!modal||from?.id===id)return;
+ const ticket=++pageChange,idx=menuPath.findIndex(item=>item.id===id);
+ let saved;
+ if(id==='pausePage'||id==='overPage')menuPath.length=0;
+ else if(idx>=0){saved=menuPath[idx];menuPath.length=idx}
+ else if(from&&id!=='mainPage'){
+  menuPath.push({id:from.id,modal:modal.scrollTop,page:from.scrollTop,cars:from.querySelector('.phCars')?.scrollTop});
+ }
+ if(id==='mainPage')menuPath.length=0;
+ // Wait for phone tabs and layout observers to finish first.
+ requestAnimationFrame(()=>{
+  const page=$(id);
+  if(ticket!==pageChange||!page?.classList.contains('active'))return;
+  modal.scrollTop=saved?.modal||0;
+  page.scrollTop=saved?.page||0;
+  const cars=page.querySelector('.phCars');if(cars)cars.scrollTop=saved?.cars||0;
+ });
+}
+function showPage(id){rememberMenu(id);if($('winOverlay'))$('winOverlay').classList.remove('show');document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');$('menu').style.display='grid'}
 $('shopBtn').onclick=()=>{uiSound();shopTab(false);updateCoins();updateCaseLocks();showPage('shopPage')};$('shopBack').onclick=()=>{uiSound();showPage('mainPage')};$('garageBtn').onclick=()=>{uiSound();renderGarage();showPage('garagePage');requestAnimationFrame(resizeGaragePreview)};$('garageBack').onclick=()=>{uiSound();showPage('mainPage')};$('settingsBtn').onclick=()=>{initAudio();uiSound();window.__setFromPause=false;showPage('settingsPage')};$('settingsFromPause').onclick=()=>{uiSound();window.__setFromPause=true;showPage('settingsPage')};$('devBtn').onclick=()=>{initAudio();uiSound();showPage('devPage')};$('settingsBack').onclick=()=>{uiSound();const fp=window.__setFromPause;window.__setFromPause=false;showPage(fp?'pausePage':'mainPage')};$('devBack').onclick=()=>{uiSound();showPage('mainPage')};
 document.querySelectorAll('button').forEach(b=>{if(!['play'].includes(b.id))b.addEventListener('click',()=>{initAudio();uiSound()})});
 // Процедурное аудио: запускается после первого нажатия пользователя.
@@ -3531,21 +3564,39 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!
 function showRunResult(reason,dist,earned,inRun,newRecord){
  const en=lang==='en',el=$('result'),total=earned+inRun,mul=dcfg().mul;
  el.textContent='';el.style.lineHeight='1.55';
- const row=(label,val,style)=>{const d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;gap:18px;max-width:340px;margin:2px auto;'+(style||'');const a=document.createElement('span'),b=document.createElement('b');a.textContent=label;b.textContent=val;d.append(a,b);el.append(d);return b};
+ const breakdown=document.createElement('details'),summary=document.createElement('summary');
+ breakdown.id='runBreakdown';summary.textContent=en?'Reward details':'Подробности награды';breakdown.append(summary);
+ const row=(label,val,style,target=el)=>{const d=document.createElement('div');d.style.cssText='display:flex;justify-content:space-between;gap:18px;max-width:340px;margin:2px auto;'+(style||'');const a=document.createElement('span'),b=document.createElement('b');a.textContent=label;b.textContent=val;d.append(a,b);target.append(d);return b};
  const h=document.createElement('div');h.textContent=reason;h.style.cssText='margin-bottom:8px;font-weight:900';el.append(h);
  row(en?'Distance':'Дистанция',dist+(en?' m':' м'));
- row((en?'For distance':'За дистанцию')+(mul===1?'':' (×'+mul+')'),'+'+earned);
- if(coinBoost()>1)row(en?'Tuning bonus':'Бонус тюнинга','+'+Math.round((coinBoost()-1)*10000)/100+'%','color:#7de3ff');
-  if(inRun>0)row(en?'Run bonuses (combo, milestones, coins)':'Бонусы заезда (комбо, километры, монеты)','+'+inRun);
+ row((en?'For distance':'За дистанцию')+(mul===1?'':' (×'+mul+')'),'+'+earned,'',breakdown);
+ if(coinBoost()>1)row(en?'Tuning bonus':'Бонус тюнинга','+'+Math.round((coinBoost()-1)*10000)/100+'%','color:#7de3ff',breakdown);
+  if(inRun>0)row(en?'Run bonuses (combo, milestones, coins)':'Бонусы заезда (комбо, километры, монеты)','+'+inRun,'',breakdown);
  const hr=document.createElement('div');hr.style.cssText='max-width:340px;margin:8px auto;border-top:1px solid #ffffff40';el.append(hr);
  const tv=row(en?'TOTAL':'ИТОГО','+0'+(en?' coins':' монет'),'font-size:1.15em;color:#ffe08a');
  const bal=row(en?'Balance':'Баланс',Math.floor(coins-total)+(en?' coins':' монет'),'opacity:.85');
  if(newRecord){const n=document.createElement('div');n.textContent='🏆 '+(en?'New record!':'Новый рекорд!');n.style.cssText='margin-top:8px;font-weight:900;color:#ffd45e';el.append(n)}
  const start=Math.floor(coins-total),t0=performance.now(),dur=Math.min(1400,500+total*4);
  const unit=en?' coins':' монет';
- (function step(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3),v=Math.round(total*e);tv.textContent='+'+v+unit;bal.textContent=(start+v)+unit;
-  if(k<1)requestAnimationFrame(step);else{tv.textContent='+'+total+unit;bal.textContent=(start+total)+unit;if(total>0&&audioCtx)try{coinSound()}catch(e){}}})(t0);
- goalsResult(el,en);showPage('overPage');
+ // This counter only displays the reward credited by the finish handler.
+ const skip=document.createElement('button');skip.id='skipCount';skip.className='secondary';
+ skip.textContent=en?'Show total':'Показать итог';el.append(skip);
+ let done=false;
+ function finishCount(){
+  if(done)return;
+  done=true;skip.remove();tv.textContent='+'+total+unit;bal.textContent=(start+total)+unit;
+  if(total>0&&audioCtx)try{coinSound()}catch(e){}
+ }
+ skip.onclick=finishCount;
+ function step(t){
+  if(done||!el.contains(tv))return;
+  const k=Math.min(1,Math.max(0,(t-t0)/dur)),v=Math.round(total*(1-Math.pow(1-k,3)));
+  if(k===1){finishCount();return}
+  tv.textContent='+'+v+unit;bal.textContent=(start+v)+unit;
+  requestAnimationFrame(step);
+ }
+ if(total<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)finishCount();else step(t0);
+ goalsResult(breakdown,en);el.append(breakdown);showPage('overPage');
 }
 function finish(reason='Заезд завершён'){if(!running)return;qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(distancePay(payDist,boostDist,dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));
  recordCar(equippedUnit,distance,runStat.speed,!window.NET?.race&&selectedMap==='track'&&String(reason).startsWith('🏁')&&trkPlace===1);
@@ -3574,10 +3625,12 @@ let gas=false,brake=false;const pressedKeys=new Set();
 document.querySelectorAll('.keyBind').forEach(btn=>btn.addEventListener('click',()=>{waitingForKey=btn.dataset.action;document.querySelectorAll('.keyBind').forEach(b=>b.classList.remove('waiting'));btn.classList.add('waiting');btn.textContent='НАЖМИ КЛАВИШУ';}));
 $('resetKeys').addEventListener('click',()=>{controlKeys={...defaultKeys};localStorage.setItem('gonshchikControlKeys',JSON.stringify(controlKeys));refreshKeyLabels();waitingForKey=null;document.querySelectorAll('.keyBind').forEach(b=>b.classList.remove('waiting'));uiSound()});
 document.addEventListener('keydown',e=>{
+ // The browser sends cancel to the top modal dialog. Do not also leave the page.
+ if(e.defaultPrevented||document.querySelector('dialog[open]'))return;
  if(waitingForKey){e.preventDefault();if(['Escape','Tab'].includes(e.key)&&!(e.key==='Escape'&&waitingForKey==='pause'))return;controlKeys[waitingForKey]=e.code;localStorage.setItem('gonshchikControlKeys',JSON.stringify(controlKeys));waitingForKey=null;document.querySelectorAll('.keyBind').forEach(b=>b.classList.remove('waiting'));refreshKeyLabels();return;}
  if(deviceMode==='computer'&&running){if(Object.values(controlKeys).includes(e.code)||e.code==='Space')e.preventDefault();pressedKeys.add(e.code);}
  const pk=controlKeys.pause||'Escape';
- if(running){if(e.code===pk&&!e.repeat)$('pause').click();return}
+ if(running){if((e.code===pk||e.code==='Escape')&&!e.repeat)$('pause').click();return}
  if(window.__crashActive&&window.__crashActive()){if((e.code==='Escape'||e.code===pk)&&!e.repeat)window.__crashSkip();return}   // анимация крушения: Esc пропускает её и открывает итоги, а не лобби
  if($('winOverlay')&&$('winOverlay').classList.contains('show')){if(e.code==='Escape')$('winClose').click();return}
 
@@ -3914,18 +3967,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v440'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v441'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в гараже','Show in garage'));
   demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v440')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v441')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -13597,7 +13650,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v440';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v441';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -36282,7 +36335,7 @@ body.phone-mode #menu #mdJoinBox #mdCodeIn{font-size:16px!important;min-width:0!
  const header=document.createElement('div'),back=document.createElement('button'),heading=document.createElement('strong');
  header.id='phHeader';back.className='secondary';back.textContent='‹';header.append(back,heading);menu.append(header);
  const current=()=>menu.querySelector('.page.active');
- const exit=page=>page?.querySelector('.back,#acBack');
+ const exit=page=>page?.querySelector('.back,#acBack,#pgBack');
  back.onclick=()=>exit(current())?.click();
  let last;
  function update(){
