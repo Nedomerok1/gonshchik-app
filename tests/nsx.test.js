@@ -813,3 +813,52 @@ test('Ginger roof sweets light up only at night for the active car',()=>{
   }
  }
 });
+const elka=()=>game.winterModel({id:'ny_elka',color:0x1f5fa8});
+test('Holiday Volga preserves its collision envelope and uses the GAZ-24 wheelbase',()=>{
+ const a=elka(),u=a.userData;
+ assert.equal(u.kind,'ny_elka');
+ assert.equal(u.collisionHalf.x,1.05);
+ assert.equal(u.collisionHalf.z,2.294);
+ assert.equal(u.wheels.length,4);
+ assert.ok(Math.abs(u.wheels[2].t.position.z-u.wheels[0].t.position.z-2.8)<1e-8);
+ for(const steering of [-.42,.42]){
+  game.v2Spin(a,8,.16,steering);
+  for(const w of u.wheels){
+   assert.equal(w.t.position.y,w.r);
+   assert.equal(w.t.rotation.y,w.f?steering:0);
+  }
+ }
+ const exterior=a.getObjectByName('ny_elkaExterior');
+ exterior.traverse(o=>{
+  if(o.material?.name==='bodyPaint')assert.equal(o.material.userData.stockPaint,0x1f5fa8);
+  if(o.isMesh)assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));
+ });
+ const bounds=new THREE.Box3().setFromObject(exterior);
+ assert.ok(Math.abs(bounds.max.z-bounds.min.z-4.735)<.08);
+ assert.ok(bounds.max.y>2.17&&bounds.max.y<2.4);
+});
+test('Holiday Volga has independent lighting, plates and removable trim',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/volga.js'),'utf8');
+ assert.equal(section(' // <src/cars/volga.js>\n',' // </src/cars/volga.js>'),' // <src/cars/volga.js>\n'+src);
+ const a=elka(),b=elka();
+ a.userData.tailLights(true);
+ for(const key of ['ny_elkaRings','ny_elkaBeam']){
+  const light=c=>c.getObjectByName(key).material;
+  assert.notEqual(light(a),light(b));
+  assert.notEqual(light(a).color.getHex()+(light(a).emissiveIntensity||0),light(b).color.getHex()+(light(b).emissiveIntensity||0));
+ }
+ game.addBrakeLights(a);
+ game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ game.attachPlate(a,'ny_elka',{});
+ assert.equal(a.getObjectByName('ny_elkaPlaques').visible,false);
+ assert.equal(b.getObjectByName('ny_elkaPlaques').visible,true);
+ assert.equal(a.children.filter(p=>p.name==='plateMount').length,2);
+ let tuned;
+ game.buildStyle={kit:2,wing:1};
+ try{tuned=elka()}finally{game.buildStyle={}}
+ for(const key of ['ny_elkaKit','ny_elkaWing']){
+  assert.ok(a.getObjectByName(key));
+  assert.equal(tuned.getObjectByName(key),undefined);
+ }
+});
