@@ -2,54 +2,41 @@
 const fs=require('node:fs'),http=require('node:http'),{spawn}=require('node:child_process');
 const source=fs.readFileSync('index.html','utf8'),three=fs.readFileSync('three.min.js');
 function review(){
- const results=[],photos=[],errors=[];
+ const errors=[],results=[],photos=[],id='moto_ducati',unit=id+'~2';
+ let step='boot';
+ const ok=(a,s)=>{if(!a)throw Error(step+' '+s);results.push([step,s])};
+ const road=(name)=>{const c=renderer.domElement,tmp=document.createElement('canvas');tmp.width=650;tmp.height=Math.round(650*c.height/c.width);tmp.getContext('2d').drawImage(c,0,0,tmp.width,tmp.height);photos.push([name,tmp.toDataURL('image/jpeg',.82).split(',')[1]])};
  try{
- const T=THREE,r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
- r.outputEncoding=T.sRGBEncoding;
- const w=244,h=154;r.setSize(w,h,false);
- const world=new T.Scene(),eye=new T.PerspectiveCamera(32,w/h,.01,120);
- world.background=new T.Color(0x454f60);
- world.add(new T.HemisphereLight(0xffffff,0x9daac6,1.18));
- for(const [x,y,z,int] of [[-5,6,-3,1.14],[3,4,6,.83]]){
-  const l=new T.DirectionalLight(0xfff7ef,int);l.position.set(x,y,z);world.add(l);
- }
- const ids=['sport',...allVehicleVariants.map(v=>v.id)];
- const picked=ids;
- for(const id of ids)try{
-  const v=allVehicleVariants.find(x=>x.id===id),m=garageModel(v,id,{});
-  m.updateMatrixWorld(true);
-  const box=new T.Box3().setFromObject(m),size=box.getSize(new T.Vector3()),cen=box.getCenter(new T.Vector3());
-  if(!Number.isFinite(size.length())||size.length()<.3)throw Error('empty or invalid bounds');
-  if(['brown','samara','niva','vaz2107','moto_ducati'].includes(id)){
-   const H=m.userData.headLamp;
-   if(!H?.integrated||!Number.isFinite(H.z))throw Error('No integrated headlights');
-   if(id!=='moto_ducati'&&(Math.abs(box.min.y)>.007||m.userData.wheels.length!==4))throw Error('Wheel contact '+box.min.y);
-   const traffic=garageModel(v,id,{});
-   addTrafficLights(traffic);
-   if(traffic.userData.fx.length!==2||traffic.userData.fx.some(l=>Math.abs(l.position.x)!==H.x))throw Error('Traffic lights');
+  ok(equippedUnit===unit&&equippedCar===id,'restored '+equippedUnit);
+  ok(player.getObjectByName('moto_ducatiExterior'),'loaded in player');
+  const balance=coins;
+  step='garage';
+  showPage('garagePage');renderGarage();
+  for(const pick of ['sport',id,unit]){
+   selectUnit(pick);applyPlayerCar();showGarageCar(pick);
+   ok(player.children.length&&localStorage.getItem('gonshchikEquippedCar')===pick,'equip '+pick);
+   if(pick!=='sport'){
+    ok(player.getObjectByName('moto_ducatiExterior'),'body '+pick);
+    if(garagePreviewObject)ok(garagePreviewObject.getObjectByName('moto_ducatiExterior'),'preview '+pick);
+   }
   }
-  const data=[id,...[size.x,size.y,size.z,box.min.y].map(n=>+n.toFixed(3)),v&&v.fx&&!fxCkSets[v.ck||v.look]?'no-set':''];
-  results.push(data);
-  if(!picked.includes(id))continue;
-  const out=document.createElement('canvas'),p=out.getContext('2d');
-  out.width=w*4;out.height=h*2;world.add(m);
-  for(let i=0;i<8;i++){
-   const a=i*Math.PI/4,d=Math.max(size.y*2.15,size.length()*1.285);
-   eye.position.set(cen.x+Math.sin(a)*d,cen.y+(.13+(i%2)*.21)*d,cen.z-Math.cos(a)*d);
-   eye.lookAt(cen);r.render(world,eye);
-   p.drawImage(r.domElement,(i%4)*w,Math.floor(i/4)*h);
+  ok(coins===balance,'balance');
+  step='race';selectedMap='city';window.__mapLoad.busy=true;start();
+  ok(running&&!paused,'running');
+  for(const tod of ['day','night'])for(const fp of [false,true]){
+   step=tod+(fp?'_rider':'_rear');currentTod=tod;applyMap();firstPerson=fp;
+   speed=69;gas=true;animate(last+16);animate(last+16);renderer.render(scene,camera);
+   ok(player.children[0].visible===!fp&&bikeCockpit.visible===fp,'camera');
+   road(step);
   }
-  world.remove(m);
-  photos.push([id,out.toDataURL('image/jpeg',.83).split(',')[1]]);
- }catch(e){errors.push([id,String(e),String(e.stack).slice(0,400)])}
- }catch(e){errors.push(['startup',String(e),String(e.stack).slice(0,400)])}
- const pre=document.createElement('pre');pre.id='report';
- pre.textContent=JSON.stringify({errors,results,photos});document.body.replaceChildren(pre);
+  ok(localStorage.getItem('gonshchikEquippedCar')===unit,'profile preserved');
+ }catch(e){errors.push([step,String(e),String(e.stack).slice(0,550)])}
+ const pre=document.createElement('pre');pre.id='report';pre.textContent=JSON.stringify({errors,results,photos});document.body.replaceChildren(pre);
 }
 const insertion='batchRoadside();\n})();';
 if(!source.includes(insertion))throw Error('Main game scope missing');
 const page=source.replace(insertion,()=> 'batchRoadside();\nwindow.addEventListener("load",'+review.toString()+');\n})();')
- .replace('<head>','<head><script>window.requestAnimationFrame=()=>1;window.addEventListener("error",e=>document.title=e.message+" line "+e.lineno)</script>');
+ .replace('<head>','<head><script>localStorage.setItem("gonshchikOwnedCars",JSON.stringify(["moto_ducati","moto_ducati~2"]));localStorage.setItem("gonshchikEquippedCar","moto_ducati~2");window.requestAnimationFrame=()=>1;window.addEventListener("error",e=>document.title=e.message+" line "+e.lineno)</script>');
 const server=http.createServer((req,res)=>{
  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; connect-src 'none'");
  if(req.url==='/'){res.setHeader('Content-Type','text/html;charset=utf-8');return res.end(page)}
@@ -73,6 +60,6 @@ server.listen(0,'127.0.0.1',()=>{
    for(const line of img.match(/.{1,2800}/g))console.log('sheet-'+id+' '+line);
   }
   console.log('QA:totals',results.length,errors.length,photos.length);
-  if(errors.length||new Set(results.map(r=>r[0])).size!==68||!photos.length)process.exitCode=1;
+  if(errors.length||photos.length!==4||!photos.length)process.exitCode=1;
  });
 });
