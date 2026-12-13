@@ -10,12 +10,12 @@ function section(from,to){
 // These tests exercise the actual meshes without a WebGL context.
 const ctx={
  createLinearGradient:()=>({addColorStop(){}}),fillRect(){},strokeRect(){},
- beginPath(){},lineTo(){},stroke(){},transform(){},fillText(){}
+ beginPath(){},lineTo(){},fill(){},stroke(){},transform(){},fillText(){}
 };
 const game={
  THREE,document:{createElement:()=>({getContext:()=>ctx})},
  mat:(color,roughness,metalness)=>new THREE.MeshStandardMaterial({color,roughness,metalness}),
- ckTex:c=>new THREE.CanvasTexture(c),buildStyle:{},foreignCar:v=>v.id,
+ ckTex:c=>new THREE.CanvasTexture(c),buildStyle:{},foreignCar:v=>v.id,racingRoadCar:v=>v.id,
  carPlates:{},modelOf:id=>id.split("~")[0],drawPlate:cv=>{cv.width=256;cv.height=56},
  window:{},glowSprite:()=>new THREE.Object3D()
 };
@@ -25,6 +25,8 @@ require('node:vm').runInNewContext([
  section('Object.assign(SPECS,{','const V2TG='),
  // The final spec table overrides the earlier dimensions used by the generic cabin.
  section('Object.assign(SPECS,{\n golf:', 'Object.assign(FSPEC,{golf:'),
+ section('function p9smooth(h)','function p9ex'),
+ section('// Геометрия салона F40','// ===== v195:'),
  section('function panelProbe(g,hubs)','function styleCar(g,'),
  section('function isBikeModel(g)',"$('openPlateCase').onclick="),
  section('function roadCamera(cam,','// ===== Деревня:'),
@@ -218,4 +220,73 @@ test('R35 driver view loads once, follows the painted bonnet and updates the ins
  game.updateFxCk(.1,0);
  assert.ok(values.includes('R'));
  assert.ok(g.getWorldQuaternion(new THREE.Quaternion()).angleTo(new THREE.Quaternion())<1e-6);
+});
+
+function f40(color=0xde0302,style={}){
+ const old=game.buildStyle;
+ game.buildStyle=style;
+ try{return game.racingRoadCar({id:'ferrariF40',model:'ferrariF40',color})}
+ finally{game.buildStyle=old}
+}
+test('F40 body, original cabin, wheelbase and rear clearance at the start',()=>{
+ const car=f40(),w=car.userData.wheels;
+ assert.equal(game.racingRoadCar({id:'porsche911',model:'porsche911'}),'porsche911');
+ assert.equal(car.userData.kind,'ferrariF40');
+ assert.ok(car.getObjectByName('ferrariF40Exterior'));
+ const box=new THREE.Box3().setFromObject(car),size=box.getSize(new THREE.Vector3());
+ assert.ok(Math.abs(size.z-4.358)<.05&&Math.abs(size.y-1.124)<.01&&Math.abs(box.min.y)<1e-6);
+ const fronts=w.filter(q=>q.f),rears=w.filter(q=>!q.f);
+ assert.equal(fronts.length,2);
+ assert.equal(rears.length,2);
+ assert.ok(Math.abs(rears[0].t.position.z-fronts[0].t.position.z-2.45)<1e-6);
+ for(const q of w){
+  const width=new THREE.Box3().setFromObject(q.s).getSize(new THREE.Vector3()).x;
+  assert.ok(Math.abs(width-(q.f?.245:.335))<.002);
+ }
+ let seats;
+ car.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.material.color.getHex()===0xa01418)seats=o.parent;
+  for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
+ });
+ assert.ok(seats.visible);
+ car.userData.setTraffic();
+ assert.ok(!seats.visible&&car.getObjectByName('ferrariF40Exterior').visible);
+ const distance=Number(html.match(/activeSpec.id==='ferrariF40'\?([\d.]+)/)[1]);
+ const camera=new THREE.PerspectiveCamera(62,844/390,.1,300);
+ game.roadCamera(camera,0,5,.016,false,distance);camera.updateMatrixWorld();
+ assert.ok(new THREE.Vector3(0,box.min.y,5+box.max.z).project(camera).y>-.99);
+});
+test('F40 retractable lights, stop lamps, plates and paint stay independent across copies',()=>{
+ const a=f40(),b=f40(0x25668f),pod=c=>c.getObjectByName('f40Pods');
+ const panel=c=>c.getObjectByName('ferrariF40Exterior').children.find(o=>o.material?.name==='bodyPaint');
+ assert.equal(panel(a).geometry,panel(b).geometry);
+ assert.equal(panel(b).material.color.getHex(),0x25668f);
+ assert.equal(pod(a).children.find(o=>o.material.name==='bodyPaint').material,panel(a).material);
+ game.window.__night=true;
+ game.v2Spin(a,16,.05,.25);
+ const angle=pod(a).rotation.x;
+ assert.ok(angle>0&&Math.abs(pod(b).rotation.x)<1e-6);
+ assert.ok(a.userData.wheels.every(w=>w.s.rotation.x<0&&(w.f?w.t.rotation.y>0:w.t.rotation.y===0)));
+ game.v2Spin(a,16,1,0);
+ assert.ok(pod(a).rotation.x>angle);
+ game.window.__night=false;
+ game.v2Spin(a,0,1,0);
+ assert.ok(Math.abs(pod(a).rotation.x)<1e-6);
+ game.addBrakeLights(a);
+ game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(a.getObjectByName('brakeStrip').material.color.getHex(),0xff2a1a);
+ assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ game.attachPlate(a,'ferrariF40~2',{});
+ assert.equal(a.getObjectByName('ferrariF40Plaques').visible,false);
+ assert.equal(b.getObjectByName('ferrariF40Plaques').visible,true);
+ const plates=a.children.filter(o=>o.name==='plateMount');
+ assert.equal(plates.length,2);
+ assert.ok(plates[0].position.z<a.userData.plateAt.fz&&plates[1].position.z>a.userData.plateAt.rz);
+ for(const [key,remove,keep] of [['kit','Kit','Wing'],['wing','Wing','Kit']]){
+  const tuned=f40(0xde0302,{[key]:2});
+  assert.equal(tuned.getObjectByName('ferrariF40'+remove),undefined);
+  assert.ok(tuned.getObjectByName('ferrariF40'+keep));
+  assert.ok(a.getObjectByName('ferrariF40'+remove));
+ }
 });
