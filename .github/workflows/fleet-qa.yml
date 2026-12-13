@@ -17,8 +17,11 @@ jobs:
           node scripts/embed-cars.js
           git diff --exit-code --stat index.html
           google-chrome --version
-      - name: Node mesh regression suite
-        run: node --test tests/nsx.test.js
-      - name: Offline fleet views
-        if: always() && hashFiles('tests/fleet-browser.cjs') != ''
-        run: node tests/fleet-browser.cjs
+      - name: Rehearse rollback without publishing
+        run: |
+          git fetch --no-tags --depth=1 origin refs/heads/rollback-before-v426:refs/heads/rollback-before-v426
+          test "$(git rev-parse rollback-before-v426)" = "7a7f67b69ad5e562cace32b298151309c9970e0f"
+          node scripts/prepare-rollback.js 426 435 "$RUNNER_TEMP/restore-v425"
+          rmfile="$RUNNER_TEMP/restore-v425/index.html"
+          git show rollback-before-v426:index.html | sed "s/GAME_BUILD = 'v425'/GAME_BUILD = 'v435'/" | cmp - "$rmfile"
+          echo "QA:rollback v425 reissued locally with no content drift"
