@@ -2809,6 +2809,8 @@ function styleCar(g,id,preview){
 }
 
 function modelOf(key){return String(key).split('~')[0]}
+// Меняем ключ снимка только при смене внешней модели, включая её дубликаты.
+function photoRevision(id){return modelOf(id)==='nsx'?':nc1':''}
 function itemSortOptions(select,tab){
  const option=(key,ru,en)=>select.add(new Option(lang==='en'?en:ru,key));
  option('default','По умолчанию','Default');
@@ -11373,7 +11375,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
   function snDB(cb){if(!snDBp)snDBp=new Promise((res,rej)=>{try{const q=indexedDB.open('gonshchikSnaps',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)}catch(e){rej(e)}});snDBp.then(cb).catch(()=>{})}
   // Read just the current pool. Never decode the entire garage during startup.
   const loadingShots=new Set();
-  const shotKey=id=>SNKEY+(id==='fx_tub'?'fx_tub:2':id);
+  const shotKey=id=>SNKEY+(id==='fx_tub'?'fx_tub:2':id)+photoRevision(id);
   function keepShot(id,image){
    if(SNC.has(id)){image.close?.();return}
    if(SNC.size>=12){
@@ -13488,7 +13490,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v405';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v406';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -27870,7 +27872,8 @@ starOnly.onclick=()=>{starOnly.setAttribute('aria-pressed',String(starOnly.getAt
 resetCars.onclick=()=>{searchCars.value=country.value=bodyType.value=rarity.value='';starOnly.setAttribute('aria-pressed','false');grid()};
 // мини-снимки машин: один невидимый рендерер, по одной машине за раз, кэш в памяти и IndexedDB
 const SN=new Map();let snR=null,snS=null,snC=null,snQ=[],snOn=false,db=null;
-const lookKey=id=>id+'|363|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
+const stockKey=id=>'stock:'+id+photoRevision(id);
+const lookKey=id=>id+photoRevision(id)+'|363|'+JSON.stringify(carStyles[id])+'|'+((typeof carPaints==='object'&&carPaints[id])||'')+'|'+((typeof carPlates==='object'&&carPlates&&carPlates[id])||'')+'|'+(id.startsWith('fr_')?'307':typeof GAME_BUILD_SN!=='undefined'?GAME_BUILD_SN:'286');
 try{const r=indexedDB.open('gonshchikGarSnaps',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>{db=r.result}}catch(e){}
 const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
 const dbPut=(k,v)=>{try{db&&db.transaction('s','readwrite').objectStore('s').put(v,k)}catch(e){}};
@@ -27883,7 +27886,7 @@ function snap(id,stock=false){if(!snR)snInit();const v=spec(id);let m;try{m=gara
 function snPump(){while(snQ.length&&!snQ[0].img.isConnected)snQ.shift();
  if(!snQ.length){snOn=false;return}
  if(!$('garagePage').classList.contains('active')&&!$('bookPage').classList.contains('active')&&!$('profilePage').classList.contains('active')){snOn=false;for(const it of snQ)io?.observe(it.img);snQ.length=0;return}
- snOn=true;const it=snQ.shift();const k=it.img.dataset.stock?'stock:'+it.id:lookKey(it.id);
+ snOn=true;const it=snQ.shift();const k=it.img.dataset.stock?stockKey(it.id):lookKey(it.id);
  dbGet(k).then(u=>{
   if(!it.img.isConnected||it.img.dataset.k!==k||running){setTimeout(snPump,10);return}
   if(!u){try{u=snap(it.id,!!it.img.dataset.stock)}catch(e){u=''}if(u)dbPut(k,u)}
@@ -27895,9 +27898,9 @@ function snPump(){while(snQ.length&&!snQ[0].img.isConnected)snQ.shift();
  })}
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const img=e.target;snQ.push({id:img.dataset.id,img});if(!snOn)snPump()}),{rootMargin:'200px'}):null;
 window.PG.photo=(img,id,stock)=>{
- const k=stock?'stock:'+id:lookKey(id);
+ const k=stock?stockKey(id):lookKey(id);
  img.dataset.id=id;img.dataset.k=k;
- if(stock)img.dataset.stock='1';
+ if(stock)img.dataset.stock='1';else delete img.dataset.stock;
  if(SN.has(k))img.src=SN.get(k);
  else if(io)io.observe(img);
  else requestAnimationFrame(()=>{snQ.push({id,img});if(!snOn)snPump()});

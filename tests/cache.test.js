@@ -6,7 +6,7 @@ test('Case photos load on demand, deduplicate reads and release evicted bitmaps'
   reads.push(key);
   const req={result:key};queueMicrotask(()=>req.onsuccess());return req;
  }})})};
- const src=html.slice(html.indexOf('  const loadingShots='),html.indexOf('  const disposeTree=',html.indexOf('  const loadingShots=')));
+ const src=html.slice(html.indexOf('function modelOf(key)'),html.indexOf('function garageKeys(raw)'))+html.slice(html.indexOf('  const loadingShots='),html.indexOf('  const disposeTree=',html.indexOf('  const loadingShots=')));
  const SNC=new Map();
  const {preloadShots}=vm.runInNewContext(src+'({preloadShots})',{SNC,SNAP:new Map(),lang:'ru',SNKEY:'v:',SNW:352,SNH:170,
   window:{createImageBitmap:true},createImageBitmap:async key=>({width:352,height:170,close:()=>closed.push(key)}),snDB:cb=>cb(db)});
@@ -17,4 +17,19 @@ test('Case photos load on demand, deduplicate reads and release evicted bitmaps'
  preloadShots(Array.from({length:11},(_,i)=>({id:String(i)})));
  await new Promise(setImmediate);
  assert.equal(SNC.size,12);assert.deepEqual(closed,['v:a']);
+});
+
+test('NSX photos bypass pre-NC1 entries without invalidating other cars',()=>{
+ const source=html.slice(html.indexOf('function modelOf(key)'),html.indexOf('function garageKeys(raw)'))+
+  html.slice(html.indexOf('const stockKey='),html.indexOf("try{const r=indexedDB.open('gonshchikGarSnaps'"))+
+  html.match(/const shotKey=.*;/)[0];
+ const {lookKey,stockKey,shotKey}=vm.runInNewContext(source+'({lookKey,stockKey,shotKey})',
+  {carStyles:{},SNKEY:'v326:'});
+ for(const id of ['nsx','nsx~2']){
+  assert.ok(lookKey(id).startsWith(id+':nc1|'));
+  assert.equal(stockKey(id),'stock:'+id+':nc1');
+ }
+ assert.equal(shotKey('nsx'),'v326:nsx:nc1');
+ assert.equal(lookKey('rx7'),'rx7|363|undefined|||286');
+ assert.equal(stockKey('rx7'),'stock:rx7');
 });

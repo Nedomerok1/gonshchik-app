@@ -602,16 +602,21 @@ Esc или крестик вверху закрывает состав кейс�
 
 ![Игровая модель Honda NSX в студийном освещении, виды спереди и сзади](docs/nsx-v405.jpg)
 
-### Возврат к v404 после выпуска v405
+## v406 · Миниатюры Honda NSX
 
-Тег `v404` указывает на предыдущую сборку. Для обновления Windows-клиентов нужен новый номер. Сразу после v405 можно выпустить код v404 под номером v406. Если с тех пор выходили другие версии, сначала проверьте их изменения и выберите следующий свободный номер.
+Гараж, коллекция и кейсы заново создают снимки NSX при первом показе. Снимки остальных машин остаются в кэше.
+
+### Возврат к v404 после выпуска v406
+
+Тег `v404` указывает на предыдущую сборку. Для обновления Windows-клиентов нужен новый номер. Сразу после v406 можно выпустить код v404 под номером v407. Если с тех пор выходили другие версии, сначала проверьте их изменения и выберите следующий свободный номер.
 
     git fetch origin --tags
-    git show v404:index.html | sed "s/GAME_BUILD = 'v404'/GAME_BUILD = 'v406'/" > /tmp/gonshchik_v406.html
-    node publish.js /tmp/gonshchik_v406.html
+    git show v404:index.html | sed "s/GAME_BUILD = 'v404'/GAME_BUILD = 'v407'/" > /tmp/gonshchik_v407.html
+    node publish.js /tmp/gonshchik_v407.html
+    git restore --source=v404 --staged --worktree tests/cache.test.js
     git rm tests/nsx.test.js
     git add index.html version.json
     node --test tests/*.test.js
-    git commit -m "v406 — возврат к игровой версии v404"
-    git tag v406
-    git push --atomic origin main refs/tags/v406
+    git commit -m "v407 — возврат к игровой версии v404"
+    git tag v407
+    git push --atomic origin main refs/tags/v407
