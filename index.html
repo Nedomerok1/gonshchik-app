@@ -2818,7 +2818,7 @@ function styleCar(g,id,preview){
 
 function modelOf(key){return String(key).split('~')[0]}
 // Меняем ключ снимка только при смене внешней модели, включая её дубликаты.
-function photoRevision(id){const model=modelOf(id);return model==='sport'?':sport419':model==='ny_ginger'?':ginger421':model==='ny_elka'?':elka423':model==='ny_deer'?':deer424':model==='nsx'?':nc1:2':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':model==='supra'?':a80':''}
+function photoRevision(id){const model=modelOf(id);return model==='sport'?':sport419':model==='ny_ginger'?':ginger421':model==='ny_elka'?':elka423':model==='ny_deer'?':deer425':model==='nsx'?':nc1:2':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':model==='supra'?':a80':''}
 function itemSortOptions(select,tab){
  const option=(key,ru,en)=>select.add(new Option(lang==='en'?en:ru,key));
  option('default','По умолчанию','Default');
@@ -11373,13 +11373,14 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    if(!snInit())return null;
    let model;try{model=ownedModelCar(v)}catch(e){return null}
    // Для маленькой карточки смягчаем пересвет на горизонтальном капоте.
-   if(v.id==='ny_elka'){
+   if(v.id==='ny_elka'||v.id==='ny_deer'){
     let finish;
     model.traverse(o=>{
      if(o.material?.name!=='bodyPaint')return;
      if(!finish){
       finish=o.material.clone();
       finish.roughness=.56;finish.envMapIntensity=.23;
+      if(v.id==='ny_deer'){finish.roughness=.72;finish.metalness=.18}
      }
      o.material=finish;
     });
@@ -13462,7 +13463,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v424';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v425';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -26002,7 +26003,7 @@ let buildNsxView;
    [1.545,1.912,1.873,.813,0],[1.792,1.891,1.849,.81,-.016],[1.887,1.781,1.733,.822,-.018],
    [1.949,1.408,1.394,.865,-.021],[B,crown(B,0),crown(B,belt),sec(B,1)*belt,0]
   ]);
-  const plaque=script('NORTH',71,108,true),mark=script('4 × 4',92,113);
+  const plaque=script('NORTH',71,108,true);
   box(black,[0,.359,0],[1.244,.047,4.14]);
   for(const s of [-1,1]){
    const side=(z,y,d=0)=>[s*(width(z,y)+d),y,z];
@@ -26045,8 +26046,18 @@ let buildNsxView;
     grid(m,44,1,(u,v)=>side(mix(-1.947,1.895,u),h+w*v+.059*clamp((u-.731)/.122),.01));
    box(piano,side(.378,.932,.018),[.066,.072,.221]);
    box(gold,side(.378,.944,.057),[.025,.027,.151]);
-   const badge=sign(mark,side(1.838,.986,.026),.201,.072,s*PI/2);
-   badge.rotation.y+=s*.171;
+   // У эмблемы собственное основание на плоской части за дверью.
+   const emblem=box(pine,side(.783,.979,.018),[.04,.098,.237]);
+   emblem.rotation.y=s*.039;
+   const stroke=pts=>line(cream,.006,pts.map(([x,y])=>side(.783-s*x,.979+y,.055)));
+   for(const x of [-.069,.069]){
+    stroke([[x+.011,.033],[x-.023,-.009],[x+.023,-.009]]);
+    stroke([[x+.011,.033],[x+.011,-.033]]);
+   }
+   for(const k of [-1,1])stroke([[-.017,.018*k],[.017,-.018*k]]);
+   line(seam,.006,range(18).map(t=>side(mix(.72,1.964,t),1.137-.036*t,.005)));
+   line(amber,.009,range(9).map(t=>[s*(1.094+.062*t),1.271,-.622+.041*t*t]));
+   line(piano,.012,[side(-.714,1.134),[s*1.01,1.196,-.563],[s*1.072,1.239,-.547]],3);
    line(carbon,.032,[side(-.598,1.152),[s*1.047,1.263,-.551]]);
    oval(piano,[s*1.049,1.29,-.564],[.117,.105,.073]);
    oval(chrome,[s*1.049,1.29,-.527],[.101,.087,.049]);
@@ -26056,6 +26067,10 @@ let buildNsxView;
    line(gold,.01,[[s*1.038,.373,-.648],[s*1.038,.373,.648]]);
    select(body);
    inset(front,[[0,.675,1.025],[.499,.675,1.025],[.888,.676,1.022],[.989,.745,.939]],[[gold,.019],[piano,.033,.941]]);
+   // Парные резиновые замки капота и уходящий на крыло шов.
+   line(seam,.004,range(12).map(t=>front(.656*t,1.053+.009*t,.004)));
+   box(carbon,top(-1.883,.713,.013),[.049,.024,.142]);
+   box(gold,top(-1.872,.713,.029),[.055,.011,.047]);
    for(const y of [.715,.77,.825,.88,.935,.99])line(chrome,.009,range(8).map(t=>front(.55*t,y,.042)));
    for(const [m,r,d] of [[carbon,.181,.045],[cream,.151,.052],[black,.124,.061],[beam,.096,.077],[led,.056,.089]])
     ring(front,.789,.865,r/.87,r,d,m);
@@ -26074,6 +26089,7 @@ let buildNsxView;
    for(const y of [.894,1.012]){
     ring(rear,.851,y,.079,.063,.054,running);
     ring(rear,.851,y,.056,.047,.059,stop);
+    ring(rear,.851,y,.082,.066,.064,gold,.916);
    }
    inset(rear,[[.761,.757,.812],[.941,.757,.812]],[[amber,.057]]);
    box(black,rear(.597,.968,.029),[.084,.126,.063]);
@@ -26085,6 +26101,14 @@ let buildNsxView;
   line(piano,.031,[[0,.83,-2.171],[0,.83,-2.271]]);
   oval(nose,[0,.867,-2.273],[.169,.153,.139]);
   box(stop,[0,1.79,1.912],[.503,.034,.032]);
+  // Шарнир и щётка лежат на заднем стекле.
+  put(new T.CylinderGeometry(.034,.034,.065,12).rotateX(PI/2),black,[.029,1.251,1.99]);
+  line(black,.012,[[.029,1.251,2.022],[.177,1.304,1.99],[.363,1.321,1.981]],3);
+  line(piano,.015,[[.147,1.312,1.989],[.351,1.326,1.977],[.567,1.338,1.971]],3);
+  line(seam,.006,[[-.53,1.137,2.179],[0,1.132,2.182],[.53,1.137,2.179]],5);
+  box(piano,[0,1.004,2.185],[.404,.064,.041]);
+  put(new T.CylinderGeometry(.046,.046,.24,16,1,true).rotateX(PI/2),chrome,[-.654,.328,2.081]);
+  put(new T.CircleGeometry(.042,16),black,[-.654,.328,2.198]);
   box(gold,[0,1.023,2.194],[.352,.042,.031]);
   sign(plaque,[0,.509,-2.274],.475,.111,PI);
   sign(plaque,[0,.84,2.238],.475,.111);
@@ -26121,6 +26145,11 @@ let buildNsxView;
    for(const z of [.153,1.48])line(carbon,.024,[[0,2.116,z],[s*.695,2.116,z]]);
   }
   for(let j=0;j<9;j++)box(black,[0,1.98,.166+j*.162],[1.396,.049,.136]);
+  // Два ремня через подарочные коробки с пряжками на задней стороне корзины.
+  for(const [x,h,a,b] of [[-.463,2.522,.49,1.13],[.449,2.462,.317,1.394]]){
+   line(pine,.023,[[x,2.12,.153],[x,h-.059,a],[x,h,a+.056],[x,h,b-.052],[x,h-.032,b],[x,2.109,1.49]]);
+   box(gold,[x,2.184,1.47],[.089,.064,.052]);
+  }
   const blue=mat(0x04256a,.46,.19);
   for(const [x,z,w,h,m] of [[-.336,.811,.574,.499,blue],[.327,1.102,.534,.437,ruby],[.321,.489,.443,.407,pine]]){
    const y=2.004+h/2;
@@ -26128,6 +26157,45 @@ let buildNsxView;
    box(gold,[x,y,z],[.079,h+.033,w+.039]);box(gold,[x,y,z],[w+.039,h+.033,.079]);
    const top=y+h/2+.019;
    for(const s of [-1,1])line(gold,.019,[[x,top,z],[x+s*.077,top+.09,z],[x+s*.154,top+.063,z],[x,top,z]],6);
+  }
+ }
+ function distantDeerModel({put,band,beam,tail,rubber,dark,red,green,icing}){
+  const brown=mat(0x261106,.35,.44);
+  green.color.setHex(0x01291d);
+  band(brown,[[.337,.927,-2.178,2.172,.129],[.876,.97,-2.186,2.169,.14],
+   [1.121,.935,-2.078,2.11,.147],[1.174,.87,-.922,2.032,.069]]);
+  band(dark,[[1.161,.874,-.902,2.022,.076],[1.846,.799,-.334,1.877,.06]]);
+  band(icing,[[1.845,.812,-.351,1.903,.074],[1.901,.78,-.27,1.84,.089]]);
+  put(new T.BoxGeometry(1.779,.34,.066),rubber,0,.841,-2.171);
+  put(new T.SphereGeometry(.173,8,5),tail,0,.867,-2.265);
+  put(new T.BoxGeometry(.616,.17,.073),green,0,.843,2.188);
+  put(new T.BoxGeometry(1.389,.11,1.372),rubber,0,1.976,.82);
+  put(new T.BoxGeometry(.555,.499,.57),dark,-.336,2.255,.811);
+  put(new T.BoxGeometry(.533,.439,.523),red,.327,2.223,1.109);
+  put(new T.BoxGeometry(.44,.417,.438),green,.321,2.206,.491);
+  const up=new T.Vector3(0,1,0);
+  for(const s of [-1,1]){
+   put(new T.BoxGeometry(1.776,.204,.079),rubber,0,.503,s*2.215);
+   put(new T.BoxGeometry(.209,.366,.065),tail,s*.747,.918,2.152);
+   put(new T.CircleGeometry(.15,12).rotateY(PI),beam,s*.683,.866,-2.215);
+   put(new T.BoxGeometry(.186,.17,.138),dark,s*1.025,1.285,-.534);
+   put(new T.BoxGeometry(.024,.043,3.823),icing,s*.972,1.092,.026);
+   put(new T.BoxGeometry(.084,.709,.11),brown,s*.843,1.517,.595);
+   put(new T.BoxGeometry(.115,.72,.212),brown,s*.835,1.512,1.819);
+   put(new T.BoxGeometry(.162,.09,1.41),rubber,s*.935,.371,0);
+   for(const {z,r} of deerAxles){
+    put(new T.CylinderGeometry(r,r,.244,12).rotateZ(PI/2),rubber,s*.888,r,z);
+    put(new T.CircleGeometry(.214,12).rotateY(s*PI/2),icing,s*1.017,r,z);
+    put(new T.CircleGeometry(.125,10).rotateY(s*PI/2),dark,s*1.019,r,z);
+   }
+   const tine=(a,b,r,t)=>{
+    const dir=new T.Vector3(s*(b[0]-a[0]),b[1]-a[1],0);
+    const twig=put(new T.CylinderGeometry(t,r,dir.length(),5,1,true),icing,s*(a[0]+b[0])/2,(a[1]+b[1])/2,-.158);
+    twig.quaternion.setFromUnitVectors(up,dir.normalize());
+   };
+   const a=[.654,2.174],b=[.931,2.471];
+   tine([.55,1.877],a,.079,.067);tine(a,b,.067,.05);tine(b,[1.019,2.786],.051,.005);
+   tine(a,[.54,2.526],.051,.005);tine(b,[1.171,2.77],.031,.004);
   }
  }
  // </src/cars/deer.js>
@@ -26489,8 +26557,8 @@ let buildNsxView;
  }
  // Для дальнего зимнего трафика достаточно внешнего контура, колёс и света.
  // Одна геометрия на весь поток. У каждого экземпляра свои материалы ламп.
- let distantGinger,distantElka;
- function buildDistantWinter(elka){
+ const distantWinter=new Map();
+ function buildDistantWinter(id){
   const car=new T.Group();
   const biscuit=mat(0x763008,.51,.23),icing=mat(0xffecd1,.55,.06);
   const red=mat(0xb00612,.26,.18),green=mat(0x068062,.25,.16);
@@ -26517,7 +26585,8 @@ let buildNsxView;
    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
    m.side=T.DoubleSide;put(geo,m,0,0,0);
   }
-  if(elka)distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
+  if(id==='ny_deer')distantDeerModel({put,band,beam,tail,rubber,dark,red,green,icing});
+  else if(id==='ny_elka')distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
   else{
    band(biscuit,[[.203,.795,-1.735,1.649,.16],[.43,.828,-1.78,1.737,.15],
     [.776,.855,-1.722,1.689,.193],[.939,.817,-.719,1.569,.159]]);
@@ -26546,14 +26615,16 @@ let buildNsxView;
     put(new T.BoxGeometry(.153,.1,.105),red,s*.94,1.03,-.39);
    }
   }
-  hvMerge(car);car.name=elka?'ny_elkaFar':'ny_gingerFar';
+  hvMerge(car);car.name=id+'Far';
   car.children.find(m=>m.material===beam).name='farFront';
   car.children.find(m=>m.material===tail).name='farRear';
   return car;
  }
- function winterTraffic(g,elka){
+ function winterTraffic(g){
   if(g.getObjectByName(g.userData.kind+'Far'))return;
-  const template=elka?(distantElka??=buildDistantWinter(true)):(distantGinger??=buildDistantWinter(false));
+  const id=g.userData.kind;
+  if(!distantWinter.has(id))distantWinter.set(id,buildDistantWinter(id));
+  const template=distantWinter.get(id);
   const lod=new T.LOD(),near=new T.Group(),far=template.clone();
   const head=far.getObjectByName('farFront'),tail=far.getObjectByName('farRear');
   head.material=head.material.clone();tail.material=tail.material.clone();
@@ -26786,7 +26857,7 @@ let buildNsxView;
    plateAt:deer?{fy:.509,fz:-2.274,ry:.84,rz:2.238}:elka?{fy:.311,fz:-2.386,ry:.603,rz:2.26}:ginger?{fy:.351,fz:-1.805,ry:.602,rz:1.732}:starter?{fy:.389,fz:-1.974,ry:.408,rz:1.955}:a80?{fy:.406,fz:-2.274,ry:.464,rz:2.17}:fd?{fy:.358,fz:-2.147,ry:.335,rz:2.114}:f40?{fy:.258,fz:-2.165,ry:.448,rz:2.179}:gtr?{fy:.385,fz:-2.334,ry:.535,rz:2.332}:{fy:.381,fz:-2.238,ry:.369,rz:2.202},
    headLamp:deer?{x:.684,y:.865,z:-2.238,a:.137,integrated:true}:elka?{x:.683,y:.728,z:-2.29,a:.18,integrated:true}:ginger?{x:.513,y:.619,z:-1.742,a:.26,integrated:true}:starter?{x:.582,y:.571,z:-1.88,a:.29,integrated:true}:a80?{x:.445,y:.579,z:-2.179,a:.14,integrated:true}:fd?{x:.583,y:.685,z:-1.921,a:0,integrated:true}:f40?{x:.655,y:.505,z:-2.047,a:.33,integrated:true}:gtr?{x:.65,y:.669,z:-2.24,a:0,integrated:true}:{x:.618,y:.54,z:-2.14,a:0,integrated:true},
    tailLamp:deer?{x:.774,y:.922,z:2.221,haloSize:.386}:elka?{x:.759,y:.735,z:2.263,haloSize:.34}:ginger?{x:.558,y:.692,z:1.668,haloSize:.39}:starter?{x:.44,y:.695,z:1.95,haloSize:.44}:a80?{x:.498,y:.739,z:2.213,haloSize:.49}:fd?{x:.49,y:.731,z:2.066}:f40?{x:.633,y:.677,z:2.159}:gtr?{x:.605,y:.815,z:2.31}:{x:.596,y:.849,z:2.22},
-   setTraffic(){show.visible=false;traffic.visible=true;if(ginger||elka)winterTraffic(g,elka)}
+   setTraffic(){show.visible=false;traffic.visible=true;if(ginger||elka||deer)winterTraffic(g)}
   };
   // Исходные размеры v419 без учёта декоративных зеркал нового кузова.
   if(ginger){

@@ -138,8 +138,8 @@
  }
  // Для дальнего зимнего трафика достаточно внешнего контура, колёс и света.
  // Одна геометрия на весь поток. У каждого экземпляра свои материалы ламп.
- let distantGinger,distantElka;
- function buildDistantWinter(elka){
+ const distantWinter=new Map();
+ function buildDistantWinter(id){
   const car=new T.Group();
   const biscuit=mat(0x763008,.51,.23),icing=mat(0xffecd1,.55,.06);
   const red=mat(0xb00612,.26,.18),green=mat(0x068062,.25,.16);
@@ -166,7 +166,8 @@
    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
    m.side=T.DoubleSide;put(geo,m,0,0,0);
   }
-  if(elka)distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
+  if(id==='ny_deer')distantDeerModel({put,band,beam,tail,rubber,dark,red,green,icing});
+  else if(id==='ny_elka')distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
   else{
    band(biscuit,[[.203,.795,-1.735,1.649,.16],[.43,.828,-1.78,1.737,.15],
     [.776,.855,-1.722,1.689,.193],[.939,.817,-.719,1.569,.159]]);
@@ -195,14 +196,16 @@
     put(new T.BoxGeometry(.153,.1,.105),red,s*.94,1.03,-.39);
    }
   }
-  hvMerge(car);car.name=elka?'ny_elkaFar':'ny_gingerFar';
+  hvMerge(car);car.name=id+'Far';
   car.children.find(m=>m.material===beam).name='farFront';
   car.children.find(m=>m.material===tail).name='farRear';
   return car;
  }
- function winterTraffic(g,elka){
+ function winterTraffic(g){
   if(g.getObjectByName(g.userData.kind+'Far'))return;
-  const template=elka?(distantElka??=buildDistantWinter(true)):(distantGinger??=buildDistantWinter(false));
+  const id=g.userData.kind;
+  if(!distantWinter.has(id))distantWinter.set(id,buildDistantWinter(id));
+  const template=distantWinter.get(id);
   const lod=new T.LOD(),near=new T.Group(),far=template.clone();
   const head=far.getObjectByName('farFront'),tail=far.getObjectByName('farRear');
   head.material=head.material.clone();tail.material=tail.material.clone();

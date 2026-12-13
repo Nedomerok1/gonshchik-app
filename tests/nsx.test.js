@@ -893,13 +893,15 @@ test('Holiday traffic keeps the tree across the 44 m switch and the player stays
   }
  }
 });
-test('Holiday Volga clears the chrome wheel lip on every tire and ride height',()=>{
+test('Holiday Volga clears the chrome wheel lip on every tire and ride height',()=>checkTires(elka,.848,.241,.008));
+test('Reindeer 4x4 clears its wheel wells at both steering limits',()=>checkTires(deer,.889,.335,.006));
+function checkTires(make,minX,minY,trim){
  const apply=require('node:vm').runInNewContext(
   section('function styleCar(g,','function photoRevision(')+'\nstyleCar',
   {THREE,styleReady:true,styleColor:()=>0,panelProbe:game.panelProbe,mergeStyle:game.hvMerge});
  const point=new THREE.Vector3();
  for(const ride of [0,1,2,3])for(const tire of [0,1,2,3]){
-  const car=elka(),u=car.userData;
+  const car=make(),u=car.userData;
   apply(car,u.kind,{ride,tire,flare:2});
   let maxRadius=0;
   for(const turn of [-.42,0,.42]){
@@ -911,14 +913,14 @@ test('Holiday Volga clears the chrome wheel lip on every tire and ride height',(
     for(let i=0;i<p.count;i++){
      point.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);
      const y=point.y-(u.stance||0);
-     if(Math.abs(point.x)>.848&&y>.241)
+     if(Math.abs(point.x)>minX&&y>minY)
       maxRadius=Math.max(maxRadius,Math.hypot(point.z-w.t.position.z,Math.max(0,y-w.r)));
     }
    });
   }
-  assert.ok(maxRadius>.2&&maxRadius<u.archRadius-.008,'ride '+ride+' tire '+tire+' radius '+maxRadius);
+  assert.ok(maxRadius>.2&&maxRadius<u.archRadius-trim,'ride '+ride+' tire '+tire+' radius '+maxRadius);
  }
-});
+}
 const deer=()=>game.winterModel({id:'ny_deer',color:0x6b4326});
 test('Reindeer 4x4 preserves wheelbase and hitbox with separate lights and license plates',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/deer.js'),'utf8');
@@ -956,4 +958,26 @@ test('Reindeer 4x4 preserves wheelbase and hitbox with separate lights and licen
  for(const key of ['ny_deerKit','ny_deerWing']){
   assert.ok(a.getObjectByName(key));assert.equal(tuned.getObjectByName(key),undefined);
  }
+});
+test('Reindeer traffic keeps antlers at 44 m without borrowing another winter model',()=>{
+ const a=deer(),b=deer(),c=elka(),d=ginger(),cam=new THREE.PerspectiveCamera();
+ for(const g of [a,b,c,d]){
+  g.userData.setTraffic();g.userData.setTraffic();
+  assert.ok(g.getObjectByName(g.userData.kind+'Far'));
+  assert.equal(g.children.length,1);
+ }
+ const lod=a.children[0],far=a.getObjectByName('ny_deerFar');
+ assert.ok(new THREE.Box3().setFromObject(far).max.y>2.7);
+ assert.ok(far.children.length<=9);
+ let triangles=0;
+ far.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index||o.geometry.attributes.position).count/3});
+ assert.ok(triangles<1050,triangles);
+ for(const d of [43.9,44.1,20]){
+  cam.position.z=d;cam.updateMatrixWorld(true);lod.update(cam);
+  assert.equal(far.visible,d>=44);
+ }
+ a.userData.tailLights(true);
+ assert.equal(a.getObjectByName('farRear').material.color.getHex(),0xff2411);
+ assert.equal(b.getObjectByName('farRear').material.color.getHex(),0x970914);
+ assert.equal(a.getObjectByName('farRear').geometry,b.getObjectByName('farRear').geometry);
 });
