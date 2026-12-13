@@ -1,9 +1,9 @@
-name: Browser QA v436
+name: Ural v437
 on:
   push:
     branches: [restore-from-v433]
 permissions:
-  contents: read
+  contents: write
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -15,16 +15,46 @@ jobs:
       - run: |
           curl -fsSL "https://nedomerok1.github.io/gonshchik-app/?_gbuild=436" | sha256sum
           git show 5e666c24759a167f6434608c397f3939e0d01f9a:tests/road-browser.cjs > tests/road-browser.cjs
-          sed -i 's/player.children\[0\].userData.kind===kind/player.children[0].children.length>0/g;s/garagePreviewObject?.userData.kind===kind/garagePreviewObject?.children.length>0/g' tests/road-browser.cjs
-          sed -i "s/'brown','samara','niva','vaz2107','moto_ducati'/'ural','porsche911','mclaren','rc_hotrod'/" tests/fleet-browser.cjs
           npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts playwright@1.56.1
           export NODE_PATH="$RUNNER_TEMP/qa/node_modules" CHROME="$(which google-chrome)"
-          result=0
-          node tests/fleet-browser.cjs || result=1
-          for id in rc_lemans mt_grom; do node tests/road-browser.cjs "$id" || result=1; done
-          exit "$result"
+          sed -i "s/const picked=ids;/const picked=['ural','porsche911','mclaren','rc_hotrod'];/" tests/fleet-browser.cjs
+          node tests/fleet-browser.cjs
+          mv fleet-shots before
+          node <<'JS'
+          const fs=require('fs');let s=fs.readFileSync('index.html','utf8');
+          function edit(a,b){if(s.split(a).length!==2)throw Error(a);s=s.replace(a,b)}
+          edit("GAME_BUILD = 'v436'","GAME_BUILD = 'v437'");
+          edit("function photoRevision(id){const model=modelOf(id);return model===","function photoRevision(id){const model=modelOf(id);return model==='ural'?':ural437':model===");
+          edit("'chrome',SX,.655,.055);","'chrome',SX,.655,.055,PI/2,0,0);");
+          edit("R([1.215,.5,SZ-.22],[1.17,.55,SZ-.22],.012,'frame');R([1.215,.5,SZ+.22],[1.17,.55,SZ+.22],.012,'frame');",`for(const side of [-1,1]){
+            const z=SZ+side*.22, y=WY+Math.sqrt(.372**2-.22**2);
+            R([1.20,WY,SZ],[SX-.085,y,z],.012,'frame');
+            R([SX-.085,y,z],[1.15,.50,z],.012,'frame');
+            M(new THREE.CylinderGeometry(.019,.019,.012,8),'chrome',SX-.085,y,z,0,0,PI/2);
+           }
+           M(new THREE.CylinderGeometry(.037,.037,.032,12),'chrome',SX+.079,WY,SZ,0,0,PI/2);
+           M(new THREE.CylinderGeometry(.023,.023,.019,6),'frame',SX+.103,WY,SZ,0,0,PI/2);`);
+          edit("'chrome',0,.74,.972);","'chrome',0,.74,.972); M(new THREE.SphereGeometry(.052,18,10),'red',0,.74,.974,0,0,0,1,1,.25);");
+          fs.writeFileSync('gonshchik_v437.html',s)
+          JS
+          node publish.js gonshchik_v437.html
+          node --test tests/*.test.js
+          node tests/fleet-browser.cjs
+          node tests/road-browser.cjs ural
+          cat version.json
+          git config user.name github-actions[bot]
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git tag rollback-before-v437 HEAD
+          mkdir -p docs/v437
+          cp before/ural.jpg docs/v437/before-ural.jpg
+          cp fleet-shots/ural*.jpg docs/v437/
+          git add index.html version.json docs/v437
+          git commit -m 'v437 — крепления крыла и оси коляски Урала, габарит и линза'
+          git push --atomic origin HEAD:refs/heads/main refs/tags/rollback-before-v437 HEAD:refs/tags/v437
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: v436-browser
-          path: fleet-shots
+          name: v437-browser
+          path: |
+            before
+            fleet-shots
