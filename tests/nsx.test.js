@@ -58,7 +58,7 @@ test('NC1 proportions, staggered axles and steering',()=>{
  car.traverse(o=>{
   if(o.isMesh)for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
  });
- assert.equal(game.foreignCar({id:'civic'}),'civic');
+ assert.equal(game.foreignCar({id:'unchanged'}),'unchanged');
 });
 test('Shared body geometry keeps brake lights and wheel animation independent',()=>{
  const a=build(),b=build(),strip=o=>o.getObjectByName('brakeStrip');
@@ -1224,5 +1224,62 @@ for(const [id,color,x,z,front,rear] of roadCases){
   far.traverse(o=>{if(o.isMesh)triangles+=o.geometry.attributes.position.count/3});
   assert.ok(triangles<550&&far.children.length<=7);
   a.userData.tailLights(true);assert.equal(a.getObjectByName('farRear').material.color.getHex(),0xff2411);
+ });
+}
+
+Object.assign(ctx,{clearRect(){},moveTo(){},closePath(){},strokeText(){},quadraticCurveTo(){}});
+const special={...game};
+require('node:vm').runInNewContext([
+ section('const GC={};function gx(', '\n'),
+ section('function bikeTailOf(g)', '\n'),
+ section('function trimKey()', 'var starterModel'),
+ section('const V3=(x,y,z)=>new THREE.Vector3','// ===== Новые мотоциклы'),
+ section('// <src/cars/panigale.js>', 'function bikeArt(v)'),
+ section('// <src/cars/emerald.js>', 'function fortunaCar(v)'),
+ section('const HV_CLS={','const heavyVariants='),
+ section('const HVMAT={};','mergeStyle=hvMerge;'),
+ section('function hvWheelProto(', 'function hvTruckRear('),
+ section('function hvMonsterBase(', 'HVBUILD.dino='),
+ section('HVBUILD.plamya=', 'let hvFxTex=null;')
+].join('\n'),special);
+
+test('Special vehicle sources match the shipped script',()=>{
+ for(const name of ['panigale','emerald','monster']){
+  const p='src/cars/'+name+'.js';
+  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../'+p),'utf8');
+  assert.ok(html.includes(' // <'+p+'>\n'+src+' // </'+p+'>'));
+ }
+});
+for(const spec of [{"id":"moto_ducati","style":"sport","color":14096672,"jacket":1382171,"helmet":14096672},{"id":"fx_emerald","look":"emerald","color":1023342},{"id":"mt_grom","hv":"grom","cls":"monster","color":1920728},{"id":"mt_plamya","hv":"plamya","cls":"monster","color":1316122}]){
+ test(spec.id+' body, ground contact and rig',()=>{
+  const m=spec.hv?special.hvBuild(spec,spec.color):spec.look?special.emeraldRacer(spec):special.buildBike(spec);
+  const box=new THREE.Box3().setFromObject(m),u=m.userData;
+  assert.ok(box.min.y>=-.001&&box.min.y<.006);
+  m.traverse(o=>{if(o.isMesh)for(const attr of Object.values(o.geometry.attributes))assert.ok(attr.array.every(Number.isFinite))});
+  if(spec.hv){
+   const H=u.hvd;
+   assert.equal(H.hubs.length,4);assert.equal(H.axles.length,2);assert.equal(H.shocks.length,12);
+   assert.equal(u.hvHalf.z,2.35);
+   const rest=H.shocks[0].o.scale.y;
+   special.hvPose(m,.09,.035,-.047,0,[.12,0,0,.019]);
+   assert.ok(H.shocks[0].o.scale.y!==rest);
+   assert.ok(Math.abs(H.hubs[0].position.y-.92)<1e-6);
+   for(const s of H.shocks)assert.ok(s.o.scale.y>0&&Number.isFinite(s.o.scale.y));
+   assert.ok(box.max.y>3.25&&box.max.y<3.7);
+  }else{
+   assert.ok(m.getObjectByName(spec.id+'Exterior'));
+   if(spec.look){
+    assert.equal(u.wheels.length,4);assert.equal(u.collisionHalf.z,2.1625);
+    game.addBrakeLights(m);
+    assert.equal(game.window.__bl.mat,m.getObjectByName('brakeStrip').material);
+    game.v2Spin(m,14,.1,.2);
+    assert.equal(u.wheels[0].t.rotation.y,.2);
+    assert.equal(u.wheels[3].t.rotation.y,0);
+   }else{
+    assert.ok(u.isBike&&u.headLamp.integrated);
+    assert.equal(special.bikeTailOf(m).z,.895);
+    assert.ok(box.max.x<.42&&box.max.z<1.04);
+   }
+  }
  });
 }
