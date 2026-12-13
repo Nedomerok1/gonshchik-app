@@ -1069,3 +1069,54 @@ test('Comet traffic changes detail without affecting the player',()=>{
  far.traverse(o=>{if(o.isMesh)tris+=o.geometry.attributes.position.count/3});
  assert.ok(tris<600&&far.children.length<=8);
 });
+
+for(const [id,color] of [['ny_bolid',0xc8102e],['formula',0x1d55d8]]){
+ const make=()=>game.winterModel({id,color});
+ test(id+' open wheels steer without touching the wings or sidepods',()=>{
+  const a=make(),u=a.userData;
+  assert.equal(u.kind,id);assert.equal(u.wheels.length,4);
+  assert.equal(u.collisionHalf.x,1.005);assert.equal(u.collisionHalf.z,2.403);
+  const full=a.getObjectByName(id+'Exterior');
+  assert.ok(full);assert.equal(!!full.getObjectByName('raceBulb0'),id==='ny_bolid');
+  for(const turn of [-.42,0,.42]){
+   game.v2Spin(a,10,.1,turn);
+   for(const w of u.wheels){
+    assert.equal(w.t.position.z,w.f?-1.7:1.2);assert.equal(w.r,w.f?.39:.43);
+    assert.equal(w.t.position.y,w.r);assert.equal(w.t.rotation.y,w.f?turn:0);
+    assert.ok(w.s.rotation.x<0);
+    const p=new THREE.Vector3();w.s.updateWorldMatrix(true,true);
+    w.s.traverse(m=>{
+     if(!m.isMesh)return;
+     const pts=m.geometry.attributes.position;
+     for(let i=0;i<pts.count;i++){
+      p.fromBufferAttribute(pts,i).applyMatrix4(m.matrixWorld);
+      if(w.f){assert.ok(p.z> -2.196&&p.z< -1.13&&Math.abs(p.x)>.38)}
+      else assert.ok(p.z>.699&&Math.abs(p.x)>.52);
+     }
+    });
+   }
+  }
+ });
+ test(id+' independent lamps, duplicate plates, paint and two traffic levels',()=>{
+  const a=make(),b=make(),u=a.userData;
+  u.tailLights(true);
+  assert.equal(a.getObjectByName(id+'Rings').material.emissiveIntensity,.842);
+  assert.equal(b.getObjectByName(id+'Rings').material.emissiveIntensity,0);
+  game.addBrakeLights(a);game.window.__bl.mat.color.setHex(0xff2a1a);
+  assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+  game.attachPlate(a,id+'~2',{});
+  assert.equal(a.getObjectByName(id+'Plaques').visible,false);
+  assert.equal(a.children.filter(o=>o.name==='plateMount').length,2);
+  const paint=g=>g.getObjectByName(id+'Exterior').children.find(m=>m.material.name==='bodyPaint').material;
+  assert.equal(paint(a).userData.stockPaint,color);assert.notEqual(paint(a),paint(b));
+  b.userData.setTraffic();b.userData.setTraffic();
+  const far=b.getObjectByName(id+'Far'),cam=new THREE.PerspectiveCamera();
+  assert.equal(b.children.length,1);assert.equal(a.getObjectByName(id+'Far'),undefined);
+  for(const d of [43,45,12]){
+   cam.position.z=d;cam.updateMatrixWorld(true);b.children[0].update(cam);assert.equal(far.visible,d>=44);
+  }
+  assert.ok(far.children.length<=7);
+  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/openwheel.js'),'utf8');
+  assert.equal(section(' // <src/cars/openwheel.js>\n',' // </src/cars/openwheel.js>'),' // <src/cars/openwheel.js>\n'+src);
+ });
+}

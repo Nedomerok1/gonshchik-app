@@ -166,7 +166,8 @@
    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
    m.side=T.DoubleSide;put(geo,m,0,0,0);
   }
-  if(id==='ny_comet')distantCometModel({put,band,beam,tail,dark,rubber});
+  if(id==='ny_bolid'||id==='formula')distantOpenModel(id,{put,band,beam,tail,dark,rubber,red,icing,green});
+  else if(id==='ny_comet')distantCometModel({put,band,beam,tail,dark,rubber});
   else if(id==='ny_sleigh')distantSleighModel({put,band,beam,tail,dark,red,icing,biscuit});
   else if(id==='ny_deer')distantDeerModel({put,band,beam,tail,rubber,dark,red,green,icing});
   else if(id==='ny_elka')distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
