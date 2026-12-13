@@ -8793,9 +8793,7 @@ function updateFxCk(dt,joy){if(fxCkWheel)fxCkWheel.rotation.z=THREE.MathUtils.le
   for(let i=0;i<12;i++){const m=new THREE.MeshBasicMaterial({color:0x14181d});B(.016,.012,.008,m,-.11+i*.02,.058,.008,w);leds.push(m)}
   g.userData.wheel=w;let t=0;
   g.userData.tick=dt=>{fit(g);const r=rpmOf(speed,345,7),now=performance.now();leds.forEach((m,i)=>{const on=r>i/12+.25,fl=r>.95&&(now/70|0)%2;m.color.setHex(on&&!fl?(i<5?0x2bff6a:i<9?0xffc21a:0x3f8bff):0x14181d)});
-   t-=dt;if(t>0)return;t=.08;const digit=number.x;
-   digit.fillStyle='#161311';digit.fillRect(0,0,96,96);
-   text(digit,stage,48,52,81,'#ffac50',800);number.t.needsUpdate=true;
+   t-=dt;if(t>0)return;t=.08;
    const x=lcd.x;x.fillStyle='#05090e';x.fillRect(0,0,256,160);x.fillStyle='#ff6a13';x.fillRect(0,0,256,5);x.textAlign='center';x.textBaseline='middle';
    x.fillStyle='#fff';x.font='900 82px monospace';x.fillText(gearOf(speed,345,7),128,52);x.font='900 52px monospace';x.fillStyle='#7ff0ff';x.fillText(sv(speed),128,118);x.font='700 15px Arial';x.fillStyle='#8fa6b8';x.fillText(su(false),128,150);x.fillText('LAP',34,34);x.fillText('ERS',222,34);x.fillStyle='#fff';x.font='900 24px monospace';x.fillText(Math.floor(distance/1000)+1,34,62);x.fillStyle='#2bff6a';x.fillRect(206,110-r*60,32,r*60);lcd.t.needsUpdate=true}}
 
@@ -13558,7 +13556,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v435';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v436';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -18452,9 +18450,7 @@ function hvStraps(K,col){for(const s of [-1,1])K.rod([s*.2,-.18,.05],[s*.12,-.95
  B(.06,.02,.04,yel,0,.17,.0,w);hvCkHands(K,w,.17,glove,suit);
  g.userData.wheel=w;let t=0;
  g.userData.tick=(dt,joy)=>{hvCkBase(g,body,dt,1.2);const s=hvCkSpd(),r=hvCkRpm(s,188,4),now=performance.now();leds.forEach((m,i)=>{const on=r>i/10+.08,fl=r>.94&&(now/70|0)%2;m.color.setHex(on&&!fl?(i<5?0x2bff6a:i<8?0xffc21a:0xff3030):0x141820)});
-  t-=dt;if(t>0)return;t=.08;const digit=number.x;
-   digit.fillStyle='#161311';digit.fillRect(0,0,96,96);
-   text(digit,stage,48,52,81,'#ffac50',800);number.t.needsUpdate=true;
+  t-=dt;if(t>0)return;t=.08;
    const x=lcd.x;x.fillStyle='#05080c';x.fillRect(0,0,256,104);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd21a';x.font='900 64px monospace';x.fillText(hvCkGear(s,188,4),48,52);
   x.fillStyle='#fff';x.font='900 46px monospace';x.fillText(sv(s),165,44);x.fillStyle='#8fa6b8';x.font='700 13px Arial';x.fillText(su(lang==='en'),165,82);x.fillStyle='#2bff6a';x.fillRect(236,96-r*84,14,r*84);lcd.t.needsUpdate=true}}
 
