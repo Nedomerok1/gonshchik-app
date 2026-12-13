@@ -31,6 +31,8 @@ require('node:vm').runInNewContext([
  section('function isBikeModel(g)',"$('openPlateCase').onclick="),
  section('function roadCamera(cam,','// ===== Деревня:'),
  section('function hvMerge(group)','/* ---------- колёса ---------- */'),
+ section('function seriesFrame(', '// Preserve the original procedural'),
+ section('function applyPaint(', 'const __apPaint'),
  section('function addBrakeLights(pm)','function addTrafficLights(c)'),
  section('function v2Spin(m,','function v2Tick('),
  section('/* ===== Honda NSX NC1','/* ===== Конец Honda NSX NC1')
@@ -55,7 +57,7 @@ test('NC1 proportions, staggered axles and steering',()=>{
  car.traverse(o=>{
   if(o.isMesh)for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
  });
- assert.equal(game.foreignCar({id:'rx7'}),'rx7');
+ assert.equal(game.foreignCar({id:'supra'}),'supra');
 });
 test('Shared body geometry keeps brake lights and wheel animation independent',()=>{
  const a=build(),b=build(),strip=o=>o.getObjectByName('brakeStrip');
@@ -289,4 +291,81 @@ test('F40 retractable lights, stop lamps, plates and paint stay independent acro
   assert.ok(tuned.getObjectByName('ferrariF40'+keep));
   assert.ok(a.getObjectByName('ferrariF40'+remove));
  }
+});
+
+function fd(color=0xc4161c,style={}){
+ const previous=game.buildStyle;
+ game.buildStyle=style;
+ try{return game.foreignCar({id:'rx7',model:'foreign',color})}
+ finally{game.buildStyle=previous}
+}
+test('RX-7 FD3S dimensions, wheel sizes, original cabin and chase camera',()=>{
+ const car=fd(),w=car.userData.wheels,box=new THREE.Box3().setFromObject(car);
+ const size=box.getSize(new THREE.Vector3());
+ assert.equal(car.userData.kind,'rx7');
+ assert.ok(Math.abs(size.z-4.285)<.02&&Math.abs(size.y-1.23)<.005&&Math.abs(box.min.y)<1e-6);
+ assert.equal(w.length,4);
+ assert.ok(Math.abs(w[2].t.position.z-w[0].t.position.z-2.425)<1e-6);
+ for(const q of w){
+  const tire=new THREE.Box3().setFromObject(q.s).getSize(new THREE.Vector3());
+  assert.ok(Math.abs(tire.x-(q.f?.235:.255))<.002);
+  assert.ok(Math.abs(tire.y-2*q.r)<.001);
+ }
+ let seats;
+ car.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.material.color.getHex()===0xb09a7c)seats=o.parent;
+  for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
+ });
+ assert.ok(seats.visible);
+ car.userData.setTraffic();
+ assert.ok(!seats.visible&&car.getObjectByName('rx7Exterior').visible);
+ const camera=new THREE.PerspectiveCamera(62,844/390,.1,300);
+ const distance=Number(html.match(/activeSpec.id==='rx7'.*?\?([\d.]+)/)[1]);
+ game.roadCamera(camera,0,5,.016,false,distance);camera.updateMatrixWorld();
+ assert.ok(new THREE.Vector3(0,box.min.y,5+box.max.z).project(camera).y>-.99);
+});
+test('FD3S paint, pop-ups, brakes, steering, tuning and plate mounts stay local to each RX-7',()=>{
+ const a=fd(),b=fd(0x16345b);
+ const panel=c=>c.getObjectByName('rx7Exterior').children.find(o=>o.material?.name==='bodyPaint');
+ const pods=c=>c.getObjectByName('rx7Pods');
+ assert.equal(panel(a).geometry,panel(b).geometry);
+ assert.notEqual(panel(a).material.color.getHex(),panel(b).material.color.getHex());
+ assert.equal(pods(a).children.find(o=>o.material.name==='bodyPaint').material,panel(a).material);
+ game.window.__night=true;
+ game.v2Spin(a,20,.04,.3);
+ assert.ok(a.userData.wheels.every(w=>w.s.rotation.x<0&&(w.f?w.t.rotation.y>0:w.t.rotation.y===0)));
+ const angle=pods(a).rotation.x;
+ assert.ok(angle>0&&pods(b).rotation.x===0);
+ game.v2Spin(a,0,1,0);
+ assert.ok(pods(a).rotation.x>angle);
+ game.window.__night=false;
+ game.v2Spin(a,0,1,0);
+ assert.ok(Math.abs(pods(a).rotation.x)<1e-6);
+ game.addBrakeLights(a);game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(a.getObjectByName('brakeStrip').material.color.getHex(),0xff2a1a);
+ assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ game.attachPlate(a,'rx7~2',{});
+ assert.equal(a.getObjectByName('rx7Plaques').visible,false);
+ assert.equal(b.getObjectByName('rx7Plaques').visible,true);
+ const plates=a.children.filter(o=>o.name==='plateMount');
+ assert.equal(plates.length,2);
+ assert.ok(plates[0].position.z<a.userData.plateAt.fz&&plates[1].position.z>a.userData.plateAt.rz);
+ for(const [key,remove,keep] of [['kit','Kit','Wing'],['wing','Wing','Kit']]){
+  const tuned=fd(0xc4161c,{[key]:2});
+  assert.equal(tuned.getObjectByName('rx7'+remove),undefined);
+  assert.ok(tuned.getObjectByName('rx7'+keep)&&a.getObjectByName('rx7'+remove));
+ }
+});
+test('Garage finishes cover the FD3S shell, lids, wing and skirts without tinting lenses',()=>{
+ const a=fd(),b=fd();
+ game.allVehicleVariants=[{id:'rx7',color:0xc4161c}];
+ game.premium=()=>false;
+ game.applyPaint(a,'rx7~2',{mode:0,a:0x2654bb,r:.44,m:.56});
+ for(const part of ['rx7Exterior','rx7Pods','rx7Wing','rx7Kit']){
+  const panel=car=>car.getObjectByName(part).children.find(o=>o.material.name==='bodyPaint');
+  assert.equal(panel(a).material.color.getHex(),0x2654bb);
+  assert.notEqual(panel(b).material.color.getHex(),0x2654bb);
+ }
+ assert.equal(a.getObjectByName('brakeStrip').material,b.getObjectByName('brakeStrip').material);
 });
