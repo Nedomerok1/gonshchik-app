@@ -57,7 +57,7 @@ test('NC1 proportions, staggered axles and steering',()=>{
  car.traverse(o=>{
   if(o.isMesh)for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
  });
- assert.equal(game.foreignCar({id:'supra'}),'supra');
+ assert.equal(game.foreignCar({id:'civic'}),'civic');
 });
 test('Shared body geometry keeps brake lights and wheel animation independent',()=>{
  const a=build(),b=build(),strip=o=>o.getObjectByName('brakeStrip');
@@ -478,5 +478,64 @@ test('RX-7 rear trim closes the space under the shelf without blocking the rear 
  for(const x of [-.57,-.32,0]){
   const hits=behind(x,.025);
   assert.ok(hits.length&&!hits.some(opaque),'rear sightline should pass through glass');
+ }
+});
+
+function supra(color=0xe86a1c,style={}){
+ const saved=game.buildStyle;
+ game.buildStyle=style;
+ try{return game.foreignCar({id:'supra',model:'foreign',color})}
+ finally{game.buildStyle=saved}
+}
+test('A80 wheelbase, tyre sizes, front steering and chase camera clearance',()=>{
+ const car=supra(),w=car.userData.wheels;
+ const box=new THREE.Box3().setFromObject(car),size=box.getSize(new THREE.Vector3());
+ assert.ok(Math.abs(size.z-4.52)<.04&&Math.abs(size.y-1.275)<.005&&Math.abs(box.min.y)<.001);
+ assert.equal(w.length,4);
+ assert.ok(Math.abs(w[2].t.position.z-w[0].t.position.z-2.55)<.001);
+ assert.equal(car.userData.headLamp.integrated,true);
+ assert.equal(car.userData.popupLights,undefined);
+ for(const q of w){
+  const tyre=new THREE.Box3().setFromObject(q.s).getSize(new THREE.Vector3());
+  assert.ok(Math.abs(tyre.x-(q.f?.235:.255))<.002);
+  assert.ok(Math.abs(tyre.y-2*q.r)<.001);
+ }
+ car.traverse(o=>{
+  if(o.isMesh)for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
+ });
+ const camera=new THREE.PerspectiveCamera(62,844/390,.1,300);
+ const distance=Number(html.match(/activeSpec.id==='supra'.*?\?([\d.]+)/)[1]);
+ game.roadCamera(camera,0,5,.016,false,distance);camera.updateMatrixWorld();
+ assert.ok(new THREE.Vector3(0,box.min.y,5+box.max.z).project(camera).y>-.99);
+ game.v2Spin(car,20,.04,.3);
+ assert.ok(w.every(q=>q.s.rotation.x<0&&(q.f?q.t.rotation.y>0:q.t.rotation.y===0)));
+ car.userData.setTraffic();
+ assert.ok(car.getObjectByName('supraExterior').visible);
+});
+
+test('Supra paint, brake lamps, number plates and replacement aero stay local to each car',()=>{
+ const a=supra(),b=supra();
+ game.allVehicleVariants=[{id:'supra',color:0xe86a1c}];
+ game.premium=()=>false;
+ game.applyPaint(a,'supra~2',{mode:0,a:0x284dbe,r:.36,m:.62});
+ for(const part of ['supraExterior','supraWing','supraKit']){
+  const panel=car=>car.getObjectByName(part).children.find(o=>o.material.name==='bodyPaint');
+  assert.equal(panel(a).geometry,panel(b).geometry);
+  assert.equal(panel(a).material.color.getHex(),0x284dbe);
+  assert.notEqual(panel(b).material.color.getHex(),0x284dbe);
+ }
+ game.addBrakeLights(a);game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(a.getObjectByName('brakeStrip').material.color.getHex(),0xff2a1a);
+ assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ game.attachPlate(a,'supra~2',{});
+ assert.equal(a.getObjectByName('supraPlaques').visible,false);
+ assert.equal(b.getObjectByName('supraPlaques').visible,true);
+ const plates=a.children.filter(o=>o.name==='plateMount');
+ assert.equal(plates.length,2);
+ assert.ok(plates[0].position.z<a.userData.plateAt.fz&&plates[1].position.z>a.userData.plateAt.rz);
+ for(const [key,remove,keep] of [['kit','Kit','Wing'],['wing','Wing','Kit']]){
+  const tuned=supra(0xe86a1c,{[key]:2});
+  assert.equal(tuned.getObjectByName('supra'+remove),undefined);
+  assert.ok(tuned.getObjectByName('supra'+keep)&&a.getObjectByName('supra'+remove));
  }
 });

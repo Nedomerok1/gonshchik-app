@@ -780,3 +780,27 @@ Esc или крестик вверху закрывает состав кейс�
     git commit -m "v415 — возврат к игровой версии v413"
     git tag v415
     git push --atomic origin main refs/tags/v415
+
+## v415 · Toyota Supra A80
+
+У Toyota Supra новый кузов по образцу рестайлинговой JZA80 RZ. У модели длинный капот, расширенные задние крылья, воздухозаборники перед задними колёсами и штатное дугообразное антикрыло. Колёсная база составляет 2,55 м. На пятиспицевых дисках стоят шины 235/45 R17 спереди и 255/40 R17 сзади.
+
+В каждой фаре по три линзы. При торможении загораются четыре круглых стоп-сигнала и центральная полоса. В гараже можно менять цвет кузова, номера, обвес и антикрыло. Камера сзади отодвинута, чтобы новая корма помещалась в кадр. Салон, вид от первого лица и ходовые характеристики сохранились из v414.
+
+![Toyota Supra A80 спереди](docs/supra-v415.jpg)
+
+[Вид сзади](docs/supra-rear-v415.jpg)
+
+### Возврат к v414 после выпуска v415
+
+Чтобы приложение Windows получило откат через обычное обновление, выпустите код из тега `v414` под новым номером. Команды рассчитаны на чистую ветку `main` сразу после v415, пока v416 свободна.
+
+    git fetch origin --tags
+    git show v414:index.html | sed "s/GAME_BUILD = 'v414'/GAME_BUILD = 'v416'/" > /tmp/gonshchik_v416.html
+    node publish.js /tmp/gonshchik_v416.html
+    git restore --source=v414 --staged --worktree tests/nsx.test.js tests/cache.test.js
+    git add index.html version.json
+    node --test tests/*.test.js
+    git commit -m "v416 — возврат к игровой версии v414"
+    git tag v416
+    git push --atomic origin main refs/tags/v416

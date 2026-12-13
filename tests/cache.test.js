@@ -19,7 +19,7 @@ test('Case photos load on demand, deduplicate reads and release evicted bitmaps'
  assert.equal(SNC.size,12);assert.deepEqual(closed,['v:a']);
 });
 
-test('NC1, R35, F40 and FD3S photos bypass old entries without invalidating other cars',()=>{
+test('NC1, R35, F40, FD3S and A80 photos bypass old entries without invalidating other cars',()=>{
  const source=html.slice(html.indexOf('function modelOf(key)'),html.indexOf('function garageKeys(raw)'))+
   html.slice(html.indexOf('const stockKey='),html.indexOf("try{const r=indexedDB.open('gonshchikGarSnaps'"))+
   html.match(/const shotKey=.*;/)[0];
@@ -45,6 +45,11 @@ test('NC1, R35, F40 and FD3S photos bypass old entries without invalidating othe
   assert.equal(stockKey(id),'stock:'+id+':fd3sc');
   assert.equal(shotKey(id),'v326:'+id+':fd3sc');
  }
- assert.equal(lookKey('supra'),'supra|363|undefined|||286');
- assert.equal(stockKey('supra'),'stock:supra');
+ for(const id of ['supra','supra~2']){
+  assert.ok(lookKey(id).startsWith(id+':a80|'));
+  assert.equal(stockKey(id),'stock:'+id+':a80');
+  assert.equal(shotKey(id),'v326:'+id+':a80');
+ }
+ assert.equal(lookKey('civic'),'civic|363|undefined|||286');
+ assert.equal(stockKey('civic'),'stock:civic');
 });
