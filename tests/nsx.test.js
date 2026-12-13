@@ -1157,3 +1157,72 @@ test('Stock Volga traffic never acquires the Christmas tree',()=>{
  }
 });
 test('Stock Volga checks arch clearance for all styles',()=>checkTires(stockVolga,.848,.241,.008));
+
+const roadCases=[
+ ['countach',0xf2d21b,1.07,2.1765,-1.271,1.271],
+ ['civic',0xf2f2f2,1.01,1.9015,-1.1005,1.1005],
+ ['impreza',0x1f4fd8,1,2.144,-1.24,1.24],
+ ['landcruiser',0x3a4a3a,1.08,2.365,-1.3175,1.3175],
+ ['m3',0x2457b8,.99,2.3969641,-1.4,1.42],
+ ['r8',0xc0c6cc,1.06,2.22,-1.2245,1.2245]
+];
+test('Road body module matches the HTML release',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/road.js'),'utf8');
+ assert.equal(section(' // <src/cars/road.js>\n',' // </src/cars/road.js>'),' // <src/cars/road.js>\n'+src);
+});
+for(const [id,color,x,z,front,rear] of roadCases){
+ const make=()=>game.foreignCar({id,color,model:'foreign'});
+ test(id+' road geometry, wheelbase, plates, lighting and trim',()=>{
+  const a=make(),b=make(),u=a.userData;
+  assert.equal(u.kind,id);assert.equal(u.collisionHalf.x,x);assert.equal(u.collisionHalf.z,z);
+  const ext=a.getObjectByName(id+'Exterior');
+  assert.ok(ext);
+  const paint=ext.children.find(o=>o.material?.name==='bodyPaint').material;
+  assert.equal(paint.userData.stockPaint,color);
+  assert.equal(u.wheels.length,4);
+  for(const turn of [-.42,0,.42]){
+   game.v2Spin(a,17,.1,turn);
+   for(const w of u.wheels){
+    assert.equal(w.t.position.z,w.f?front:rear);
+    assert.equal(w.t.rotation.y,w.f?turn:0);assert.ok(w.s.rotation.x<0);
+   }
+  }
+  // После поворота локальный AABB покрышки шире профиля. Измеряем вершины в мировых координатах.
+  a.updateMatrixWorld(true);
+  const bounds=new THREE.Box3(),p=new THREE.Vector3();
+  a.traverse(o=>{
+   if(!o.isMesh)return;
+   const pos=o.geometry.attributes.position;
+   for(let i=0;i<pos.count;i++)bounds.expandByPoint(p.fromBufferAttribute(pos,i).applyMatrix4(o.matrixWorld));
+  });
+  assert.ok(bounds.min.y>=-.001&&bounds.min.y<.01);
+  assert.ok(bounds.max.x<x+.11&&bounds.min.x> -x-.11);
+  u.tailLights(true);
+  assert.equal(a.getObjectByName(id+'Rings').material.emissiveIntensity,.92);
+  assert.equal(b.getObjectByName(id+'Rings').material.emissiveIntensity,0);
+  game.addBrakeLights(a);game.window.__bl.mat.color.setHex(0xff2a1a);
+  assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+  game.attachPlate(a,id+'~2',{});
+  assert.equal(a.getObjectByName(id+'Plaques').visible,false);
+  assert.equal(a.children.filter(o=>o.name==='plateMount').length,2);
+  let tuned;game.buildStyle={kit:1,wing:1};
+  try{tuned=make()}finally{game.buildStyle={}}
+  for(const n of ['Kit','Wing']){
+   assert.ok(ext.getObjectByName(id+n));assert.equal(tuned.getObjectByName(id+n),undefined);
+  }
+ });
+ test(id+' road traffic has independent light and LOD',()=>{
+  const a=make(),b=make(),cam=new THREE.PerspectiveCamera();
+  assert.equal(b.getObjectByName(id+'Far'),undefined);
+  a.userData.setTraffic();a.userData.setTraffic();assert.equal(a.children.length,1);
+  const far=a.getObjectByName(id+'Far');
+  for(const d of [43.9,44,77,14]){
+   cam.position.z=d;cam.updateMatrixWorld(true);a.children[0].update(cam);
+   assert.equal(far.visible,d>=44);
+  }
+  let triangles=0;
+  far.traverse(o=>{if(o.isMesh)triangles+=o.geometry.attributes.position.count/3});
+  assert.ok(triangles<550&&far.children.length<=7);
+  a.userData.tailLights(true);assert.equal(a.getObjectByName('farRear').material.color.getHex(),0xff2411);
+ });
+}

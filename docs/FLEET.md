@@ -21,7 +21,7 @@ A — новый кузов, B — проверка и доработка отд
 | `ural` | ИМЗ «Урал» М-67 с коляской | B | общий · bike | не проверен | [№13](fleet-v417-1.jpg) / — | v417 | Проверить стыки, свет и арки |
 | `porsche911` | Porsche 911 Turbo | B | свой · porsche911 | не проверен | [№14](fleet-v417-1.jpg) / — | v417 | Проверить стыки, свет и арки |
 | `ferrariF40` | Ferrari F40 | C | общий · standard | не проверен | [№15](fleet-v417-1.jpg) / — | v417 | Сверить в общей сборке |
-| `countach` | Lamborghini Countach | A | общий · standard | не проверен | [№16](fleet-v417-1.jpg) / — | v417 | Кузов |
+| `countach` | Lamborghini Countach 5000 QV | A | общий · standard | не проверен | [№16](fleet-v417-1.jpg) / [геометрия](countach-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
 | `mclaren` | McLaren F1 | B | общий · standard | не проверен | [№17](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
 | `formula` | Формула-1 · болид | A | свой · formula | не проверен | [№18](fleet-v417-2.jpg) / [геометрия](formula-v429-mesh.png) | v428 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
 | `rc_hotrod` | Хот-род «Пламя» 1932 | B | свой · hotrod | не проверен | [№19](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
@@ -30,17 +30,17 @@ A — новый кузов, B — проверка и доработка отд
 | `uk_mini` | Mini Cooper S 1965 | B | свой · mini | не проверен | [№22](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
 | `uk_cab` | Лондонское такси FX4 | B | свой · cab | не проверен | [№23](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
 | `uk_etype` | Jaguar E-Type Series 1 | B | свой · etype | не проверен | [№24](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `civic` | Honda Civic Type R · Type R, уточнить поколение | A | общий · standard | не проверен | [№25](fleet-v417-2.jpg) / — | v417 | Кузов |
-| `landcruiser` | Toyota Land Cruiser | A | общий · standard | не проверен | [№26](fleet-v417-2.jpg) / — | v417 | Кузов |
-| `impreza` | Subaru Impreza WRX STI | A | общий · standard | не проверен | [№27](fleet-v417-2.jpg) / — | v417 | Кузов |
+| `civic` | Honda Civic Type R · FK8 | A | общий · standard | не проверен | [№25](fleet-v417-2.jpg) / [геометрия](civic-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `landcruiser` | Toyota Land Cruiser 200 | A | общий · standard | не проверен | [№26](fleet-v417-2.jpg) / [геометрия](landcruiser-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `impreza` | Subaru Impreza WRX STI GD | A | общий · standard | не проверен | [№27](fleet-v417-2.jpg) / [геометрия](impreza-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
 | `supra` | Toyota Supra · JZA80 RZ | C | общий · standard | не проверен | [№28](fleet-v417-2.jpg) / — | v417 | Сверить в общей сборке |
 | `rx7` | Mazda RX-7 · FD3S Spirit R | C | свой · rx7 | не проверен | [№29](fleet-v417-2.jpg) / — | v417 | Сверить в общей сборке |
 | `nsx` | Honda NSX · NC1 | C | свой · nsx | не проверен | [№30](fleet-v417-2.jpg) / — | v417 | Сверить в общей сборке |
 | `gtr` | Nissan GT-R · R35 | C | свой · gtr | не проверен | [№31](fleet-v417-2.jpg) / — | v417 | Сверить в общей сборке |
 | `golf` | Volkswagen Golf GTI | B | общий · standard | не проверен | [№32](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
 | `gclass` | Mercedes G-Class | B | свой · gclass | не проверен | [№33](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `m3` | BMW M3 · Competition | A | общий · standard | не проверен | [№34](fleet-v417-3.jpg) / — | v417 | Кузов |
-| `r8` | Audi R8 | A | общий · standard | не проверен | [№35](fleet-v417-3.jpg) / — | v417 | Кузов |
+| `m3` | BMW M3 Competition G80 | A | общий · standard | не проверен | [№34](fleet-v417-3.jpg) / [геометрия](m3-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `r8` | Audi R8 V10 II | A | общий · standard | не проверен | [№35](fleet-v417-3.jpg) / [геометрия](r8-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
 | `mustang` | Ford Mustang GT | B | свой · mustang | не проверен | [№36](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
 | `wrangler` | Jeep Wrangler | B | свой · wrangler | не проверен | [№37](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
 | `charger` | Dodge Charger | B | свой · charger | не проверен | [№38](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
