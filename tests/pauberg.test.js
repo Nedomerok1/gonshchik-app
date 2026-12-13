@@ -122,3 +122,30 @@ test('Taxi traffic clones roll independently about the wheel center in either di
   api.rollTraffic(car,.4,0,Math.PI/2);
   assert.equal(wheel(car).rotation.x,0);
 });
+
+test('Taxi navigation stays on road centrelines between the two curb offsets',()=>{
+ const e=C.edges[0],a=C.nodes[e.a];
+ const x=a.x+e.dx*10-e.dz*2,z=a.z+e.dz*10+e.dx*2;
+ for(const dest of [e,C.edges.at(-1)]){
+  const b=C.nodes[dest.a],s=dest.len/2;
+  const t={e:dest.id,s,x:b.x+dest.dx*s+dest.dz*3,z:b.z+dest.dz*s-dest.dx*3};
+  const {pts}=route(x,z,t);
+  assert.deepEqual([...pts[0]],[x,z]);
+  assert.deepEqual([...pts.at(-1)],[t.x,t.z]);
+  assert.deepEqual([...pts[1]],[a.x+e.dx*10,a.z+e.dz*10]);
+  assert.deepEqual([...pts.at(-2)],[b.x+dest.dx*s,b.z+dest.dz*s]);
+  for(let i=2;i<pts.length-1;i++){
+   const [u,v]=pts[i-1],[w,h]=pts[i];
+   assert.ok(C.edges.some(edge=>{
+    const A=C.nodes[edge.a],B=C.nodes[edge.b];
+    return [[u,v],[w,h]].every(([x,z])=>(x-A.x)*(x-B.x)<=0&&(z-A.z)*(z-B.z)<=0);
+   }));
+  }
+ }
+});
+
+test('Mini-map arrow follows the first visible exit even if the road doubles back',()=>{
+ const exit=vm.runInNewContext(section('function routeExit(', 'function target()')+'routeExit');
+ assert.equal(exit([[0,0],[3,0],[3,4]],0,0,6),null);
+ assert.equal(exit([[10,10],[10,10],[13,10],[13,20],[0,10]],10,10,5),Math.atan2(4,3));
+});
