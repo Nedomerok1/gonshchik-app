@@ -17,7 +17,7 @@ jobs:
           const fs=require('fs');
           let s=fs.readFileSync('index.html','utf8');
           function edit(a,b){if(s.split(a).length!==2)throw Error(a);s=s.replace(a,()=>b)}
-          edit("GAME_BUILD = 'v439'","GAME_BUILD = 'v439'");
+          edit("GAME_BUILD = 'v438'","GAME_BUILD = 'v439'");
           const row=(id,name,n)=>'<div class="setting"><div class="settingTop"><label for="'+id+'Volume">'+name+'</label><b id="'+id+'Value">'+n+'%</b></div><input type="range" id="'+id+'Volume" min="0" max="100" value="'+n+'"></div>';
           const anchor='<div class="toggleRow"><span>Звуки интерфейса и эффектов';
           edit(anchor,row('master','Общая громкость',80)+row('ambient','Окружающий мир',65)+anchor);
