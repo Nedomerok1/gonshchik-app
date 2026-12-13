@@ -725,3 +725,54 @@ test('Starter paint previews use the current body and custom beams survive night
  }
  assert.match(html,/model==='sport'\?':sport419'/);
 });
+
+const ginger=()=>game.winterModel({id:'ny_ginger',color:0xb5702f});
+test('Gingerbread Express keeps rolling dimensions, isolates lights and supports custom plates',()=>{
+ const a=ginger(),b=ginger(),u=a.userData;
+ assert.ok(a.getObjectByName('ny_gingerExterior'));
+ assert.equal(u.kind,'ny_ginger');
+ assert.equal(u.collisionHalf.x,.97);assert.equal(u.collisionHalf.z,1.794);
+ assert.ok(html.includes("activeSpec.id==='ny_ginger'?9.48"));
+ assert.ok(u.headLamp.integrated);
+ assert.equal(u.wheels.length,4);
+ assert.ok(Math.abs(u.wheels[2].t.position.z-u.wheels[0].t.position.z-3.3*.62)<1e-8);
+ game.v2Spin(a,8,.16,-.42);
+ for(const w of u.wheels){
+  assert.equal(w.r,.33);
+  assert.equal(w.t.position.y,w.r);
+  assert.equal(w.t.rotation.y,w.f?-.42:0);
+  assert.ok(w.s.rotation.x<0);
+ }
+ const rings=c=>c.getObjectByName('ny_gingerRings').material;
+ u.tailLights(true);
+ assert.ok(rings(a).emissiveIntensity>0);
+ assert.equal(rings(b).emissiveIntensity,0);
+ game.addBrakeLights(a);
+ game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ game.attachPlate(a,u.kind,{});
+ assert.equal(a.getObjectByName('ny_gingerPlaques').visible,false);
+ assert.equal(b.getObjectByName('ny_gingerPlaques').visible,true);
+ assert.equal(a.children.filter(p=>p.name==='plateMount').length,2);
+ const shapes=new Set();
+ a.traverse(o=>{
+  if(o.material?.name==='bodyPaint')assert.equal(o.material.userData.stockPaint,0xb5702f);
+  if(o.isMesh){
+   assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));
+   shapes.add(o.geometry);
+  }
+ });
+ for(let i=0;i<20;i++)ginger().traverse(o=>{if(o.isMesh)assert.ok(shapes.has(o.geometry))});
+});
+test('Ginger module is embedded, and tuning removes the stock sills and rear lip',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/ginger.js'),'utf8');
+ assert.equal(section(' // <src/cars/ginger.js>\n',' // </src/cars/ginger.js>'),' // <src/cars/ginger.js>\n'+src);
+ const stock=ginger();
+ let tuned;
+ game.buildStyle={kit:2,wing:1};
+ try{tuned=ginger()}finally{game.buildStyle={}}
+ for(const key of ['ny_gingerKit','ny_gingerWing']){
+  assert.ok(stock.getObjectByName(key));
+  assert.equal(tuned.getObjectByName(key),undefined);
+ }
+});
