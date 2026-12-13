@@ -862,3 +862,60 @@ test('Holiday Volga has independent lighting, plates and removable trim',()=>{
   assert.equal(tuned.getObjectByName(key),undefined);
  }
 });
+test('Holiday traffic keeps the tree across the 44 m switch and the player stays detailed',()=>{
+ const a=elka(),b=elka(),other=ginger(),cam=new THREE.PerspectiveCamera();
+ assert.equal(a.getObjectByName('ny_elkaFar'),undefined);
+ for(const c of [a,b,other])c.userData.setTraffic();
+ a.userData.setTraffic();
+ assert.equal(a.children.length,1);
+ const lod=a.children[0],far=a.getObjectByName('ny_elkaFar');
+ assert.ok(lod.isLOD);
+ assert.equal(other.getObjectByName('ny_elkaFar'),undefined);
+ const box=new THREE.Box3().setFromObject(far);
+ assert.ok(box.max.y>2.2&&box.max.y<2.4);
+ let triangles=0;
+ far.traverse(o=>{if(o.isMesh)triangles+=(o.geometry.index||o.geometry.attributes.position).count/3});
+ assert.ok(triangles<1100,triangles);
+ assert.ok(far.children.length<=9);
+ for(const d of [25,43.99,44.1,52,31]){
+  cam.position.z=d;cam.updateMatrixWorld(true);lod.update(cam);
+  assert.equal(far.visible,d>=44);
+  assert.equal(lod.levels[0].object.visible,d<44);
+ }
+ for(const on of [true,false]){
+  a.userData.tailLights(on);
+  assert.equal(a.getObjectByName('farRear').material.color.getHex(),on?0xff2411:0x970914);
+  assert.equal(b.getObjectByName('farRear').material.color.getHex(),0x970914);
+  assert.equal(a.getObjectByName('farRear').geometry,b.getObjectByName('farRear').geometry);
+  for(const i of [0,1,2]){
+   assert.equal(a.getObjectByName('elkaBulb'+i).material.emissiveIntensity,on?.74:0);
+   assert.equal(b.getObjectByName('elkaBulb'+i).material.emissiveIntensity,0);
+  }
+ }
+});
+test('Holiday Volga clears the chrome wheel lip on every tire and ride height',()=>{
+ const apply=require('node:vm').runInNewContext(
+  section('function styleCar(g,','function photoRevision(')+'\nstyleCar',
+  {THREE,styleReady:true,styleColor:()=>0,panelProbe:game.panelProbe,mergeStyle:game.hvMerge});
+ const point=new THREE.Vector3();
+ for(const ride of [0,1,2,3])for(const tire of [0,1,2,3]){
+  const car=elka(),u=car.userData;
+  apply(car,u.kind,{ride,tire,flare:2});
+  let maxRadius=0;
+  for(const turn of [-.42,0,.42]){
+   for(const w of u.wheels)w.t.rotation.y=w.f?turn:0;
+   car.updateMatrixWorld(true);
+   for(const w of u.wheels)w.s.traverse(o=>{
+    if(!o.isMesh)return;
+    const p=o.geometry.attributes.position;
+    for(let i=0;i<p.count;i++){
+     point.fromBufferAttribute(p,i).applyMatrix4(o.matrixWorld);
+     const y=point.y-(u.stance||0);
+     if(Math.abs(point.x)>.848&&y>.241)
+      maxRadius=Math.max(maxRadius,Math.hypot(point.z-w.t.position.z,Math.max(0,y-w.r)));
+    }
+   });
+  }
+  assert.ok(maxRadius>.2&&maxRadius<u.archRadius-.008,'ride '+ride+' tire '+tire+' radius '+maxRadius);
+ }
+});

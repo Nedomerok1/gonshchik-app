@@ -1,5 +1,5 @@
  // ГАЗ-24 первой серии. База 2800 мм, колея 1476/1420 мм.
- const volgaAxles=[[-1.49,.738],[1.31,.71]].map(([z,x])=>({x,z,r:.341,w:.194,rim:.194,arch:.427,classic:true}));
+ const volgaAxles=[[-1.49,.738],[1.31,.71]].map(([z,x])=>({x,z,r:.341,w:.194,rim:.194,arch:.445,classic:true}));
  function volgaBody(color){
   const kit=panelTools(color);
   const {body,aero,lip,paint,piano,black,seam,chrome,glass,ruby,led,stop,amber,
@@ -56,6 +56,10 @@
    line(chrome,.009,range(38).map(t=>side(mix(F,R,t),sec(mix(F,R,t),2)-.041,.004)));
    line(seam,.004,range(24).map(t=>top(mix(F,A,t),.768+.072*t,.005)));
    line(seam,.004,range(16).map(t=>top(mix(B,R,t),.827,.005)));
+   // Обе щётки повторяют изгиб ветрового стекла.
+   line(black,.009,range(11).map(t=>canopy(-.901+.044*t,.089+.677*t,.011)));
+   line(chrome,.006,[canopy(-.948,.177,.014),canopy(-.878,.417,.022)]);
+   for(let i=0;i<13;i++)line(seam,.005,[top(-1.078,.081+.031*i,.005),top(-1.021,.081+.031*i,.005)]);
    // Четыре двери, задний проём обходит арку.
    for(const pts of [[[-.851,.945],[-.851,.777],[-.843,.437],[-.784,.302],[.138,.302],[.729,.302],[.816,.389],[.913,.737],[.925,.917]],[[.182,.302],[.184,.721],[.183,.94]]])
     line(seam,.004,pts.map(p=>side(...p,.004)),4);
@@ -81,11 +85,18 @@
    inset(front,[[.414,.467,.568],[.615,.467,.568]],[[chrome,.023],[amber,.034,.812]]);
    inset(front,[[.662,.481,.574],[.813,.481,.574]],[[chrome,.021],[led,.029,.81]]);
    inset(front,[[.818,.481,.574],[.994,.481,.574]],[[chrome,.02],[amber,.027,.865]]);
+   line(chrome,.006,range(11).map(t=>side(-2.172+t*.168,.509,.007)));
+   box(amber,side(-2.101,.536,.004),[.023,.059,.147]);
+   for(let i=0;i<3;i++)line(chrome,.003,[front(.45+.065*i,.493,.038),front(.45+.065*i,.552,.038)]);
+   line(seam,.005,range(9).map(t=>front(.763*t,.871,.003)));
    // Вертикальные задние фонари с раздельными секциями.
    inset(rear,[[.778,.694,.699],[.819,.508,.804],[.956,.508,.804],[.993,.68,.69]],[[chrome,.024],[piano,.03,.897]]);
    inset(rear,[[.804,.687,.698],[.83,.687,.789],[.946,.687,.789],[.976,.687,.695]],[[running,.039],[stop,.042,.71],[lens,.052]]);
    inset(rear,[[.812,.611,.677],[.969,.611,.677]],[[amber,.042]]);
    inset(rear,[[.828,.527,.599],[.952,.527,.599]],[[led,.04]]);
+   for(const u of [.824,.954])line(chrome,.005,[rear(u,.594,.047),rear(u,.688,.047)]);
+   line(chrome,.006,range(10).map(t=>rear(.817+.147*t,.684,.049)));
+   inset(rear,[[.291,.476,.54],[.454,.476,.54]],[[chrome,.022],[ruby,.034,.849]]);
    line(chrome,.014,range(15).map(t=>rear(.793*t,.683,.017)));
    line(seam,.005,[rear(0,.468,.008),rear(.708,.468,.008),rear(.758,.513,.008),rear(.826,.839,.008)],4);
    for(const [z,map] of [[F,front],[R,rear]]){
@@ -101,16 +112,20 @@
   }
   box(chrome,[0,.781,-2.335],[.081,.096,.018]);
   box(ruby,[0,.781,-2.346],[.061,.077,.009]);
+  box(black,[0,.603,2.248],[.523,.138,.021]);
+  box(chrome,[0,.726,2.266],[.07,.062,.033]);
+  box(piano,[0,.722,2.286],[.009,.028,.009]);
   sign(badge,[.46,.578,2.251],.264,.077);
   sign(plaque,[0,.311,-2.386],.484,.109,PI);
   sign(plaque,[0,.603,2.26],.484,.109);
   put(new T.CylinderGeometry(.034,.034,.31,16,1,true).rotateX(PI/2),chrome,[.56,.232,2.126]);
   put(new T.CircleGeometry(.031,16),black,[.56,.232,2.276]);
-  volgaTree(kit);
+  const bulbs=volgaTree(kit);
   aero.name='ny_elkaKit';lip.name='ny_elkaWing';
   hvMerge(body);body.add(hvMerge(aero),hvMerge(lip));
   for(const [m,name] of [[stop,'brakeStrip'],[running,'ny_elkaRings'],[plaque,'ny_elkaPlaques'],[beam,'ny_elkaBeam']])
    body.children.find(o=>o.material===m).name=name;
+  bulbs.forEach((m,i)=>{body.children.find(o=>o.material===m).name='elkaBulb'+i});
   body.name='ny_elkaExterior';
   return body;
  }
@@ -118,6 +133,9 @@
   const trunk=mat(0x5b2c0b,.83,.04),red=mat(0xbc0110,.55,.11),gold=mat(0xd38e1b,.31,.47);
   const fir=[0x013124,0x014231,0x065739].map(h=>mat(h,.84,.02));
   for(const m of fir)m.side=T.DoubleSide;
+  const bulbs=[0xdb0307,0xf68a0d,0xffdda6].map(color=>{
+   const m=mat(color,.24,.38);m.emissive.copy(m.color);m.emissiveIntensity=0;return m;
+  });
   const axis=z=>1.797+.099*z;
   const stem=put(new T.CylinderGeometry(.064,.022,2.31,14),trunk,[0,axis(.202),.202]);
   stem.rotation.x=PI/2-.099;
@@ -130,9 +148,20 @@
    };
    grid(fir[i%3],36,4,(u,v,j)=>pos(v,u,j%2));
    grid(fir[0],36,1,(u,v,j)=>between([0,axis(b-.155),b-.155],pos(1,u,j%2),v));
-   for(let j=0;j<3;j++){
-    const u=(j+.26+(i%2)*.42)/3;
-    oval([ruby,amber,gold][j],pos(.91,u,0),[.047,.047,.047]);
+   // Отдельные ветки разбивают силуэт каждого яруса. Гирлянда лежит поверх хвои.
+   for(let j=0;j<12;j++){
+    const u=(j+.5)/12;
+    const p=pos(.67,u,0),q=pos(1.038,u,0);
+    grid(fir[(i+j)%3],2,2,(a,b)=>{
+     const t=between(p,q,b),root=pos(.88,u+(a-.5)*.097,0);
+     return between(t,root,Math.sin(PI*b)*Math.abs(a-.5)*2);
+    });
+   }
+   const garland=u=>pos(.79+.068*Math.cos(PI*8*u),u,0);
+   line(gold,.007,range(40).map(garland));
+   for(let j=0;j<6;j++){
+    const u=(j+.16+(i%2)*.47)/6;
+    put(new T.SphereGeometry(.038,9,6),bulbs[(j+i)%3],garland(u));
    }
   }
   for(const [z,r] of [[-.112,.216],[.672,.311]]){
@@ -148,4 +177,39 @@
   box(gold,[-.511,1.71,.254],[.045,.362,.318]);
   box(gold,[-.511,1.71,.254],[.284,.362,.043]);
   for(const z of [-.112,.672])box(chrome,[-.513,1.526,(z+.254)*.5],[.24,.023,Math.abs(z-.254)]);
+  for(const s of [-1,1])line(gold,.012,[[-.51,1.894,.254],[-.51+.055*s,1.95,.254],[-.51+.098*s,1.924,.254],[-.51,1.894,.254]],5);
+  return bulbs;
+ }
+ // С расстояния сохраняем три объёма седана и контур ёлки с двумя ремнями.
+ function distantElkaModel({put,band,beam,tail,rubber,dark,red,green}){
+  const blue=mat(0x031f64,.35,.41),trim=mat(0xabbaca,.3,.55);
+  green.color.setHex(0x024130);
+  band(blue,[[.251,.827,-2.208,2.18,.091],[.436,.88,-2.296,2.282,.094],
+   [.835,.889,-2.253,2.221,.074],[.924,.844,-1.079,1.431,.108]]);
+  band(dark,[[.892,.835,-.994,1.425,.109],[1.409,.702,-.446,.904,.072]]);
+  band(blue,[[1.409,.702,-.446,.904,.072],[1.487,.65,-.374,.832,.063]]);
+  put(new T.BoxGeometry(1.538,.254,.067),dark,0,.718,-2.29);
+  for(let i=-7;i<=7;i++)put(new T.BoxGeometry(.032,.239,.023),trim,i*.077,.718,-2.327);
+  for(const s of [-1,1]){
+   put(new T.BoxGeometry(1.8,.102,.109),trim,0,.421,s*2.29);
+   put(new T.BoxGeometry(.481,.117,.055),rubber,0,s>0?.603:.315,s>0?2.27:-2.349);
+   put(new T.BoxGeometry(.155,.235,.049),tail,s*.75,.692,2.239);
+   put(new T.CircleGeometry(.124,12).rotateY(PI),beam,s*.679,.724,-2.328);
+   put(new T.BoxGeometry(.159,.108,.113),trim,s*.964,1.051,-.651);
+   put(new T.BoxGeometry(.025,.034,4.167),trim,s*.886,.84,0);
+   put(new T.BoxGeometry(.036,.529,.073),trim,s*.771,1.161,.187).rotation.z=s*.266;
+   put(new T.BoxGeometry(.139,.598,.255),blue,s*.742,1.18,1.009).rotation.x=-.574;
+   for(const {z,r} of volgaAxles){
+    put(new T.CylinderGeometry(r,r,.119,12).rotateZ(PI/2),rubber,s*.835,r,z);
+    put(new T.CircleGeometry(.19,12).rotateY(s*PI/2),trim,s*.899,r,z);
+   }
+  }
+  for(const [z,r] of [[-.616,.228],[-.118,.292],[.384,.349],[.779,.431]])
+   put(new T.ConeGeometry(r,.896,10).rotateX(-PI/2-.099),green,0,1.797+.099*z,z);
+  for(const [z,r] of [[-.112,.239],[.672,.32]]){
+   put(new T.BoxGeometry(1.46,.078,.071),trim,0,1.527,z);
+   put(new T.CylinderGeometry(r,r,.07,10,1,true).rotateX(PI/2),red,0,1.797+.099*z,z);
+  }
+  put(new T.BoxGeometry(.293,.342,.319),red,-.519,1.71,.256);
+  put(new T.BoxGeometry(.306,.348,.048),trim,-.519,1.71,.256);
  }

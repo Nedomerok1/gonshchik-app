@@ -138,8 +138,8 @@
  }
  // Для дальнего зимнего трафика достаточно внешнего контура, колёс и света.
  // Одна геометрия на весь поток. У каждого экземпляра свои материалы ламп.
- let distantGinger;
- function buildDistantGinger(){
+ let distantGinger,distantElka;
+ function buildDistantWinter(elka){
   const car=new T.Group();
   const biscuit=mat(0x763008,.51,.23),icing=mat(0xffecd1,.55,.06);
   const red=mat(0xb00612,.26,.18),green=mat(0x068062,.25,.16);
@@ -166,40 +166,44 @@
    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
    m.side=T.DoubleSide;put(geo,m,0,0,0);
   }
-  band(biscuit,[[.203,.795,-1.735,1.649,.16],[.43,.828,-1.78,1.737,.15],
-   [.776,.855,-1.722,1.689,.193],[.939,.817,-.719,1.569,.159]]);
-  band(dark,[[.912,.778,-.742,1.487,.121],[1.46,.665,-.146,1.25,.076]]);
-  band(icing,[[1.455,.675,-.15,1.25,.076],[1.557,.647,-.088,1.16,.09]]);
-  put(new T.BoxGeometry(.535,.268,.064),rubber,0,.538,-1.775);
-  put(new T.BoxGeometry(.453,.115,.047),rubber,0,.353,-1.785);
-  put(new T.BoxGeometry(.5,.138,.048),rubber,0,.598,1.72);
-  put(new T.BoxGeometry(1.21,.039,.047),icing,0,.314,-1.767);
-  put(new T.BoxGeometry(1.205,.027,.042),icing,0,.362,1.731);
-  for(const s of [-1,1]){
-   for(const {z,r} of gingerAxles){
-    put(new T.CylinderGeometry(r,r,.13,12).rotateZ(PI/2),rubber,s*.812,r,z);
-    put(new T.CircleGeometry(.202,12).rotateY(s*PI/2),icing,s*.885,r,z);
-    put(new T.CircleGeometry(.099,10).rotateY(s*PI/2),red,s*.889,r,z);
+  if(elka)distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
+  else{
+   band(biscuit,[[.203,.795,-1.735,1.649,.16],[.43,.828,-1.78,1.737,.15],
+    [.776,.855,-1.722,1.689,.193],[.939,.817,-.719,1.569,.159]]);
+   band(dark,[[.912,.778,-.742,1.487,.121],[1.46,.665,-.146,1.25,.076]]);
+   band(icing,[[1.455,.675,-.15,1.25,.076],[1.557,.647,-.088,1.16,.09]]);
+   put(new T.BoxGeometry(.535,.268,.064),rubber,0,.538,-1.775);
+   put(new T.BoxGeometry(.453,.115,.047),rubber,0,.353,-1.785);
+   put(new T.BoxGeometry(.5,.138,.048),rubber,0,.598,1.72);
+   put(new T.BoxGeometry(1.21,.039,.047),icing,0,.314,-1.767);
+   put(new T.BoxGeometry(1.205,.027,.042),icing,0,.362,1.731);
+   for(const s of [-1,1]){
+    for(const {z,r} of gingerAxles){
+     put(new T.CylinderGeometry(r,r,.13,12).rotateZ(PI/2),rubber,s*.812,r,z);
+     put(new T.CircleGeometry(.202,12).rotateY(s*PI/2),icing,s*.885,r,z);
+     put(new T.CircleGeometry(.099,10).rotateY(s*PI/2),red,s*.889,r,z);
+    }
+    put(new T.CircleGeometry(.15,12).rotateY(PI),rubber,s*.51,.62,-1.777);
+    put(new T.CircleGeometry(.109,12).rotateY(PI),beam,s*.51,.62,-1.783);
+    for(let i=0;i<5;i++)put(new T.OctahedronGeometry(.072),[red,green,biscuit][(i+(s>0?1:0))%3],s*.31,1.56,.055+.238*i);
+    for(let i=0;i<7;i++)put(new T.BoxGeometry(.012,.078,.08),red,s*.88,.337,-.477+i*.16);
+    put(new T.BoxGeometry(.148,.076,.21),biscuit,s*.699,1.237,1.229).rotation.x=-.43;
+    put(new T.BoxGeometry(.075,.52,.065),dark,s*.723,1.188,.43);
+    put(new T.BoxGeometry(.026,.057,1.48),icing,s*.677,1.476,.53);
+    put(new T.BoxGeometry(.2,.24,.046),tail,s*.558,.68,1.691);
+    put(new T.BoxGeometry(.075,.073,1.08),icing,s*.839,.337,0);
+    put(new T.BoxGeometry(.153,.1,.105),red,s*.94,1.03,-.39);
    }
-   put(new T.CircleGeometry(.15,12).rotateY(PI),rubber,s*.51,.62,-1.777);
-   put(new T.CircleGeometry(.109,12).rotateY(PI),beam,s*.51,.62,-1.783);
-   for(let i=0;i<5;i++)put(new T.OctahedronGeometry(.072),[red,green,biscuit][(i+(s>0?1:0))%3],s*.31,1.56,.055+.238*i);
-   for(let i=0;i<7;i++)put(new T.BoxGeometry(.012,.078,.08),red,s*.88,.337,-.477+i*.16);
-   put(new T.BoxGeometry(.148,.076,.21),biscuit,s*.699,1.237,1.229).rotation.x=-.43;
-   put(new T.BoxGeometry(.075,.52,.065),dark,s*.723,1.188,.43);
-   put(new T.BoxGeometry(.026,.057,1.48),icing,s*.677,1.476,.53);
-   put(new T.BoxGeometry(.2,.24,.046),tail,s*.558,.68,1.691);
-   put(new T.BoxGeometry(.075,.073,1.08),icing,s*.839,.337,0);
-   put(new T.BoxGeometry(.153,.1,.105),red,s*.94,1.03,-.39);
   }
-  hvMerge(car);car.name='ny_gingerFar';
+  hvMerge(car);car.name=elka?'ny_elkaFar':'ny_gingerFar';
   car.children.find(m=>m.material===beam).name='farFront';
   car.children.find(m=>m.material===tail).name='farRear';
   return car;
  }
- function gingerTraffic(g){
-  if(g.getObjectByName('ny_gingerFar'))return;
-  const lod=new T.LOD(),near=new T.Group(),far=(distantGinger??=buildDistantGinger()).clone();
+ function winterTraffic(g,elka){
+  if(g.getObjectByName(g.userData.kind+'Far'))return;
+  const template=elka?(distantElka??=buildDistantWinter(true)):(distantGinger??=buildDistantWinter(false));
+  const lod=new T.LOD(),near=new T.Group(),far=template.clone();
   const head=far.getObjectByName('farFront'),tail=far.getObjectByName('farRear');
   head.material=head.material.clone();tail.material=tail.material.clone();
   const previous=g.userData.tailLights;

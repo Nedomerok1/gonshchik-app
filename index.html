@@ -2718,7 +2718,8 @@ function styleCar(g,id,preview){
    fixedBrake(w.t,side,half-.018,R);
   }
   if(s.flare){
-   const wide=s.flare===2,lip=r*(wide?.19:.105),radius=r+.022+Math.max(0,-dy)+(s.tire===3?r*.034:0);
+   const wide=s.flare===2,lip=r*(wide?.19:.105);
+   const radius=Math.max(ud.archRadius||0,r+.022+Math.max(0,-dy)+(s.tire===3?r*.034:0));
    const outer=Math.abs(x)+face,rows=[];
    for(let k=0;k<=24;k++){
     const a=-.17+(Math.PI+.34)*k/24,c=Math.cos(a),sn=Math.sin(a);
@@ -2817,7 +2818,7 @@ function styleCar(g,id,preview){
 
 function modelOf(key){return String(key).split('~')[0]}
 // Меняем ключ снимка только при смене внешней модели, включая её дубликаты.
-function photoRevision(id){const model=modelOf(id);return model==='sport'?':sport419':model==='ny_ginger'?':ginger421':model==='ny_elka'?':elka422':model==='nsx'?':nc1:2':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':model==='supra'?':a80':''}
+function photoRevision(id){const model=modelOf(id);return model==='sport'?':sport419':model==='ny_ginger'?':ginger421':model==='ny_elka'?':elka423':model==='nsx'?':nc1:2':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':model==='supra'?':a80':''}
 function itemSortOptions(select,tab){
  const option=(key,ru,en)=>select.add(new Option(lang==='en'?en:ru,key));
  option('default','По умолчанию','Default');
@@ -11371,6 +11372,18 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
   function snapCar0(v){
    if(!snInit())return null;
    let model;try{model=ownedModelCar(v)}catch(e){return null}
+   // Для маленькой карточки смягчаем пересвет на горизонтальном капоте.
+   if(v.id==='ny_elka'){
+    let finish;
+    model.traverse(o=>{
+     if(o.material?.name!=='bodyPaint')return;
+     if(!finish){
+      finish=o.material.clone();
+      finish.roughness=.56;finish.envMapIntensity=.23;
+     }
+     o.material=finish;
+    });
+   }
    const grp=new THREE.Group();grp.add(model);snS.add(grp);grp.updateMatrixWorld(true);
    const box=new THREE.Box3().setFromObject(grp),ctr=box.getCenter(new THREE.Vector3()),sz=box.getSize(new THREE.Vector3());
    const rad=Math.max(sz.x,sz.y,sz.z,.5),dir=new THREE.Vector3(.78,.34,-1).normalize(),p=new THREE.Vector3();
@@ -13449,7 +13462,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v422';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v423';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -25948,7 +25961,7 @@ let buildNsxView;
  // Геометрия собирается один раз для каждой модели. У копий свои узлы поворота и торможения.
  // <src/cars/volga.js>
  // ГАЗ-24 первой серии. База 2800 мм, колея 1476/1420 мм.
- const volgaAxles=[[-1.49,.738],[1.31,.71]].map(([z,x])=>({x,z,r:.341,w:.194,rim:.194,arch:.427,classic:true}));
+ const volgaAxles=[[-1.49,.738],[1.31,.71]].map(([z,x])=>({x,z,r:.341,w:.194,rim:.194,arch:.445,classic:true}));
  function volgaBody(color){
   const kit=panelTools(color);
   const {body,aero,lip,paint,piano,black,seam,chrome,glass,ruby,led,stop,amber,
@@ -26005,6 +26018,10 @@ let buildNsxView;
    line(chrome,.009,range(38).map(t=>side(mix(F,R,t),sec(mix(F,R,t),2)-.041,.004)));
    line(seam,.004,range(24).map(t=>top(mix(F,A,t),.768+.072*t,.005)));
    line(seam,.004,range(16).map(t=>top(mix(B,R,t),.827,.005)));
+   // Обе щётки повторяют изгиб ветрового стекла.
+   line(black,.009,range(11).map(t=>canopy(-.901+.044*t,.089+.677*t,.011)));
+   line(chrome,.006,[canopy(-.948,.177,.014),canopy(-.878,.417,.022)]);
+   for(let i=0;i<13;i++)line(seam,.005,[top(-1.078,.081+.031*i,.005),top(-1.021,.081+.031*i,.005)]);
    // Четыре двери, задний проём обходит арку.
    for(const pts of [[[-.851,.945],[-.851,.777],[-.843,.437],[-.784,.302],[.138,.302],[.729,.302],[.816,.389],[.913,.737],[.925,.917]],[[.182,.302],[.184,.721],[.183,.94]]])
     line(seam,.004,pts.map(p=>side(...p,.004)),4);
@@ -26030,11 +26047,18 @@ let buildNsxView;
    inset(front,[[.414,.467,.568],[.615,.467,.568]],[[chrome,.023],[amber,.034,.812]]);
    inset(front,[[.662,.481,.574],[.813,.481,.574]],[[chrome,.021],[led,.029,.81]]);
    inset(front,[[.818,.481,.574],[.994,.481,.574]],[[chrome,.02],[amber,.027,.865]]);
+   line(chrome,.006,range(11).map(t=>side(-2.172+t*.168,.509,.007)));
+   box(amber,side(-2.101,.536,.004),[.023,.059,.147]);
+   for(let i=0;i<3;i++)line(chrome,.003,[front(.45+.065*i,.493,.038),front(.45+.065*i,.552,.038)]);
+   line(seam,.005,range(9).map(t=>front(.763*t,.871,.003)));
    // Вертикальные задние фонари с раздельными секциями.
    inset(rear,[[.778,.694,.699],[.819,.508,.804],[.956,.508,.804],[.993,.68,.69]],[[chrome,.024],[piano,.03,.897]]);
    inset(rear,[[.804,.687,.698],[.83,.687,.789],[.946,.687,.789],[.976,.687,.695]],[[running,.039],[stop,.042,.71],[lens,.052]]);
    inset(rear,[[.812,.611,.677],[.969,.611,.677]],[[amber,.042]]);
    inset(rear,[[.828,.527,.599],[.952,.527,.599]],[[led,.04]]);
+   for(const u of [.824,.954])line(chrome,.005,[rear(u,.594,.047),rear(u,.688,.047)]);
+   line(chrome,.006,range(10).map(t=>rear(.817+.147*t,.684,.049)));
+   inset(rear,[[.291,.476,.54],[.454,.476,.54]],[[chrome,.022],[ruby,.034,.849]]);
    line(chrome,.014,range(15).map(t=>rear(.793*t,.683,.017)));
    line(seam,.005,[rear(0,.468,.008),rear(.708,.468,.008),rear(.758,.513,.008),rear(.826,.839,.008)],4);
    for(const [z,map] of [[F,front],[R,rear]]){
@@ -26050,16 +26074,20 @@ let buildNsxView;
   }
   box(chrome,[0,.781,-2.335],[.081,.096,.018]);
   box(ruby,[0,.781,-2.346],[.061,.077,.009]);
+  box(black,[0,.603,2.248],[.523,.138,.021]);
+  box(chrome,[0,.726,2.266],[.07,.062,.033]);
+  box(piano,[0,.722,2.286],[.009,.028,.009]);
   sign(badge,[.46,.578,2.251],.264,.077);
   sign(plaque,[0,.311,-2.386],.484,.109,PI);
   sign(plaque,[0,.603,2.26],.484,.109);
   put(new T.CylinderGeometry(.034,.034,.31,16,1,true).rotateX(PI/2),chrome,[.56,.232,2.126]);
   put(new T.CircleGeometry(.031,16),black,[.56,.232,2.276]);
-  volgaTree(kit);
+  const bulbs=volgaTree(kit);
   aero.name='ny_elkaKit';lip.name='ny_elkaWing';
   hvMerge(body);body.add(hvMerge(aero),hvMerge(lip));
   for(const [m,name] of [[stop,'brakeStrip'],[running,'ny_elkaRings'],[plaque,'ny_elkaPlaques'],[beam,'ny_elkaBeam']])
    body.children.find(o=>o.material===m).name=name;
+  bulbs.forEach((m,i)=>{body.children.find(o=>o.material===m).name='elkaBulb'+i});
   body.name='ny_elkaExterior';
   return body;
  }
@@ -26067,6 +26095,9 @@ let buildNsxView;
   const trunk=mat(0x5b2c0b,.83,.04),red=mat(0xbc0110,.55,.11),gold=mat(0xd38e1b,.31,.47);
   const fir=[0x013124,0x014231,0x065739].map(h=>mat(h,.84,.02));
   for(const m of fir)m.side=T.DoubleSide;
+  const bulbs=[0xdb0307,0xf68a0d,0xffdda6].map(color=>{
+   const m=mat(color,.24,.38);m.emissive.copy(m.color);m.emissiveIntensity=0;return m;
+  });
   const axis=z=>1.797+.099*z;
   const stem=put(new T.CylinderGeometry(.064,.022,2.31,14),trunk,[0,axis(.202),.202]);
   stem.rotation.x=PI/2-.099;
@@ -26079,9 +26110,20 @@ let buildNsxView;
    };
    grid(fir[i%3],36,4,(u,v,j)=>pos(v,u,j%2));
    grid(fir[0],36,1,(u,v,j)=>between([0,axis(b-.155),b-.155],pos(1,u,j%2),v));
-   for(let j=0;j<3;j++){
-    const u=(j+.26+(i%2)*.42)/3;
-    oval([ruby,amber,gold][j],pos(.91,u,0),[.047,.047,.047]);
+   // Отдельные ветки разбивают силуэт каждого яруса. Гирлянда лежит поверх хвои.
+   for(let j=0;j<12;j++){
+    const u=(j+.5)/12;
+    const p=pos(.67,u,0),q=pos(1.038,u,0);
+    grid(fir[(i+j)%3],2,2,(a,b)=>{
+     const t=between(p,q,b),root=pos(.88,u+(a-.5)*.097,0);
+     return between(t,root,Math.sin(PI*b)*Math.abs(a-.5)*2);
+    });
+   }
+   const garland=u=>pos(.79+.068*Math.cos(PI*8*u),u,0);
+   line(gold,.007,range(40).map(garland));
+   for(let j=0;j<6;j++){
+    const u=(j+.16+(i%2)*.47)/6;
+    put(new T.SphereGeometry(.038,9,6),bulbs[(j+i)%3],garland(u));
    }
   }
   for(const [z,r] of [[-.112,.216],[.672,.311]]){
@@ -26097,6 +26139,41 @@ let buildNsxView;
   box(gold,[-.511,1.71,.254],[.045,.362,.318]);
   box(gold,[-.511,1.71,.254],[.284,.362,.043]);
   for(const z of [-.112,.672])box(chrome,[-.513,1.526,(z+.254)*.5],[.24,.023,Math.abs(z-.254)]);
+  for(const s of [-1,1])line(gold,.012,[[-.51,1.894,.254],[-.51+.055*s,1.95,.254],[-.51+.098*s,1.924,.254],[-.51,1.894,.254]],5);
+  return bulbs;
+ }
+ // С расстояния сохраняем три объёма седана и контур ёлки с двумя ремнями.
+ function distantElkaModel({put,band,beam,tail,rubber,dark,red,green}){
+  const blue=mat(0x031f64,.35,.41),trim=mat(0xabbaca,.3,.55);
+  green.color.setHex(0x024130);
+  band(blue,[[.251,.827,-2.208,2.18,.091],[.436,.88,-2.296,2.282,.094],
+   [.835,.889,-2.253,2.221,.074],[.924,.844,-1.079,1.431,.108]]);
+  band(dark,[[.892,.835,-.994,1.425,.109],[1.409,.702,-.446,.904,.072]]);
+  band(blue,[[1.409,.702,-.446,.904,.072],[1.487,.65,-.374,.832,.063]]);
+  put(new T.BoxGeometry(1.538,.254,.067),dark,0,.718,-2.29);
+  for(let i=-7;i<=7;i++)put(new T.BoxGeometry(.032,.239,.023),trim,i*.077,.718,-2.327);
+  for(const s of [-1,1]){
+   put(new T.BoxGeometry(1.8,.102,.109),trim,0,.421,s*2.29);
+   put(new T.BoxGeometry(.481,.117,.055),rubber,0,s>0?.603:.315,s>0?2.27:-2.349);
+   put(new T.BoxGeometry(.155,.235,.049),tail,s*.75,.692,2.239);
+   put(new T.CircleGeometry(.124,12).rotateY(PI),beam,s*.679,.724,-2.328);
+   put(new T.BoxGeometry(.159,.108,.113),trim,s*.964,1.051,-.651);
+   put(new T.BoxGeometry(.025,.034,4.167),trim,s*.886,.84,0);
+   put(new T.BoxGeometry(.036,.529,.073),trim,s*.771,1.161,.187).rotation.z=s*.266;
+   put(new T.BoxGeometry(.139,.598,.255),blue,s*.742,1.18,1.009).rotation.x=-.574;
+   for(const {z,r} of volgaAxles){
+    put(new T.CylinderGeometry(r,r,.119,12).rotateZ(PI/2),rubber,s*.835,r,z);
+    put(new T.CircleGeometry(.19,12).rotateY(s*PI/2),trim,s*.899,r,z);
+   }
+  }
+  for(const [z,r] of [[-.616,.228],[-.118,.292],[.384,.349],[.779,.431]])
+   put(new T.ConeGeometry(r,.896,10).rotateX(-PI/2-.099),green,0,1.797+.099*z,z);
+  for(const [z,r] of [[-.112,.239],[.672,.32]]){
+   put(new T.BoxGeometry(1.46,.078,.071),trim,0,1.527,z);
+   put(new T.CylinderGeometry(r,r,.07,10,1,true).rotateX(PI/2),red,0,1.797+.099*z,z);
+  }
+  put(new T.BoxGeometry(.293,.342,.319),red,-.519,1.71,.256);
+  put(new T.BoxGeometry(.306,.348,.048),trim,-.519,1.71,.256);
  }
  // </src/cars/volga.js>
  // <src/cars/ginger.js>
@@ -26240,8 +26317,8 @@ let buildNsxView;
  }
  // Для дальнего зимнего трафика достаточно внешнего контура, колёс и света.
  // Одна геометрия на весь поток. У каждого экземпляра свои материалы ламп.
- let distantGinger;
- function buildDistantGinger(){
+ let distantGinger,distantElka;
+ function buildDistantWinter(elka){
   const car=new T.Group();
   const biscuit=mat(0x763008,.51,.23),icing=mat(0xffecd1,.55,.06);
   const red=mat(0xb00612,.26,.18),green=mat(0x068062,.25,.16);
@@ -26268,40 +26345,44 @@ let buildNsxView;
    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.computeVertexNormals();
    m.side=T.DoubleSide;put(geo,m,0,0,0);
   }
-  band(biscuit,[[.203,.795,-1.735,1.649,.16],[.43,.828,-1.78,1.737,.15],
-   [.776,.855,-1.722,1.689,.193],[.939,.817,-.719,1.569,.159]]);
-  band(dark,[[.912,.778,-.742,1.487,.121],[1.46,.665,-.146,1.25,.076]]);
-  band(icing,[[1.455,.675,-.15,1.25,.076],[1.557,.647,-.088,1.16,.09]]);
-  put(new T.BoxGeometry(.535,.268,.064),rubber,0,.538,-1.775);
-  put(new T.BoxGeometry(.453,.115,.047),rubber,0,.353,-1.785);
-  put(new T.BoxGeometry(.5,.138,.048),rubber,0,.598,1.72);
-  put(new T.BoxGeometry(1.21,.039,.047),icing,0,.314,-1.767);
-  put(new T.BoxGeometry(1.205,.027,.042),icing,0,.362,1.731);
-  for(const s of [-1,1]){
-   for(const {z,r} of gingerAxles){
-    put(new T.CylinderGeometry(r,r,.13,12).rotateZ(PI/2),rubber,s*.812,r,z);
-    put(new T.CircleGeometry(.202,12).rotateY(s*PI/2),icing,s*.885,r,z);
-    put(new T.CircleGeometry(.099,10).rotateY(s*PI/2),red,s*.889,r,z);
+  if(elka)distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
+  else{
+   band(biscuit,[[.203,.795,-1.735,1.649,.16],[.43,.828,-1.78,1.737,.15],
+    [.776,.855,-1.722,1.689,.193],[.939,.817,-.719,1.569,.159]]);
+   band(dark,[[.912,.778,-.742,1.487,.121],[1.46,.665,-.146,1.25,.076]]);
+   band(icing,[[1.455,.675,-.15,1.25,.076],[1.557,.647,-.088,1.16,.09]]);
+   put(new T.BoxGeometry(.535,.268,.064),rubber,0,.538,-1.775);
+   put(new T.BoxGeometry(.453,.115,.047),rubber,0,.353,-1.785);
+   put(new T.BoxGeometry(.5,.138,.048),rubber,0,.598,1.72);
+   put(new T.BoxGeometry(1.21,.039,.047),icing,0,.314,-1.767);
+   put(new T.BoxGeometry(1.205,.027,.042),icing,0,.362,1.731);
+   for(const s of [-1,1]){
+    for(const {z,r} of gingerAxles){
+     put(new T.CylinderGeometry(r,r,.13,12).rotateZ(PI/2),rubber,s*.812,r,z);
+     put(new T.CircleGeometry(.202,12).rotateY(s*PI/2),icing,s*.885,r,z);
+     put(new T.CircleGeometry(.099,10).rotateY(s*PI/2),red,s*.889,r,z);
+    }
+    put(new T.CircleGeometry(.15,12).rotateY(PI),rubber,s*.51,.62,-1.777);
+    put(new T.CircleGeometry(.109,12).rotateY(PI),beam,s*.51,.62,-1.783);
+    for(let i=0;i<5;i++)put(new T.OctahedronGeometry(.072),[red,green,biscuit][(i+(s>0?1:0))%3],s*.31,1.56,.055+.238*i);
+    for(let i=0;i<7;i++)put(new T.BoxGeometry(.012,.078,.08),red,s*.88,.337,-.477+i*.16);
+    put(new T.BoxGeometry(.148,.076,.21),biscuit,s*.699,1.237,1.229).rotation.x=-.43;
+    put(new T.BoxGeometry(.075,.52,.065),dark,s*.723,1.188,.43);
+    put(new T.BoxGeometry(.026,.057,1.48),icing,s*.677,1.476,.53);
+    put(new T.BoxGeometry(.2,.24,.046),tail,s*.558,.68,1.691);
+    put(new T.BoxGeometry(.075,.073,1.08),icing,s*.839,.337,0);
+    put(new T.BoxGeometry(.153,.1,.105),red,s*.94,1.03,-.39);
    }
-   put(new T.CircleGeometry(.15,12).rotateY(PI),rubber,s*.51,.62,-1.777);
-   put(new T.CircleGeometry(.109,12).rotateY(PI),beam,s*.51,.62,-1.783);
-   for(let i=0;i<5;i++)put(new T.OctahedronGeometry(.072),[red,green,biscuit][(i+(s>0?1:0))%3],s*.31,1.56,.055+.238*i);
-   for(let i=0;i<7;i++)put(new T.BoxGeometry(.012,.078,.08),red,s*.88,.337,-.477+i*.16);
-   put(new T.BoxGeometry(.148,.076,.21),biscuit,s*.699,1.237,1.229).rotation.x=-.43;
-   put(new T.BoxGeometry(.075,.52,.065),dark,s*.723,1.188,.43);
-   put(new T.BoxGeometry(.026,.057,1.48),icing,s*.677,1.476,.53);
-   put(new T.BoxGeometry(.2,.24,.046),tail,s*.558,.68,1.691);
-   put(new T.BoxGeometry(.075,.073,1.08),icing,s*.839,.337,0);
-   put(new T.BoxGeometry(.153,.1,.105),red,s*.94,1.03,-.39);
   }
-  hvMerge(car);car.name='ny_gingerFar';
+  hvMerge(car);car.name=elka?'ny_elkaFar':'ny_gingerFar';
   car.children.find(m=>m.material===beam).name='farFront';
   car.children.find(m=>m.material===tail).name='farRear';
   return car;
  }
- function gingerTraffic(g){
-  if(g.getObjectByName('ny_gingerFar'))return;
-  const lod=new T.LOD(),near=new T.Group(),far=(distantGinger??=buildDistantGinger()).clone();
+ function winterTraffic(g,elka){
+  if(g.getObjectByName(g.userData.kind+'Far'))return;
+  const template=elka?(distantElka??=buildDistantWinter(true)):(distantGinger??=buildDistantWinter(false));
+  const lod=new T.LOD(),near=new T.Group(),far=template.clone();
   const head=far.getObjectByName('farFront'),tail=far.getObjectByName('farRear');
   head.material=head.material.clone();tail.material=tail.material.clone();
   const previous=g.userData.tailLights;
@@ -26527,7 +26608,7 @@ let buildNsxView;
    plateAt:elka?{fy:.311,fz:-2.386,ry:.603,rz:2.26}:ginger?{fy:.351,fz:-1.805,ry:.602,rz:1.732}:starter?{fy:.389,fz:-1.974,ry:.408,rz:1.955}:a80?{fy:.406,fz:-2.274,ry:.464,rz:2.17}:fd?{fy:.358,fz:-2.147,ry:.335,rz:2.114}:f40?{fy:.258,fz:-2.165,ry:.448,rz:2.179}:gtr?{fy:.385,fz:-2.334,ry:.535,rz:2.332}:{fy:.381,fz:-2.238,ry:.369,rz:2.202},
    headLamp:elka?{x:.683,y:.728,z:-2.29,a:.18,integrated:true}:ginger?{x:.513,y:.619,z:-1.742,a:.26,integrated:true}:starter?{x:.582,y:.571,z:-1.88,a:.29,integrated:true}:a80?{x:.445,y:.579,z:-2.179,a:.14,integrated:true}:fd?{x:.583,y:.685,z:-1.921,a:0,integrated:true}:f40?{x:.655,y:.505,z:-2.047,a:.33,integrated:true}:gtr?{x:.65,y:.669,z:-2.24,a:0,integrated:true}:{x:.618,y:.54,z:-2.14,a:0,integrated:true},
    tailLamp:elka?{x:.759,y:.735,z:2.263,haloSize:.34}:ginger?{x:.558,y:.692,z:1.668,haloSize:.39}:starter?{x:.44,y:.695,z:1.95,haloSize:.44}:a80?{x:.498,y:.739,z:2.213,haloSize:.49}:fd?{x:.49,y:.731,z:2.066}:f40?{x:.633,y:.677,z:2.159}:gtr?{x:.605,y:.815,z:2.31}:{x:.596,y:.849,z:2.22},
-   setTraffic(){show.visible=false;traffic.visible=true;if(ginger)gingerTraffic(g)}
+   setTraffic(){show.visible=false;traffic.visible=true;if(ginger||elka)winterTraffic(g,elka)}
   };
   // Исходные размеры v419 без учёта декоративных зеркал нового кузова.
   if(ginger){
@@ -26537,13 +26618,14 @@ let buildNsxView;
   }
   if(elka){
    g.userData.collisionHalf={x:1.05,z:2.294};
+   g.userData.archRadius=volgaAxles[0].arch;
    g.userData.wingMount={x:.51,y:.881,z:2.037};
   }
   if(starter||ginger||elka){
    const beam=exterior.getObjectByName(v.id+'Beam'),rings=exterior.getObjectByName(v.id+'Rings');
    beam.material=beam.material.clone();rings.material=rings.material.clone();
-   const sweets=ginger?[0,1,2].map(i=>{
-    const bulb=exterior.getObjectByName('gingerBulb'+i);
+   const sweets=ginger||elka?[0,1,2].map(i=>{
+    const bulb=exterior.getObjectByName((elka?'elkaBulb':'gingerBulb')+i);
     return bulb.material=bulb.material.clone();
    }):null;
    g.userData.tailLights=on=>{
