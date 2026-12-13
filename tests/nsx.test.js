@@ -702,3 +702,26 @@ test('Standalone HTML includes the reviewed starter body module',()=>{
  const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/starter.js'),'utf8');
  assert.equal(section(' // <src/cars/starter.js>\n',' // </src/cars/starter.js>'),' // <src/cars/starter.js>\n'+src);
 });
+
+test('Rear wheel openings show the liner on both sides, including the floor seam',()=>{
+ const car=game.starterModel();
+ car.updateMatrixWorld(true);
+ for(const side of [-1,1])for(const [y,z] of [[.39,.78],[.47,.81],[.51,.84]]){
+  const ray=new THREE.Raycaster(new THREE.Vector3(side*4,y,z),new THREE.Vector3(-side,0,0));
+  const hit=ray.intersectObject(car,true)[0];
+  assert.equal(hit.object.parent.name,'sportExterior');
+  assert.equal(hit.object.material.color.getHex(),0x010102);
+ }
+});
+
+test('Starter paint previews use the current body and custom beams survive night ticks',()=>{
+ assert.equal(html.split("garageModel(null,'sport',{});applyPaint(m,'sport',p)").length-1,2);
+ const car=game.starterModel(),m=car.getObjectByName('sportBeam').material;
+ m.userData.customLight=true;
+ m.color.setHex(0xf80231);
+ for(const night of [true,false,true]){
+  car.userData.tailLights(night);
+  assert.equal(m.color.getHex(),0xf80231);
+ }
+ assert.match(html,/model==='sport'\?':sport419'/);
+});

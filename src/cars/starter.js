@@ -55,8 +55,10 @@
    };
    skin(s,side,face,top);
    for(const {z,r,arch} of starterAxles){
-    // Закрываем нижнюю часть ниши между подкрылком и днищем.
-    grid(black,1,1,(u,v)=>[s*.562,mix(sill,r+.01,v),z+arch*(2*u-1)]);
+    // Подкрылок снаружи боковины старого салона. Нижний край примыкает к полу.
+    grid(black,32,1,(u,v)=>[s*.615,mix(sill,r+arch*Math.sin(PI*u),v),z+arch*Math.cos(PI*u)]);
+    grid(black,1,1,(u,v)=>[s*mix(.56,.616,u),sill,z+arch*(2*v-1)]);
+    line(seam,.005,range(32).map(t=>side(z+arch*Math.cos(PI*t),r+arch*Math.sin(PI*t),.001)));
    }
    // Крыша, глухие задние стойки, уплотнения стёкол.
    const {pillar,pane,canopy}=fastbackGlass(grid,s,top,roof,A,B,belt);
@@ -83,7 +85,19 @@
    line(carbon,.022,[side(-.268,.771),[s*.828,.843,-.258],[s*.89,.881,-.246]],3);
    oval(piano,[s*.901,.896,-.237],[.123,.062,.08]);
    oval(paint,[s*.903,.911,-.252],[.123,.055,.071]);
-   oval(chrome,[s*.902,.895,-.181],[.103,.046,.026]);
+   oval(piano,[s*.902,.895,-.181],[.109,.051,.026]);
+   oval(chrome,[s*.902,.895,-.174],[.099,.041,.025]);
+   line(amber,.0038,range(9).map(t=>[s*(.946+.067*t),.892+.008*t,-.319+.05*t*t]));
+   // Зазор крышки багажника продолжается от фонарей до ниши номера.
+   line(seam,.0031,[[.43,.768],[.397,.691],[.366,.643],[.27,.621],[0,.62]].map(p=>rear(...p,.004)),4);
+   line(seam,.003,range(20).map(t=>front(t*.51,.67-.024*t*t,.004)));
+   inset(rear,[[0,.164,.295],[.425,.164,.282],[.699,.163,.236],[.78,.167,.18]],[[carbon,.007],[piano,.012,.92]]);
+   line(carbon,.006,range(16).map(t=>rear(t*.456,.496-.014*t**3,.005)));
+   select(aero);
+   for(const x of [.13,.265])box(carbon,[s*x,.174,1.865],[.011,.055,.126]);
+   select(body);
+   // Скошенные вертикальные края у заднего отражателя.
+   line(seam,.003,range(10).map(t=>rear(.925-.068*t,.294+.33*t,.004)));
    select(aero);
    grid(carbon,24,5,(u,v)=>side(mix(-.768,.72,u),.145+.055*v,.012+.015*Math.sin(PI*v)));
    grid(carbon,30,5,(u,v)=>front(u,.152+.041*v,.008+.021*Math.sin(PI*v)));
@@ -96,7 +110,9 @@
    inset(front,lamp,[[seam,.005],[piano,.011,.943],[lens,.043,.977]]);
    ring(front,.74,.571,.068,.048,.018,chrome);
    ring(front,.74,.571,.059,.042,.023,black);
-   ring(front,.74,.571,.042,.031,.029,projector);
+   ring(front,.74,.571,.048,.035,.028,projector);
+   ring(front,.74,.571,.022,.017,.033,led);
+   line(chrome,.0035,range(14).map(t=>front(.529+.355*t,.56+.065*t+.009*Math.sin(PI*t),.022)));
    line(led,.007,range(18).map(t=>front(.494+.337*t,.548-.025*Math.sin(t*PI*.92),.027)));
    line(amber,.006,range(8).map(t=>front(.852+.064*t,.588+.022*t,.025)));
    inset(front,[[.718,.388,.392],[.832,.291,.363],[.97,.245,.252]],[[piano,.01]]);
@@ -104,7 +120,8 @@
    // Кольцевой габарит и отдельная секция тормоза.
    inset(rear,[[.569,.63,.761],[.751,.646,.748],[.925,.696,.721],[.957,.712,.713]],
     [[black,.006],[ruby,.014,.935],[lens,.035,.89]]);
-   line(chrome,.014,range(16).map(t=>rear(.664+.184*t,.698+.009*t,.021)));
+   line(running,.011,range(16).map(t=>rear(.634+.256*t,.736-.032*t,.021)));
+   line(chrome,.009,range(16).map(t=>rear(.664+.184*t,.698+.009*t,.021)));
    for(const [m,k,d] of [[piano,1,.017],[ruby,.944,.022],[running,.843,.028],[stop,.618,.033]])
     ring(rear,.555,.695,.123*k,.087*k,d,m);
    line(seam,.003,range(20).map(t=>rear(.475*t,.773-.012*t,.003)));
@@ -118,7 +135,14 @@
    put(new T.CylinderGeometry(.038,.042,.151,24,1,true).rotateX(PI/2),chrome,[x,.211,1.849]);
    put(new T.CircleGeometry(.036,24),black,[x,.211,1.919]);
   }
-  box(stop,[0,.91,1.36],[.342,.014,.017]);
+  box(piano,[0,.906,1.36],[.36,.025,.024]);
+  box(stop,[0,.91,1.367],[.342,.014,.017]);
+  // Собственный знак купе, без привязки к серийной марке.
+  for(const d of [-1,1]){
+   const y=d<0?.595:.695,z=d<0?-1.924:1.928;
+   oval(piano,[0,y,z],[.065,.029,.009]);
+   line(chrome,.005,[[-.053,y+.012,z+d*.009],[0,y-.014,z+d*.011],[.053,y+.012,z+d*.009]],3);
+  }
   sign(plate,[0,.389,-1.974],.46,.114,PI);
   sign(plate,[0,.408,1.955],.46,.114);
   aero.name='sportKit';lip.name='sportWing';
