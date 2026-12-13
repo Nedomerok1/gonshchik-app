@@ -15,7 +15,7 @@ test('Mobile instances follow moving parents, skip hidden maps and restore origi
  const root=new THREE.Group(),geo=new THREE.BoxGeometry(1,1,1);
  scene.add(root);root.position.z=-10;
  for(let i=0;i<6;i++){
-  const mesh=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color:0xff0000+i}));
+  const mesh=new THREE.Mesh(i===2?new THREE.BoxGeometry(2,3,4):geo,new THREE.MeshStandardMaterial({color:0xff0000+i}));
   mesh.position.x=i;
   root.add(mesh);
  }
@@ -37,7 +37,7 @@ test('Mobile instances follow moving parents, skip hidden maps and restore origi
  assert.equal(root.children[0].visible,true);
  root.position.z=-8;frame();
  const matrix=new THREE.Matrix4();batch.getMatrixAt(2,matrix);
- assert.deepEqual(matrix.elements,root.children[2].matrixWorld.elements);
+ assert.deepEqual(matrix.elements,root.children[2].matrixWorld.clone().scale(new THREE.Vector3(2,3,4)).elements);
  root.visible=false;frame();assert.equal(batch.count,0);
  root.visible=true;root.position.x=500;frame();assert.equal(batch.count,0);
 });
@@ -91,4 +91,38 @@ test('Home Screen layout restores the root after rotation, resume and keyboard d
  doc.activeElement=null;
  win.dispatchEvent(new Event('focusout'));frame();assert.equal(y,0);
  y=60;settled();assert.equal(y,0);
+});
+
+test('Frame pacing holds 60 Hz on high refresh displays and recovers after a stall',()=>{
+ const source=html.slice(html.indexOf('var ra=window.requestAnimationFrame'),html.indexOf(' /* ---------- 3) все 3D'));
+ assert.ok(source.length>0&&source.length<3000);
+ for(const hz of [60,90,120,144,165,240]){
+  let next,count=0;
+  const window={requestAnimationFrame:fn=>{next=fn;return 1}};
+  vm.runInNewContext(source,{window,PF:{},isPhone:()=>false});
+  function frame(){count++;window.requestAnimationFrame(frame)}
+  window.requestAnimationFrame(frame);
+  for(let i=0;i<hz*5;i++)next(i*1000/hz);
+  assert.ok(Math.abs(count-300)<=1,hz+' Hz: '+count);
+  const before=count;
+  next(7000);next(7004);assert.equal(count,before+1);
+ }
+});
+
+test('Resolution adapts to sustained load and respects display and arena limits',()=>{
+ const PF={dyn:1.5},context={PF,innerWidth:844,innerHeight:390,isPhone:()=>true,
+  document:{addEventListener(){}},window:{devicePixelRatio:3},setInterval:fn=>context.step=fn,
+  mainR:{__pfWant:2,setPixelRatio(){}}};
+ const a=html.indexOf(' PF.prFor=function'),b=html.indexOf(' var okWin=0,lastPh');
+ vm.runInNewContext(html.slice(a,html.indexOf(' function R(p)',a))+html.slice(b,html.indexOf(' /* ---------- 6)',b)),context);
+ for(let i=0;i<8;i++){PF.ft=[50,50,50];context.step()}
+ assert.equal(PF.prFor(2,true),1.1);
+ for(let i=0;i<20;i++){PF.ft=[16,16,17];context.step()}
+ assert.equal(PF.prFor(2,true),1.85);
+ PF.arenaLimit=1.25;assert.equal(PF.prFor(2,true),1.25);
+ delete PF.arenaLimit;
+ context.isPhone=()=>false;
+ context.innerWidth=3840;context.innerHeight=2160;
+ assert.ok(PF.prFor(2,true)**2*3840*2160<=4100001);
+ assert.equal(PF.prFor(1.5,false),1.5);
 });

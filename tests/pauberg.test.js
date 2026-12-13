@@ -11,7 +11,7 @@ const section=(a,b)=>{
 // Собираем настоящую сцену Three.js без WebGL. Холст нужен только для вывесок и карты.
 const ctx=new Proxy({measureText:()=>({width:100}),createLinearGradient:()=>({addColorStop(){}})},
   {get:(o,key)=>o[key]||(()=>{})});
-const world={THREE,innerWidth:960,innerHeight:540,window:{},document:{createElement:()=>({getContext:()=>ctx})}};
+const world={THREE,deviceMode:"computer",innerWidth:960,innerHeight:540,window:{},document:{createElement:()=>({getContext:()=>ctx})}};
 vm.runInNewContext(section('const TX={on:false,built:false}', 'const PEDS=[];')+
   section('const MS=1.0;', 'function matKey(')+
   section('function corners(x,z,th)', 'function crash(why)')+

@@ -51,7 +51,7 @@ def measure(browser, revision):
 
 if __name__ == "__main__":
     with sync_playwright() as pw:
-        for ref in ("rollback-before-mobile-v339", None):
+        for ref in ("v401", None):
             chromium = pw.chromium.launch(executable_path=which("chromium"),
                                           args=["--enable-unsafe-swiftshader", "--use-angle=swiftshader"])
             measure(chromium, ref)
