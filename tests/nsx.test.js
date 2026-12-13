@@ -776,3 +776,40 @@ test('Ginger module is embedded, and tuning removes the stock sills and rear lip
   assert.equal(tuned.getObjectByName(key),undefined);
  }
 });
+test('Winter traffic uses a lightweight distant car, restores full detail and isolates its lights',()=>{
+ const a=ginger(),b=ginger(),player=ginger();
+ a.userData.setTraffic();b.userData.setTraffic();a.userData.setTraffic();
+ assert.equal(a.children.length,1);
+ const lod=a.children[0],cam=new THREE.PerspectiveCamera();
+ const far=a.getObjectByName('ny_gingerFar');
+ assert.ok(lod.isLOD);
+ assert.ok(!player.getObjectByName('ny_gingerFar'));
+ const triangles=g=>{
+  let n=0;
+  g.traverse(o=>{if(o.isMesh)n+=(o.geometry.index||o.geometry.attributes.position).count/3});
+  return n;
+ };
+ assert.ok(triangles(far)<1000);
+ assert.ok(triangles(far)<triangles(player)/50);
+ for(const d of [20,50,65,33]){
+  cam.position.z=d;cam.updateMatrixWorld(true);
+  lod.update(cam);
+  assert.equal(far.visible,d>=44);
+  assert.equal(lod.levels[0].object.visible,d<44);
+ }
+ a.userData.tailLights(true);
+ assert.equal(a.getObjectByName('farRear').material.color.getHex(),0xff2411);
+ assert.equal(b.getObjectByName('farRear').material.color.getHex(),0x970914);
+ assert.equal(a.getObjectByName('farRear').geometry,b.getObjectByName('farRear').geometry);
+});
+test('Ginger roof sweets light up only at night for the active car',()=>{
+ const a=ginger(),b=ginger();
+ for(const on of [true,false,true]){
+  a.userData.tailLights(on);
+  for(const i of [0,1,2]){
+   const name='gingerBulb'+i;
+   assert.equal(a.getObjectByName(name).material.emissiveIntensity,on?.74:0);
+   assert.equal(b.getObjectByName(name).material.emissiveIntensity,0);
+  }
+ }
+});
