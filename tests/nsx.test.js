@@ -981,3 +981,46 @@ test('Reindeer traffic keeps antlers at 44 m without borrowing another winter mo
  assert.equal(b.getObjectByName('farRear').material.color.getHex(),0x970914);
  assert.equal(a.getObjectByName('farRear').geometry,b.getObjectByName('farRear').geometry);
 });
+
+const sleigh=()=>game.winterModel({id:'ny_sleigh',color:0xb81e2c});
+test('Sleigh body, lighting, plates and collision dimensions',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/sleigh.js'),'utf8');
+ assert.equal(section(' // <src/cars/sleigh.js>\n',' // </src/cars/sleigh.js>'),' // <src/cars/sleigh.js>\n'+src);
+ const a=sleigh(),b=sleigh(),u=a.userData;
+ assert.equal(u.kind,'ny_sleigh');
+ assert.equal(u.collisionHalf.x,.92);assert.equal(u.collisionHalf.z,1.66);
+ const bounds=new THREE.Box3().setFromObject(a);
+ assert.ok(bounds.min.y>=0&&bounds.min.y<.01&&bounds.max.y>2.2);
+ assert.ok(bounds.min.z< -1.7&&bounds.max.z>1.7);
+ assert.equal(a.getObjectByName('ny_sleighExterior').children.length,18);
+ u.tailLights(true);
+ for(const name of ['ny_sleighRings','ny_sleighBeam','sleighBulb0']){
+  const m=a.getObjectByName(name),n=b.getObjectByName(name);
+  assert.equal(m.geometry,n.geometry);assert.notEqual(m.material,n.material);
+  assert.notEqual(m.material.emissiveIntensity??m.material.color.getHex(),n.material.emissiveIntensity??n.material.color.getHex());
+ }
+ game.addBrakeLights(a);game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ game.attachPlate(a,u.kind,{});
+ assert.equal(a.getObjectByName('ny_sleighPlaques').visible,false);
+ assert.equal(b.getObjectByName('ny_sleighPlaques').visible,true);
+ const mounts=a.children.filter(o=>o.name==='plateMount');
+ assert.equal(mounts.length,2);
+ assert.ok(mounts[0].position.z<u.plateAt.fz&&mounts[1].position.z>u.plateAt.rz);
+});
+test('Sleigh switches LOD only in traffic and restores close detail',()=>{
+ const a=sleigh(),b=sleigh(),cam=new THREE.PerspectiveCamera();
+ assert.equal(b.getObjectByName('ny_sleighFar'),undefined);
+ a.userData.setTraffic();a.userData.setTraffic();
+ assert.equal(a.children.length,1);
+ const lod=a.children[0],far=a.getObjectByName('ny_sleighFar');
+ let tris=0;
+ far.traverse(m=>{if(m.isMesh)tris+=m.geometry.attributes.position.count/3});
+ assert.ok(tris>0&&tris<600);assert.ok(far.children.length<=7);
+ for(const d of [43.99,44,60,12]){
+  cam.position.z=d;cam.updateMatrixWorld(true);lod.update(cam);
+  assert.equal(far.visible,d>=44);assert.equal(lod.children[0].visible,d<44);
+ }
+ a.userData.tailLights(true);
+ assert.equal(far.getObjectByName('farRear').material.color.getHex(),0xff2411);
+});
