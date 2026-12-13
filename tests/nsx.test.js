@@ -1228,7 +1228,7 @@ for(const [id,color,x,z,front,rear] of roadCases){
 }
 
 Object.assign(ctx,{clearRect(){},moveTo(){},closePath(){},strokeText(){},quadraticCurveTo(){}});
-const special={...game};
+const special={...game,mergeStyle:game.hvMerge};
 require('node:vm').runInNewContext([
  section('const GC={};function gx(', '\n'),
  section('function bikeTailOf(g)', '\n'),
@@ -1283,3 +1283,12 @@ for(const spec of [{"id":"moto_ducati","style":"sport","color":14096672,"jacket"
   }
  });
 }
+
+test('Panigale and Emerald can be equipped before the merge helper is ready',()=>{
+ const saved=special.mergeStyle;
+ try{
+  special.mergeStyle=undefined;
+  assert.ok(special.buildBike({"id":"moto_ducati","style":"sport","color":14096672,"jacket":1382171,"helmet":14096672}).getObjectByName('moto_ducatiExterior'));
+  assert.ok(special.emeraldRacer({"id":"fx_emerald","look":"emerald","color":1023342}).getObjectByName('brakeStrip'));
+ }finally{special.mergeStyle=saved}
+});

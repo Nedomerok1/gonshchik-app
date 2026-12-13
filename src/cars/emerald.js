@@ -34,7 +34,7 @@ function emeraldRacer(v){
   B(w,.029,.029,gold,0,y+.079,z+.188);
  }
  B(.631,.149,.036,dark,0,.412,-2.421);B(.64,.14,.046,dark,0,.564,1.759);
- hvMerge(body);body.name='fx_emeraldExterior';g.add(body);
+ if(mergeStyle)mergeStyle(body);body.name='fx_emeraldExterior';g.add(body);
  body.children.find(o=>o.material===stop).name='brakeStrip';
  g.userData={kind:v.id,wheels:[],low:true,collisionHalf:{x:1.16,z:2.1625},
   plateAt:{fy:.412,fz:-2.439,ry:.564,rz:1.782},
@@ -49,7 +49,7 @@ function emeraldRacer(v){
   k.P(new THREE.TorusGeometry(.258,.014,6,24),gold,side*.176,0,0).rotation.y=Math.PI/2;
   for(let j=0;j<8;j++)k.rod([side*.178,0,0],[side*.178,Math.cos(j*Math.PI/4)*.253,Math.sin(j*Math.PI/4)*.253],.022,gold);
   k.C(.079,.079,.052,paint,side*.185,0,0,null,8).rotation.z=Math.PI/2;
-  hvMerge(s);g.userData.wheels.push({s,t,r:.43,f:z<0});
+  if(mergeStyle)mergeStyle(s);g.userData.wheels.push({s,t,r:.43,f:z<0});
  }
  return g;
 }
