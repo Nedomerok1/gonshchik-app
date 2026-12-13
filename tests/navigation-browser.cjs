@@ -39,10 +39,13 @@ async function run(browser,mobile){
   }));
   await frames();
  };
+ // The moving shine extends beyond the clipped button and inflates scrollWidth.
+ const shine=await tab.addStyleTag({content:'#mainPage #homeDeck #play::after{display:none!important}'});
  const menu=await tab.locator('#homeDeck>button').evaluateAll(list=>list.filter(e=>e.offsetWidth).map(e=>{
   const {left,top,right,bottom}=e.getBoundingClientRect();
   return {id:e.id,label:e.innerText,inView:left>=0&&top>=0&&right<=innerWidth+1&&bottom<=innerHeight+1,overflow:e.scrollWidth-e.clientWidth};
  }));
+ await shine.evaluate(e=>e.remove());
  assert.equal(menu.length,await tab.locator('#eventBtn').isVisible()?11:10);
  for(const e of menu)assert.ok(e.inView&&e.overflow<=1,JSON.stringify(e));
  assert.equal(menu[2].label,mobile?'ONLINE':'ОНЛАЙН');
@@ -102,6 +105,6 @@ async function run(browser,mobile){
  await tab.evaluate(()=>navTest.result());assert.equal(await tab.locator('#skipCount').count(),0);
  assert.deepEqual(errors,[]);await tab.close();
 }
-(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--disable-gpu-compositing','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{for(const mobile of [false,true])await run(browser,mobile)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});
