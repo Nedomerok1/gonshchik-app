@@ -41,9 +41,9 @@ test('NC1, R35, F40 and FD3S photos bypass old entries without invalidating othe
   assert.equal(shotKey(id),'v326:'+id+':f40b');
  }
  for(const id of ['rx7','rx7~2']){
-  assert.ok(lookKey(id).startsWith(id+':fd3s|'));
-  assert.equal(stockKey(id),'stock:'+id+':fd3s');
-  assert.equal(shotKey(id),'v326:'+id+':fd3s');
+  assert.ok(lookKey(id).startsWith(id+':fd3sc|'));
+  assert.equal(stockKey(id),'stock:'+id+':fd3sc');
+  assert.equal(shotKey(id),'v326:'+id+':fd3sc');
  }
  assert.equal(lookKey('supra'),'supra|363|undefined|||286');
  assert.equal(stockKey('supra'),'stock:supra');

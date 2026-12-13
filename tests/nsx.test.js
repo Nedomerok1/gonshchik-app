@@ -142,7 +142,7 @@ test('R35 factory wing and kit can be removed independently',()=>{
   assert.ok(buildR35().getObjectByName(part));
  }
 });
-test('R35 driver view loads once, follows the painted bonnet and updates the instruments',()=>{
+function cockpitFixture(){
  const values=[];
  Object.assign(ctx,{arc(){},moveTo(){},closePath(){},scale(){},createRadialGradient:ctx.createLinearGradient,
   fillText(value){values.push(String(value))}});
@@ -151,20 +151,24 @@ test('R35 driver view loads once, follows the painted bonnet and updates the ins
   camera:new THREE.PerspectiveCamera(62,16/9,.1,300),player:new THREE.Group(),
   fxCk:new THREE.Group(),fxCkSets:{},fxCkWheel:null,
   speed:114,gas:true,brake:false,spdK:()=>1,audioCtx:{},eg_gear:3,eg_rpm:7219,
-  allVehicleVariants:[{id:'nsx'},{id:'gtr',maxSpeed:315}]
+  allVehicleVariants:[{id:'nsx'},{id:'gtr',maxSpeed:315},{id:'rx7',maxSpeed:285}]
  });
  // Keep the factory in the vehicle module and the view switch in the outer game scope.
  require('node:vm').runInNewContext([
   section('function ckCvs(w,h)','function ckTex('),
   section('function ckRoundShape','function ckMirrorGlass'),
   section('function xKit(g)','const B=(w,h,d,m,x,y,z,par)=>')+'return {P}}',
-  section('let makeR35Cockpit;','function updateFxCk'),
+  section('let makeSportCockpit;','function updateFxCk').replace('let makeSportCockpit','var makeSportCockpit'),
   html.match(/function updateFxCk\(dt,joy\).*\n/)[0],
   ';(function(){',
   section('function hvCkMake(key)','// стандартный «подгон»'),
   section('/* ===== R35 · вид','/* ===== Конец салона R35'),
   '})();'
  ].join('\n'),game);
+ return values;
+}
+test('R35 driver view loads once, follows the painted bonnet and updates the instruments',()=>{
+ const values=cockpitFixture();
  assert.equal(game.allVehicleVariants[0].ck,undefined);
  const spec=game.allVehicleVariants[1];
  assert.equal(spec.ck,'gtr');
@@ -299,7 +303,7 @@ function fd(color=0xc4161c,style={}){
  try{return game.foreignCar({id:'rx7',model:'foreign',color})}
  finally{game.buildStyle=previous}
 }
-test('RX-7 FD3S dimensions, wheel sizes, original cabin and chase camera',()=>{
+test('RX-7 FD3S dimensions, wheel sizes, bucket seats and chase camera',()=>{
  const car=fd(),w=car.userData.wheels,box=new THREE.Box3().setFromObject(car);
  const size=box.getSize(new THREE.Vector3());
  assert.equal(car.userData.kind,'rx7');
@@ -314,7 +318,7 @@ test('RX-7 FD3S dimensions, wheel sizes, original cabin and chase camera',()=>{
  let seats;
  car.traverse(o=>{
   if(!o.isMesh)return;
-  if(o.material.color.getHex()===0xb09a7c)seats=o.parent;
+  if(o.material.color.getHex()===0x780406)seats=o.parent;
   for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
  });
  assert.ok(seats.visible);
@@ -398,4 +402,60 @@ test('RX-7 daytime running lights, low beams and garage double flash',()=>{
   lit=on;
  }
  assert.equal(peaks,2);assert.equal(angle(),0);
+});
+
+test('Spirit R is right-hand drive with live instruments, mirrors and retractable headlamps',()=>{
+ const values=cockpitFixture();
+ const spec=game.allVehicleVariants[2];
+ assert.ok(spec.camX>0&&spec.camY>1);
+ assert.equal(spec.ck,'rx7');
+ const car=fd();
+ game.player.add(car);game.camera.add(game.fxCk);
+ game.fxCk.userData.l='rx7';game.fxCkShow('rx7');
+ const view=game.fxCkSets.rx7;
+ const tick=()=>{
+  values.length=0;
+  game.camera.rotation.set(0,0,0);
+  game.updateFxCk(.1,.65);
+ };
+ game.v2Spin(car,10,1,0);
+ tick();
+ assert.ok(values.includes('114')&&values.includes('3'));
+ assert.ok(view.userData.wheel.rotation.z<0);
+ const pods=o=>o.getObjectByName('rx7Pods');
+ assert.notEqual(pods(view),pods(car));
+ assert.equal(pods(view).rotation.x,pods(car).rotation.x);
+ const bonnet=o=>o.getObjectByName('fdHood').children[0].material;
+ assert.equal(bonnet(view),bonnet(car));
+ let mirrors=0;
+ view.traverse(o=>{
+  if(!o.isMesh)return;
+  if(o.material.map===game.ckMirrorRT.texture)mirrors++;
+  for(const a of Object.values(o.geometry.attributes))assert.ok(a.array.every(Number.isFinite));
+ });
+ assert.ok(mirrors>0);
+ game.window.__night=true;
+ game.spdK=()=>.621371;game.speed=240;
+ tick();
+ assert.ok(values.includes('149')&&values.includes('MPH'));
+ game.window.__night=false;
+ game.v2Spin(car,0,1,0);tick();
+ assert.equal(pods(view).rotation.x,0);
+ game.fxCkShow('gtr');
+ assert.equal(view.visible,false);
+ game.fxCkShow('rx7');
+ assert.equal(view,game.fxCkSets.rx7);
+});
+
+test('FD3S taxi driver sits on the right and the left passenger door opens outwards',()=>{
+ const taxi={THREE,V3:THREE.Vector3,TX:{},camera:new THREE.PerspectiveCamera(),window:{}};
+ require('node:vm').runInNewContext(section('const DEYE=','function addDriver(g,v)')+
+  section('const TWO_DOOR=new Set','const doorMax='),taxi);
+ const car=fd(),box=new THREE.Box3().setFromObject(car);
+ const d=taxi.TX.D=taxi.buildDoor(car,{id:'rx7',body:'sport'},box);
+ assert.ok(d.drv.x>0&&d.seat.x<0&&d.stand.x<0&&d.surf<0);
+ taxi.doorSet(.9);
+ assert.ok(d.door.visible&&d.door.position.x<0&&d.door.rotation.y<0);
+ taxi.doorSet(0);
+ assert.equal(d.door.visible,false);
 });

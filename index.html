@@ -1562,7 +1562,7 @@ function updateCockpit(dt,now){
  // Взгляд вниз (клавиша C / кнопка): камера наклоняется, салон остаётся на месте.
  CK.look+=((window.__ckLook?1:0)-CK.look)*Math.min(1,dt*9);
  const th=CK.look<.002?0:CK.look*.66;if(th||cockpit.rotation.x){camera.rotateX(-th);cockpit.rotation.x=th}
- if(equippedCar==='gtr'&&fxCk.parent===camera&&fxCkSets.gtr)fxCkSets.gtr.rotation.x+=th;
+ if((equippedCar==='gtr'||equippedCar==='rx7')&&fxCk.parent===camera&&fxCkSets[equippedCar])fxCkSets[equippedCar].rotation.x+=th;
  // Цифровой дисплей (≈12 Гц): скорость, передача, трип, поворотники.
  CK.tl=joy<-.35?.9:Math.max(0,CK.tl-dt);CK.tr=joy>.35?.9:Math.max(0,CK.tr-dt);
  CK.lcdT-=dt;if(CK.lcdT<=0){CK.lcdT=.083;ckDrawLcd(spd,g?String(g):'N',distance/1000,CK.tl>0,CK.tr>0,((now/380)|0)%2===0)}
@@ -2811,7 +2811,7 @@ function styleCar(g,id,preview){
 
 function modelOf(key){return String(key).split('~')[0]}
 // Меняем ключ снимка только при смене внешней модели, включая её дубликаты.
-function photoRevision(id){const model=modelOf(id);return model==='nsx'?':nc1':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3s':''}
+function photoRevision(id){const model=modelOf(id);return model==='nsx'?':nc1':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':''}
 function itemSortOptions(select,tab){
  const option=(key,ru,en)=>select.add(new Option(lang==='en'?en:ru,key));
  option('default','По умолчанию','Default');
@@ -8689,8 +8689,8 @@ const fxCkSets={};let fxCkWheel=null;
  for(let i=0;i<6;i++)add(g,new THREE.CircleGeometry(.07,16),new THREE.MeshBasicMaterial({color:i%2?0xffd54a:0x6cff9a}),-.5+i*.2,-.6,-.795);
  for(const s of [-1,1]){add(g,new THREE.CylinderGeometry(.015,.015,.35,8),M(0xc0c6cc,.3,.9),s*.3,-.45,-.65).rotation.x=-.5}
 })();
-let makeR35Cockpit;
-function fxCkShow(look){if(look==='gtr'&&!fxCkSets.gtr)makeR35Cockpit();for(const k in fxCkSets)fxCkSets[k].visible=k===look;fxCk.visible=!!fxCkSets[look];fxCkWheel=fxCkSets[look]?fxCkSets[look].userData.wheel:null}
+let makeSportCockpit;
+function fxCkShow(look){if((look==='gtr'||look==='rx7')&&!fxCkSets[look])makeSportCockpit(look);for(const k in fxCkSets)fxCkSets[k].visible=k===look;fxCk.visible=!!fxCkSets[look];fxCkWheel=fxCkSets[look]?fxCkSets[look].userData.wheel:null}
 function updateFxCk(dt,joy){if(fxCkWheel)fxCkWheel.rotation.z=THREE.MathUtils.lerp(fxCkWheel.rotation.z,-joy*.6,dt*9);const s=fxCkSets[fxCk.userData.l];if(s&&s.userData.tick)s.userData.tick(dt,joy)}
 // ===== Кокпиты новых машин кейса «Гонки» =====
 (function(){
@@ -8734,7 +8734,10 @@ function updateFxCk(dt,joy){if(fxCkWheel)fxCkWheel.rotation.z=THREE.MathUtils.le
   for(let i=0;i<12;i++){const m=new THREE.MeshBasicMaterial({color:0x14181d});B(.016,.012,.008,m,-.11+i*.02,.058,.008,w);leds.push(m)}
   g.userData.wheel=w;let t=0;
   g.userData.tick=dt=>{fit(g);const r=rpmOf(speed,345,7),now=performance.now();leds.forEach((m,i)=>{const on=r>i/12+.25,fl=r>.95&&(now/70|0)%2;m.color.setHex(on&&!fl?(i<5?0x2bff6a:i<9?0xffc21a:0x3f8bff):0x14181d)});
-   t-=dt;if(t>0)return;t=.08;const x=lcd.x;x.fillStyle='#05090e';x.fillRect(0,0,256,160);x.fillStyle='#ff6a13';x.fillRect(0,0,256,5);x.textAlign='center';x.textBaseline='middle';
+   t-=dt;if(t>0)return;t=.08;const digit=number.x;
+   digit.fillStyle='#161311';digit.fillRect(0,0,96,96);
+   text(digit,stage,48,52,81,'#ffac50',800);number.t.needsUpdate=true;
+   const x=lcd.x;x.fillStyle='#05090e';x.fillRect(0,0,256,160);x.fillStyle='#ff6a13';x.fillRect(0,0,256,5);x.textAlign='center';x.textBaseline='middle';
    x.fillStyle='#fff';x.font='900 82px monospace';x.fillText(gearOf(speed,345,7),128,52);x.font='900 52px monospace';x.fillStyle='#7ff0ff';x.fillText(sv(speed),128,118);x.font='700 15px Arial';x.fillStyle='#8fa6b8';x.fillText(su(false),128,150);x.fillText('LAP',34,34);x.fillText('ERS',222,34);x.fillStyle='#fff';x.font='900 24px monospace';x.fillText(Math.floor(distance/1000)+1,34,62);x.fillStyle='#2bff6a';x.fillRect(206,110-r*60,32,r*60);lcd.t.needsUpdate=true}}
 
  // --- Хот-род ---
@@ -13437,7 +13440,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v412';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v413';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -18269,7 +18272,10 @@ function hvStraps(K,col){for(const s of [-1,1])K.rod([s*.2,-.18,.05],[s*.12,-.95
  B(.06,.02,.04,yel,0,.17,.0,w);hvCkHands(K,w,.17,glove,suit);
  g.userData.wheel=w;let t=0;
  g.userData.tick=(dt,joy)=>{hvCkBase(g,body,dt,1.2);const s=hvCkSpd(),r=hvCkRpm(s,188,4),now=performance.now();leds.forEach((m,i)=>{const on=r>i/10+.08,fl=r>.94&&(now/70|0)%2;m.color.setHex(on&&!fl?(i<5?0x2bff6a:i<8?0xffc21a:0xff3030):0x141820)});
-  t-=dt;if(t>0)return;t=.08;const x=lcd.x;x.fillStyle='#05080c';x.fillRect(0,0,256,104);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd21a';x.font='900 64px monospace';x.fillText(hvCkGear(s,188,4),48,52);
+  t-=dt;if(t>0)return;t=.08;const digit=number.x;
+   digit.fillStyle='#161311';digit.fillRect(0,0,96,96);
+   text(digit,stage,48,52,81,'#ffac50',800);number.t.needsUpdate=true;
+   const x=lcd.x;x.fillStyle='#05080c';x.fillRect(0,0,256,104);x.textAlign='center';x.textBaseline='middle';x.fillStyle='#ffd21a';x.font='900 64px monospace';x.fillText(hvCkGear(s,188,4),48,52);
   x.fillStyle='#fff';x.font='900 46px monospace';x.fillText(sv(s),165,44);x.fillStyle='#8fa6b8';x.font='700 13px Arial';x.fillText(su(lang==='en'),165,82);x.fillStyle='#2bff6a';x.fillRect(236,96-r*84,14,r*84);lcd.t.needsUpdate=true}}
 
 /* ---------- Монстр-трак «Дино-Круш»: смотрим из пасти — зубы сверху и снизу, светящиеся глаза ---------- */
@@ -23597,6 +23603,31 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
 
 /* ===== Honda NSX NC1, Nissan GT-R R35, Ferrari F40 и Mazda RX-7. Координаты в метрах, перед по -Z. ===== */
  // Двухцветные ковши и задний ряд 2+2. Та же геометрия за спиной водителя в Пауберге.
+ // Ковши Spirit R Type A для внешней модели и свободного обзора.
+ function fdSeats(parent,hideDriver=false){
+  const red=mat(0x780406,.78,.02),pad=mat(0x440204,.87,0),shell=mat(0x050607,.34,.45);
+  function piece(p,m,x,y,z,w,h,d){
+   const o=new THREE.Mesh(new THREE.SphereGeometry(1,18,12),m);
+   o.position.set(x,y,z);o.scale.set(w,h,d);p.add(o);return o;
+  }
+  for(const side of [-1,1]){
+   if(hideDriver&&side>0)continue;
+   const p=new THREE.Group();p.position.set(side*.37,.406,.292);parent.add(p);
+   const back=new THREE.Group();p.add(back);back.position.set(0,.337,.196);back.rotation.x=.186;
+   piece(p,red,0,.054,-.025,.225,.076,.279);
+   piece(p,pad,0,.102,-.06,.17,.041,.197);
+   piece(back,shell,0,.018,.042,.241,.368,.063);
+   piece(back,red,0,.022,0,.234,.369,.078);
+   piece(back,pad,0,-.021,-.05,.148,.226,.039);
+   piece(back,red,0,.267,-.017,.139,.134,.072);
+   for(const s of [-1,1]){
+    piece(p,red,s*.189,.114,0,.05,.102,.242);
+    piece(back,red,s*.179,-.056,-.072,.057,.232,.084);
+    piece(back,red,s*.178,.108,-.035,.084,.085,.067);
+    piece(back,shell,s*.084,.171,-.073,.045,.021,.014);
+   }
+  }
+ }
  function r35Seats(group,hideDriver=false){
   const T=THREE;
   const leather=mat(0x101217,.61,.04),insert=mat(0x500809,.58,.12),trim=mat(0x282a2e,.7,0);
@@ -24441,6 +24472,36 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
   return body;
  }
 
+ function fdCabin(){
+  const shell=new T.Group(),show=new T.Group(),traffic=new T.Group();
+  shell.name='fdCabin';show.name='fdSeats';traffic.visible=false;
+  const trim=mat(0x08090b,.64,.09),red=mat(0x540407,.71,0),steel=mat(0x777779,.35,.6);
+  function part(p,m,x,y,z,w,h,d,rounded=false){
+   const o=new T.Mesh(rounded?new T.SphereGeometry(1,24,12):new T.BoxGeometry(2,2,2),m);
+   o.scale.set(w,h,d);o.position.set(x,y,z);p.add(o);return o;
+  }
+  part(shell,trim,0,.322,.215,.735,.026,.973);
+  part(shell,trim,0,.66,-.484,.736,.109,.196);
+  part(shell,trim,0,.737,-.492,.76,.065,.241,true);
+  part(shell,trim,.37,.772,-.448,.237,.119,.175,true);
+  part(shell,trim,0,.47,.092,.132,.117,.481);
+  part(shell,trim,0,.696,1.196,.726,.049,.579);
+  part(shell,trim,0,.521,.686,.718,.192,.041);
+  for(const s of [-1,1]){
+   part(shell,trim,s*.752,.565,.141,.029,.205,.755);
+   part(shell,red,s*.718,.606,.151,.016,.061,.552);
+   part(traffic,trim,s*.37,.764,.497,.214,.335,.081,true);
+  }
+  fdSeats(show);
+  const rim=new T.Mesh(new T.TorusGeometry(.175,.017,9,44),trim);
+  rim.position.set(.37,.741,-.225);rim.rotation.x=-.41;show.add(rim);
+  part(show,trim,.37,.74,-.221,.166,.024,.017);
+  part(show,trim,.37,.74,-.221,.076,.068,.043,true);
+  part(show,steel,0,.62,-.119,.009,.063,.009);
+  part(show,trim,0,.682,-.119,.032,.03,.032,true);
+  part(show,trim,0,1.084,-.081,.116,.031,.013);
+  return {shell,show,traffic};
+ }
  function r35Cabin(){
   const shell=new T.Group(),show=new T.Group(),traffic=new T.Group();
   shell.name='r35Cabin';show.name='r35Seats';traffic.visible=false;
@@ -24842,6 +24903,7 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
  const fdAxles=[{x:.73,z:-1.21,r:.322,w:.235,rim:.221,arch:.355,bbs:true},
                 {x:.73,z:1.215,r:.318,w:.255,rim:.221,arch:.354,bbs:true}];
  function fdBody(color){
+  const hood=new T.Group();hood.name='fdHood';
   const {body,aero,lip:wing,paint,piano,carbon,black,seam,chrome,glass,smoke,ruby,led,stop,amber,
    put,box,oval,grid,line,select}=panelTools(color);
   Object.assign(paint,{metalness:.59,roughness:.245,envMapIntensity:.52});
@@ -24941,6 +25003,7 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
    });
    for(const [a,b,start] of [[F,A,0],[A,B,belt],[B,R,0]]){
     const rows=zs.filter(z=>z>=a&&z<=b);
+    select(a===F?hood:body);
     grid(paint,start?8:30,rows.length-1,(u,v,i,j)=>top(rows[j],1-(1-start)*Math.pow(1-u,1.5)));
    }
    for(const z of [F,R])grid(paint,42,27,(t,v)=>{
@@ -25151,6 +25214,7 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
   hvMerge(body);body.add(pods,hvMerge(aero),hvMerge(wing));
   body.children.find(o=>o.material===stop).name='brakeStrip';
   body.children.find(o=>o.material===plaque).name='rx7Plaques';
+  body.add(hvMerge(hood));
   body.name='rx7Exterior';
   return body;
  }
@@ -25163,7 +25227,7 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
   const fd=v.id==='rx7',gtr=v.id==='gtr',f40=v.model==='ferrariF40';
   const axles=fd?fdAxles:f40?f40Axles:gtr?gtrAxles:nsxAxles;
   if(!templates.has(v.id)){
-   const cabin=gtr?r35Cabin():buildCar(SPECS[f40?'f40':v.id],v.color,v.id,{cabinOnly:true});
+   const cabin=fd?fdCabin():gtr?r35Cabin():buildCar(SPECS[f40?'f40':v.id],v.color,v.id,{cabinOnly:true});
    if(f40){
     // Сохраняем красную обивку и исходные размеры салона.
     const seats=mat(0xa01418,.9,0);
@@ -25218,14 +25282,19 @@ setTimeout(()=>{try{const _te=window.__txEyes;if(_te)window.__txEyes=()=>{const 
 }
 /* ===== Конец Honda NSX NC1, Nissan GT-R R35, Ferrari F40 и Mazda RX-7 ===== */
 
-/* ===== R35 · вид с места водителя ===== */
+/* ===== R35 · вид с места водителя и праворульная RX-7 FD3S ===== */
 const R35_EYE={x:-.39,y:1.12,z:.22};
 const r35Spec=allVehicleVariants.find(v=>v.id==='gtr');
 Object.assign(r35Spec,{ck:'gtr',camX:R35_EYE.x,camY:R35_EYE.y});
-makeR35Cockpit=function(){
+
+const FD_EYE={x:.37,y:1.066,z:.26};
+const fdSpec=allVehicleVariants.find(v=>v.id==='rx7');
+Object.assign(fdSpec,{ck:'rx7',camX:FD_EYE.x,camY:FD_EYE.y});
+makeSportCockpit=function(key){
+ const fd=key==='rx7',eye=fd?FD_EYE:R35_EYE;
  const T=THREE,pi=Math.PI,clamp=t=>Math.max(0,Math.min(1,t));
- const {g,body}=hvCkMake('gtr');
- g.name='r35Cockpit';
+ const {g,body}=hvCkMake(key);
+ g.name=fd?'fdCockpit':'r35Cockpit';
  const group=(parent,x=0,y=0,z=0,tilt=0,yaw=0)=>{
   const o=new T.Group();o.position.set(x,y,z);o.rotation.set(tilt,yaw,0,'YXZ');parent.add(o);return o;
  };
@@ -25309,16 +25378,16 @@ makeR35Cockpit=function(){
  leather.map=ckTex(ckGrainC);leather.map.wrapS=leather.map.wrapT=T.RepeatWrapping;
  // Литая панель с двойной строчкой, отдельный козырёк над шкалами.
  const dash=(u,v)=>{
-  const x=-.514+1.82*u,bulge=Math.exp(-(((x-.412)/.237)**4));
+  const x=fd?.514-1.82*u:-.514+1.82*u,bulge=Math.exp(-(((x-(fd?-.385:.412))/.237)**4));
   const a=v*pi*.5;
   return [x,-.248-.026*Math.abs(x)+.032*bulge-.243*(1-Math.cos(a)),-1.194+(.402+.066*bulge-.062*x*x)*Math.sin(a)];
  };
- patch(fixed,hide,40,6,(u,v)=>[-.51+1.81*u,-.244-.056*v-.021*(2*u-1)**2,-1.25+.34*v]);
- for(const x of [-.092,.544]){const pts=[[x-.288,-.241,-1.244],[x,-.238,-1.25],[x+.285,-.232,-1.231]];
+ patch(fixed,hide,40,6,(u,v)=>[(fd?-1:1)*(-.51+1.81*u),-.244-.056*v-.021*(2*u-1)**2,-1.25+.34*v]);
+ for(const x of (fd?[.092,-.544]:[-.092,.544])){const pts=[[x-.288,-.241,-1.244],[x,-.238,-1.25],[x+.285,-.232,-1.231]];
   path(fixed,plastic,.005,pts);path(fixed,hide,.006,[[x+.252,-.236,-1.234],[x,-.228,-1.214],[x-.036,-.258,-1.145]]);
  }
  patch(fixed,leather,66,20,dash,16,5);
- box(fixed,plastic,.39,-.612,-.918,1.81,.33,.276);
+ box(fixed,plastic,-eye.x,-.612,-.918,1.81,.33,.276);
  function seam(parent,at,count){
   const pts=Array.from({length:41},(_,i)=>at(i/40));
   path(parent,shadow,.0019,pts,48);
@@ -25340,6 +25409,109 @@ makeR35Cockpit=function(){
  oval(cluster,shadow,0,0,-.025,.258,.125,.052);
  // Два глубоких колодца и вспомогательный дисплей слева.
  const needles=group(cabin,0,-.314,-.787,-.32);
+ function spiritPanel(){
+  for(const part of [cluster,needles]){
+   part.scale.set(.824,.905,1);
+   part.position.y-=.009;
+  }
+  // Белые шкалы и красные стрелки. Штатная разметка до 180, точная скорость в окошке.
+  const ink='#1b1716',dials=[];
+  function gauge(x,y,r,label,marks,start,sweep,major=5){
+   disc(cluster,gloss,x,y,.031,r+.006,.033);
+   ring(cluster,silver,x,y,.033,r+.002,.0024);
+   const face=surface(384,384),c=face.x;
+   put(cluster,new T.CircleGeometry(r,56),face.m,x,y,.033);
+   const hand=group(needles,x,y,.037);
+   shape(hand,basic(0xdc0401),[[-r*.2,-.002],[r*.91,-.0007],[r*.91,.0007],[-r*.2,.002]],0,.001,.00035);
+   disc(cluster,plastic,x,y,.042,r*.12);
+   function draw(night){
+    const grad=c.createRadialGradient(192,192,15,192,192,192);
+    grad.addColorStop(0,night?'#ffb452':'#fffce8');grad.addColorStop(.82,night?'#ef7624':'#e3deca');grad.addColorStop(1,'#574e44');
+    c.fillStyle=grad;c.fillRect(0,0,384,384);
+    const count=(marks.length-1)*major;
+    for(let i=0;i<=count;i++){
+     const a=start+sweep*i/count,co=Math.cos(a),si=Math.sin(a),rr=i%major?167:151;
+     const red=label==='×1000 r/min'&&i>=40;
+     stripe(c,192+rr*co,192+rr*si,192+182*co,192+182*si,red?9:i%major?2:5,red?'#c31713':ink);
+     if(i%major===0)text(c,marks[i/major],192+124*co,192+124*si,r<.05?54:32,ink);
+    }
+    text(c,label,192,132,r<.05?35:20,ink);
+    if(label==='×1000 r/min')text(c,'SPIRIT R',269,230,17,'#7b1010',900);
+    face.t.needsUpdate=true;
+   }
+   dials.push(draw);
+   return f=>hand.rotation.z=-start-sweep*clamp(f);
+  }
+  const tach=gauge(0,.002,.077,'×1000 r/min',[0,1,2,3,4,5,6,7,8,9],pi*.5,1.5*pi);
+  const speedNeedle=gauge(.145,-.017,.061,'km/h',[0,20,40,60,80,100,120,140,160,180],pi*.75,pi*1.5);
+  const oil=gauge(-.116,.021,.031,'OIL',[0,4,8],pi*.74,pi*1.45);
+  const temp=gauge(-.109,-.052,.031,'TEMP',['C','','H'],pi*.74,pi*1.45);
+  const fuel=gauge(-.184,-.018,.032,'FUEL',['E','½','F'],pi*.74,pi*1.45);
+  fuel(.78);temp(.47);
+  const number=surface(96,96);
+  put(cluster,new T.PlaneGeometry(.022,.022),number.m,.03,-.028,.035);
+  const lcd=surface(256,84);
+  put(cluster,new T.PlaneGeometry(.069,.021),lcd.m,.145,-.046,.035);
+  const panel=group(fixed,-.39,-.362,-.668,-.26,.234);
+  slab(panel,hide,0,-.061,0,.298,.401,.207,.057);
+  slab(panel,plastic,0,-.047,.006,.273,.356,.018,.043);
+  function vent(p,x,y,z){
+   disc(p,shadow,x,y,z,.046);ring(p,darkSteel,x,y,z,.046,.004);
+   ring(p,plastic,x,y,z+.002,.04,.004);
+   for(let i=-3;i<=3;i++)box(p,hide,x,y+i*.009,z+.004,.072-.003*i*i,.004,.006);
+   slab(p,silver,x,y,z+.009,.026,.005,.006);
+  }
+  for(const s of [-1,1])vent(panel,s*.067,.076,.016);
+  vent(fixed,.337,-.32,-.721);vent(fixed,-1.069,-.329,-.72);
+  disc(panel,crimson,0,.075,.023,.014);
+  sign(panel,.019,.019,0,.075,.024,(x,w,h)=>text(x,'△',w/2,h/2,196));
+  slab(panel,gloss,0,-.03,.012,.229,.088,.008,.012);
+  for(let j=-1;j<=1;j++){
+   const x=j*.074;
+   disc(panel,darkSteel,x,-.028,.021,.03);
+   ring(panel,silver,x,-.028,.023,.025,.0016);
+   disc(panel,plastic,x,-.028,.031,.022);
+   box(panel,stitch,x,-.014,.032,.003,.011,.002);
+   for(let k=-5;k<=5;k++){
+    const a=k*.44;
+    box(panel,k>2?stitch:white,x+.028*Math.sin(a),-.028+.028*Math.cos(a),.022,.002,.002,.002);
+   }
+  }
+  slab(panel,shadow,0,-.14,.012,.227,.111,.008);
+  const stereo=surface(512,108);
+  put(panel,new T.PlaneGeometry(.15,.032),stereo.m,0,-.126,.016);
+  for(const s of [-1,1]){
+   disc(panel,silver,s*.093,-.127,.024,.014);disc(panel,hide,s*.093,-.127,.027,.012);
+  }
+  for(let i=0;i<6;i++)slab(panel,plastic,(i-2.5)*.033,-.165,.018,.029,.013,.006);
+  slab(fixed,plastic,-.816,-.487,-.747,.552,.21,.08,.031);
+  slab(fixed,gloss,-.84,-.419,-.73,.116,.024,.022);
+  sign(fixed,.124,.029,-.724,-.327,-.748,(x,w,h)=>text(x,'RX-7',w/2,h/2,48,'#dad7ca',900));
+  let mode;
+  function instruments(kmh,rev,stage,miles){
+   const night=!!window.__night;
+   if(mode!==night){dials.forEach(draw=>draw(night));mode=night}
+   oil(.25+.64*clamp(rev/8000));
+   const digit=number.x;
+   digit.fillStyle='#161311';digit.fillRect(0,0,96,96);
+   text(digit,stage,48,52,81,'#ffac50',800);number.t.needsUpdate=true;
+   const x=lcd.x;
+   x.fillStyle='#151410';x.fillRect(0,0,256,84);
+   text(x,Math.round(kmh*spdK()),84,43,68,'#ffce85');
+   text(x,miles?'MPH':'km/h',194,44,32,'#ffce85');lcd.t.needsUpdate=true;
+   const c=stereo.x;
+   c.fillStyle='#080f10';c.fillRect(0,0,512,108);
+   text(c,'13B-REW',126,54,49,'#92ede2');
+   text(c,stage,443,55,78,'#ff8741');
+   for(let i=0;i<10;i++){
+    c.fillStyle=i<rev/850?'#ffab45':'#34362b';
+    c.fillRect(252+i*13,72-i*4,9,12+i*4);
+   }
+   stereo.t.needsUpdate=true;
+  }
+  return {speedo:{set:v=>speedNeedle(v/180),scale(){}},rpm:{set:n=>tach(n/9)},instruments,telemetry(){}};
+ }
+ function r35Panel(){
  function dial(x0,y,r,tach){
   disc(cluster,gloss,x0,y,.029,r+.009,.048);
   ring(cluster,darkSteel,x0,y,.029,r+.005,.005);
@@ -25477,9 +25649,12 @@ makeR35Cockpit=function(){
   slab(fixed,plastic,x,-.521,-.758,s<0?.197:.691,.147,.07,.018);
  }
  vent(fixed,1.085,-.325,-.769,.119,.075);
+  return {speedo,rpm,instruments,telemetry};
+ }
+ const {speedo,rpm,instruments,telemetry}=fd?spiritPanel():r35Panel();
  // Трёхспицевый руль с подрулевыми лепестками и отдельной ступицей.
  const shaft=group(cabin,0,-.361,-.565,-.4),wheel=group(shaft);
- g.userData.wheel=wheel;wheel.name='r35Steering';
+ g.userData.wheel=wheel;wheel.name=fd?'fdSteering':'r35Steering';
  const R=.193;
  const rimAt=(a,b,offset=0)=>{
   const c=Math.cos(a),s=Math.sin(a),palm=Math.exp(-(((Math.abs(s)-.28)/.18)**2));
@@ -25494,6 +25669,21 @@ makeR35Cockpit=function(){
   const a=i*pi/60;
   path(wheel,stitch,.00088,[rimAt(a,2.47,.0007),rimAt(a+.026,2.57,.0007)],1);
  }
+ if(fd){
+  for(const s of [-1,1]){
+   shape(wheel,hide,[[.041,.038],[.167,.045],[.179,.021],[.153,-.03],[.075,-.047],[.03,-.137],[.025,-.18],[0,-.18],[0,0]].map(([x,y])=>[x*s,y]),.018,.035,.006);
+   path(fixed,plastic,.009,[[s*.045,-.366,-.688],[s*.127,-.38,-.674],[s*.18,-.383,-.662]]);
+   slab(fixed,hide,s*.171,-.383,-.647,.061,.027,.028,.01);
+   for(let i=0;i<3;i++)box(fixed,darkSteel,s*(.165+i*.006),-.383,-.646,.002,.024,.002);
+  }
+  oval(wheel,leather,0,-.008,.018,.103,.087,.036);
+  disc(wheel,gloss,0,.004,.057,.046,.012);
+  ring(wheel,darkSteel,0,.004,.057,.046,.002);
+  for(let i=0;i<6;i++)disc(wheel,silver,.041*Math.sin(i*pi/3),.004+.041*Math.cos(i*pi/3),.059,.0023);
+  ring(wheel,bright,0,.004,.06,.03,.0026).scale.y=.787;
+  path(wheel,bright,.0028,[[-.028,.013,.061],[-.012,.006,.061],[0,-.006,.061],[.012,.006,.061],[.028,.013,.061]]);
+  sign(wheel,.058,.01,0,-.05,.053,(x,w,h)=>text(x,'SRS AIRBAG',w/2,h/2,32,'#868589'));
+ }else{
  for(const s of [-1,1]){
   const side=pts=>pts.map(([x,y])=>[s*x,y]);
   const paddle=group(shaft,s*.175,-.023,-.052);
@@ -25527,6 +25717,7 @@ makeR35Cockpit=function(){
     [[43,'#050609'],[35,'#d6dce4'],[24,'#ed0c21']]);
  },384);
  sign(wheel,.043,.008,0,-.041,.05,(x,w,h)=>text(x,'SRS AIRBAG',w/2,h/2,30,'#777b80'),224);
+ }
  path(fixed,plastic,.045,[[0,-.37,-.591],[0,-.447,-.765]]);
  // Кисти облегают обод, манжеты следуют за рулём, локти остаются на месте.
  const gloves=trim(0x040506,.83,.06,.09),arms=[];
@@ -25562,18 +25753,18 @@ makeR35Cockpit=function(){
   put(frame,geo,mirrorMat,0,0,.005);
   return frame;
  }
- const rear=mirror(fixed,.344,.169,-.61,.257,.074,-.36,1,0);
- path(fixed,plastic,.013,[[.32,.195,-.68],[.32,.251,-.654],[.32,.259,-.498]]);
+ const rear=mirror(fixed,fd?-.344:.344,.169,-.61,.257,.074,fd?.36:-.36,1,0);
+ path(fixed,plastic,.013,[.195,.251,.259].map((y,i)=>[fd?-.32:.32,y,[-.68,-.654,-.498][i]]));
  oval(rear,basic(0x7cf69e),0,-.042,.002,.002,.0016,.002);
- box(fixed,plastic,.39,.247,.235,1.62,.071,1.26);
+ box(fixed,plastic,-eye.x,.247,.235,1.62,.071,1.26);
  for(const s of [-1,1]){
-  const side=.39+s*.831;
-  const pillar=(u,v)=>[.39+s*(.832-.22*v-.084*u),-.256+.491*v,-1.037+.797*v-.022*Math.sin(v*pi)+.062*u];
+  const side=-eye.x+s*.831;
+  const pillar=(u,v)=>[-eye.x+s*(.832-.22*v-.084*u),-.256+.491*v,-1.037+.797*v-.022*Math.sin(v*pi)+.062*u];
   patch(fixed,hide,6,18,pillar);
   for(const u of [0,1])path(fixed,u?plastic:shadow,u?.012:.018,[pillar(u,0),pillar(u,.5),pillar(u,1)]);
   box(fixed,leather,side,-.529,-.083,.082,.598,2.09);
   slab(fixed,hide,side-s*.015,-.268,-.907,.095,.082,.249,.025);
-  path(fixed,hide,.024,[[side,-.233,-.733],[side,-.241,-.947],[.39+s*.788,-.266,-1.094]]);
+  path(fixed,hide,.024,[[side,-.233,-.733],[side,-.241,-.947],[-eye.x+s*.788,-.266,-1.094]]);
   slab(fixed,plastic,side,-.221,.67,.081,.041,1.568,.018);
   box(fixed,crimson,side-s*.049,-.353,-.07,.021,.105,1.24);
   const armrest=group(fixed,side-s*.089,-.444,-.122,-pi/2);
@@ -25592,23 +25783,41 @@ makeR35Cockpit=function(){
   slab(door,crimson,-s*.102,.003,.03,.024,.011,.007,.004);
   path(fixed,stitch,.0014,[[side-s*.059,-.311,-.688],[side-s*.059,-.311,-.31],[side-s*.059,-.311,.16]]);
   path(fixed,silver,.009,[[side-s*.072,-.409,-.753],[side-s*.115,-.41,-.352],[side-s*.071,-.416,.238]]);
-  box(fixed,hide,.39+s*.701,.012,.414,.12,.554,.127);
-  box(fixed,hide,.39+s*.747,.212,.07,.184,.068,1.04);
-  slab(fixed,hide,.39+s*.365,.228,-.351,.443,.06,.032,.015).rotation.x=.5;
-  const mx=.39+s*1.005;
+  box(fixed,hide,-eye.x+s*.701,.012,.414,.12,.554,.127);
+  box(fixed,hide,-eye.x+s*.747,.212,.07,.184,.068,1.04);
+  slab(fixed,hide,-eye.x+s*.365,.228,-.351,.443,.06,.032,.015).rotation.x=.5;
+  const mx=-eye.x+s*1.005;
   path(fixed,plastic,.021,[[side,-.228,-.742],[mx,-.171,-.847]]);
 
   mirror(fixed,mx,-.119,-.758,.197,.087,-s*.54,s<0?1:.52,s<0?.48:0);
  }
- // Задний ряд и спинка при повороте головы в режиме свободного обзора.
- const seats=group(fixed,-R35_EYE.x,-R35_EYE.y,-R35_EYE.z);
- r35Seats(seats,true);
- box(fixed,hide,.39,-.157,1.225,1.56,.08,.55);
- box(fixed,shadow,.39,-.788,-1.083,1.624,.571,.128);
- for(const s of [-1,1])path(fixed,leather,.083,[[.39+s*.684,.186,.57],[.39+s*.74,-.165,1.16]]);
- box(fixed,plastic,.395,-.715,-.654,.323,.177,.198);
- const tunnel=group(fixed,.39,-.691,-.266,-1.46);
+ const seats=group(fixed,-eye.x,-eye.y,-eye.z);
+ if(fd)fdSeats(seats,true);else r35Seats(seats,true);
+ box(fixed,hide,-eye.x,-.157,1.225,1.56,.08,.55);
+ box(fixed,shadow,-eye.x,-.788,-1.083,1.624,.571,.128);
+ for(const s of [-1,1])path(fixed,leather,.083,[[-eye.x+s*.684,.186,.57],[-eye.x+s*.74,-.165,1.16]]);
+ box(fixed,plastic,fd?-.37:.395,-.715,-.654,.323,.177,.198);
+ const tunnel=group(fixed,-eye.x,-.691,-.266,-1.46);
  slab(tunnel,hide,0,0,0,.314,.874,.21,.036);
+ const lever=fd?group(cabin,-.37,-.66,-.369,-1.46):null;
+ if(fd){
+  slab(tunnel,plastic,0,.104,.012,.252,.31,.026,.029);
+  ring(tunnel,darkSteel,0,.104,.026,.091,.008);
+  patch(lever,leather,42,12,(u,v)=>{
+   const a=u*pi*2,r=(.092-.077*v)*(1+.1*Math.cos(a*7+v*3)*Math.sin(pi*v));
+   return [Math.cos(a)*r,Math.sin(a)*r,.117*v*v];
+  });
+  disc(lever,silver,0,0,.148,.014,.039);
+  oval(lever,hide,0,0,.169,.032,.031,.033);
+  disc(lever,shadow,0,0,.205,.022);
+  sign(lever,.036,.034,0,0,.206,(x,w,h)=>{
+   text(x,'1  3  5',128,49,51);text(x,'2  4  R',128,193,51);
+   for(const a of [46,128,210])stripe(x,a,81,a,160,6,'white');
+   stripe(x,46,120,210,120,6,'white');
+  });
+  path(tunnel,hide,.021,[[.106,-.21,.019],[.106,-.09,.074],[.106,.061,.106]]);
+  path(tunnel,stitch,.0013,[[.122,-.21,.03],[.122,-.09,.086],[.122,.061,.118]]);
+ }else{
  slab(tunnel,silver,0,.042,.008,.257,.622,.019,.023);
  patch(tunnel,carbon,1,1,(u,v)=>[(u-.5)*.25,(v-.5)*.611+.042,.011],7,16);
  ring(tunnel,silver,0,.104,.023,.065,.005);disc(tunnel,hide,0,.104,.022,.062);
@@ -25628,8 +25837,9 @@ makeR35Cockpit=function(){
  sign(tunnel,.026,.139,.09,.117,.021,(x,w,h)=>{
   ['P','R','N','D','M'].forEach((v,i)=>text(x,v,w/2,h*(i+.5)/5,w*.58,'#ffffff'));
  },64);
- box(fixed,shadow,.388,-.873,.015,1.656,.06,2.04);
- box(fixed,shadow,.39,-.826,-.865,1.76,.478,.137);
+ }
+ box(fixed,shadow,fd?-.37:.388,-.873,.015,1.656,.06,2.04);
+ box(fixed,shadow,-eye.x,-.826,-.865,1.76,.478,.137);
  const matBase=group(fixed,-.068,-.84,-.55,-pi/2);
  slab(matBase,plastic,0,0,.006,.55,.648,.009,.049);
  slab(matBase,crimson,0,0,.009,.526,.632,.007,.043);
@@ -25639,24 +25849,24 @@ makeR35Cockpit=function(){
  const rest=group(fixed,-.25,-.741,-.713,-.61,.13);
  slab(rest,darkSteel,0,0,0,.094,.209,.067,.012);
  for(let i=-4;i<=4;i++)box(rest,shadow,0,.019*i,.002,.072,.011,.005);
- const pedals=[-.089,.089].map((x,i)=>{
-  const p=group(cabin,x,-.584,-.796,-.24),w=i?.067:.104;
+ const pedals=(fd?[-.033,.096,-.154]:[-.089,.089]).map((x,i)=>{
+  const p=group(cabin,x,-.584,-.796,-.24),w=i===1?.067:.104;
   box(p,plastic,0,-.078,0,.026,.19,.025);
-  slab(p,silver,0,-.182,.042,w,i?.147:.079,.023,.011);
-  for(let j=-2;j<=2;j++)box(p,shadow,0,-.182+j*(i?.026:.013),.045,w*.8,.006,.004);
+  slab(p,silver,0,-.182,.042,w,i===1?.147:.079,.023,.011);
+  for(let j=-2;j<=2;j++)box(p,shadow,0,-.182+j*(i===1?.026:.013),.045,w*.8,.006,.004);
   return p;
  });
  for(const part of [fixed,wheel,...pedals]){
   hvMerge(part);part.traverse(o=>{o.castShadow=o.receiveShadow=false});
  }
- const limits=[.12,.24,.38,.54,.74,1].map(r=>r*r35Spec.maxSpeed);
+ const limits=[.12,.24,.38,.54,.74,1].map(r=>r*(fd?fdSpec:r35Spec).maxSpeed);
  const up=new T.Vector3(0,1,0),delta=new T.Vector3();
- let timer=0,boost=0,rev=850,prevMiles,hood,source;
+ let timer=0,boost=0,rev=850,prevMiles,hood,source,pods,originalPods,lastStage,shift=0;
  g.userData.tick=(dt,steer)=>{
   const tx=window.__TX?.on?window.__TX.S:null;
   const view=fxCk.parent.isCamera?fxCk.parent:window.__TX.cam;
   // Отступ для узкого экрана, поворот головы не изменяет положение панели в машине.
-  const pitch=.124;
+  const pitch=fd?.151:.124;
   const inset=Math.max(0,1-view.aspect/.86);
   cabin.position.set(0,-.043*inset,-.29*inset);
   view.rotateX(-pitch);
@@ -25664,15 +25874,21 @@ makeR35Cockpit=function(){
   g.rotation.x=tx?0:pitch;
   if(tx)fxCk.parent.rotation.x+=pitch;
 
-  const model=player.children.find(o=>o.userData.kind==='gtr');
+  const model=player.children.find(o=>o.userData.kind===key);
   if(model!==source){
    if(hood)body.remove(hood);source=model;
-   hood=model?.getObjectByName('r35Hood')?.clone();
+   hood=model?.getObjectByName(fd?'fdHood':'r35Hood')?.clone();
    if(hood){
-    hood.position.set(-R35_EYE.x,-R35_EYE.y,-R35_EYE.z);
+    hood.position.set(-eye.x,-eye.y,-eye.z);
+    if(fd){
+     hood.position.z-=.33;hood.position.y-=.031;
+     originalPods=model.getObjectByName('rx7Pods');
+     pods=originalPods.clone();hood.add(pods);
+    }
     hood.traverse(o=>{o.castShadow=o.receiveShadow=false});body.add(hood);
    }
   }
+  if(pods)pods.rotation.x=originalPods.rotation.x;
   wheel.updateMatrix();shaft.updateMatrix();
   for(const arm of arms){
    const {sleeve,anchor,elbow}=arm;
@@ -25690,9 +25906,17 @@ makeR35Cockpit=function(){
   const target=kmh<3?(load?3200:850):850+Math.min(1.03,kmh/limits[n-1])*6750;
   rev=onRoad?eg_rpm:rev+(target-rev)*Math.min(1,dt*8);
   const stage=reverse?'R':kmh<.6&&!throttle?'N':String(onRoad?eg_gear:n);
+  if(fd){
+   if(lastStage!==stage){shift=.185;lastStage=stage}
+   shift=Math.max(0,shift-dt);
+   pedals[2].rotation.x+=((shift>0?-.5:-.24)-pedals[2].rotation.x)*Math.min(1,dt*22);
+   const slot=stage==='R'?6:Number(stage)||0;
+   lever.rotation.y+=((slot?(((slot-1)>>1)-1)*.21:0)-lever.rotation.y)*Math.min(1,dt*18);
+   lever.rotation.x+=((-1.46+(slot?(slot%2?-.21:.21):0))-lever.rotation.x)*Math.min(1,dt*18);
+  }
   boost+=((load?1.14*clamp((rev-1200)/3500):0)-boost)*Math.min(1,dt*6);
   if(prevMiles!==miles){speedo.scale(miles);prevMiles=miles;timer=0}
-  speedo.set(kmh*spdK());rpm.set(rev/1000);
+  speedo.set(fd?kmh:kmh*spdK());rpm.set(rev/1000);
   timer-=dt;
   if(timer<=0){
    timer=.08;
@@ -25701,7 +25925,7 @@ makeR35Cockpit=function(){
   }
  };
 };
-/* ===== Конец салона R35 ===== */
+/* ===== Конец салона R35 и FD3S ===== */
 
 
 /* ===== v253: пересборка машины игрока после подключения ВСЕХ модулей =====
@@ -25710,7 +25934,7 @@ makeR35Cockpit=function(){
 styleReady=!!mergeStyle;
 try{if(typeof running==='undefined'||!running)applyPlayerCar()}catch(e){console.error('final reapply',e)}
 
-try{window.__txEyes=()=>{const m={},T=(n,f)=>{try{const e=f();if(e)m[n]=e}catch(_){}};T("gtr",()=>R35_EYE);T("mustang",()=>MU_EYE);T("wrangler",()=>JP_EYE);T("charger",()=>CH_EYE);T("corvette",()=>CV_EYE);T("trx",()=>TRX_EYE);T("gclass",()=>GC_EYE);T("fx_sofa",()=>SOFA_EYE);T("fx_tub",()=>TUB_EYE);T("fx_pumpkin",()=>PK_EYE);T("fx_ufo",()=>UFO_EYE);T("it_f8",()=>F8_EYE);T("it_svj",()=>SV_EYE);T("it_500",()=>F5_EYE);T("it_delta",()=>DL_EYE);T("it_panda",()=>PD_EYE);T("de_kafer",()=>KF_EYE);T("de_300sl",()=>SL_EYE);try{for(const k in HV_EYE)if(!m[k])m[k]=HV_EYE[k]}catch(_){}Object.assign(m,FR_EYES);return m}}catch(e){}
+try{window.__txEyes=()=>{const m={},T=(n,f)=>{try{const e=f();if(e)m[n]=e}catch(_){}};T("gtr",()=>R35_EYE);T("rx7",()=>FD_EYE);T("mustang",()=>MU_EYE);T("wrangler",()=>JP_EYE);T("charger",()=>CH_EYE);T("corvette",()=>CV_EYE);T("trx",()=>TRX_EYE);T("gclass",()=>GC_EYE);T("fx_sofa",()=>SOFA_EYE);T("fx_tub",()=>TUB_EYE);T("fx_pumpkin",()=>PK_EYE);T("fx_ufo",()=>UFO_EYE);T("it_f8",()=>F8_EYE);T("it_svj",()=>SV_EYE);T("it_500",()=>F5_EYE);T("it_delta",()=>DL_EYE);T("it_panda",()=>PD_EYE);T("de_kafer",()=>KF_EYE);T("de_300sl",()=>SL_EYE);try{for(const k in HV_EYE)if(!m[k])m[k]=HV_EYE[k]}catch(_){}Object.assign(m,FR_EYES);return m}}catch(e){}
 })()}catch(e){console.error("heavy init",e)}
 
 /* ===== v276: Таксист ===== */
@@ -26760,7 +26984,7 @@ function mergeModel(src){src.updateMatrixWorld(true);const groups=new Map(),keep
 // Место водителя: у машин с проработанным салоном берём точку глаз из их вида от 1-го лица (*_EYE),
 // у остальных — по стеклам: лобовое стекло → таз водителя ~1 м позади его основания, голова под крышей.
 const DEYE=()=>{try{return window.__txEyes?window.__txEyes():{}}catch(e){return{}}};
-let DEYEM=null;const DSEAT={rc_jet:{x:0,y:.4,z:-.2,nr:1},uk_etype:{x:-.34,y:.27,z:.42,nr:1},fx_emerald:{x:0,y:.3,z:.1,nr:1},fx_rocket:{x:0,y:.5,z:-.3,nr:1}};// ручные поправки: id → {x,y,z} таза водителя в координатах модели
+let DEYEM=null;const DSEAT={rx7:{x:.37,y:.31,z:.29},rc_jet:{x:0,y:.4,z:-.2,nr:1},uk_etype:{x:-.34,y:.27,z:.42,nr:1},fx_emerald:{x:0,y:.3,z:.1,nr:1},fx_rocket:{x:0,y:.5,z:-.3,nr:1}};// ручные поправки: id → {x,y,z} таза водителя в координатах модели
 function seatOf(g,v,bb){const id=v.id,W=bb.max.x-bb.min.x,Hh=bb.max.y-bb.min.y,Lz=bb.max.z-bb.min.z,xc=(bb.min.x+bb.max.x)/2,zc=(bb.min.z+bb.max.z)/2;
  if(DSEAT[id])return Object.assign({src:'fix'},DSEAT[id]);
  DEYEM=DEYEM||DEYE();const e=DEYEM[id];
@@ -27102,10 +27326,15 @@ function buildDoor(m,v,bb){const kind=carKind(v),D={kind,door:null,hole:null};co
  D.stand={x:surf+.62,z:kind==='swing'||kind==='scissor'||kind==='gull'?dz1+.05:seat.z};
  if(v.id==='fx_tank'){try{const rp=roofSpot(m,bb);const dk=(x,z)=>{const rc=mkRc(new V3(x,bb.max.y+1,z),new V3(0,-1,0));const h=rc.intersectObject(m,true).find(q=>{for(let o=q.object;o;o=o.parent)if(!o.visible)return false;return!!q.face});return h?h.point.y:null};
   const ey=dk(surf-.3,seat.z);D.edge={x:surf-.3,y:ey!=null?ey:bb.min.y+H*.45,z:seat.z};D.hatch={x:rp.x+.28,y:rp.y,z:rp.z+.5};{const tb=new THREE.Box3();let best=null;for(let x=-1.2;x<=1.2;x+=.08)for(let z=rp.z-1.6;z<=rp.z+1.6;z+=.08){if(Math.abs(x-rp.x)<.55&&Math.abs(z-rp.z)<.25)continue;const rc=mkRc(new V3(x,bb.max.y+1,z),new V3(0,-1,0));const h=rc.intersectObject(m,true).find(q=>{for(let o=q.object;o;o=o.parent)if(!o.visible)return false;if(!q.face||!q.object.geometry)return false;const g=q.object.geometry;if(!g.boundingBox)g.computeBoundingBox();tb.copy(g.boundingBox).applyMatrix4(q.object.matrixWorld);const sz=tb.getSize(new V3());return Math.min(sz.x,sz.z)>.18});if(h&&h.point.y<rp.y+.5&&(!best||h.point.y>best.y+.01))best={x,y:h.point.y,z}}if(best)D.hatch=best}}catch(e){D.hatch=null}}
+ // У праворульной FD пассажир садится слева. Отражаем рассчитанную по кузову дверь.
+ if(v.id==='rx7'){
+  D.sx=-1;D.surf=-surf;D.stand.x*=-1;D.seat.x*=-1;
+  for(const part of [D.door,D.hole])if(part){part.position.x*=-1;part.scale.x=-1}
+ }
  if(kind==='sidecar')D.stand={x:bb.min.x-.6,z:seat.z};
  return D}
 function doorSet(ang){const D=TX.D;if(!D||!D.door)return;const o=ang>.001;D.door.visible=o;D.hole.visible=o;const d=D.door;
- if(D.kind==='swing'){d.rotation.set(0,ang,0)}
+ if(D.kind==='swing'){d.rotation.set(0,ang*D.sx,0)}
  else if(D.kind==='scissor'){d.rotation.set(-ang*1.05,ang*.12,0)}
  else if(D.kind==='gull'){d.rotation.set(0,0,ang*1.45)}}
 const doorMax=()=>TX.D&&TX.D.kind==='swing'?1.1:1;
