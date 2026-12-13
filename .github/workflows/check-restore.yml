@@ -1,34 +1,18 @@
-name: News v440
+name: Validate public game
 on:
   push:
     branches: [restore-from-v433]
 permissions:
-  contents: write
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-          ref: 861f95a4fca3ec21750c072a4d793774e8d9c324
       - run: |
-          node <<'JS'
-          const fs=require('fs'),s=fs.readFileSync('index.html','utf8'),a="$('menu').append(lb);";
-          if(s.split(a).length!==2)throw Error(a);
-          fs.writeFileSync('gonshchik_v440.html',s.replace("GAME_BUILD = 'v439'","GAME_BUILD = 'v440'").replace(a,()=>a+'\n'+"{\n const news=document.createElement('button'),panel=document.createElement('dialog'),css=document.createElement('style');\n news.id='patchNotes';news.className='secondary';panel.id='patchDialog';\n css.textContent=`#menu #patchNotes{position:absolute;right:82px;bottom:14px;z-index:19;padding:9px 13px;min-height:34px;font-size:13px;width:auto;border-radius:18px}\n #menu.sub #patchNotes,#menu:has(.page.active:not(#mainPage)) #patchNotes{display:none}\n #patchNotes[data-new=\"1\"]::before{content:\"\";display:inline-block;background:#ffb52d;border-radius:50%;height:8px;width:8px;margin-right:7px}\n #patchDialog{background:#101e32;color:white;padding:22px;border:1px solid #40546b;border-radius:20px;width:min(410px,90vw);max-height:84dvh;overflow:auto;text-align:left;box-sizing:border-box}\n #patchDialog::backdrop{background:#030916ba}\n #patchDialog h2{font-size:22px;margin:0 0 14px}\n #patchDialog p{line-height:1.45;margin:6px 0 16px;font-size:15px}\n #patchDialog b{color:#ffbf62;font-size:14px}\n #patchDialog button{font-size:14px;min-height:40px;padding:8px;margin:3px 0;width:100%}\n body.phone-mode #menu #patchNotes{position:fixed;left:calc(82px + var(--sal,0px));top:calc(6px + var(--sat,0px));right:auto;bottom:auto;height:36px;font-size:12px;padding:5px 9px}`;\n document.head.append(css);lb.after(news);document.body.append(panel);\n const tr=(ru,en)=>lang==='en'?en:ru;\n const title=()=>news.textContent=tr('Что нового','What’s new');\n title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});\n try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v440'?'0':'1'}catch{news.dataset.new='1'}\n news.onclick=()=>{\n  panel.replaceChildren();\n  function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}\n  add('h2',news.textContent);\n  for(const [v,ru,en] of [[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){\n   add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))\n  }\n  const demo=add('button',tr('Показать в гараже','Show in garage'));\n  demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};\n  const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();\n  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v440')}catch{}\n };\n}"));
-          const path='tests/random-browser.cjs';
-          fs.writeFileSync(path,fs.readFileSync(path,'utf8').replace("  step='garage';",()=>"  const news=document.getElementById('patchNotes'),popup=document.getElementById('patchDialog');\n  ok(news&&news.dataset.new==='1','unread');\n  news.click();\n  ok(popup.open&&popup.textContent.includes('v440'),'notes shown');\n  ok(localStorage.getItem('gonshchikSeenNews')==='v440','read');\n  popup.querySelector('button').click();\n  ok(!popup.open&&document.getElementById('garagePage').classList.contains('active'),'demo');\n  initAudio();\n  for(const [key,n] of [['masterVolume',61],['ambientVolume',17]]){\n   const slider=document.getElementById(key);slider.value=n;slider.dispatchEvent(new Event('input'));\n   ok(JSON.parse(localStorage.getItem('gonshchikPlayerSettings'))[key]===n,'save '+key);\n  }\n  step='garage';"));
-          JS
-          node publish.js gonshchik_v440.html
-          node --test tests/*.test.js
-          npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts playwright@1.56.1
-          export NODE_PATH="$RUNNER_TEMP/qa/node_modules" CHROME="$(which google-chrome)"
-          node tests/random-browser.cjs ural
-          cat version.json
-          git config user.name github-actions[bot]
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git tag rollback-before-v440 HEAD
-          git add index.html version.json tests/random-browser.cjs
-          git commit -m 'v440 — Что нового и показ кнопки в гараже'
-          git push --atomic origin HEAD:refs/heads/main refs/tags/rollback-before-v440 HEAD:refs/tags/v440
+          for attempt in {1..12}; do
+            curl -fsSL 'https://nedomerok1.github.io/gonshchik-app/?_gbuild=440' -o index.html
+            curl -fsSL 'https://nedomerok1.github.io/gonshchik-app/version.json?_gbuild=440' -o version.json
+            if echo "a2b7dd40378aef13af942bacf2b54c91fa87cacef9e576ee19a8cc018c31ce0d  index.html" | sha256sum -c && node -e "const m=require('./version.json');if(m.build!==440||m.sha256!=='a2b7dd40378aef13af942bacf2b54c91fa87cacef9e576ee19a8cc018c31ce0d')process.exit(1)"; then exit 0; fi
+            sleep 10
+          done
+          exit 1
