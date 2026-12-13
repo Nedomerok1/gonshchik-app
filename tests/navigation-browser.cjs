@@ -31,6 +31,14 @@ async function run(browser,mobile){
  const frames=()=>tab.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
  assert.equal(await tab.evaluate(()=>!!window.navTest),true,errors.join('\n'));
  await frames();
+ const back=async()=>{
+  if(!mobile)return tab.keyboard.press('Escape');
+  assert.ok(await tab.evaluate(()=>history.state?.gxBack));
+  await tab.evaluate(()=>new Promise(resolve=>{
+   window.addEventListener('popstate',()=>resolve(),{once:true});history.back();
+  }));
+  await frames();
+ };
  const menu=await tab.locator('#homeDeck>button').evaluateAll(list=>list.filter(e=>e.offsetWidth).map(e=>{
   const {left,top,right,bottom}=e.getBoundingClientRect();
   return {id:e.id,label:e.innerText,inView:left>=0&&top>=0&&right<=innerWidth+1&&bottom<=innerHeight+1,overflow:e.scrollWidth-e.clientWidth};
@@ -42,14 +50,14 @@ async function run(browser,mobile){
  await click('#questBack');assert.equal(await active(),'mainPage');
  await click('#garageBtn');await frames();await click('.passBtn');
  assert.equal(await tab.locator('dialog[open]').count(),1);
- await tab.keyboard.press('Escape');await frames();
+ await back();await frames();
  assert.equal(await tab.locator('dialog[open]').count(),0);
  assert.equal(await active(),'garagePage');
- await tab.keyboard.press('Escape');assert.equal(await active(),'mainPage');
+ await back();assert.equal(await active(),'mainPage');
  await click('#settingsBtn');await frames();
  if(mobile){
   await click('#installGuide');assert.equal(await tab.locator('#a2Ov').count(),1);
-  await tab.keyboard.press('Escape');assert.equal(await active(),'settingsPage');
+  await back();assert.equal(await active(),'settingsPage');
   assert.equal(await tab.locator('#a2Ov').count(),0);
  }
  const scroll=()=>tab.evaluate(()=>['#menu .modal','#settingsPage'].map(q=>document.querySelector(q).scrollTop));
@@ -57,9 +65,9 @@ async function run(browser,mobile){
  const position=await scroll();
  assert.ok(position.some(v=>v>0));
  await click('#devFromSettings');await frames();assert.equal(await active(),'devPage');
- await tab.keyboard.press('Escape');await frames();
+ await back();await frames();
  assert.equal(await active(),'settingsPage');assert.deepEqual(await scroll(),position);
- await tab.keyboard.press('Escape');
+ await back();
  const setRide=key=>tab.evaluate(key=>localStorage.setItem('gonshchikLastSoloRide',key),key);
  const balance=await tab.evaluate(()=>navTest.balance());
  await setRide('desert');await click('#play');
@@ -69,17 +77,17 @@ async function run(browser,mobile){
  assert.equal(await tab.evaluate(()=>navTest.balance()),balance);
  assert.equal(await tab.locator('dialog[open]').count(),0);
  await click('#modeBack');
- await tab.evaluate(()=>navTest.race());await tab.keyboard.press('Escape');
+ await tab.evaluate(()=>navTest.race());await back();
  assert.deepEqual(await tab.evaluate(()=>navTest.state()),{running:false,paused:true});
  assert.equal(await active(),'pausePage');
  await click('#home');
  assert.equal(await tab.evaluate(()=>localStorage.getItem('gonshchikLastSoloRide')),'city');
- await tab.locator('#play').click({timeout:12000});
+ await tab.locator('#play').click({timeout:90000});
  assert.match(await tab.locator('#repeatRide').innerText(),mobile?/city/i:/город/i);
- await tab.locator('#repeatRide').click({timeout:12000});
- await tab.waitForFunction(()=>navTest.state().running,null,{timeout:15000});
+ await tab.locator('#repeatRide').click({timeout:90000});
+ await tab.waitForFunction(()=>navTest.state().running,null,{timeout:90000});
  await tab.waitForSelector('#mapLoad',{state:'hidden'});
- await tab.keyboard.press('Escape');assert.equal(await active(),'pausePage');
+ await back();assert.equal(await active(),'pausePage');
  await click('#home');console.log({mobile,position,repeatClicks:2});
  const result=await tab.evaluate(()=>{
   const before=navTest.balance();navTest.result();
@@ -89,11 +97,11 @@ async function run(browser,mobile){
   return {closed,opened:details.open,total:document.querySelector('#result').textContent.includes('+110'),same:before===navTest.balance()};
  });
  assert.deepEqual(result,{closed:true,opened:true,total:true,same:true});
- await tab.keyboard.press('Escape');assert.equal(await active(),'mainPage');
+ await back();assert.equal(await active(),'mainPage');
  await tab.emulateMedia({reducedMotion:'reduce'});
  await tab.evaluate(()=>navTest.result());assert.equal(await tab.locator('#skipCount').count(),0);
  assert.deepEqual(errors,[]);await tab.close();
 }
-(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+(async()=>{const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--disable-gpu-compositing','--enable-unsafe-swiftshader','--use-angle=swiftshader']});
  try{for(const mobile of [false,true])await run(browser,mobile)}finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

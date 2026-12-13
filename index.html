@@ -3707,6 +3707,44 @@ document.addEventListener('keydown',e=>{
  if(e.code!=='Escape')return;
  if(pg.id==='overPage')$('overHome').click();else{const b=pg.querySelector('.back,#acBack,#pgBack');if(b)b.click();else if(pg.id!=='mainPage')showPage('mainPage')}   // Esc в меню: из магазина, заданий, гаража, настроек, карт — назад
 });
+// One same-document history entry for the whole game. Back on the home
+// screen consumes it without rearming, so the browser can leave normally.
+(()=>{
+ const inside=()=>!$('mainPage').classList.contains('active')||$('menu').style.display==='none'||
+  !!document.querySelector('dialog[open],#a2Ov,#invPick.show,#winOverlay.show');
+ function arm(){
+  if(history.state?.gxBack||!inside())return;
+  try{
+   history.scrollRestoration='manual';
+   history.pushState({...history.state,gxBack:true},'');armed=true;
+  }catch{} // Embedded clients may disable the History API.
+ }
+ const changes=new MutationObserver(arm);
+ changes.observe($('menu'),{attributes:true,attributeFilter:['style']});
+ changes.observe($('mainPage'),{attributes:true,attributeFilter:['class']});
+ document.addEventListener('click',()=>queueMicrotask(arm),true);
+ let armed=!!history.state?.gxBack;
+ window.addEventListener('popstate',e=>{
+  if(e.state?.gxBack){armed=true;return}
+  if(!armed||!inside()){armed=false;return}
+  armed=false;
+  const dialog=[...document.querySelectorAll('dialog[open]')].pop();
+  if(dialog){
+   if(dialog.requestClose)dialog.requestClose('cancel');
+   else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close('cancel');
+  }else if(waitingForKey){
+   waitingForKey=null;
+   document.querySelectorAll('.keyBind.waiting').forEach(b=>b.classList.remove('waiting'));
+   refreshKeyLabels();
+  }else if(document.querySelector('#invPick.show .invPickClose')){
+   document.querySelector('#invPick.show .invPickClose').click();
+  }else{
+   // Reuse the active mode's Escape handler, including its pause logic.
+   document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',code:'Escape',bubbles:true,cancelable:true}));
+  }
+  arm();
+ });
+})();
 document.addEventListener('keyup',e=>pressedKeys.delete(e.code));window.addEventListener('blur',()=>{pressedKeys.clear();gas=false;brake=false;joy=0});
 function bindPedal(id,type){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);if(type==='gas')gas=true;else brake=true;el.classList.add('down')});const up=()=>{if(type==='gas')gas=false;else brake=false;el.classList.remove('down')};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,up))}bindPedal('gas','gas');bindPedal('brake','brake');
 const sensitivity=()=>$('sensitivity').value/100;
@@ -4037,18 +4075,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v445'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v446'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в гараже','Show in garage'));
   demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v445')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v446')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -13747,7 +13785,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v445';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v446';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
