@@ -919,3 +919,41 @@ test('Holiday Volga clears the chrome wheel lip on every tire and ride height',(
   assert.ok(maxRadius>.2&&maxRadius<u.archRadius-.008,'ride '+ride+' tire '+tire+' radius '+maxRadius);
  }
 });
+const deer=()=>game.winterModel({id:'ny_deer',color:0x6b4326});
+test('Reindeer 4x4 preserves wheelbase and hitbox with separate lights and license plates',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/deer.js'),'utf8');
+ assert.equal(section(' // <src/cars/deer.js>\n',' // </src/cars/deer.js>'),' // <src/cars/deer.js>\n'+src);
+ const a=deer(),b=deer(),u=a.userData;
+ assert.equal(u.kind,'ny_deer');
+ assert.equal(u.collisionHalf.x,1.08);assert.ok(Math.abs(u.collisionHalf.z*2-4.71667961)<1e-8);
+ assert.equal(u.wheels.length,4);
+ assert.ok(Math.abs(u.wheels[2].t.position.z-u.wheels[0].t.position.z-4.25*.62)<1e-8);
+ for(const turn of [-.42,.42]){
+  game.v2Spin(a,8,.16,turn);
+  for(const w of u.wheels){
+   assert.equal(w.t.position.y,.42);
+   assert.equal(w.t.rotation.y,w.f?turn:0);
+  }
+ }
+ a.getObjectByName('ny_deerExterior').traverse(o=>{
+  if(o.material?.name==='bodyPaint')assert.equal(o.material.userData.stockPaint,0x6b4326);
+  if(o.isMesh)assert.ok(o.geometry.attributes.position.array.every(Number.isFinite));
+ });
+ u.tailLights(true);
+ for(const name of ['ny_deerRings','deerNose']){
+  assert.ok(a.getObjectByName(name).material.emissiveIntensity>b.getObjectByName(name).material.emissiveIntensity);
+ }
+ game.addBrakeLights(a);
+ game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(b.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ game.attachPlate(a,u.kind,{});
+ assert.equal(a.getObjectByName('ny_deerPlaques').visible,false);
+ assert.equal(b.getObjectByName('ny_deerPlaques').visible,true);
+ assert.equal(a.children.filter(p=>p.name==='plateMount').length,2);
+ let tuned;
+ game.buildStyle={kit:2,wing:2};
+ try{tuned=deer()}finally{game.buildStyle={}}
+ for(const key of ['ny_deerKit','ny_deerWing']){
+  assert.ok(a.getObjectByName(key));assert.equal(tuned.getObjectByName(key),undefined);
+ }
+});

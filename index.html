@@ -2758,7 +2758,7 @@ function styleCar(g,id,preview){
    const rows=[],line=[],end=bumper(d);
    for(let j=-6;j<=6;j++){
     // У купе бампер уже колеи. Крайние лучи должны попадать в скругления.
-    const compact=ud.kind==='sport'||ud.kind==='ny_ginger'||ud.kind==='ny_elka';
+    const compact=ud.kind==='sport'||ud.kind==='ny_ginger'||ud.kind==='ny_elka'||ud.kind==='ny_deer';
     const u=j/6,x=u*width*(compact?.439:.485);
     const hit=probe(x,level+.105*unit,end+d*unit,0,0,-d);
     const z=end+d*T.MathUtils.clamp(d*((hit?.z??end)-end),-.22*unit,.12*unit);
@@ -2818,7 +2818,7 @@ function styleCar(g,id,preview){
 
 function modelOf(key){return String(key).split('~')[0]}
 // Меняем ключ снимка только при смене внешней модели, включая её дубликаты.
-function photoRevision(id){const model=modelOf(id);return model==='sport'?':sport419':model==='ny_ginger'?':ginger421':model==='ny_elka'?':elka423':model==='nsx'?':nc1:2':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':model==='supra'?':a80':''}
+function photoRevision(id){const model=modelOf(id);return model==='sport'?':sport419':model==='ny_ginger'?':ginger421':model==='ny_elka'?':elka423':model==='ny_deer'?':deer424':model==='nsx'?':nc1:2':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':model==='supra'?':a80':''}
 function itemSortOptions(select,tab){
  const option=(key,ru,en)=>select.add(new Option(lang==='en'?en:ru,key));
  option('default','По умолчанию','Default');
@@ -3724,7 +3724,7 @@ if(firstPerson){
  player.children.forEach(o=>{o.visible=o===vlShield?!!vlShield.userData.on:true});
  cockpit.visible=false;bikeCockpit.visible=false;fCockpit.visible=false;fxCk.visible=false;
  // Запас под задний свес A80, NC1, FD3S, F40 и R35 при минимальном угле обзора на старте.
- roadCamera(camera,player.position.x,5,dt,false,activeSpec.id==='supra'||activeSpec.id==='rx7'||activeSpec.id==='nsx'||activeSpec.id==='ferrariF40'?9.65:activeSpec===starterSpec||activeSpec.id==='ny_ginger'?9.48:activeSpec.id==='ny_elka'?10.25:activeSpec.id==='gtr'?9.85:undefined);
+ roadCamera(camera,player.position.x,5,dt,false,activeSpec.id==='supra'||activeSpec.id==='rx7'||activeSpec.id==='nsx'||activeSpec.id==='ferrariF40'?9.65:activeSpec===starterSpec||activeSpec.id==='ny_ginger'?9.48:activeSpec.id==='ny_deer'?10.45:activeSpec.id==='ny_elka'?10.25:activeSpec.id==='gtr'?9.85:undefined);
 }}
 if(firstPerson&&running&&!isBikeId(equippedCar)&&!isFormulaId(equippedCar))ckMirrorPass();
 if(!running&&!paused&&!window.__TX?.on&&(WHL.a||WHL.was))wheelieTick(dt,0,false,false);
@@ -4522,7 +4522,7 @@ function bikeTailOf(g){if(g.userData.kind==='ural_sidecar')return{y:.74,z:.96};c
 function isBikeModel(g){return !!(g&&g.userData&&(g.userData.isBike||g.userData.kind==='ural_sidecar'))}
 function attachPlate(g,carId,forced){if(!carPlates)return;const pl=forced||PLATES.find(x=>x.id===carPlates[carId]);if(!pl)return;const cv=document.createElement('canvas');drawPlate(cv,pl);if(isBikeModel(g)){const T=bikeTailOf(g),bt=new THREE.CanvasTexture(cv),bm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.105),new THREE.MeshBasicMaterial({map:bt}));bm.position.set(0,T.y-.14,T.z+.074);g.add(bm);const dm=new THREE.MeshStandardMaterial({color:0x0c0f13,roughness:.6}),bb=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,.014),dm),br=new THREE.Mesh(new THREE.BoxGeometry(.04,.12,.05),dm);bb.position.set(0,T.y-.14,T.z+.064);br.position.set(0,T.y-.09,T.z+.03);g.add(bb,br);return}
  const T=THREE,tex=new T.CanvasTexture(cv),ud=g.userData,heavy=ud.hvd;
- if(ud.kind==='ny_elka'||ud.kind==='ny_ginger'||ud.kind==='sport'||ud.kind==='supra'||ud.kind==='rx7'||ud.kind==='nsx'||ud.kind==='gtr'||ud.kind==='ferrariF40'){const plaques=g.getObjectByName(ud.kind+'Plaques');if(plaques)plaques.visible=false}
+ if(ud.kind==='ny_deer'||ud.kind==='ny_elka'||ud.kind==='ny_ginger'||ud.kind==='sport'||ud.kind==='supra'||ud.kind==='rx7'||ud.kind==='nsx'||ud.kind==='gtr'||ud.kind==='ferrariF40'){const plaques=g.getObjectByName(ud.kind+'Plaques');if(plaques)plaques.visible=false}
  const hubs=heavy?.hubs||ud.wheels?.map(w=>w.t)||[],probe=panelProbe(g,hubs);
  const PFIX={hv_magistral:{fy:.82},hv_sokol:{fy:.85},hv_taiga:{fy:1.25},mt_grom:{fy:1.9},mt_dino:{fy:1.72},mt_plamya:{fy:1.9},trx:{fy:.71},wrangler:{ry:.56}};
  const box=new T.Box3().setFromObject(g),at=ud.plateAt,adjust=PFIX[modelOf(carId)]||PFIX[ud.kind];
@@ -5245,7 +5245,7 @@ function glowTex(rgb){_glowCache=_glowCache||{};if(_glowCache[rgb])return _glowC
 function glowSprite(rgb,size){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(size,size,1);return sp}
 function addBrakeLights(pm){
  // У фасонных фонарей подсвечиваем штатный контур.
- const strip=(pm.userData.kind==='ny_elka'||pm.userData.kind==='ny_ginger'||pm.userData.kind==='sport'||pm.userData.kind==='supra'||pm.userData.kind==='rx7'||pm.userData.kind==='nsx'||pm.userData.kind==='gtr'||pm.userData.kind==='ferrariF40')&&pm.getObjectByName('brakeStrip');
+ const strip=(pm.userData.kind==='ny_deer'||pm.userData.kind==='ny_elka'||pm.userData.kind==='ny_ginger'||pm.userData.kind==='sport'||pm.userData.kind==='supra'||pm.userData.kind==='rx7'||pm.userData.kind==='nsx'||pm.userData.kind==='gtr'||pm.userData.kind==='ferrariF40')&&pm.getObjectByName('brakeStrip');
  if(strip){
   const {x,y,z,haloSize=1.05}=pm.userData.tailLamp,halos=[];
   strip.material=strip.material.clone();
@@ -8297,7 +8297,7 @@ function nyBolid(v){
  g.userData.kind=v.id;return g}
 var winterModel;
 function nyCar(v){
- if(winterModel&&(v.id==='ny_ginger'||v.id==='ny_elka'))return winterModel(v);
+ if(winterModel&&(v.id==='ny_ginger'||v.id==='ny_elka'||v.id==='ny_deer'))return winterModel(v);
  if(v.id==='ny_bolid')return nyBolid(v);
  if(v.id==='ny_sleigh')return nySleighModel(v);
  const key={ny_ginger:'golf',ny_elka:'volga',ny_deer:'lcr',ny_comet:'apex'}[v.id],sp=SPECS[key];
@@ -13462,7 +13462,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v423';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v424';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24084,7 +24084,7 @@ let buildNsxView;
   return body;
  }
  // Разноширокие колёса 17–20". Суппорт остаётся на поворотной ступице.
- function sportWheel({w,r,rim,forged,speedline,bbs,a80,cream,classic}){
+ function sportWheel({w,r,rim,forged,speedline,bbs,a80,cream,classic,trail}){
   const spin=new T.Group(),h=w/2;
   const rubber=mat(0x030405,.86,0),alloy=mat(forged?0x777f8c:0xbfc3cb,.19,.64),gun=mat(forged?0x15191f:0x191e26,.32,.68),
    disc=mat(0x1c1d1e,.49,.84);
@@ -24092,7 +24092,7 @@ let buildNsxView;
   const add=(geo,m,x=0,y=0,z=0)=>{
    const o=new T.Mesh(geo,m);o.position.set(x,y,z);spin.add(o);return o;
   };
-  const lathe=(m,points)=>add(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),cream||classic?36:56).rotateZ(-PI/2),m);
+  const lathe=(m,points)=>add(new T.LatheGeometry(points.map(p=>new T.Vector2(...p)),cream||classic||trail?36:56).rotateZ(-PI/2),m);
   const tire=[[rim,-h+.009],[r-.038,-h],[r-.015,-h+.008],[r-.003,-h+.023],[r,-h+.039]];
   for(const d of [-.48,-.16,.16,.48]){
    const x=h*d;tire.push([r,x-.005],[r-.005,x-.004],[r-.005,x+.004],[r,x+.005]);
@@ -24103,7 +24103,21 @@ let buildNsxView;
   lathe(alloy,[[rim-.009,h-.009],[rim,h-.009],[rim+.001,h-.004],[rim-.009,h-.004],[rim-.009,h-.009]]);
   const disk=(m,radius,x,depth,n=40,y=0,z=0)=>add(new T.CylinderGeometry(radius,radius,depth,n).rotateZ(PI/2),m,x,y,z);
   disk(disc,rim*.79,h-(speedline?.109:.078),.012);disk(gun,.087,h-.069,.019);
-  if(classic){
+  if(trail){
+   alloy.color.setHex(0x9f7742);gun.color.setHex(0x110e0b);
+   disk(gun,rim-.008,h-.038,.031);
+   disk(alloy,.092,h-.018,.029);disk(gun,.058,h-.003,.018);
+   for(let i=0;i<8;i++){
+    const a=PI*i/4,y=Math.cos(a),z=Math.sin(a);
+    add(new T.BoxGeometry(.027,.137,.055),alloy,h-.023,.136*y,.136*z).rotation.x=a;
+    disk(gun,.012,h-.002,.01,6,.071*y,.071*z);
+    disk(alloy,.008,h-.002,.009,8,(rim-.018)*y,(rim-.018)*z);
+   }
+   for(let j=0;j<26;j++)for(const side of [-1,1]){
+    const a=PI*(j+.16*side)/13;
+    add(new T.BoxGeometry(h*.953,.026,.056),rubber,side*h*.49,(r-.011)*Math.cos(a),(r-.011)*Math.sin(a)).rotation.set(a,side*.24,0);
+   }
+  }else if(classic){
    disk(alloy,rim-.008,h-.035,.043);
    for(let i=0;i<12;i++){
     const a=PI*i/6;
@@ -25959,6 +25973,164 @@ let buildNsxView;
  };
  })();
  // Геометрия собирается один раз для каждой модели. У копий свои узлы поворота и торможения.
+ // <src/cars/deer.js>
+ // Олень-вездеход. Отдельный трёхдверный кузов на исходной базе 4.25 × .62 м.
+ const deerAxles=[-1.3175,1.3175].map(z=>({x:.84,z,r:.42,w:.289,rim:.221,arch:.535,trail:true}));
+ function deerBody(color){
+  const kit=panelTools(color);
+  const {body,aero,lip,paint,piano,black,carbon,seam,chrome,glass,ruby,led,stop,amber,
+   put,box,oval,grid,line,select,inset,ring,script,sign}=kit;
+  Object.assign(paint,{roughness:.341,metalness:.46,envMapIntensity:.582});
+  const running=ruby.clone(),beam=led.clone(),nose=ruby.clone();
+  const cream=mat(0xf5d59a,.39,.26),gold=mat(0xc48933,.28,.55),pine=mat(0x01291d,.35,.4);
+  for(const m of [cream,gold,pine])m.side=T.DoubleSide;
+  running.emissive.setHex(0xff0803);running.emissiveIntensity=0;
+  nose.color.setHex(0xbe0003);nose.emissive.setHex(0xff0412);
+  const F=-2.085,A=-.888,B=1.997,R=2.091,belt=.934,sill=.339;
+  const sec=profile([
+   [F,.871,1.012,1.074,1.095],[-1.971,.957,1.053,1.106,1.128],[-1.36,.978,1.081,1.149,1.153],
+   [A,.969,1.082,1.173,1.16],[.237,.949,1.093,1.18,1.167],[1.29,.982,1.107,1.198,1.202],
+   [1.896,.956,1.097,1.181,1.19],[B,.932,1.092,1.164,1.182],[R,.886,1.072,1.14,1.167]
+  ]);
+  const crown=(z,u)=>mix(sec(z,3),sec(z,4),u*u)-(sec(z,4)-sec(z,2))*(1-Math.sqrt(1-clamp((u-.835)/.165)**2));
+  const width=(z,y)=>sec(z,1)-.081*clamp((sec(z,2)-y)/.768)**2+.012*Math.exp(-((y-1.003)**2)/.004);
+  const depth=(u,y)=>(1-u**5)*(.084+.032*clamp((.78-y)/.215));
+  const skin=fastbackSkin(kit,deerAxles,{F,A,B,R,belt,sill,sec,crown,compact:true});
+  const roof=profile([
+   [A,crown(A,0),crown(A,belt),sec(A,1)*belt,0],[-.752,1.331,1.293,.872,.047],
+   [-.42,1.771,1.728,.804,.044],[-.311,1.871,1.831,.798,.011],[-.171,1.902,1.868,.809,0],
+   [1.545,1.912,1.873,.813,0],[1.792,1.891,1.849,.81,-.016],[1.887,1.781,1.733,.822,-.018],
+   [1.949,1.408,1.394,.865,-.021],[B,crown(B,0),crown(B,belt),sec(B,1)*belt,0]
+  ]);
+  const plaque=script('NORTH',71,108,true),mark=script('4 × 4',92,113);
+  box(black,[0,.359,0],[1.244,.047,4.14]);
+  for(const s of [-1,1]){
+   const side=(z,y,d=0)=>[s*(width(z,y)+d),y,z];
+   const face=(z,u,y,d=0)=>[s*u*mix(sec(z,1),width(z,y),u**4),y,z+Math.sign(z)*(depth(u,y)+d)];
+   const front=(...p)=>face(F,...p),rear=(...p)=>face(R,...p);
+   const top=(z,u,d=0)=>{
+    const y=crown(z,u);
+    return [s*u*sec(z,1),y+d,z+Math.sign(z)*depth(u,y)*clamp((Math.abs(z)-2)/(Math.abs(z<0?F:R)-2))**3];
+   };
+   skin(s,side,face,top);
+   for(const {z,r,arch} of deerAxles){
+    const edge=(a,k,d)=>side(z+(arch+k)*Math.cos(a),r+(arch+k)*Math.sin(a),d);
+    grid(carbon,32,4,(u,v)=>edge(PI*u,.071*v,.025+.04*Math.sin(PI*v)));
+    grid(piano,32,1,(u,v)=>edge(PI*u,0,.027*v));
+    line(gold,.009,range(32).map(t=>edge(PI*t,.056,.053)));
+    for(let i=1;i<8;i++){
+     put(new T.CylinderGeometry(.013,.013,.014,6).rotateZ(PI/2),gold,edge(PI*i/8,.03,.066));
+    }
+   }
+   const {pillar,pane,canopy}=fastbackGlass(grid,s,top,roof,A,B,belt);
+   for(const [a,b,m,w] of [[A,-.839,paint,1],[-.839,-.394,glass,.929],[-.394,-.308,piano,1],
+    [-.308,1.827,cream,1],[1.827,1.889,pine,1],[1.889,1.973,glass,.868],[1.973,B,paint,1]]){
+    pane(a,b,0,w,m,14,12);
+    if(w<1){
+     pane(a,b,w,1,paint,4,14);
+     for(const z of [a,b])line(piano,.014,range(14).map(t=>canopy(z,w*t,.004)));
+     line(piano,.013,range(14).map(t=>canopy(mix(a,b,t),w,.004)));
+    }
+   }
+   for(const [a,b,m] of [[A,-.761,paint],[-.761,.534,glass],[.534,.675,piano],[.675,1.704,glass],[1.704,B,paint]])
+    grid(m,17,6,(u,v)=>pillar(mix(a,b,u),v));
+   for(const v of [0,1])line(piano,.019,range(36).map(t=>pillar(mix(-.761,1.704,t),v,.004)));
+   for(const z of [-.761,.532,.675,1.204,1.704])line(piano,.017,range(9).map(t=>pillar(z,t,.007)));
+   line(cream,.025,range(30).map(t=>pillar(mix(-.291,1.835,t),1,.015)));
+   line(seam,.005,range(18).map(t=>top(mix(F,A,t),.638+.127*t,.005)));
+   line(piano,.012,range(11).map(t=>canopy(-.796+.038*t,.07+.71*t,.018)));
+   line(seam,.006,[[-.731,1.146],[-.728,.985],[-.692,.485],[-.609,.423],[.521,.423],[.592,.519],[.594,1.159]].map(p=>side(...p,.008)),4);
+   // Двойная полоса идёт над арками и огибает заднее крыло.
+   for(const [h,m,w] of [[1.07,cream,.029],[1.028,gold,.011]])
+    grid(m,44,1,(u,v)=>side(mix(-1.947,1.895,u),h+w*v+.059*clamp((u-.731)/.122),.01));
+   box(piano,side(.378,.932,.018),[.066,.072,.221]);
+   box(gold,side(.378,.944,.057),[.025,.027,.151]);
+   const badge=sign(mark,side(1.838,.986,.026),.201,.072,s*PI/2);
+   badge.rotation.y+=s*.171;
+   line(carbon,.032,[side(-.598,1.152),[s*1.047,1.263,-.551]]);
+   oval(piano,[s*1.049,1.29,-.564],[.117,.105,.073]);
+   oval(chrome,[s*1.049,1.29,-.527],[.101,.087,.049]);
+   select(aero);
+   box(carbon,[s*.934,.364,0],[.209,.089,1.356]);
+   for(let i=0;i<12;i++)box(piano,[s*.993,.413,-.573+i*.104],[.085,.013,.042]);
+   line(gold,.01,[[s*1.038,.373,-.648],[s*1.038,.373,.648]]);
+   select(body);
+   inset(front,[[0,.675,1.025],[.499,.675,1.025],[.888,.676,1.022],[.989,.745,.939]],[[gold,.019],[piano,.033,.941]]);
+   for(const y of [.715,.77,.825,.88,.935,.99])line(chrome,.009,range(8).map(t=>front(.55*t,y,.042)));
+   for(const [m,r,d] of [[carbon,.181,.045],[cream,.151,.052],[black,.124,.061],[beam,.096,.077],[led,.056,.089]])
+    ring(front,.789,.865,r/.87,r,d,m);
+   ring(front,.789,.865,.121,.106,.091,gold,.942);
+   ring(front,.789,.865,.16,.14,.093,beam,.904);
+   inset(front,[[.703,.591,.661],[.917,.592,.662]],[[piano,.025],[amber,.044,.792]]);
+   for(const map of [front,rear]){
+    inset(map,[[0,.389,.632],[.415,.389,.632],[.71,.412,.589],[.99,.471,.594]],[[carbon,.042],[piano,.064,.928]]);
+    line(chrome,.019,range(11).map(t=>map(.932*t,.415+.054*t*t,.068)));
+    ring(map,.668,.524,.075,.065,.078,gold,.665);
+   }
+   // Пятая дверь с наружными петлями, утопленной площадкой и двумя блоками фонарей.
+   line(seam,.006,[[0,.661],[.608,.661],[.689,.719],[.689,1.146]].map(p=>rear(...p,.009)),3);
+   inset(rear,[[0,.735,.957],[.303,.735,.957],[.448,.813,.957]],[[seam,.015],[pine,.026,.914]]);
+   inset(rear,[[.721,.713,1.091],[.929,.713,1.091],[.979,.76,1.051]],[[carbon,.029],[ruby,.042,.876]]);
+   for(const y of [.894,1.012]){
+    ring(rear,.851,y,.079,.063,.054,running);
+    ring(rear,.851,y,.056,.047,.059,stop);
+   }
+   inset(rear,[[.761,.757,.812],[.941,.757,.812]],[[amber,.057]]);
+   box(black,rear(.597,.968,.029),[.084,.126,.063]);
+   box(chrome,rear(.597,.967,.063),[.06,.036,.023]);
+   select(lip);
+   grid(cream,16,4,(u,v)=>{const p=canopy(1.782+.048*v,u,.011);p[2]+=.124*v;return p});
+   select(body);
+  }
+  line(piano,.031,[[0,.83,-2.171],[0,.83,-2.271]]);
+  oval(nose,[0,.867,-2.273],[.169,.153,.139]);
+  box(stop,[0,1.79,1.912],[.503,.034,.032]);
+  box(gold,[0,1.023,2.194],[.352,.042,.031]);
+  sign(plaque,[0,.509,-2.274],.475,.111,PI);
+  sign(plaque,[0,.84,2.238],.475,.111);
+  deerRack(kit,cream,gold,pine);
+  aero.name='ny_deerKit';lip.name='ny_deerWing';
+  hvMerge(body);body.add(hvMerge(aero),hvMerge(lip));
+  for(const [m,name] of [[stop,'brakeStrip'],[running,'ny_deerRings'],[plaque,'ny_deerPlaques'],[beam,'ny_deerBeam'],[nose,'deerNose']])
+   body.children.find(o=>o.material===m).name=name;
+  body.name='ny_deerExterior';
+  return body;
+ }
+ function deerRack({put,box,line,grid,carbon,black,ruby},cream,gold,pine){
+  for(const s of [-1,1]){
+   // Ствол и отростки с общими узлами и плавным сужением.
+   const branch=points=>{
+    const curve=new T.CatmullRomCurve3(points.map(([x,y,z])=>new T.Vector3(s*x,y,z)));
+    const shape=profile(points.map(([x,y,z,r],i)=>[i/(points.length-1),r]));
+    const n=(points.length-1)*6,frame=curve.computeFrenetFrames(n,false);
+    grid(cream,10,n,(u,v,i,j)=>{
+     const angle=2*PI*u,r=shape(v,1);
+     return curve.getPointAt(v).addScaledVector(frame.normals[j],r*Math.cos(angle)).addScaledVector(frame.binormals[j],r*Math.sin(angle)).toArray();
+    });
+   };
+   const root=[.55,1.924,-.188,.074],a=[.653,2.19,-.15,.059],b=[.871,2.381,-.076,.045],c=[.986,2.582,.025,.034];
+   branch([root,a,b,c,[1.019,2.787,.07,.001]]);
+   branch([a,[.542,2.361,-.237,.034],[.54,2.527,-.271,.001]]);
+   branch([b,[.819,2.534,-.101,.026],[.855,2.707,-.109,.001]]);
+   branch([c,[1.118,2.66,.144,.022],[1.179,2.777,.19,.001]]);
+   put(new T.CylinderGeometry(.097,.122,.105,12),black,[s*.55,1.911,-.188]);
+   put(new T.CylinderGeometry(.087,.096,.05,12),gold,[s*.57,1.981,-.181]);
+   for(const z of [.267,1.366])box(carbon,[s*.635,1.926,z],[.117,.109,.139]);
+   for(const z of [.153,.816,1.48])line(carbon,.022,[[s*.685,1.974,z],[s*.695,2.116,z]]);
+   line(carbon,.024,[[s*.695,2.116,.153],[s*.695,2.116,1.48]]);
+   for(const z of [.153,1.48])line(carbon,.024,[[0,2.116,z],[s*.695,2.116,z]]);
+  }
+  for(let j=0;j<9;j++)box(black,[0,1.98,.166+j*.162],[1.396,.049,.136]);
+  const blue=mat(0x04256a,.46,.19);
+  for(const [x,z,w,h,m] of [[-.336,.811,.574,.499,blue],[.327,1.102,.534,.437,ruby],[.321,.489,.443,.407,pine]]){
+   const y=2.004+h/2;
+   box(m,[x,y,z],[w,h,w]);box(m,[x,y+h/2-.026,z],[w+.025,.066,w+.025]);
+   box(gold,[x,y,z],[.079,h+.033,w+.039]);box(gold,[x,y,z],[w+.039,h+.033,.079]);
+   const top=y+h/2+.019;
+   for(const s of [-1,1])line(gold,.019,[[x,top,z],[x+s*.077,top+.09,z],[x+s*.154,top+.063,z],[x,top,z]],6);
+  }
+ }
+ // </src/cars/deer.js>
  // <src/cars/volga.js>
  // ГАЗ-24 первой серии. База 2800 мм, колея 1476/1420 мм.
  const volgaAxles=[[-1.49,.738],[1.31,.71]].map(([z,x])=>({x,z,r:.341,w:.194,rim:.194,arch:.445,classic:true}));
@@ -26558,10 +26730,16 @@ let buildNsxView;
  foreignCar=v=>v.id==='supra'||v.id==='rx7'||v.id==='nsx'||v.id==='gtr'?buildSport(v):previous(v);
  racingRoadCar=v=>v?.model==='ferrariF40'?buildSport(v):road(v);
  function buildSport(v){
-  const elka=v.id==='ny_elka',ginger=v.id==='ny_ginger',starter=v.id==='sport',a80=v.id==='supra',fd=v.id==='rx7',gtr=v.id==='gtr',f40=v.model==='ferrariF40';
-  const axles=elka?volgaAxles:ginger?gingerAxles:starter?starterAxles:a80?supraAxles:fd?fdAxles:f40?f40Axles:gtr?gtrAxles:nsxAxles;
+  const deer=v.id==='ny_deer',elka=v.id==='ny_elka',ginger=v.id==='ny_ginger',starter=v.id==='sport',a80=v.id==='supra',fd=v.id==='rx7',gtr=v.id==='gtr',f40=v.model==='ferrariF40';
+  const axles=deer?deerAxles:elka?volgaAxles:ginger?gingerAxles:starter?starterAxles:a80?supraAxles:fd?fdAxles:f40?f40Axles:gtr?gtrAxles:nsxAxles;
   if(!templates.has(v.id)){
-   const cabin=v.id==='nsx'?nsxCabin():fd?fdCabin():gtr?r35Cabin():buildCar(SPECS[elka?'volga':ginger?'golf':f40?'f40':v.id],v.color,v.id,{cabinOnly:true});
+   const cabin=v.id==='nsx'?nsxCabin():fd?fdCabin():gtr?r35Cabin():buildCar(SPECS[deer?'lcr':elka?'volga':ginger?'golf':f40?'f40':v.id],v.color,v.id,{cabinOnly:true});
+   if(deer){
+    for(const part of Object.values(cabin)){
+     part.scale.set(part===cabin.shell?.814:.963,.97,.955);
+     part.position.z=-.021;
+    }
+   }
    if(elka){
     for(const part of Object.values(cabin)){
      part.scale.set(part===cabin.shell?.79:.912,.938,.968);
@@ -26585,7 +26763,7 @@ let buildNsxView;
     cabin.show.traverse(o=>{if(o.material?.color?.getHex()===0xb09a7c)o.material=seats});
    }
    for(const part of Object.values(cabin))hvMerge(part);
-   const body=elka?volgaBody(v.color):ginger?gingerBody(v.color):starter?starterBody(v.color):a80?supraBody(v.color):fd?fdBody(v.color):f40?f40Body(v.color):gtr?gtrBody(v.color):nsxBody(v.color);
+   const body=deer?deerBody(v.color):elka?volgaBody(v.color):ginger?gingerBody(v.color):starter?starterBody(v.color):a80?supraBody(v.color):fd?fdBody(v.color):f40?f40Body(v.color):gtr?gtrBody(v.color):nsxBody(v.color);
    templates.set(v.id,{cabin,body,wheelSets:axles.map(sportWheel)});
   }
   const {cabin,body,wheelSets}=templates.get(v.id),exterior=body.clone();
@@ -26597,17 +26775,17 @@ let buildNsxView;
     if(!paint){
      paint=o.material.clone();paint.color.set(v.color);
      // Сохраняем исходный ключ окраски для обычных и коллекционных красок.
-     if(elka||ginger||starter||fd||a80){paint.userData.stockPaint=v.color;paint.color.convertSRGBToLinear()}
+     if(deer||elka||ginger||starter||fd||a80){paint.userData.stockPaint=v.color;paint.color.convertSRGBToLinear()}
     }
     o.material=paint;
    }
   });
   const g=new T.Group(),show=cabin.show.clone(),traffic=cabin.traffic.clone();
   g.add(exterior,cabin.shell.clone(),show,traffic);
-  g.userData={kind:v.id,low:!gtr&&!ginger&&!elka,wheels:[],
-   plateAt:elka?{fy:.311,fz:-2.386,ry:.603,rz:2.26}:ginger?{fy:.351,fz:-1.805,ry:.602,rz:1.732}:starter?{fy:.389,fz:-1.974,ry:.408,rz:1.955}:a80?{fy:.406,fz:-2.274,ry:.464,rz:2.17}:fd?{fy:.358,fz:-2.147,ry:.335,rz:2.114}:f40?{fy:.258,fz:-2.165,ry:.448,rz:2.179}:gtr?{fy:.385,fz:-2.334,ry:.535,rz:2.332}:{fy:.381,fz:-2.238,ry:.369,rz:2.202},
-   headLamp:elka?{x:.683,y:.728,z:-2.29,a:.18,integrated:true}:ginger?{x:.513,y:.619,z:-1.742,a:.26,integrated:true}:starter?{x:.582,y:.571,z:-1.88,a:.29,integrated:true}:a80?{x:.445,y:.579,z:-2.179,a:.14,integrated:true}:fd?{x:.583,y:.685,z:-1.921,a:0,integrated:true}:f40?{x:.655,y:.505,z:-2.047,a:.33,integrated:true}:gtr?{x:.65,y:.669,z:-2.24,a:0,integrated:true}:{x:.618,y:.54,z:-2.14,a:0,integrated:true},
-   tailLamp:elka?{x:.759,y:.735,z:2.263,haloSize:.34}:ginger?{x:.558,y:.692,z:1.668,haloSize:.39}:starter?{x:.44,y:.695,z:1.95,haloSize:.44}:a80?{x:.498,y:.739,z:2.213,haloSize:.49}:fd?{x:.49,y:.731,z:2.066}:f40?{x:.633,y:.677,z:2.159}:gtr?{x:.605,y:.815,z:2.31}:{x:.596,y:.849,z:2.22},
+  g.userData={kind:v.id,low:!gtr&&!ginger&&!elka&&!deer,wheels:[],
+   plateAt:deer?{fy:.509,fz:-2.274,ry:.84,rz:2.238}:elka?{fy:.311,fz:-2.386,ry:.603,rz:2.26}:ginger?{fy:.351,fz:-1.805,ry:.602,rz:1.732}:starter?{fy:.389,fz:-1.974,ry:.408,rz:1.955}:a80?{fy:.406,fz:-2.274,ry:.464,rz:2.17}:fd?{fy:.358,fz:-2.147,ry:.335,rz:2.114}:f40?{fy:.258,fz:-2.165,ry:.448,rz:2.179}:gtr?{fy:.385,fz:-2.334,ry:.535,rz:2.332}:{fy:.381,fz:-2.238,ry:.369,rz:2.202},
+   headLamp:deer?{x:.684,y:.865,z:-2.238,a:.137,integrated:true}:elka?{x:.683,y:.728,z:-2.29,a:.18,integrated:true}:ginger?{x:.513,y:.619,z:-1.742,a:.26,integrated:true}:starter?{x:.582,y:.571,z:-1.88,a:.29,integrated:true}:a80?{x:.445,y:.579,z:-2.179,a:.14,integrated:true}:fd?{x:.583,y:.685,z:-1.921,a:0,integrated:true}:f40?{x:.655,y:.505,z:-2.047,a:.33,integrated:true}:gtr?{x:.65,y:.669,z:-2.24,a:0,integrated:true}:{x:.618,y:.54,z:-2.14,a:0,integrated:true},
+   tailLamp:deer?{x:.774,y:.922,z:2.221,haloSize:.386}:elka?{x:.759,y:.735,z:2.263,haloSize:.34}:ginger?{x:.558,y:.692,z:1.668,haloSize:.39}:starter?{x:.44,y:.695,z:1.95,haloSize:.44}:a80?{x:.498,y:.739,z:2.213,haloSize:.49}:fd?{x:.49,y:.731,z:2.066}:f40?{x:.633,y:.677,z:2.159}:gtr?{x:.605,y:.815,z:2.31}:{x:.596,y:.849,z:2.22},
    setTraffic(){show.visible=false;traffic.visible=true;if(ginger||elka)winterTraffic(g,elka)}
   };
   // Исходные размеры v419 без учёта декоративных зеркал нового кузова.
@@ -26621,14 +26799,22 @@ let buildNsxView;
    g.userData.archRadius=volgaAxles[0].arch;
    g.userData.wingMount={x:.51,y:.881,z:2.037};
   }
-  if(starter||ginger||elka){
+  if(deer){
+   g.userData.collisionHalf={x:1.08,z:2.358339805};
+   g.userData.archRadius=deerAxles[0].arch;
+   g.userData.wingMount={x:.538,y:1.858,z:1.796};
+  }
+  if(starter||ginger||elka||deer){
    const beam=exterior.getObjectByName(v.id+'Beam'),rings=exterior.getObjectByName(v.id+'Rings');
    beam.material=beam.material.clone();rings.material=rings.material.clone();
+   const nose=deer&&exterior.getObjectByName('deerNose');
+   if(nose)nose.material=nose.material.clone();
    const sweets=ginger||elka?[0,1,2].map(i=>{
     const bulb=exterior.getObjectByName((elka?'elkaBulb':'gingerBulb')+i);
     return bulb.material=bulb.material.clone();
    }):null;
    g.userData.tailLights=on=>{
+    if(nose)nose.material.emissiveIntensity=on?1.5:.21;
     if(sweets)for(const m of sweets)m.emissiveIntensity=on?.74:0;
     rings.material.emissiveIntensity=on?.92:0;
     if(!beam.material.userData.customLight)beam.material.color.setHex(on?0xf5fbff:0x8697ac);
