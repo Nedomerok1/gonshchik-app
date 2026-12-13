@@ -5129,7 +5129,12 @@ function garageOrRender(){const m=$('menu');
   const bb=new THREE.Box3().setFromObject(c);garageTurn.rotation.y=ry;garageTurn.updateMatrixWorld(true);
   const lo=bb.min.clone().sub(c.position),hi=bb.max.clone().sub(c.position);
   X.cb={zf:Math.min(lo.z,hi.z),zr:Math.max(lo.z,hi.z),w:Math.abs(hi.x-lo.x),y0:Math.min(lo.y,hi.y),h:Math.abs(hi.y-lo.y)};
-  X.fl=[];for(const sx of [-1,1]){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:X.glowW||(X.glowW=glowTex(255,246,210)),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));s.scale.set(1.9,1.9,1);s.position.set(sx*Math.max(.3,X.cb.w*.3),X.cb.y0+X.cb.h*.36,X.cb.zf-.1);c.add(s);X.fl.push(s)}
+  const pods=c.getObjectByName("rx7Pods");
+  X.fl=[];for(const sx of [-1,1]){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:X.glowW||(X.glowW=glowTex(255,246,210)),transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:0}));s.scale.set(1.9,1.9,1);
+   if(pods){s.position.set(sx*.57,-.156,-.512);pods.add(s)}
+   else{s.position.set(sx*Math.max(.3,X.cb.w*.3),X.cb.y0+X.cb.h*.36,X.cb.zf-.1);c.add(s)}
+   X.fl.push(s);
+  }
   const env=getPaintEnv(),cache=new Map(),dflt=THREE.Material.prototype.onBeforeCompile;
   c.traverse(o=>{if(!o.isMesh||Array.isArray(o.material))return;const m=o.material;if(!m||!m.isMeshStandardMaterial||m.transparent||m.metalness<.3||m.envMap)return;
    if(m.onBeforeCompile!==dflt){if(String(m.customProgramCacheKey&&m.customProgramCacheKey()).indexOf('gpaint')>=0){m.envMap=env;m.envMapIntensity=.55;m.needsUpdate=true}return}
@@ -5172,7 +5177,11 @@ function garageOrRender(){const m=$('menu');
    X.shk=Math.max(0,X.shk-dt*.9);X.revT=Math.max(0,X.revT-dt);
    const sh=X.shk*(X.revT>0?1:.6);
    garageCar.position.set(Math.sin(t*61)*.012*sh,.14+X.b*.04,Math.cos(t*53)*.012*sh);garageCar.rotation.x=X.b*.012;
-   X.flash=Math.max(0,X.flash-dt*1.5);const fl=Math.abs(Math.sin(X.flash*12))*Math.min(1,X.flash*3);X.fl&&X.fl.forEach(s=>s.material.opacity=fl);
+   // В гараже колёса вращаются даже на стоянке. Обе вспышки идут за один подъём.
+   const fd=garageCar.userData.kind==='rx7';
+   if(fd)garageCar.userData.popupLights?.(X.flash>0,dt);
+   X.flash=Math.max(0,X.flash-dt*1.5);
+   const fl=fd?Math.sin(Math.PI*2*Math.min(1,X.flash/.74))**2:Math.abs(Math.sin(X.flash*12))*Math.min(1,X.flash*3);X.fl&&X.fl.forEach(s=>s.material.opacity=fl);
    if(X.revT>0&&Math.random()<.7&&X.cb){const p=garageCar.localToWorld(V3((Math.random()-.5)*X.cb.w*.5,X.cb.y0+.22,X.cb.zr+.05));emit(p.x,p.y,p.z,(Math.random()-.5)*.5,.4+Math.random()*.4,.5+Math.random()*.6,1.1,.55,.55,.6);if(Math.random()<.4)emit(p.x,p.y,p.z,(Math.random()-.5),1+Math.random(),1+Math.random(),.5,1,.6,.2)}
    if(X.sv>.02){garageTurn.rotation.y+=X.sv*dt;X.sv*=Math.exp(-1.5*dt)}}
   // частицы
@@ -5503,7 +5512,15 @@ function v2Wheel(g,sx,x,wz,r,o){const tw=o.tw||.26,sty=V2W[o.wheel]?o.wheel:'fiv
  const cb=new THREE.Mesh(gx('Cl2',()=>new THREE.BoxGeometry(.05,.1,.09)),cal.material);cb.position.set(sx*.035,rr*.66,.0);t.add(cb);
  (g.userData.wheels=g.userData.wheels||[]).push({s:s,t:t,f:wz<0,r:r})}
 function v2Spin(m,v,dt,steer){
- if(m.userData.popupLights)m.userData.popupLights(!!window.__night,dt);
+ const ud=m.userData;
+ if(ud.popupLights){
+  if(ud.kind!=='rx7')ud.popupLights(!!window.__night,dt);
+  else if(ud.act!=='car'){
+   const lights=window.__hl;
+   const beam=lights?.visible&&lights.parent===m.parent&&lights.userData.spots.some(l=>l.visible&&l.intensity>0);
+   ud.popupLights(!!window.__night||Math.abs(v)>.01||!!beam,dt);
+  }
+ }
  const W=m.userData.wheels;if(!W)return;const a=Math.min(v/W[0].r,55)*dt;for(const q of W){q.s.rotation.x-=a;if(q.f)q.t.rotation.y+=(steer-q.t.rotation.y)*Math.min(1,dt*10)}}
 function v2Tick(dt){if(window.KOTH?.active||window.__TX?.on||window.HVA?.active)return;const run=running&&!paused,pm=player.children.find(o=>o.userData&&o.userData.wheels);
  if(pm)v2Spin(pm,run?speed/3.6:0,dt,run?-joy*.42:0);
@@ -13420,7 +13437,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v411';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v412';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -27868,6 +27885,7 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000||0
  for(let k=0;k<6&&!isFree(want.x,want.z,-1.5);k++){want.lerp(new V3(S.x,up,S.z),.3)}
  if(!camPos.lengthSq())camPos.copy(want);camPos.lerp(want,Math.min(1,dt*(FL.act?14:5)));cam.position.copy(camPos);if(S.giants&&GI.shake>0){cam.position.x+=(Math.random()-.5)*GI.shake;cam.position.y+=(Math.random()-.5)*GI.shake;cam.position.z+=(Math.random()-.5)*GI.shake}
  camLook.lerp(new V3(S.x+rfx*4,1.1,S.z+rfz*4),Math.min(1,dt*(FL.act?16:8)));cam.lookAt(camLook);
+ if(!S.paused&&!S.mapOpen&&carModel?.userData.kind==='rx7')carModel.userData.popupLights?.(Math.abs(S.v)>.01||!!window.__night,dt);
  if(!S.paused&&!S.mapOpen)wheelieTick(dt,S.crashed?0:S.v*3.6,!!S.inG&&!S.crashed,!!S.inB);
  if(S.fp&&!S.crashed)fpCam(cam,dt,now);else fpOff();
  if(window.__txCam){const q=window.__txCam;cam.position.set(q[0],q[1],q[2]);cam.lookAt(q[3],q[4],q[5])}

@@ -718,3 +718,19 @@ Esc или крестик вверху закрывает состав кейс�
     git commit -m "v412 — возврат к игровой версии v410"
     git tag v412
     git push --atomic origin main refs/tags/v412
+
+## v412 · Подъёмные фары Mazda RX-7
+
+Фары поднимаются при движении, в том числе днём. Ночью и при включённом ближнем свете они остаются поднятыми даже на остановке. В гараже нажмите «Гудок» или один раз нажмите на машину. Фары поднимутся, дважды мигнут и опустятся.
+
+Для отката сразу после v412 используйте тег `v411`. В Windows предыдущий код нужно выпустить под следующим свободным номером. Ниже приведены команды для чистой ветки `main`, пока v413 свободна.
+
+    git fetch origin --tags
+    git show v411:index.html | sed "s/GAME_BUILD = 'v411'/GAME_BUILD = 'v413'/" > /tmp/gonshchik_v413.html
+    node publish.js /tmp/gonshchik_v413.html
+    git restore --source=v411 --staged --worktree tests/nsx.test.js
+    git add index.html version.json
+    node --test tests/*.test.js
+    git commit -m "v413 — возврат к игровой версии v411"
+    git tag v413
+    git push --atomic origin main refs/tags/v413

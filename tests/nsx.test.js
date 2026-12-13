@@ -369,3 +369,33 @@ test('Garage finishes cover the FD3S shell, lids, wing and skirts without tintin
  }
  assert.equal(a.getObjectByName('brakeStrip').material,b.getObjectByName('brakeStrip').material);
 });
+
+test('RX-7 daytime running lights, low beams and garage double flash',()=>{
+ const car=fd(),angle=()=>car.getObjectByName('rx7Pods').rotation.x;
+ game.window.__night=false;
+ game.v2Spin(car,10,1,0);
+ assert.ok(angle()>.5);
+ const player=new THREE.Group();player.add(car);
+ const light={visible:true,intensity:.7};
+ game.window.__hl={visible:true,parent:player,userData:{spots:[light]}};
+ game.v2Spin(car,0,1,0);
+ assert.ok(angle()>.5);
+ light.intensity=0;
+ game.v2Spin(car,0,1,0);
+ assert.equal(angle(),0);
+ delete game.window.__hl;
+ car.userData.act='car';
+ const X={flash:0,fl:[{material:{}}]};
+ const tick=new Function('garageCar','X','dt',section("const fd=garageCar.userData.kind==='rx7'",'if(X.revT>0&&Math.random()'));
+ const step=()=>{game.v2Spin(car,2.4,.02,.1);tick(car,X,.02);return X.fl[0].material.opacity};
+ step();assert.equal(angle(),0);
+ X.flash=1;
+ let peaks=0,lit=false;
+ for(let i=0;i<55;i++){
+  const on=step()>.8;
+  if(on&&!lit)peaks++;
+  if(on)assert.ok(angle()>.5);
+  lit=on;
+ }
+ assert.equal(peaks,2);assert.equal(angle(),0);
+});
