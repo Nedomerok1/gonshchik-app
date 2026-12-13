@@ -50,6 +50,15 @@ test('NC1, R35, F40, FD3S and A80 photos bypass old entries without invalidating
   assert.equal(stockKey(id),'stock:'+id+':a80');
   assert.equal(shotKey(id),'v326:'+id+':a80');
  }
- assert.equal(lookKey('civic'),'civic|363|undefined|||286');
- assert.equal(stockKey('civic'),'stock:civic');
+ for(const model of ['ural','porsche911','mclaren','rc_hotrod']){
+  for(const id of [model,model+'~2']){
+   assert.ok(lookKey(id).startsWith(id+':fleet434|'));
+   assert.equal(stockKey(id),'stock:'+id+':fleet434');
+   assert.equal(shotKey(id),'v326:'+id+':fleet434');
+  }
+ }
+ assert.equal(lookKey('golf'),'golf|363|undefined|||286');
+ assert.equal(stockKey('golf'),'stock:golf');
+ assert.equal(lookKey('civic'),'civic:road430|363|undefined|||286');
+ assert.equal(stockKey('civic'),'stock:civic:road430');
 });
