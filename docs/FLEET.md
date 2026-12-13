@@ -6,74 +6,74 @@ A — новый кузов, B — проверка и доработка отд
 
 | ID | Модель | Кузов v417 | Салон | Обзор назад | До / после | Версия | Осталось |
 |---|---|---|---|---|---|---|---|
-| `sport` | Стартовая машина · авторское купе | A | общий · standard | не проверен | [№1](fleet-v417-1.jpg) / [v418](sport-v418-views.jpg) → [v419](sport-v419-views.jpg) | v419 | Реальный телефон, индивидуальный салон и обзор назад |
-| `ny_ginger` | Пряничный экспресс | A | общий · standard | не проверен | [v419](ny_ginger-v419-views.jpg) → [v420](ny_ginger-v420-views.jpg) → [v421](ny_ginger-v421-views.jpg) | v421 | Реальный телефон, индивидуальный салон и обзор назад |
-| `ny_elka` | Волга «Ёлочный базар» | A | общий · standard | не проверен | [v421](ny_elka-v421-views.jpg) → [v422](ny_elka-v422-views.jpg) → [v423](ny_elka-v423-views.jpg) | v423 | Реальный телефон, индивидуальный салон и обзор назад |
-| `ny_deer` | Олень-вездеход | A | общий · standard | не проверен | [v423](ny_deer-v423-views.jpg) → [v424](ny_deer-v424-views.jpg) → [v425](ny_deer-v425-views.jpg) | v425 | Реальный телефон, индивидуальный салон и обзор назад |
-| `ny_sleigh` | Сани Деда Мороза | A | общий · standard | не проверен | [№5](fleet-v417-1.jpg) / [геометрия](ny_sleigh-v429-mesh.png) | v426 | Проверить кузов в игре и на телефоне, добавить вид от первого лица и обзор назад |
-| `ny_comet` | Снежная комета | A | общий · standard | не проверен | [№6](fleet-v417-1.jpg) / [геометрия](ny_comet-v429-mesh.png) | v427 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `ny_bolid` | Новогодний болид | A | общий · standard | не проверен | [№7](fleet-v417-1.jpg) / [геометрия](ny_bolid-v429-mesh.png) | v428 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `brown` | ВАЗ-2101 «Жигули» | B | общий · standard | не проверен | [№8](fleet-v417-1.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `samara` | ВАЗ-2108 «Самара» | B | общий · standard | не проверен | [№9](fleet-v417-1.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `volga` | ГАЗ-24 «Волга» | A | общий · standard | не проверен | [№10](fleet-v417-1.jpg) / [геометрия](volga-v429-mesh.png) | v429 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `vaz2107` | ВАЗ-2107 | B | общий · standard | не проверен | [№11](fleet-v417-1.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `niva` | ВАЗ-2121 «Нива» | B | общий · standard | не проверен | [№12](fleet-v417-1.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `ural` | ИМЗ «Урал» М-67 с коляской | B | общий · bike | не проверен | [№13](fleet-v417-1.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `porsche911` | Porsche 911 Turbo | B | свой · porsche911 | не проверен | [№14](fleet-v417-1.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `ferrariF40` | Ferrari F40 | C | общий · standard | не проверен | [№15](fleet-v417-1.jpg) / — | v417 | Сверить в общей сборке |
-| `countach` | Lamborghini Countach 5000 QV | A | общий · standard | не проверен | [№16](fleet-v417-1.jpg) / [геометрия](countach-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `mclaren` | McLaren F1 | B | общий · standard | не проверен | [№17](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `formula` | Формула-1 · болид | A | свой · formula | не проверен | [№18](fleet-v417-2.jpg) / [геометрия](formula-v429-mesh.png) | v428 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `rc_hotrod` | Хот-род «Пламя» 1932 | B | свой · hotrod | не проверен | [№19](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `rc_lemans` | Прототип Ле-Мана «Стрела» | B | свой · lemans | не проверен | [№20](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `rc_jet` | Реактивный болид «Метеор» | B | свой · jet | не проверен | [№21](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `uk_mini` | Mini Cooper S 1965 | B | свой · mini | не проверен | [№22](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `uk_cab` | Лондонское такси FX4 | B | свой · cab | не проверен | [№23](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `uk_etype` | Jaguar E-Type Series 1 | B | свой · etype | не проверен | [№24](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `civic` | Honda Civic Type R · FK8 | A | общий · standard | не проверен | [№25](fleet-v417-2.jpg) / [геометрия](civic-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `landcruiser` | Toyota Land Cruiser 200 | A | общий · standard | не проверен | [№26](fleet-v417-2.jpg) / [геометрия](landcruiser-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `impreza` | Subaru Impreza WRX STI GD | A | общий · standard | не проверен | [№27](fleet-v417-2.jpg) / [геометрия](impreza-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `supra` | Toyota Supra · JZA80 RZ | C | общий · standard | не проверен | [№28](fleet-v417-2.jpg) / — | v417 | Сверить в общей сборке |
-| `rx7` | Mazda RX-7 · FD3S Spirit R | C | свой · rx7 | не проверен | [№29](fleet-v417-2.jpg) / — | v417 | Сверить в общей сборке |
-| `nsx` | Honda NSX · NC1 | C | свой · nsx | не проверен | [№30](fleet-v417-2.jpg) / — | v417 | Сверить в общей сборке |
-| `gtr` | Nissan GT-R · R35 | C | свой · gtr | не проверен | [№31](fleet-v417-2.jpg) / — | v417 | Сверить в общей сборке |
-| `golf` | Volkswagen Golf GTI | B | общий · standard | не проверен | [№32](fleet-v417-2.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `gclass` | Mercedes G-Class | B | свой · gclass | не проверен | [№33](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `m3` | BMW M3 Competition G80 | A | общий · standard | не проверен | [№34](fleet-v417-3.jpg) / [геометрия](m3-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `r8` | Audi R8 V10 II | A | общий · standard | не проверен | [№35](fleet-v417-3.jpg) / [геометрия](r8-v430-mesh.png) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `mustang` | Ford Mustang GT | B | свой · mustang | не проверен | [№36](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `wrangler` | Jeep Wrangler | B | свой · wrangler | не проверен | [№37](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `charger` | Dodge Charger | B | свой · charger | не проверен | [№38](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `corvette` | Chevrolet Corvette · C8 | B | свой · corvette | не проверен | [№39](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `moto_izh` | ИЖ Планета-5 | B | общий · bike | не проверен | [№40](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `moto_cb` | Honda CB750 | B | общий · bike | не проверен | [№41](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `moto_ducati` | Ducati Panigale V4 | A | общий · bike | не проверен | [№42](fleet-v417-3.jpg) / [геометрия](moto_ducati-v431-mesh.png) | v432 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `moto_harley` | Harley-Davidson Fat Boy | B | общий · bike | не проверен | [№43](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `moto_ktm` | KTM 1290 Adventure | B | общий · bike | не проверен | [№44](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fx_pumpkin` | Тыква Золушки | B | свой · pumpkin2 | не проверен | [№45](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fx_ufo` | НЛО-такси | B | свой · ufo2 | не проверен | [№46](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fx_tub` | Ванна-тачка | B | свой · tub2 | не проверен | [№47](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fx_sofa` | Диван-экспресс | B | свой · sofa2 | не проверен | [№48](fleet-v417-3.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fx_tank` | Танк Т-34 | B | свой · tank | не проверен | [№49](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fx_rocket` | Ракета «Восток» | B | свой · rocket | не проверен | [№50](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fx_emerald` | Болид «Изумруд» | A | не проверен · emerald | не проверен | [№51](fleet-v417-4.jpg) / [геометрия](fx_emerald-v431-mesh.png) | v432 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `hv_magistral` | Тягач «Магистраль» | B | свой · hv_magistral | не проверен | [№52](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `hv_sokol` | Тягач «Сокол» | B | свой · hv_sokol | не проверен | [№53](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `hv_taiga` | Вездеход «Тайга 6×6» | B | свой · hv_taiga | не проверен | [№54](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `mt_grom` | Монстр-трак «Гром» | A | свой · mt_grom | не проверен | [№55](fleet-v417-4.jpg) / [геометрия](mt_grom-v431-mesh.png) | v431 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `mt_dino` | Монстр-трак «Дино-Круш» | B | свой · mt_dino | не проверен | [№56](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `mt_plamya` | Монстр-трак «Пламя» | A | свой · mt_plamya | не проверен | [№57](fleet-v417-4.jpg) / [геометрия](mt_plamya-v431-mesh.png) | v431 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
-| `trx` | Dodge RAM TRX | B | свой · trx | не проверен | [№58](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `it_500` | Fiat 500 Abarth | B | свой · it_500 | не проверен | [№59](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `it_panda` | Fiat Panda 4x4 | B | свой · it_panda | не проверен | [№60](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `it_delta` | Lancia Delta HF Integrale | B | свой · it_delta | не проверен | [№61](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `it_f8` | Ferrari F8 Tributo | B | свой · it_f8 | не проверен | [№62](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `it_svj` | Lamborghini Aventador SVJ | B | свой · it_svj | не проверен | [№63](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `de_kafer` | Volkswagen Käfer 1300 | B | свой · de_kafer | не проверен | [№64](fleet-v417-4.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `de_300sl` | Mercedes-Benz 300 SL «Крыло чайки» | B | свой · de_300sl | не проверен | [№65](fleet-v417-5.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fr_205` | Peugeot 205 GTI 1.9 | B | свой · fr_205 | не проверен | [№66](fleet-v417-5.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fr_ds21` | Citroën DS 21 Pallas | B | свой · fr_ds21 | не проверен | [№67](fleet-v417-5.jpg) / — | v417 | Проверить стыки, свет и арки |
-| `fr_a110` | Alpine A110 1600 S | B | свой · fr_a110 | не проверен | [№68](fleet-v417-5.jpg) / — | v417 | Проверить стыки, свет и арки |
+| `sport` | Стартовая машина · авторское купе | A | общий · standard | не проверен | [№1](fleet-v417-1.jpg) / [v418](sport-v418-views.jpg) → [v419](sport-v419-views.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#sport) | v419 | Реальный телефон, индивидуальный салон и обзор назад |
+| `ny_ginger` | Пряничный экспресс | A | общий · standard | не проверен | [v419](ny_ginger-v419-views.jpg) → [v420](ny_ginger-v420-views.jpg) → [v421](ny_ginger-v421-views.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#ny_ginger) | v421 | Реальный телефон, индивидуальный салон и обзор назад |
+| `ny_elka` | Волга «Ёлочный базар» | A | общий · standard | не проверен | [v421](ny_elka-v421-views.jpg) → [v422](ny_elka-v422-views.jpg) → [v423](ny_elka-v423-views.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#ny_elka) | v423 | Реальный телефон, индивидуальный салон и обзор назад |
+| `ny_deer` | Олень-вездеход | A | общий · standard | не проверен | [v423](ny_deer-v423-views.jpg) → [v424](ny_deer-v424-views.jpg) → [v425](ny_deer-v425-views.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#ny_deer) | v425 | Реальный телефон, индивидуальный салон и обзор назад |
+| `ny_sleigh` | Сани Деда Мороза | A | общий · standard | не проверен | [№5](fleet-v417-1.jpg) / [геометрия](ny_sleigh-v429-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#ny_sleigh) | v426 | Проверить кузов в игре и на телефоне, добавить вид от первого лица и обзор назад |
+| `ny_comet` | Снежная комета | A | общий · standard | не проверен | [№6](fleet-v417-1.jpg) / [геометрия](ny_comet-v429-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#ny_comet) | v427 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `ny_bolid` | Новогодний болид | A | общий · standard | не проверен | [№7](fleet-v417-1.jpg) / [геометрия](ny_bolid-v429-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#ny_bolid) | v428 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `brown` | ВАЗ-2101 «Жигули» | B | общий · standard | не проверен | [№8](fleet-v417-1.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#brown) | v433 | Тюнинг, арки на повороте, салон и обзор назад |
+| `samara` | ВАЗ-2108 «Самара» | B | общий · standard | не проверен | [№9](fleet-v417-1.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#samara) | v433 | Тюнинг, арки на повороте, салон и обзор назад |
+| `volga` | ГАЗ-24 «Волга» | A | общий · standard | не проверен | [№10](fleet-v417-1.jpg) / [геометрия](volga-v429-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#volga) | v429 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `vaz2107` | ВАЗ-2107 | B | общий · standard | не проверен | [№11](fleet-v417-1.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#vaz2107) | v433 | Тюнинг, арки на повороте, салон и обзор назад |
+| `niva` | ВАЗ-2121 «Нива» | B | общий · standard | не проверен | [№12](fleet-v417-1.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#niva) | v433 | Тюнинг, арки на повороте, салон и обзор назад |
+| `ural` | ИМЗ «Урал» М-67 с коляской | B | общий · bike | не проверен | [№13](fleet-v417-1.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#ural) | v417 | Проверить стыки, свет и арки |
+| `porsche911` | Porsche 911 Turbo | B | свой · porsche911 | не проверен | [№14](fleet-v417-1.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#porsche911) | v417 | Проверить стыки, свет и арки |
+| `ferrariF40` | Ferrari F40 | C | общий · standard | не проверен | [№15](fleet-v417-1.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#ferrariF40) | v417 | Сверить в общей сборке |
+| `countach` | Lamborghini Countach 5000 QV | A | общий · standard | не проверен | [№16](fleet-v417-1.jpg) / [геометрия](countach-v430-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#countach) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `mclaren` | McLaren F1 | B | общий · standard | не проверен | [№17](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#mclaren) | v417 | Проверить стыки, свет и арки |
+| `formula` | Формула-1 · болид | A | свой · formula | не проверен | [№18](fleet-v417-2.jpg) / [геометрия](formula-v429-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#formula) | v428 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `rc_hotrod` | Хот-род «Пламя» 1932 | B | свой · hotrod | не проверен | [№19](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#rc_hotrod) | v417 | Проверить стыки, свет и арки |
+| `rc_lemans` | Прототип Ле-Мана «Стрела» | B | свой · lemans | не проверен | [№20](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#rc_lemans) | v417 | Проверить стыки, свет и арки |
+| `rc_jet` | Реактивный болид «Метеор» | B | свой · jet | не проверен | [№21](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#rc_jet) | v417 | Проверить стыки, свет и арки |
+| `uk_mini` | Mini Cooper S 1965 | B | свой · mini | не проверен | [№22](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#uk_mini) | v417 | Проверить стыки, свет и арки |
+| `uk_cab` | Лондонское такси FX4 | B | свой · cab | не проверен | [№23](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#uk_cab) | v417 | Проверить стыки, свет и арки |
+| `uk_etype` | Jaguar E-Type Series 1 | B | свой · etype | не проверен | [№24](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#uk_etype) | v417 | Проверить стыки, свет и арки |
+| `civic` | Honda Civic Type R · FK8 | A | общий · standard | не проверен | [№25](fleet-v417-2.jpg) / [геометрия](civic-v430-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#civic) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `landcruiser` | Toyota Land Cruiser 200 | A | общий · standard | не проверен | [№26](fleet-v417-2.jpg) / [геометрия](landcruiser-v430-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#landcruiser) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `impreza` | Subaru Impreza WRX STI GD | A | общий · standard | не проверен | [№27](fleet-v417-2.jpg) / [геометрия](impreza-v430-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#impreza) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `supra` | Toyota Supra · JZA80 RZ | C | общий · standard | не проверен | [№28](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#supra) | v417 | Сверить в общей сборке |
+| `rx7` | Mazda RX-7 · FD3S Spirit R | C | свой · rx7 | не проверен | [№29](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#rx7) | v417 | Сверить в общей сборке |
+| `nsx` | Honda NSX · NC1 | C | свой · nsx | не проверен | [№30](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#nsx) | v417 | Сверить в общей сборке |
+| `gtr` | Nissan GT-R · R35 | C | свой · gtr | не проверен | [№31](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#gtr) | v417 | Сверить в общей сборке |
+| `golf` | Volkswagen Golf GTI | B | общий · standard | не проверен | [№32](fleet-v417-2.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#golf) | v417 | Проверить стыки, свет и арки |
+| `gclass` | Mercedes G-Class | B | свой · gclass | не проверен | [№33](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#gclass) | v417 | Проверить стыки, свет и арки |
+| `m3` | BMW M3 Competition G80 | A | общий · standard | не проверен | [№34](fleet-v417-3.jpg) / [геометрия](m3-v430-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#m3) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `r8` | Audi R8 V10 II | A | общий · standard | не проверен | [№35](fleet-v417-3.jpg) / [геометрия](r8-v430-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#r8) | v430 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `mustang` | Ford Mustang GT | B | свой · mustang | не проверен | [№36](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#mustang) | v417 | Проверить стыки, свет и арки |
+| `wrangler` | Jeep Wrangler | B | свой · wrangler | не проверен | [№37](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#wrangler) | v417 | Проверить стыки, свет и арки |
+| `charger` | Dodge Charger | B | свой · charger | не проверен | [№38](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#charger) | v417 | Проверить стыки, свет и арки |
+| `corvette` | Chevrolet Corvette · C8 | B | свой · corvette | не проверен | [№39](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#corvette) | v417 | Проверить стыки, свет и арки |
+| `moto_izh` | ИЖ Планета-5 | B | общий · bike | не проверен | [№40](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#moto_izh) | v417 | Проверить стыки, свет и арки |
+| `moto_cb` | Honda CB750 | B | общий · bike | не проверен | [№41](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#moto_cb) | v417 | Проверить стыки, свет и арки |
+| `moto_ducati` | Ducati Panigale V4 | A | общий · bike | не проверен | [№42](fleet-v417-3.jpg) / [геометрия](moto_ducati-v431-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#moto_ducati) | v433 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `moto_harley` | Harley-Davidson Fat Boy | B | общий · bike | не проверен | [№43](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#moto_harley) | v417 | Проверить стыки, свет и арки |
+| `moto_ktm` | KTM 1290 Adventure | B | общий · bike | не проверен | [№44](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#moto_ktm) | v417 | Проверить стыки, свет и арки |
+| `fx_pumpkin` | Тыква Золушки | B | свой · pumpkin2 | не проверен | [№45](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fx_pumpkin) | v417 | Проверить стыки, свет и арки |
+| `fx_ufo` | НЛО-такси | B | свой · ufo2 | не проверен | [№46](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fx_ufo) | v417 | Проверить стыки, свет и арки |
+| `fx_tub` | Ванна-тачка | B | свой · tub2 | не проверен | [№47](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fx_tub) | v417 | Проверить стыки, свет и арки |
+| `fx_sofa` | Диван-экспресс | B | свой · sofa2 | не проверен | [№48](fleet-v417-3.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fx_sofa) | v417 | Проверить стыки, свет и арки |
+| `fx_tank` | Танк Т-34 | B | свой · tank | не проверен | [№49](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fx_tank) | v417 | Проверить стыки, свет и арки |
+| `fx_rocket` | Ракета «Восток» | B | свой · rocket | не проверен | [№50](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fx_rocket) | v417 | Проверить стыки, свет и арки |
+| `fx_emerald` | Болид «Изумруд» | A | не проверен · emerald | не проверен | [№51](fleet-v417-4.jpg) / [геометрия](fx_emerald-v431-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fx_emerald) | v432 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `hv_magistral` | Тягач «Магистраль» | B | свой · hv_magistral | не проверен | [№52](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#hv_magistral) | v417 | Проверить стыки, свет и арки |
+| `hv_sokol` | Тягач «Сокол» | B | свой · hv_sokol | не проверен | [№53](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#hv_sokol) | v417 | Проверить стыки, свет и арки |
+| `hv_taiga` | Вездеход «Тайга 6×6» | B | свой · hv_taiga | не проверен | [№54](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#hv_taiga) | v417 | Проверить стыки, свет и арки |
+| `mt_grom` | Монстр-трак «Гром» | A | свой · mt_grom | не проверен | [№55](fleet-v417-4.jpg) / [геометрия](mt_grom-v431-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#mt_grom) | v431 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `mt_dino` | Монстр-трак «Дино-Круш» | B | свой · mt_dino | не проверен | [№56](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#mt_dino) | v417 | Проверить стыки, свет и арки |
+| `mt_plamya` | Монстр-трак «Пламя» | A | свой · mt_plamya | не проверен | [№57](fleet-v417-4.jpg) / [геометрия](mt_plamya-v431-mesh.png) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#mt_plamya) | v431 | Сверить кузов в игре, проверить салон, обзор назад и телефон |
+| `trx` | Dodge RAM TRX | B | свой · trx | не проверен | [№58](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#trx) | v417 | Проверить стыки, свет и арки |
+| `it_500` | Fiat 500 Abarth | B | свой · it_500 | не проверен | [№59](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#it_500) | v417 | Проверить стыки, свет и арки |
+| `it_panda` | Fiat Panda 4x4 | B | свой · it_panda | не проверен | [№60](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#it_panda) | v417 | Проверить стыки, свет и арки |
+| `it_delta` | Lancia Delta HF Integrale | B | свой · it_delta | не проверен | [№61](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#it_delta) | v417 | Проверить стыки, свет и арки |
+| `it_f8` | Ferrari F8 Tributo | B | свой · it_f8 | не проверен | [№62](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#it_f8) | v417 | Проверить стыки, свет и арки |
+| `it_svj` | Lamborghini Aventador SVJ | B | свой · it_svj | не проверен | [№63](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#it_svj) | v417 | Проверить стыки, свет и арки |
+| `de_kafer` | Volkswagen Käfer 1300 | B | свой · de_kafer | не проверен | [№64](fleet-v417-4.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#de_kafer) | v417 | Проверить стыки, свет и арки |
+| `de_300sl` | Mercedes-Benz 300 SL «Крыло чайки» | B | свой · de_300sl | не проверен | [№65](fleet-v417-5.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#de_300sl) | v417 | Проверить стыки, свет и арки |
+| `fr_205` | Peugeot 205 GTI 1.9 | B | свой · fr_205 | не проверен | [№66](fleet-v417-5.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fr_205) | v417 | Проверить стыки, свет и арки |
+| `fr_ds21` | Citroën DS 21 Pallas | B | свой · fr_ds21 | не проверен | [№67](fleet-v417-5.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fr_ds21) | v417 | Проверить стыки, свет и арки |
+| `fr_a110` | Alpine A110 1600 S | B | свой · fr_a110 | не проверен | [№68](fleet-v417-5.jpg) / [8 видов](https://nedomerok1.github.io/gonshchik-app/docs/fleet-v433.html#fr_a110) | v417 | Проверить стыки, свет и арки |
 
 ## Задачи по моделям
 

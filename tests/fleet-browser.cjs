@@ -20,6 +20,14 @@ function review(){
   m.updateMatrixWorld(true);
   const box=new T.Box3().setFromObject(m),size=box.getSize(new T.Vector3()),cen=box.getCenter(new T.Vector3());
   if(!Number.isFinite(size.length())||size.length()<.3)throw Error('empty or invalid bounds');
+  if(['brown','samara','niva','vaz2107','moto_ducati'].includes(id)){
+   const H=m.userData.headLamp;
+   if(!H?.integrated||!Number.isFinite(H.z))throw Error('No integrated headlights');
+   if(id!=='moto_ducati'&&(Math.abs(box.min.y)>.007||m.userData.wheels.length!==4))throw Error('Wheel contact '+box.min.y);
+   const traffic=garageModel(v,id,{});
+   addTrafficLights(traffic);
+   if(traffic.userData.fx.length!==2||traffic.userData.fx.some(l=>Math.abs(l.position.x)!==H.x))throw Error('Traffic lights');
+  }
   const data=[id,...[size.x,size.y,size.z,box.min.y].map(n=>+n.toFixed(3)),v&&v.fx&&!fxCkSets[v.ck||v.look]?'no-set':''];
   results.push(data);
   if(!picked.includes(id))continue;

@@ -24,7 +24,10 @@ self.addEventListener('fetch', e => {
   if (url.origin !== location.origin) return; // сервер игры (wss) и прочее — мимо
   // Build checks always use the network. Don't retain timestamped manifests.
   if (url.pathname.endsWith('/version.json')) return;
-  const isPage = req.mode === 'navigate' || url.pathname.endsWith('/index.html');
+  // A gallery or other document must not replace the offline game.
+  const base = new URL(self.registration.scope).pathname;
+  const isPage = url.pathname === base || url.pathname === base + 'index.html';
+  if (!isPage && req.mode === 'navigate') return;
   if (isPage) {
     const key = 'index.html';
     // сеть, но если она молчит дольше 5 с — отдаём сохранённую версию
