@@ -3622,8 +3622,37 @@ function rememberSoloRide(map){
  if(window.NET?.race||window.NET?.room)return;
  try{localStorage.setItem('gonshchikLastSoloRide',map)}catch{}
 }
-function start(){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();setTimeout(startSound,0);if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=0;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;rememberSoloRide(selectedMap);$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
-$('viewToggle').onclick=()=>{firstPerson=!firstPerson;const ridingUral=isBikeId(equippedCar);cockpit.visible=firstPerson&&!ridingUral;bikeCockpit.visible=firstPerson&&ridingUral;if(player.children[0])player.children[0].visible=!firstPerson;$('viewToggle').textContent=firstPerson?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';uiSound()};
+// A preference belongs to a mode and a camera, never to a saved vehicle.
+function makeDriveHud(root,mode,cab){
+ const bar=document.createElement('div');bar.className='driveHudBar';
+ const toggle=document.createElement('button'),speedBtn=document.createElement('button');
+ bar.append(toggle,speedBtn);root.append(bar);
+ const memory={};
+ function read(key){
+  if(key in memory)return memory[key];
+  try{return localStorage.getItem(key)==='1'}catch{return false}
+ }
+ function flip(key){
+  memory[key]=!read(key);
+  try{localStorage.setItem(key,memory[key]?'1':'0')}catch{}
+  sync();
+ }
+ const base=()=>'gonshchikHud.'+mode+(cab()?'.cab':'.chase');
+ function sync(){
+  const en=document.documentElement.lang==='en',mini=read(base()),hide=mini&&cab()&&read(base()+'.hideSpeed');
+  root.classList.toggle('hudMini',mini);root.classList.toggle('hudNoSpeed',hide);
+  toggle.textContent=en?(mini?'Full HUD':'Minimal HUD'):(mini?'Полный вид':'Минимум');
+  speedBtn.hidden=!mini||!cab();
+  speedBtn.textContent=en?(hide?'Show speed':'Hide speed'):(hide?'Скорость +':'Скорость −');
+ }
+ toggle.onclick=()=>flip(base());
+ speedBtn.onclick=()=>flip(base()+'.hideSpeed');
+ new MutationObserver(sync).observe(document.documentElement,{attributeFilter:['lang']});
+ sync();return sync;
+}
+const syncRoadHud=makeDriveHud($('hud'),'road',()=>firstPerson);
+function start(){syncRoadHud();if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();setTimeout(startSound,0);if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=0;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;rememberSoloRide(selectedMap);$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
+$('viewToggle').onclick=()=>{firstPerson=!firstPerson;syncRoadHud();const ridingUral=isBikeId(equippedCar);cockpit.visible=firstPerson&&!ridingUral;bikeCockpit.visible=firstPerson&&ridingUral;if(player.children[0])player.children[0].visible=!firstPerson;$('viewToggle').textContent=firstPerson?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';uiSound()};
 $('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{window.__PF&&__PF.sweepSoon();running=false;paused=false;window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
 $('pause').onclick=()=>{if(!running)return;running=false;paused=true;stopEngineSound();window.__wxSync&&__wxSync();showPage('pausePage')};
 // ===== Удобство: автопауза при выходе из вкладки =====
@@ -4075,18 +4104,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v446'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v447'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в гараже','Show in garage'));
   demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v446')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v447')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -13785,7 +13814,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v446';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v447';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -18382,6 +18411,30 @@ function arResetWorld(){
 
 /* ---------- интерфейс шоу ---------- */
 const arCss=document.createElement('style');arCss.textContent=`
+.driveHudBar{position:absolute;top:76px;left:0;display:flex;gap:5px;pointer-events:auto}
+.driveHudBar button{margin:0;width:auto;min-height:40px;padding:6px 10px;background:#0d192bd9;color:#dcf6ff;border:1px solid #88c2e955;border-radius:12px;font:750 12px system-ui;letter-spacing:0}
+.driveHudBar button[hidden],#arHint[hidden],#arenaMapChoice .arOption[hidden],body.kothOn .driveHudBar{display:none!important}
+.hudMini .distPanel,#arHud.hudMini :is(.tip,#arFeed,.top .box:not(:first-child)){display:none!important}
+#hud.hudNoSpeed .panel:first-child,#arHud.hudNoSpeed .spd{visibility:hidden}
+#arHud .driveHudBar{left:calc(12px + var(--sal,0px));top:62px}
+#arHint{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:9px;padding:6px 13px;border:1px solid #61e9cb88;border-radius:18px;background:#081e29e6;color:#ddfff8;font:750 13px system-ui;white-space:nowrap}
+#arArrow{color:#63ffdc;font:900 23px/1 system-ui}
+#arModal .card{max-height:94dvh;overflow:auto;box-sizing:border-box}
+#arenaMapChoice .arOption input{width:20px;height:20px;flex:none;accent-color:#62e9ce;margin:0}
+body.phone-mode #arHud .spd{left:calc(14px + var(--sal,0px));top:12px;bottom:auto;font-size:23px}
+body.phone-mode #arHud .driveHudBar{top:122px}
+body.phone-mode #arView{left:calc(14px + var(--sal,0px));top:60px;width:auto;margin:0;min-height:42px}
+#arView{width:auto;margin:0}
+@media(max-width:620px){
+ #arHud .top{gap:3px;left:auto;right:8px;transform:none}
+ #arHud .box{min-width:52px;padding:4px 6px}
+ #arHint{left:auto;right:10px;transform:none;font-size:12px}
+ #arHud .driveHudBar{flex-direction:column;gap:2px}
+}
+@media(max-height:420px){
+ body.phone-mode #arHud .driveHudBar{top:60px;left:calc(160px + var(--sal,0px));flex-direction:row}
+ .driveHudBar button{min-height:38px;padding:5px 7px}
+}
 #arHud{display:none;position:fixed;inset:0;pointer-events:none;z-index:6;font-family:system-ui,Segoe UI,sans-serif;color:#fff;text-shadow:0 2px 6px #000}
 #arHud.casual :is(.top,#arFeed,.tip){display:none!important}
 #arenaMapChoice .arOption{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;padding:6px 10px;min-height:44px;max-width:100%;width:fit-content;box-sizing:border-box;border-radius:12px;border:1px solid #94bcde60;background:#112338;color:#eaf5ff;cursor:pointer;font:750 14px/1.2 system-ui;letter-spacing:0}
@@ -18401,10 +18454,68 @@ body.phone-mode #arView{top:72px}body.phone-mode #arHud .tip{display:none}body.p
 #arModal .card{background:linear-gradient(#18222e,#0d141c);border:1px solid #ffffff22;border-radius:22px;padding:22px 26px;min-width:280px;max-width:92vw;text-align:center;color:#fff}
 #arModal h2{margin:0 0 6px;font:900 28px system-ui;letter-spacing:.06em}#arModal .big{font:900 46px system-ui;color:#ffd45e}#arModal p{color:#9fb6c8;font-weight:600;margin:6px 0}
 #arModal .row{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}#arModal button{min-width:120px}`;document.head.append(arCss);
-const arHud=document.createElement('div');arHud.id='arHud';arHud.innerHTML=`<div class="top"><div class="box"><small>ВРЕМЯ</small><b id="arTime">3:00</b></div><div class="box"><small>ОЧКИ</small><b id="arScore">0</b></div><div class="box"><small>ЗВЁЗДЫ</small><b id="arStars">0/12</b></div></div><div id="arFeed"></div><div class="spd"><span id="arSpd">0</span> <small>${suU()}</small></div><div class="tip">Газ в полёте — нос вверх, тормоз — вниз · R — на старт · V — вид из кабины · Esc — пауза</div>`;document.body.append(arHud);
+const arHud=document.createElement('div');arHud.id='arHud';arHud.innerHTML=`<div class="top"><div class="box"><small>ВРЕМЯ</small><b id="arTime">3:00</b></div><div class="box"><small>ОЧКИ</small><b id="arScore">0</b></div><div class="box"><small>ЗВЁЗДЫ</small><b id="arStars">0/12</b></div></div><div id="arHint" hidden><span id="arArrow">↑</span><span id="arNext"></span></div><div id="arFeed"></div><div class="spd"><span id="arSpd">0</span> <small>${suU()}</small></div><div class="tip">Газ в полёте — нос вверх, тормоз — вниз · R — на старт · V — вид из кабины · Esc — пауза</div>`;document.body.append(arHud);
 const arRs=document.createElement('button');arRs.id='arRs';arRs.textContent='↺';document.body.append(arRs);
 const arView=document.createElement('button');arView.id='arView';document.body.append(arView);arView.onclick=e=>{e.stopPropagation();arToggleView()};
 const arModal=document.createElement('div');arModal.id='arModal';document.body.append(arModal);
+// Scenic drive. Each leg starts on the north straight, heading east.
+// The last approach climbs the south ramp instead of passing under the deck.
+const arTrail=(()=>{
+ const east=[[24,-38],[50,-34],[62,-19],[62,25],[51,38]];
+ const west=[[-32,37],[-53,34],[-62,22],[-62,-20],[-51,-36],[-24,-38]];
+ const valley=[[22,-33],[40,-21],[45,-2],[35,14],[15,11],[0,0],[-22,10],[-37,23]];
+ const ridge=[[9,-36],[30,-26],[44,-6],[42,15],[19,3],[0,-7],[-23,-9],[-40,3],[-43,24]];
+ const bend=[[25,37],[6,31],[-12,34]];
+ const loop=[...east,...bend,...west,...valley,...west,...ridge,...west,
+             ...east,[30,36],[19,13],[0,0],[-22,10],[-35,31],...west,
+             ...valley,...west,...east,...bend,[-37,37],[-55,32],[-56,21],[-56,0]];
+ return loop;
+})();
+function arGuide(c,index){
+ const last=arTrail.length-1;
+ let [x,z]=arTrail[index];
+ const dx=x-c.x,dz=z-c.z,d=Math.hypot(dx,dz);
+ const onDeck=inSpan(c.x,c.z)&&c.y>=AR.DECK-.45&&!c.air;
+ if(index===last?onDeck&&d<4:d<6){
+  if(index===last)return null;
+  return arGuide(c,index+1);
+ }
+ const f=arFwd(c.yaw);
+ return {index,x,z,metres:Math.round(d),angle:Math.atan2(f.x*dz-f.z*dx,f.x*dx+f.z*dz)};
+}
+function arVista(W){
+ if(W.vista)return W.vista;
+ const group=new THREE.Group();
+ // A moonlit ridge above the northern stands, visible from the bridge.
+ const moon=new THREE.Mesh(new THREE.CircleGeometry(9,48),new THREE.MeshBasicMaterial({color:0xffe4a6,fog:false}));
+ moon.position.set(-54,36,-155);group.add(moon);
+ const peaks=new THREE.InstancedMesh(new THREE.ConeGeometry(1,1,5),new THREE.MeshBasicMaterial({color:0x526385}),15);
+ for(let i=0;i<15;i++){
+  const h=18+12*Math.sin(i*2.1)**2;
+  peaks.setMatrixAt(i,new THREE.Matrix4().makeScale(22,h,15).setPosition(-148+i*15,h/2,-103-(i%3)*6));
+ }
+ group.add(peaks);
+ const pin=new THREE.Mesh(new THREE.OctahedronGeometry(.95),new THREE.MeshBasicMaterial({color:0x62ffe2}));
+ group.add(pin);W.sc.add(group);
+ return W.vista={group,pin};
+}
+function arUpdateGuide(G){
+ const hint=$('arHint');
+ if(G.waypoint==null){hint.hidden=true;return}
+ const p=arGuide(G.c,G.waypoint),{pin}=arVista(AW);
+ if(!p){G.waypoint=null;pin.visible=false;hint.hidden=true;return}
+ G.waypoint=p.index;
+ const deck=p.index===arTrail.length-1;
+ pin.visible=true;pin.position.set(p.x,arH(p.x,p.z,AR.DECK)+4.7,p.z);
+ hint.hidden=false;
+ $('arArrow').style.transform='rotate('+p.angle+'rad)';
+ $('arNext').textContent=(deck?hvT('Вид с моста','Bridge view'):hvT('Лунный путь','Moon trail'))+' · '+p.metres+hvT(' м',' m');
+}
+function arSetTrail(on){
+ AG.waypoint=on?0:null;
+ if(on||AW.vista)arVista(AW).group.visible=on;
+ arUpdateGuide(AG);
+}
 function arFeed(t,c){if(AG?.casual)return;const f=$('arFeed'),d=document.createElement('div');d.textContent=t;if(c)d.style.color=c;f.innerHTML='';f.append(d)}
 function arFmt(s){s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
 // управление (клавиатура перехватывается только во время шоу)
@@ -18425,6 +18536,13 @@ function arInput(){if(!AG||AG.over||AG.paused||AG.t<0)return{t:0,s:0};
 function arModalShow(html){arModal.innerHTML='<div class="card">'+html+'</div>';arModal.style.display='grid'}
 function arPause(on){if(!AG||AG.over)return;AG.paused=on;if(!on){arModal.style.display='none';AG.lastF=performance.now();return}
  arModalShow(`<h2>${hvT('ПАУЗА','PAUSED')}</h2><p>${AG.casual?hvT('Просто поездка','Just drive'):hvT('Шоу монстров','Monster show')}</p><div class="row"><button id="arRes">${hvT('ПРОДОЛЖИТЬ','RESUME')}</button><button class="secondary" id="arAgain">${hvT('ЗАНОВО','RESTART')}</button><button class="secondary" id="arQuit">${hvT('В МЕНЮ','MENU')}</button></div>`);
+ if(AG.casual){
+  const btn=document.createElement('button');btn.className='secondary';btn.id='arRouteSwitch';
+  btn.textContent=AG.waypoint==null?hvT('Начать маршрут','Start trail'):hvT('Убрать маршрут','End guidance');
+  btn.onclick=()=>{const enabled=AG.waypoint==null;const choice=$('arTrailChoice');
+   choice.checked=enabled;choice.onchange();arSetTrail(enabled);arPause(false)};
+  $('arQuit').before(btn);
+ }
  $('arRes').onclick=()=>arPause(false);$('arAgain').onclick=()=>{arModal.style.display='none';arStart(true)};$('arQuit').onclick=()=>{arModal.style.display='none';arStop();showPage('mainPage')}}
 function arPick(){let v=hvEq();const rent=!v;if(!v)v=hvSpec('mt_grom');return{v,rent}}
 function arStart(again){
@@ -18439,6 +18557,8 @@ function arStart(again){
  $('arFeed').replaceChildren();
  if(casual)for(const star of W.stars)star.g.visible=false;
  AG={casual,v,rent,m,c,t:casual?0:-3,dur:180,score:0,stars:0,crushed:0,flips:0,bestAir:0,combo:1,comboT:0,lastF:performance.now(),camPos:new THREE.Vector3(),camLook:new THREE.Vector3(),camInit:false,paused:false,over:false,cd:casual?0:4};
+ arSetTrail(casual&&$('arTrailChoice')?.checked);
+ arHud.querySelector('.spd small').textContent=SPU==='mph'?'MPH':hvT('КМ/Ч','KM/H');
  HVA.active=true;rememberSoloRide('arena');HVA.snd={v,rpm:HV_CLS[v.cls].idle,thr:false,on:true};
  running=false;paused=false;speed=0;joy=0;gas=false;brake=false;
  $('menu').style.display='none';$('hud').style.display='none';$('pause').style.display='block';$('controls').style.display=arPhone()?'flex':'none';
@@ -18491,7 +18611,7 @@ function arFrame(){
   try{if(audioCtx&&window.engineLevel&&engineOsc){const at=audioCtx.currentTime,hz=HVA.snd.rpm/60*2;window.engineLevel.gain.setTargetAtTime(.05+r*.1,at,.07);engineOsc.frequency.setTargetAtTime(hz,at,.08);if(window.engineHarmonics)engineHarmonics.forEach(h=>h.o.frequency.setTargetAtTime(hz*h.ratio,at,.08))}}catch(e){}
   hvAudioTick();
   // интерфейс
-  if(now-(G.hudT||0)>120){G.hudT=now;if(!G.casual){$('arTime').textContent=arFmt(G.dur-Math.max(0,G.t));$('arScore').textContent=G.score;$('arStars').textContent=G.stars+'/12'}$('arSpd').textContent=sv(Math.abs(c.v)*3.6/(c.st.vmax/(G.v.maxSpeed/3.6))*1)}
+  if(now-(G.hudT||0)>120){G.hudT=now;if(G.waypoint!=null)arUpdateGuide(G);if(!G.casual){$('arTime').textContent=arFmt(G.dur-Math.max(0,G.t));$('arScore').textContent=G.score;$('arStars').textContent=G.stars+'/12'}$('arSpd').textContent=sv(Math.abs(c.v)*3.6/(c.st.vmax/(G.v.maxSpeed/3.6))*1)}
  }else{HVA.snd.on=false;hvAudioTick()}
  // камера
  if(arFpOn()&&G.m){arFpCam(G,dt);return}
@@ -18505,10 +18625,14 @@ function arFrame(){
  renderer.render(W.sc,cam)}
 /* ---------- вход: карточка в выборе карты ---------- */
 {const back=$('mapBack');if(back){const d=document.createElement('div');d.className='mapChoice hvArena';d.id='arenaMapChoice';
- d.innerHTML='<div class="mapEmoji">🏟️</div><div class="mapInfo"><b></b><small id="arDescription"></small><label class="arOption"><input type="checkbox" id="arCasual" aria-describedby="arDescription"><span></span></label></div><button id="playArena"></button>';
- const choice=d.querySelector('#arCasual');
+ d.innerHTML='<div class="mapEmoji">🏟️</div><div class="mapInfo"><b></b><small id="arDescription"></small><label class="arOption"><input type="checkbox" id="arCasual" aria-describedby="arDescription"><span></span></label><label class="arOption" hidden><input type="checkbox" id="arTrailChoice"><span></span></label></div><button id="playArena"></button>';
+ const choice=d.querySelector('#arCasual'),trail=d.querySelector('#arTrailChoice');
+ try{trail.checked=localStorage.getItem('gonshchikMoonTrail')==='1'}catch{}
+ trail.onchange=()=>{try{localStorage.setItem('gonshchikMoonTrail',trail.checked?'1':'0')}catch{}};
  try{choice.checked=localStorage.getItem('gonshchikJustDrive')==='1'}catch(e){}
  function refreshArena(){
+  trail.parentElement.hidden=!choice.checked;
+  trail.nextElementSibling.textContent=hvT('Лунный путь · 3–5 мин','Moon trail · 3–5 min');
   d.querySelector('b').textContent=hvT('АРЕНА МОНСТРОВ','MONSTER ARENA');
   d.querySelector('label span').textContent=hvT('Просто поездка','Just drive');
   d.querySelector('small').textContent=choice.checked
@@ -18523,7 +18647,8 @@ function arFrame(){
 /* вид из кабины на арене: тот же салон, что и в обычном заезде, камера привязана к кабине */
 let arFp=false;try{arFp=localStorage.getItem('gonshchikArenaFp')==='1'}catch(e){}
 const arFpOn=()=>arFp&&AG&&!AG.over;
-function arViewLbl(){arView.textContent=arFp?'👁 ВИД: КАБИНА':'👁 ВИД: СЗАДИ';try{if(lang==='en')arView.textContent=arFp?'👁 VIEW: CAB':'👁 VIEW: CHASE'}catch(e){}}
+const syncArenaHud=makeDriveHud(arHud,'arena',()=>arFp);
+function arViewLbl(){syncArenaHud();arView.textContent=arFp?'👁 ВИД: КАБИНА':'👁 ВИД: СЗАДИ';try{if(lang==='en')arView.textContent=arFp?'👁 VIEW: CAB':'👁 VIEW: CHASE'}catch(e){}}
 function arToggleView(){arFp=!arFp;try{localStorage.setItem('gonshchikArenaFp',arFp?'1':'0')}catch(e){};try{uiSound()}catch(e){};if(!arFp)arFpOff();if(AG)AG.camInit=false;arViewLbl()}
 function arFpOff(){try{if(fxCk.parent!==camera)camera.add(fxCk);fxCk.visible=false;if(AG&&AG.m)AG.m.visible=true}catch(e){}}
 const _fpQ=new THREE.Quaternion(),_fpQ2=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),-.07),_fpV=new THREE.Vector3();
