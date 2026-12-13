@@ -13407,7 +13407,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v399';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v400';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -26156,7 +26156,11 @@ $('devBack').onclick=()=>{uiSound();showPage(devFromSet?'settingsPage':'mainPage
 const invPage=document.createElement('section');invPage.id='invPage';invPage.className='page';
 invPage.innerHTML='<h1 style="font-size:34px">ИНВЕНТАРЬ</h1><div class="invTabs" id="invTabs"></div><label class="invOrder"><span></span><select id="invSort"></select></label><div id="invStage"></div><div id="invGrid"></div><button class="back secondary" id="invBack">НАЗАД</button>';
 $('devPage').before(invPage);
-const TABS=[['c','КЕЙСЫ','CASES'],['look','ВНЕШНОСТЬ МАШИНЫ','CAR APPEARANCE'],['p','ЗЕЛЬЯ','POTIONS'],['ls','ЗАГРУЗОЧНЫЕ ЭКРАНЫ','LOADING SCREENS']];
+const TABS=[
+ ['c','КЕЙСЫ','CASES'],['look','ВНЕШНОСТЬ МАШИНЫ','CAR APPEARANCE'],
+ ['p','ЗЕЛЬЯ','POTIONS'],['ls','ЗАГРУЗОЧНЫЕ ЭКРАНЫ','LOADING SCREENS'],
+ ['profile','ПРОФИЛЬ','PROFILE'],['garage','ГАРАЖ','GARAGE']
+];
 const looks=[['style','СТАЙЛИНГ','STYLING'],['paint','ОКРАСЫ','PAINTS'],['plate','НОМЕРА','PLATES']];
 const priority=document.createElement('select');
 priority.id='invPriority';
@@ -26256,9 +26260,20 @@ function render(){
  logBtn.textContent=L('История выпадений','Car drop history');logBtn.disabled=!!busy;logBtn.hidden=tab!=='c';
  const tb=$('invTabs');tb.innerHTML='';
  const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),style:Object.values(styleStock).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:1+LSX.st.own.length};counts.look=counts.style+counts.paint+counts.plate;
- TABS.forEach(([k,r,e])=>{const b=document.createElement('button');b.className='secondary invTab'+(tab===k?' on':'');b.innerHTML='';b.append(document.createTextNode(en?e:r));if(counts[k]){const s=document.createElement('small');s.textContent=counts[k];b.append(s)}b.onclick=()=>{if(busy||tab===k)return;uiSound();tab=k;render()};tb.append(b)});
- const g=$('invGrid');g.innerHTML='';
- setupOrder();sections=[];
+ TABS.forEach(([k,r,e])=>{const b=document.createElement('button');b.className='secondary invTab'+(tab===k?' on':'');b.setAttribute('aria-pressed',tab===k);b.append(document.createTextNode(en?e:r));if(counts[k]){const s=document.createElement('small');s.textContent=counts[k];b.append(s)}b.onclick=()=>{if(busy||tab===k)return;uiSound();tab=k;render()};tb.append(b)});
+ const g=$('invGrid');g.replaceChildren();sections=[];
+ invTools.hidden=tab==='profile'||tab==='garage';
+ if(invTools.hidden){
+  $('invStage').replaceChildren();
+  const message=document.createElement('div');message.className='invEmpty';
+  message.textContent=tab==='profile'
+   ?L('Здесь появятся предметы для профиля.','Profile items will appear here.')
+   :L('Здесь появятся предметы для гаража.','Garage items will appear here.');
+  g.append(message);
+  invBadge();
+  return;
+ }
+ setupOrder();
  const qualities=['common','green','rare','epic','legend','mythic','limited'];
  function section(key,nodes){
   if(!nodes.length)return;
@@ -30383,8 +30398,10 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
 body #mainPage #devBtn.invMain{color:#ffe7a3!important}
 #devBtn.invMain::before{content:"🎒"!important}
 .invBadge{position:absolute;top:4px;right:6px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ef4444;color:#fff;font:900 11px/18px Arial,sans-serif;letter-spacing:0;box-shadow:0 0 8px #ef444499;pointer-events:none}
-#invPage .invTabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:6px 0 14px;position:sticky;top:0;z-index:3;padding:6px 0;background:linear-gradient(#0d1a2cf2,#0d1a2cd9);border-radius:12px}
-#invPage .invTab{flex:1 1 0;min-width:92px;padding:10px 8px;font-size:13px;letter-spacing:1px;margin:0}
+#invPage .invTabs{display:grid;grid-template-columns:1fr 1.5fr 1fr 1.6fr 1fr 1fr;gap:8px;margin:6px 0 14px;position:sticky;top:0;z-index:3;padding:6px 0;background:linear-gradient(#0d1a2cf2,#0d1a2cd9);border-radius:12px}
+@media(max-width:1020px){#invPage .invTabs{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){#invPage .invTabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#invPage .invTab{min-width:0;padding:10px 8px;font-size:13px;letter-spacing:1px;margin:0}
 #invPage .invTab small{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:8px;background:#ffffff1f;font-size:11px}
 #invPage .invTab.on{background:linear-gradient(135deg,#22d3ee,#3b82f6)!important;color:#041222!important;border-color:transparent!important}
 #invGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-bottom:14px}
@@ -30416,7 +30433,7 @@ body.desktop-mode #garagePage{position:relative}
 body.phone-mode #menu #garagePage>.srExit{display:none!important}
 body.desktop-mode #menu #garagePage>.srExit{position:absolute;top:0;left:0;z-index:9;margin:0!important;width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border:1px solid #87dcff88!important;border-radius:12px!important;background:#08192dee!important;color:white!important;font:400 30px/1 Arial!important}
 #invTools{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px 16px;margin-bottom:10px}
-#invTools [hidden]{display:none!important}
+#invTools[hidden],#invTools [hidden]{display:none!important}
 #menu #invTools #dropLog{width:auto!important;margin:0 auto 0 0!important;padding:8px 12px!important;min-height:44px!important;font-size:13px!important}
 #invPage #invTools .invOrder{margin:0;min-width:0;max-width:100%}
 #invPage #invPriority{min-width:0;font-size:16px;color:white;background:#10283d;border:1px solid #54c8ef88;border-radius:12px;padding:8px;min-height:44px}
@@ -30885,7 +30902,7 @@ body.phone-mode .titlePlate{overflow:visible!important;border-radius:0!important
 body.phone-mode #phHeader strong{overflow:hidden;text-overflow:ellipsis}
 body.phone-mode #menu #phHeader{right:calc(var(--sar) + 10px + var(--wallet-width,45vw))}
 body.phone-mode #menu #invTabs{
- position:sticky!important;top:-10px!important;z-index:8!important;background:var(--ph-bg)!important;margin:0!important;
+ position:sticky!important;top:-10px!important;z-index:8!important;background:var(--ph-bg)!important;margin:0 auto!important;
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;padding:5px 0!important
 }
 body.phone-mode #menu #invTabs .invTab{width:100%!important;white-space:normal!important;font-size:10.5px!important;overflow-wrap:anywhere!important}
@@ -30933,8 +30950,11 @@ body.phone-mode #menu .questRow{margin-top:6px!important}
 body.phone-mode #menu #questList .questHead{min-height:44px!important;font-size:13px!important;padding:8px!important}
 body.phone-mode #menu #questPage[data-tab="0"] .questSec:nth-child(2),body.phone-mode #menu #questPage[data-tab="1"] .questSec:first-child{display:none!important}
 body.phone-mode #menu #settingsPage:not([data-tab="2"]) :is(#gxFxRow,#gxSkyRow,#gxReflRow){display:none!important}
+@media(min-width:480px){
+ body.phone-mode #menu #invTabs{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
 @media(min-width:650px){
- body.phone-mode #menu #invTabs{grid-template-columns:1fr 1.55fr 1fr 1.6fr!important}
+ body.phone-mode #menu #invTabs{grid-template-columns:1fr 1.65fr 1fr 1.85fr 1fr 1fr!important}
  body.phone-mode #menu #questList .questSec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px}
  body.phone-mode #menu .questHead{grid-column:1/-1}
 }
