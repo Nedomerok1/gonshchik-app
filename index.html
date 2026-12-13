@@ -3471,17 +3471,36 @@ function passSound(x=0){
  const nf=audioCtx.createBiquadFilter(),ng=audioCtx.createGain();nf.type='bandpass';nf.frequency.value=850;nf.Q.value=.55;ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.09,t+.2);ng.gain.exponentialRampToValueAtTime(.0001,t+.7);n.connect(nf);nf.connect(ng);ng.connect(p);n.start(t);n.stop(t+.71);
 }
 document.addEventListener('contextmenu',e=>e.preventDefault());
-['sensitivity','sfxVolume','engineVolume','musicVolume'].forEach(id=>$(id).addEventListener('input',()=>{
- const v=$(id).value;
- if(id==='sensitivity')$('sensValue').textContent=v+'%';
- if(id==='sfxVolume')$('sfxValue').textContent=v+'%';
- if(id==='engineVolume')$('engineValue').textContent=v+'%';
- if(id==='musicVolume')$('musicValue').textContent=v+'%';
- applyVolumes();
-}));
+function initPlayerSettings(){
+ const key='gonshchikPlayerSettings';
+ const labels={sensitivity:'sensValue',sfxVolume:'sfxValue',engineVolume:'engineValue',musicVolume:'musicValue'};
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+ function save(){
+  const data={sfxEnabled,musicEnabled};
+  for(const id of Object.keys(labels))data[id]=Number($(id).value);
+  try{localStorage.setItem(key,JSON.stringify(data))}catch{}
+ }
+ for(const [id,label] of Object.entries(labels)){
+  const slider=$(id),value=saved?.[id];
+  if(Number.isInteger(value)&&value>=Number(slider.min)&&value<=Number(slider.max))slider.value=value;
+  const refresh=()=>{$(label).textContent=slider.value+'%'};
+  refresh();
+  slider.addEventListener('input',()=>{refresh();save();applyVolumes()});
+ }
+ if(typeof saved?.sfxEnabled==='boolean')sfxEnabled=saved.sfxEnabled;
+ if(typeof saved?.musicEnabled==='boolean')musicEnabled=saved.musicEnabled;
+ function refreshSound(){
+  setRocker('sfxToggle',sfxEnabled);
+  setRocker('musicToggle',musicEnabled);
+  applyVolumes();
+ }
+ refreshSound();
+ $('sfxToggle').addEventListener('click',()=>{sfxEnabled=!sfxEnabled;save();refreshSound();if(sfxEnabled)uiSound()});
+ $('musicToggle').addEventListener('click',()=>{musicEnabled=!musicEnabled;save();refreshSound();uiSound()});
+}
 function setRocker(id,on){$(id).setAttribute('aria-checked',String(on))}
-$('sfxToggle').addEventListener('click',()=>{sfxEnabled=!sfxEnabled;setRocker('sfxToggle',sfxEnabled);applyVolumes();if(sfxEnabled)uiSound()});
-$('musicToggle').addEventListener('click',()=>{musicEnabled=!musicEnabled;setRocker('musicToggle',musicEnabled);applyVolumes();uiSound()});
+initPlayerSettings();
 
 
 function stopEngineSound(){
@@ -13401,7 +13420,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v409';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v410';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
