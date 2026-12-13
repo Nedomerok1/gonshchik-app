@@ -658,3 +658,47 @@ test('Supra night rings are independent of braking, garage lighting and other ca
  assert.equal(rings(car).emissiveIntensity,0);
  assert.equal(brakes.mat.color.getHex(),0xff2a1a);
 });
+
+test('Starter coupe keeps its wheelbase, lighting, paint and removable trim across copies',()=>{
+ const stock=game.starterModel(),other=game.starterModel(0xf06633);
+ const bounds=new THREE.Box3().setFromObject(stock).getSize(new THREE.Vector3());
+ assert.ok(Math.abs(bounds.z-3.915)<.04&&Math.abs(bounds.y-1.235)<.02,JSON.stringify(bounds));
+ const wheels=stock.userData.wheels;
+ assert.equal(wheels.length,4);
+ assert.ok(Math.abs(wheels[2].t.position.z-wheels[0].t.position.z-2.31)<1e-5);
+ game.v2Spin(stock,15,.15,.42);
+ for(const w of wheels){
+  assert.equal(w.t.position.y,w.r);
+  assert.equal(w.t.rotation.y,w.f?.42:0);
+  assert.ok(w.s.rotation.x<0);
+ }
+ game.addBrakeLights(stock);
+ stock.userData.tailLights(true);
+ game.window.__bl.mat.color.setHex(0xff2a1a);
+ assert.equal(other.getObjectByName('brakeStrip').material.color.getHex(),0x5a0c0c);
+ assert.equal(other.getObjectByName('sportRings').material.emissiveIntensity,0);
+ assert.ok(stock.getObjectByName('sportRings').material.emissiveIntensity>0);
+ assert.notEqual(stock.getObjectByName('sportBeam').material.color.getHex(),other.getObjectByName('sportBeam').material.color.getHex());
+ game.attachPlate(stock,'sport',{});
+ assert.equal(stock.getObjectByName('sportPlaques').visible,false);
+ assert.equal(stock.children.filter(o=>o.name==='plateMount').length,2);
+ assert.equal(other.getObjectByName('sportPlaques').visible,true);
+ let tuned;
+ game.buildStyle={kit:1,wing:2};
+ try{tuned=game.starterModel()}finally{game.buildStyle={}}
+ for(const k of ['sportKit','sportWing']){
+  assert.ok(other.getObjectByName(k));
+  assert.equal(tuned.getObjectByName(k),undefined);
+ }
+ const shapes=new Set();
+ stock.traverse(o=>{
+  if(o.material?.name==='bodyPaint')assert.equal(o.material.userData.stockPaint,0x16c7df);
+  if(o.isMesh)shapes.add(o.geometry);
+ });
+ for(let i=0;i<20;i++)game.starterModel().traverse(o=>{if(o.isMesh)assert.ok(shapes.has(o.geometry))});
+ for(const geo of shapes)assert.ok(geo.attributes.position.array.every(Number.isFinite));
+});
+test('Standalone HTML includes the reviewed starter body module',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/starter.js'),'utf8');
+ assert.equal(section(' // <src/cars/starter.js>\n',' // </src/cars/starter.js>'),' // <src/cars/starter.js>\n'+src);
+});
