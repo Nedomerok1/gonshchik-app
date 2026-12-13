@@ -7264,11 +7264,12 @@ function buildBikeBig(v){const cr=v.style==='cruiser',g=new THREE.Group(),
   E=(geo,m,x,y,z,sx,sy,sz)=>{const o=M(geo,m,x,y,z);o.scale.set(sx,sy,sz);return o};
  const zf=cr?-.74:-.68,zr=cr?.72:.7,wr=cr?.265:.31,wy=wr+.08,tb=cr?.085:.095;
  // колёса: у круизера широкая задняя покрышка, у эндуро — высокие колёса с шашками и спицами
- for(const z of [zf,zr]){const fat=cr&&z>0,t=M(gx('bgT'+wr+(fat?'f':'n')+tb,()=>new THREE.TorusGeometry(wr,fat?.12:tb,10,26)),rubber,0,wy,z);t.rotation.y=Math.PI/2;
+ for(const z of [zf,zr]){const first=g.children.length;const fat=cr&&z>0,t=M(gx('bgT'+wr+(fat?'f':'n')+tb,()=>new THREE.TorusGeometry(wr,fat?.12:tb,10,26)),rubber,0,wy,z);t.rotation.y=Math.PI/2;
   const r=M(gx('bgR'+wr,()=>new THREE.TorusGeometry(wr-.03,.016,6,26)),cr?chrome:gold,0,wy,z);r.rotation.y=Math.PI/2;
   const h=M(gx('bgH',()=>new THREE.CylinderGeometry(.05,.05,.13,10)),chrome,0,wy,z);h.rotation.z=Math.PI/2;
   for(let k=0;k<4;k++){const sp=M(gx('bgS'+wr,()=>new THREE.BoxGeometry(.012,(wr-.03)*2,.012)),metal,0,wy,z);sp.rotation.x=k*Math.PI/4}
-  if(!cr)for(let k=0;k<14;k++){const a=k/14*Math.PI*2,kn=M(gx('bgK',()=>new THREE.BoxGeometry(.2,.045,.04)),rubber,0,wy+Math.sin(a)*(wr+.075),z+Math.cos(a)*(wr+.075));kn.rotation.x=Math.PI/2-a}}
+  if(!cr)for(let k=0;k<14;k++){const a=k/14*Math.PI*2,kn=M(gx('bgK',()=>new THREE.BoxGeometry(.2,.045,.04)),rubber,0,wy+Math.sin(a)*(wr+.075),z+Math.cos(a)*(wr+.075));kn.rotation.x=Math.PI/2-a};
+  (g.userData.trafficAxles??=[]).push([first,g.children.length,0,wy,z,wr+(fat?.12:tb)])}
  const head=cr?V3(0,1.0,-.42):V3(0,1.12,-.46),fa=V3(0,wy,zf);
  // вилка
  for(const sx of [-1,1]){add(rod(V3(sx*.1,wy,zf),V3(sx*.11,head.y,head.z),.03,cr?chrome:gold));add(rod(V3(sx*.1,wy+.1,zf),V3(sx*.105,wy+.32,zf+.1),.042,cr?chrome:black))}
@@ -7310,8 +7311,9 @@ function buildBikeBig(v){const cr=v.style==='cruiser',g=new THREE.Group(),
 function buildBike(v){if(v.style==='cruiser'||v.style==='adv')return buildBikeBig(v);const st=v.style,g=new THREE.Group(),paint=mat(v.color,.3,.6),metal=mat(0x9aa5ae,.28,.9),black=mat(0x0d1014,.7,.2),rubber=mat(0x101419,.9,0),
  lamp=new THREE.MeshStandardMaterial({color:0xfff0bd,emissive:0x665522,roughness:.15}),tail=new THREE.MeshStandardMaterial({color:0xd52f32,emissive:0x330000}),jacket=mat(v.jacket,.7,.1),pants=mat(st==='sport'?0x15171b:0x2b3440,.8,0),helmet=mat(v.helmet,.25,.5),skin=mat(0x15171b,.6,.2);
  const add=o=>{o.castShadow=true;g.add(o);return o},M=(geo,m,x,y,z)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);return add(o)};
- for(const z of [-.65,.65]){const t=M(gx('btire',()=>new THREE.TorusGeometry(.265,.08,10,24)),rubber,0,.345,z);t.rotation.y=Math.PI/2;const r=M(gx('brim',()=>new THREE.TorusGeometry(.235,.014,6,24)),metal,0,.345,z);r.rotation.y=Math.PI/2;
-  const h=M(gx('bhub',()=>new THREE.CylinderGeometry(.05,.05,.12,10)),metal,0,.345,z);h.rotation.z=Math.PI/2;for(let k=0;k<3;k++){const sp=M(gx('bsp',()=>new THREE.BoxGeometry(.012,.47,.012)),metal,0,.345,z);sp.rotation.x=k*Math.PI/3}}
+ for(const z of [-.65,.65]){const first=g.children.length;const t=M(gx('btire',()=>new THREE.TorusGeometry(.265,.08,10,24)),rubber,0,.345,z);t.rotation.y=Math.PI/2;const r=M(gx('brim',()=>new THREE.TorusGeometry(.235,.014,6,24)),metal,0,.345,z);r.rotation.y=Math.PI/2;
+  const h=M(gx('bhub',()=>new THREE.CylinderGeometry(.05,.05,.12,10)),metal,0,.345,z);h.rotation.z=Math.PI/2;for(let k=0;k<3;k++){const sp=M(gx('bsp',()=>new THREE.BoxGeometry(.012,.47,.012)),metal,0,.345,z);sp.rotation.x=k*Math.PI/3};
+  (g.userData.trafficAxles??=[]).push([first,g.children.length,0,.345,z,.345])}
  const head=V3(0,1,-.5),sport=st==='sport';
  for(const sx of [-1,1]){add(rod(V3(sx*.09,.345,-.65),V3(sx*.1,1,-.5),.026,metal));add(rod(V3(sx*.1,.5,.15),V3(sx*.1,.345,.65),.022,metal));{const rr=add(rod(V3(sx*.2,.3,-.1),V3(sx*.22,sport?.45:.38,.95),.05,metal));rr.visible=!(sport&&sx<0)}}
  add(rod(head,V3(0,.82,.45),.04,black));add(rod(head,V3(0,.4,.0),.04,black));
@@ -7899,7 +7901,8 @@ ambulance=function(){const g=new THREE.Group(),P=mkPart(g),white=mat(0xf4f5f2,.3
 formulaCar=function(v){const g=new THREE.Group(),P=mkPart(g),paint=mat(v.color,.25,.6),white=mat(0xf2f2f2,.4,.3),carbon=mat(0x0e1216,.5,.4),rubber=mat(0x101216,.9,0),chrome=mat(0xb8c3cc,.2,.9),glass=GLS();
  P(gx('fBody',()=>extrudePoly([[-2.0,.34],[-2.0,.78],[-.9,.86],[-.3,1.0],[.1,.86],[1.2,.66],[2.35,.42],[2.35,.34]],.72,.07)),paint,0,0,0);
  for(const sx of [-1,1]){P(gx('fPod',()=>BX(.5,.46,1.5)),paint,sx*.55,.58,.35);P(BX(.3,.1,.5),carbon,sx*.55,.82,.5);
-  for(const z of [-1.7,1.2]){const r=z<0?.39:.43;P(gx('fW'+z,()=>new THREE.CylinderGeometry(r,r,z<0?.3:.4,22)),rubber,sx*.78,r,z).rotation.z=Math.PI/2;const rm=P(gx('fR'+z,()=>new THREE.CylinderGeometry(r*.6,r*.6,(z<0?.3:.4)+.02,14)),chrome,sx*.78+sx*.005,r,z);rm.rotation.z=Math.PI/2;
+  for(const z of [-1.7,1.2]){const first=g.children.length;const r=z<0?.39:.43;P(gx('fW'+z,()=>new THREE.CylinderGeometry(r,r,z<0?.3:.4,22)),rubber,sx*.78,r,z).rotation.z=Math.PI/2;const rm=P(gx('fR'+z,()=>new THREE.CylinderGeometry(r*.6,r*.6,(z<0?.3:.4)+.02,14)),chrome,sx*.78+sx*.005,r,z);rm.rotation.z=Math.PI/2;
+   (g.userData.trafficAxles??=[]).push([first,g.children.length,sx*.78,r,z,r]);
    g.add(rod(V3(sx*.3,.5,z+.25),V3(sx*.7,r,z),.025,carbon));g.add(rod(V3(sx*.3,.58,z-.2),V3(sx*.7,r,z),.025,carbon))}
   P(BX(.05,.4,.5),white,sx*.98,.55,-2.5);P(BX(.05,.7,.5),white,sx*.76,1.0,1.75)}
  P(BX(1.9,.06,.5),white,0,.36,-2.5);P(BX(1.5,.07,.42),white,0,1.15,1.75);P(BX(.1,.7,.1),carbon,0,.8,1.6);
@@ -10871,7 +10874,8 @@ function emeraldCar(v){
  B(1.8,.42,3.5,body,0,.65,0);B(1.6,.16,.7,body,0,.52,-2.0);B(1.2,.46,1.35,dark,0,1.08,.25);B(1.24,.1,.85,body,0,1.35,.35);
  for(const x of [-.22,.22])B(.14,.02,1.25,gold,x,.87,-1.1);
  for(const sx of [-1,1]){B(.04,.1,2.7,gold,sx*.92,.68,0);B(.1,.45,.12,dark,sx*.65,1.05,1.6);B(.36,.14,.06,lamp,sx*.55,.65,-1.77);B(.4,.12,.06,tail,sx*.55,.68,1.77);
-  for(const z of [-1.2,1.2]){P(new THREE.CylinderGeometry(.43,.43,.34,22),rubber,sx*.98,.43,z).rotation.z=Math.PI/2;P(new THREE.CylinderGeometry(.24,.24,.36,8),gold,sx*.98,.43,z).rotation.z=Math.PI/2}}
+  for(const z of [-1.2,1.2]){const first=g.children.length;P(new THREE.CylinderGeometry(.43,.43,.34,22),rubber,sx*.98,.43,z).rotation.z=Math.PI/2;P(new THREE.CylinderGeometry(.24,.24,.36,8),gold,sx*.98,.43,z).rotation.z=Math.PI/2;
+  (g.userData.trafficAxles??=[]).push([first,g.children.length,sx*.98,.43,z,.43])}}
  B(1.9,.08,.45,body,0,1.32,1.65);B(1.9,.1,.3,dark,0,.36,-2.3);
  g.userData.kind=v.id;return g}
 function fortunaCar(v){
@@ -10881,7 +10885,8 @@ function fortunaCar(v){
   C=(r,h,m,x,y,z,sg)=>P(new THREE.CylinderGeometry(r,r,h,sg||20),m,x,y,z),B=(w,h,d,m,x,y,z)=>P(new THREE.BoxGeometry(w,h,d),m,x,y,z),
   rubber=mat(0x101419),chrome=mat(0xcfd8de,.2,.9),dark=mat(0x14202b,.4,.4),
   lampM=new THREE.MeshStandardMaterial({color:0xfff0bd,emissive:0xffd45e,emissiveIntensity:.9,roughness:.2}),tailM=new THREE.MeshStandardMaterial({color:0xff3028,emissive:0x661008,roughness:.3}),
-  W=(x,z,r,wd)=>{C(r,wd,rubber,x,r,z,20).rotation.z=Math.PI/2;C(r*.55,wd+.02,chrome,x,r,z,12).rotation.z=Math.PI/2},
+  W=(x,z,r,wd)=>{const first=g.children.length;C(r,wd,rubber,x,r,z,20).rotation.z=Math.PI/2;C(r*.55,wd+.02,chrome,x,r,z,12).rotation.z=Math.PI/2;
+   (g.userData.trafficAxles??=[]).push([first,g.children.length,x,r,z,r])},
   L=(x,y,zf,zr)=>{P(new THREE.SphereGeometry(.12,10,8),tailM,x,y,zr)};
  if(v.look==='tub'){
   const white=mat(0xe8eef2,.25,.3),water=new THREE.MeshStandardMaterial({color:0x4fc3f7,roughness:.05,metalness:.1,transparent:true,opacity:.85});
@@ -10907,7 +10912,8 @@ function fortunaCar(v){
    const X=sx*1.1,WX=sx*1.27;
    B(.52,.09,3.6,trk,X,.045,0);B(.52,.09,3.5,trk,X,.84,0);
    for(const z of [-1.8,1.8])T(C(.42,.52,trk,X,.43,z,24),0,0,Math.PI/2);
-   for(let k=0;k<5;k++){const z=-1.2+k*.6;T(C(.29,.2,steel,WX,.43,z,18),0,0,Math.PI/2);T(P(new THREE.TorusGeometry(.265,.05,8,20),rubber,WX,.43,z),0,Math.PI/2,0);T(C(.1,.26,oliveD,WX,.43,z,10),0,0,Math.PI/2);T(C(.045,.32,steel,WX,.43,z,8),0,0,Math.PI/2)}
+   for(let k=0;k<5;k++){const first=g.children.length,z=-1.2+k*.6;T(C(.29,.2,steel,WX,.43,z,18),0,0,Math.PI/2);T(P(new THREE.TorusGeometry(.265,.05,8,20),rubber,WX,.43,z),0,Math.PI/2,0);T(C(.1,.26,oliveD,WX,.43,z,10),0,0,Math.PI/2);T(C(.045,.32,steel,WX,.43,z,8),0,0,Math.PI/2);
+    (g.userData.trafficAxles??=[]).push([first,g.children.length,WX,.43,z,.315])}
    T(C(.31,.2,steel,WX,.43,-1.8,18),0,0,Math.PI/2);T(C(.12,.26,oliveD,WX,.43,-1.8,10),0,0,Math.PI/2);       // ленивец
    T(C(.3,.2,steel,WX,.43,1.8,18),0,0,Math.PI/2);T(C(.12,.26,oliveD,WX,.43,1.8,10),0,0,Math.PI/2);          // ведущее колесо
    for(let k=0;k<12;k++){const a=k*Math.PI/6;T(B(.08,.12,.07,steel,WX+sx*.09,.43+Math.sin(a)*.38,1.8+Math.cos(a)*.38),Math.PI/2-a,0,0)}
@@ -13401,7 +13407,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v398';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v399';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -24624,9 +24630,49 @@ function addDriver(g,v){if(v.model==='bike'||v.model==='ural_sidecar'||v.model==
  try{const hz=p.z+.08,rc=mkRc(new V3(p.x,bb.max.y+2,hz),new V3(0,-1,0));const hit=rc.intersectObject(g,true).find(h=>{for(let q=h.object;q;q=q.parent)if(!q.visible)return false;return h.point.y>y+.5});
   if(hit&&hit.point.y<y+.93)y=hit.point.y-.93}catch(e){}
  const d=randDriver();d.rotation.y=PI;d.position.set(p.x,y,p.z);d.userData.seat=p.src;g.add(d);g.userData.drvSrc=p.src;(TX.seatLog=TX.seatLog||{})[v.id]={bb:[bb.min.x,bb.min.y,bb.min.z,bb.max.x,bb.max.y,bb.max.z].map(a=>+a.toFixed(2)),p:[p.x,y,p.z].map(a=>+a.toFixed(2)),src:p.src}}
+// Временная модель трафика разбирается один раз. При клонировании геометрия
+// общая, а у каждого колеса остаётся собственная ось в координатах машины.
+function mergeTrafficCar(src){
+ // У старых моделей обод, шина и спицы добавлены прямо в кузов.
+ const wheels=[...(src.userData.wheels||[])];
+ if(!wheels.length&&src.userData.trafficAxles){
+  const parts=src.children.slice();
+  for(const [first,end,x,y,z,r] of src.userData.trafficAxles){
+   const s=new THREE.Group();
+   s.position.set(x,y,z);src.add(s);
+   for(const part of parts.slice(first,end)){part.position.sub(s.position);s.add(part)}
+   wheels.push({s,r});
+  }
+ }
+ src.updateMatrixWorld(true);
+ const hubs=[];
+ for(const {s,r} of wheels){
+  if(!s||!s.parent||!(r>0))continue;
+  const center=new V3().setFromMatrixPosition(s.matrixWorld);
+  const radius=r*new V3().setFromMatrixColumn(s.matrixWorld,1).length();
+  s.parent.remove(s);
+  s.matrixAutoUpdate=false;
+  s.matrix.copy(s.matrixWorld).setPosition(0,0,0);
+  const hub=mergeModel(s);
+  hub.position.copy(center);
+  hub.userData.rollRadius=radius;
+  hubs.push(hub);
+ }
+ const car=mergeModel(src);
+ for(const hub of hubs)car.add(hub);
+ return car;
+}
+function rollTraffic(m,dx,dz,yaw){
+ const distance=-dx*Math.sin(yaw)-dz*Math.cos(yaw);
+ if(!distance||Math.abs(distance)>8)return; // скачок сетевой позиции
+ for(const hub of m.children){
+  const r=hub.userData.rollRadius;
+  if(r)hub.rotation.x=(hub.rotation.x-distance/r)%(2*PI);
+ }
+}
 function trafficTemplates(){if(tmpl)return tmpl;tmpl=[];const t0=performance.now();
  let list=[];try{list=allVehicleVariants.filter(v=>!v.ny&&v.model!=='ny'&&v.cls!=='monster'&&!/^mt_/.test(v.id))}catch(e){}
- for(const v of list){try{const m=ownedModelCar(v);if(m.userData&&m.userData.setTraffic)try{m.userData.setTraffic()}catch(e){}addDriver(m,v);const mm=mergeModel(m);mm.updateMatrixWorld(true);
+ for(const v of list){try{const m=ownedModelCar(v);if(m.userData&&m.userData.setTraffic)try{m.userData.setTraffic()}catch(e){}addDriver(m,v);const mm=mergeTrafficCar(m);mm.updateMatrixWorld(true);
   const bb=new THREE.Box3().setFromObject(mm);const w=v.fx?.35:v.model==='heavy'?.6:v.model==='bike'?.5:1;mm.userData={src:m.userData.drvSrc,id:v.id,hl:Math.max(1,(bb.max.z-bb.min.z)/2),hw:Math.max(.4,(bb.max.x-bb.min.x)/2),w};tmpl.push(mm)}catch(e){console.warn('taxi traffic model',v.id,e)}}
  if(!tmpl.length){for(let k=0;k<8;k++){const m=mergeModel(car());m.userData={hl:1.9,hw:.95,w:1};tmpl.push(m)}}
  TX.tmplMs=Math.round(performance.now()-t0);return tmpl}
@@ -25297,7 +25343,7 @@ function makeTurn(c){const E=C.edges[c.e],nx=pickNext(c),p0=laneP(c.e,c.dir,E.le
  let len=0,px=p0.x,pz=p0.z;for(let k=1;k<=8;k++){const t=k/8,u=1-t,x=u*u*p0.x+2*u*t*p1.x+t*t*p2.x,z=u*u*p0.z+2*u*t*p1.z+t*t*p2.z;len+=Math.hypot(x-px,z-pz);px=x;pz=z}
  return{p0,p1,p2,len,t:0,nx,straight:dot>.9}}
 function trafficStep(dt){const n=traffic.length;
- for(let k=0;k<n;k++){const c=traffic[k];let vt=c.turn?(c.turn.straight?c.vmax:6.5):c.vmax;const fx=-Math.sin(c.th),fz=-Math.cos(c.th);
+ for(let k=0;k<n;k++){const c=traffic[k],oldX=c.x,oldZ=c.z;let vt=c.turn?(c.turn.straight?c.vmax:6.5):c.vmax;const fx=-Math.sin(c.th),fz=-Math.cos(c.th);
   const look=(ox,oz,ow,ol)=>{const dx=ox-c.x,dz=oz-c.z,al=dx*fx+dz*fz,gap=c.hl+(ol||2.2)+1.6;if(al<=0||al>gap+14)return;const lat=Math.abs(dx*fz-dz*fx);if(lat<ow){vt=Math.min(vt,Math.max(0,(al-gap)*1.1))}};
   for(let j=0;j<n;j++)if(j!==k){const o=traffic[j];if(Math.abs(o.x-c.x)<26&&Math.abs(o.z-c.z)<26)look(o.x,o.z,2.1,o.hl)}
   if(!S.crashed){const pB=TX.cbb,pe=pB?Math.max(0,(pB.max.z-pB.min.z)/2-1):1.3,sfx=-Math.sin(S.th),sfz=-Math.cos(S.th);look(S.x,S.z,2.4);if(pe>.5){look(S.x+sfx*pe,S.z+sfz*pe,2.4);look(S.x-sfx*pe,S.z-sfz*pe,2.4)}}
@@ -25311,7 +25357,7 @@ function trafficStep(dt){const n=traffic.length;
   if(c.turn){const T=c.turn;T.t+=c.v*dt/Math.max(.1,T.len);if(T.t>=1){c.e=T.nx.e;c.dir=T.nx.dir;c.s=RW+1;c.turn=null;const o=c.node.occ;o.splice(o.indexOf(c),1);if(!o.length)c.node.from=null;c.node=null}
    else{const t=T.t,u=1-t,x=u*u*T.p0.x+2*u*t*T.p1.x+t*t*T.p2.x,z=u*u*T.p0.z+2*u*t*T.p1.z+t*t*T.p2.z,tx=2*u*(T.p1.x-T.p0.x)+2*t*(T.p2.x-T.p1.x),tz=2*u*(T.p1.z-T.p0.z)+2*t*(T.p2.z-T.p1.z);c.x=x;c.z=z;if(tx*tx+tz*tz>1e-6)c.th=Math.atan2(-tx,-tz)}}
   if(!c.turn){c.s+=c.v*dt;const p=laneP(c.e,c.dir,c.s);c.x=p.x;c.z=p.z;c.th=Math.atan2(-p.dx,-p.dz)}
-  const d=Math.hypot(c.x-S.x,c.z-S.z);c.m.visible=d<240;if(c.m.visible){c.m.position.set(c.x,0,c.z);c.m.rotation.y=c.th}}}
+  const d=Math.hypot(c.x-S.x,c.z-S.z);c.m.visible=d<240;if(c.m.visible){rollTraffic(c.m,c.x-oldX,c.z-oldZ,c.th);c.m.position.set(c.x,0,c.z);c.m.rotation.y=c.th}}}
 
 /* ---------- точки пассажиров ---------- */
 function curbPoint(minD,maxD,fx,fz){for(let tr=0;tr<80;tr++){const e=Math.floor(Math.random()*C.edges.length),E=C.edges[e];if(E.bridge||E.forest||E.len<50)continue;const s=R(RW+12,E.len-RW-12),sg=Math.random()<.5?1:-1,A=C.nodes[E.a];
@@ -25801,7 +25847,7 @@ function netTick(dt,now){const N=TX.net;if(!N)return;
  if(now-N.lastSend>66&&!N.over){N.lastSend=now;nSend({t:'race.state',q:++N.q,x:+S.x.toFixed(2),z:+S.z.toFixed(2),h:+S.th.toFixed(3),s:+(Math.abs(S.v)*3.6).toFixed(1),ts:sNow})}
  // соперники
  const rt=sNow-N.delay;
- for(const r of N.rem.values()){if(r.left){r.m.visible=false;continue}nInterp(r,rt);r.m.position.set(r.x,0,r.z);r.m.rotation.y=r.yaw;const d=Math.hypot(r.x-S.x,r.z-S.z);r.m.visible=d<300;if(r.tag){const k=Math.max(.45,Math.min(1,d/28));r.tag.scale.set(3.6*k,.9*k,1);r.tag.position.y=r.top+.9+.7*k}
+ for(const r of N.rem.values()){if(r.left){r.m.visible=false;continue}nInterp(r,rt);rollTraffic(r.m,r.x-r.m.position.x,r.z-r.m.position.z,r.yaw);r.m.position.set(r.x,0,r.z);r.m.rotation.y=r.yaw;const d=Math.hypot(r.x-S.x,r.z-S.z);r.m.visible=d<300;if(r.tag){const k=Math.max(.45,Math.min(1,d/28));r.tag.scale.set(3.6*k,.9*k,1);r.tag.position.y=r.top+.9+.7*k}
   if(r.tagDone!==r.done)nTag(r);
   // столкновение с соперником: толкаемся, без аварии
   if(d<4.2&&!N.over){const fx=-Math.sin(S.th),fz=-Math.cos(S.th),cfx=-Math.sin(r.yaw),cfz=-Math.cos(r.yaw);

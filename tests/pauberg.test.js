@@ -101,3 +101,24 @@ test('Passing a pedestrian at speed does not change their sidewalk path',()=>{
   }
   assert.ok(Math.abs(pm.position.x-31.2)<1e-8);
 });
+
+test('Taxi traffic clones roll independently about the wheel center in either direction',()=>{
+  const api=vm.runInNewContext(section('function matKey(', '// v272:')+
+    section('function mergeTrafficCar(', 'function trafficTemplates(')+
+    '({mergeTrafficCar,rollTraffic})',{THREE,V3:THREE.Vector3,PI:Math.PI});
+  const src=new THREE.Group(),axle=new THREE.Group(),s=new THREE.Group();
+  axle.position.set(-1,.4,1.5);src.add(axle);axle.add(s);
+  const mesh=()=>new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2),new THREE.MeshBasicMaterial());
+  s.add(mesh());src.add(mesh());src.userData.wheels=[{s,r:.4}];
+  const template=api.mergeTrafficCar(src),car=template.clone();
+  const wheel=m=>m.children.find(o=>o.userData.rollRadius);
+  api.rollTraffic(car,0,-.4,0);
+  assert.equal(wheel(car).rotation.x,-1);
+  assert.ok(wheel(car).position.equals(axle.position));
+  assert.ok(wheel(template).rotation.x===0);
+  assert.ok(car.children[0].rotation.x===0);
+  api.rollTraffic(car,0,0,0);
+  assert.equal(wheel(car).rotation.x,-1);
+  api.rollTraffic(car,.4,0,Math.PI/2);
+  assert.equal(wheel(car).rotation.x,0);
+});
