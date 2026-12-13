@@ -1,4 +1,4 @@
-name: Mixer v439
+name: News v440
 on:
   push:
     branches: [restore-from-v433]
@@ -11,48 +11,16 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: 9bf14ca2f24455ab2daea223ec2f3aa6e3f15822
+          ref: 861f95a4fca3ec21750c072a4d793774e8d9c324
       - run: |
           node <<'JS'
-          const fs=require('fs');
-          let s=fs.readFileSync('index.html','utf8');
-          function edit(a,b){if(s.split(a).length!==2)throw Error(a);s=s.replace(a,()=>b)}
-          edit("GAME_BUILD = 'v438'","GAME_BUILD = 'v439'");
-          const row=(id,name,n)=>'<div class="setting"><div class="settingTop"><label for="'+id+'Volume">'+name+'</label><b id="'+id+'Value">'+n+'%</b></div><input type="range" id="'+id+'Volume" min="0" max="100" value="'+n+'"></div>';
-          const anchor='<div class="toggleRow"><span>Звуки интерфейса и эффектов';
-          edit(anchor,row('master','Общая громкость',80)+row('ambient','Окружающий мир',65)+anchor);
-          edit('"Громкость эффектов":','"Общая громкость":"Master volume", "Окружающий мир":"Ambient sound", "Громкость эффектов":');
-          edit("musicVolume:'musicValue'","musicVolume:'musicValue',masterVolume:'masterValue',ambientVolume:'ambientValue'");
-          edit("#musicVolume,#engineVolume'","#musicVolume,#engineVolume,#masterVolume,#ambientVolume'");
-          edit('function initAudio(){','let ambientGain;\nfunction initAudio(){');
-          edit('sfxGain.connect(masterGain);','ambientGain=audioCtx.createGain();ambientGain.gain.value=.65;ambientGain.connect(masterGain);sfxGain.connect(masterGain);');
-          edit("roadGain.connect(engineGain)","roadGain.connect(ambientGain)");
-          if(s.split('p.connect(sfxGain);').length<3)throw Error('passing cars');
-          s=s.replace(/\bp\.connect\(sfxGain\);/g,'p.connect(ambientGain);');
-          edit(" sfxGain.gain.setTargetAtTime((sfxEnabled?", " masterGain.gain.setTargetAtTime($('masterVolume').value/100,audioCtx.currentTime,.04);\n ambientGain.gain.setTargetAtTime(sfxEnabled?$('ambientVolume').value/100:0,audioCtx.currentTime,.04);\n sfxGain.gain.setTargetAtTime((sfxEnabled?");
-          fs.writeFileSync('gonshchik_v439.html',s);
+          const fs=require('fs'),s=fs.readFileSync('index.html','utf8'),a="$('menu').append(lb);";
+          if(s.split(a).length!==2)throw Error(a);
+          fs.writeFileSync('gonshchik_v440.html',s.replace("GAME_BUILD = 'v439'","GAME_BUILD = 'v440'").replace(a,()=>a+'\n'+"{\n const news=document.createElement('button'),panel=document.createElement('dialog'),css=document.createElement('style');\n news.id='patchNotes';news.className='secondary';panel.id='patchDialog';\n css.textContent=`#menu #patchNotes{position:absolute;right:82px;bottom:14px;z-index:19;padding:9px 13px;min-height:34px;font-size:13px;width:auto;border-radius:18px}\n #menu.sub #patchNotes,#menu:has(.page.active:not(#mainPage)) #patchNotes{display:none}\n #patchNotes[data-new=\"1\"]::before{content:\"\";display:inline-block;background:#ffb52d;border-radius:50%;height:8px;width:8px;margin-right:7px}\n #patchDialog{background:#101e32;color:white;padding:22px;border:1px solid #40546b;border-radius:20px;width:min(410px,90vw);max-height:84dvh;overflow:auto;text-align:left;box-sizing:border-box}\n #patchDialog::backdrop{background:#030916ba}\n #patchDialog h2{font-size:22px;margin:0 0 14px}\n #patchDialog p{line-height:1.45;margin:6px 0 16px;font-size:15px}\n #patchDialog b{color:#ffbf62;font-size:14px}\n #patchDialog button{font-size:14px;min-height:40px;padding:8px;margin:3px 0;width:100%}\n body.phone-mode #menu #patchNotes{position:fixed;left:calc(82px + var(--sal,0px));top:calc(6px + var(--sat,0px));right:auto;bottom:auto;height:36px;font-size:12px;padding:5px 9px}`;\n document.head.append(css);lb.after(news);document.body.append(panel);\n const tr=(ru,en)=>lang==='en'?en:ru;\n const title=()=>news.textContent=tr('Что нового','What’s new');\n title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});\n try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v440'?'0':'1'}catch{news.dataset.new='1'}\n news.onclick=()=>{\n  panel.replaceChildren();\n  function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}\n  add('h2',news.textContent);\n  for(const [v,ru,en] of [[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){\n   add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))\n  }\n  const demo=add('button',tr('Показать в гараже','Show in garage'));\n  demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};\n  const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();\n  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v440')}catch{}\n };\n}"));
+          const path='tests/random-browser.cjs';
+          fs.writeFileSync(path,fs.readFileSync(path,'utf8').replace("  step='garage';",()=>"  const news=document.getElementById('patchNotes'),popup=document.getElementById('patchDialog');\n  ok(news&&news.dataset.new==='1','unread');\n  news.click();\n  ok(popup.open&&popup.textContent.includes('v440'),'notes shown');\n  ok(localStorage.getItem('gonshchikSeenNews')==='v440','read');\n  popup.querySelector('button').click();\n  ok(!popup.open&&document.getElementById('garagePage').classList.contains('active'),'demo');\n  initAudio();\n  for(const [key,n] of [['masterVolume',61],['ambientVolume',17]]){\n   const slider=document.getElementById(key);slider.value=n;slider.dispatchEvent(new Event('input'));\n   ok(JSON.parse(localStorage.getItem('gonshchikPlayerSettings'))[key]===n,'save '+key);\n  }\n  step='garage';"));
           JS
-          cat > tests/mixer.test.js <<'EOF'
-          const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
-          const html=require('fs').readFileSync('index.html','utf8');
-          test('saved mixer levels and mute round trip',()=>{
-           let saved=JSON.stringify({engineVolume:41,sfxVolume:54,musicVolume:31});
-           function boot(){
-            const nodes={},$=id=>nodes[id]??={value:id==='masterVolume'?80:65,min:0,max:100,addEventListener(k,f){this[k]=f},setAttribute(){}};
-            const ctx={$,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},audioCtx:{currentTime:0},sfxEnabled:true,musicEnabled:true,uiSound(){}};
-            for(const n of ['ambient','music','sfx','master','engine'])ctx[n+'Gain']={gain:{setTargetAtTime(v){this.value=v}}};
-            vm.runInNewContext(html.slice(html.indexOf('function applyVolumes(){'),html.indexOf('// ===== ЗВУК v2'))+html.slice(html.indexOf('function initPlayerSettings(){'),html.indexOf('initPlayerSettings();')+21),ctx);
-            return {ctx,$};
-           }
-           const {ctx,$}=boot();
-           for(const [id,v] of [['ambientVolume',22],['masterVolume',0],['masterVolume',77]]){$(id).value=v;$(id).input()}
-           $('sfxToggle').click();$('musicToggle').click();
-           for(const name of ['ambient','engine','sfx','music'])assert.equal(ctx[name+'Gain'].gain.value,0);
-           $('sfxToggle').click();$('musicToggle').click();
-           for(const c of [ctx,boot().ctx])for(const [k,v] of Object.entries({master:.77,ambient:.22,engine:.41,sfx:.54,music:.31}))assert.equal(c[k+'Gain'].gain.value,v);
-          });
-          EOF
-          node publish.js gonshchik_v439.html
+          node publish.js gonshchik_v440.html
           node --test tests/*.test.js
           npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts playwright@1.56.1
           export NODE_PATH="$RUNNER_TEMP/qa/node_modules" CHROME="$(which google-chrome)"
@@ -60,7 +28,7 @@ jobs:
           cat version.json
           git config user.name github-actions[bot]
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git tag rollback-before-v439 HEAD
-          git add index.html version.json tests/mixer.test.js
-          git commit -m 'v439 — общая громкость и окружающий мир'
-          git push --atomic origin HEAD:refs/heads/main refs/tags/rollback-before-v439 HEAD:refs/tags/v439
+          git tag rollback-before-v440 HEAD
+          git add index.html version.json tests/random-browser.cjs
+          git commit -m 'v440 — Что нового и показ кнопки в гараже'
+          git push --atomic origin HEAD:refs/heads/main refs/tags/rollback-before-v440 HEAD:refs/tags/v440
