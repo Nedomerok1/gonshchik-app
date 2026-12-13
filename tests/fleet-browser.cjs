@@ -30,6 +30,18 @@ function review(){
    road(step);
   }
   ok(localStorage.getItem('gonshchikEquippedCar')===unit,'profile preserved');
+  firstPerson=true;currentTod='day';applyMap();
+  for(const target of ['ny_sleigh','ny_elka','ny_ginger','ny_deer','ny_comet','ny_bolid','fx_emerald']){
+   step=target;selectUnit(target);applyPlayerCar();speed=111;gas=false;
+   animate(last+16);renderer.render(scene,camera);
+   const key=target==='fx_emerald'?'emerald':target;
+   ok(fxCk.visible&&fxCk.userData.l===key&&fxCkSets[key].visible,'first person');
+   road(target);
+   camera.rotateY(Math.PI);fxCk.rotation.y=-Math.PI;
+   renderer.render(scene,camera);road(target+'_rear');
+   fxCk.rotation.y=0;camera.rotateY(-Math.PI);
+  }
+  selectUnit(unit);applyPlayerCar();animate(last+16);ok(!fxCk.visible&&bikeCockpit.visible,'back to Ducati');
  }catch(e){errors.push([step,String(e),String(e.stack).slice(0,550)])}
  const pre=document.createElement('pre');pre.id='report';pre.textContent=JSON.stringify({errors,results,photos});document.body.replaceChildren(pre);
 }
@@ -60,6 +72,6 @@ server.listen(0,'127.0.0.1',()=>{
    for(const line of img.match(/.{1,2800}/g))console.log('sheet-'+id+' '+line);
   }
   console.log('QA:totals',results.length,errors.length,photos.length);
-  if(errors.length||photos.length!==4||!photos.length)process.exitCode=1;
+  if(errors.length||photos.length!==18||!photos.length)process.exitCode=1;
  });
 });

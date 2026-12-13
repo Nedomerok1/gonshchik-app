@@ -1292,3 +1292,35 @@ test('Panigale and Emerald can be equipped before the merge helper is ready',()=
   assert.ok(special.emeraldRacer({"id":"fx_emerald","look":"emerald","color":1023342}).getObjectByName('brakeStrip'));
  }finally{special.mergeStyle=saved}
 });
+
+test('Seven seasonal dashboards switch independently, show speed and leave the road clear',()=>{
+ const src=require('node:fs').readFileSync(require('node:path').join(__dirname,'../src/cars/seasonal-cabins.js'),'utf8');
+ assert.ok(html.includes(' // <src/cars/seasonal-cabins.js>\n'+src+' // </src/cars/seasonal-cabins.js>'));
+ const keys=['ny_ginger','ny_elka','ny_deer','ny_sleigh','ny_comet','ny_bolid','emerald'];
+ const env={...game,fxCk:new THREE.Group(),fxCkSets:{},fxCkWheel:null,mergeStyle:game.hvMerge,speed:0,spdK:()=>1};
+ require('node:vm').runInNewContext([
+  section('function ckCvs(w,h)','function ckTex('),src,
+  section('function fxCkShow(look)','function updateFxCk'),html.match(/function updateFxCk\(dt,joy\).*\n/)[0]
+ ].join('\n'),env);
+ const variants=keys.map(k=>({id:k==='emerald'?'fx_emerald':k}));
+ env.setSeasonalEyes(variants);
+ assert.equal(env.fxCk.children.length,0);
+ for(const [i,key] of keys.entries()){
+  assert.equal(variants[i].ck,key);
+  env.fxCk.userData.l=key;env.fxCkShow(key);env.fxCkShow(key);
+  const g=env.fxCkSets[key],panel=g.getObjectByName(key+'Speed');
+  const old=panel.material.map.version;
+  env.speed+=24;env.updateFxCk(.08,.52);
+  assert.ok(panel.material.map.version>old&&g.userData.wheel.rotation.z<0);
+  assert.equal(env.fxCk.children.filter(o=>o.visible).length,1);
+  assert.equal(env.fxCk.children.length,i+1);
+  g.updateMatrixWorld(true);
+  const box=new THREE.Box3().setFromObject(g);
+  assert.ok(box.max.z>.5&&box.min.z<-.8);
+  for(const dx of [-.11,0,.11]){
+   const ray=new THREE.Raycaster(new THREE.Vector3(),new THREE.Vector3(dx,-.045,-1).normalize());
+   assert.equal(ray.intersectObject(g,true).length,0,key);
+  }
+ }
+ env.fxCkShow('unknown');assert.equal(env.fxCk.visible,false);
+});
