@@ -1,4 +1,4 @@
-name: Garage v438
+name: Mixer v439
 on:
   push:
     branches: [restore-from-v433]
@@ -11,35 +11,48 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-          ref: 376b31332df0ad1a304c8a719fc0f0ac337bf512
+          ref: 9bf14ca2f24455ab2daea223ec2f3aa6e3f15822
       - run: |
-          git show 5e666c24759a167f6434608c397f3939e0d01f9a:tests/road-browser.cjs > tests/random-browser.cjs
           node <<'JS'
           const fs=require('fs');
           let s=fs.readFileSync('index.html','utf8');
           function edit(a,b){if(s.split(a).length!==2)throw Error(a);s=s.replace(a,()=>b)}
-          edit("GAME_BUILD = 'v437'","GAME_BUILD = 'v438'");
-          const anchor="$('garageBack').before(box);";
-          edit(anchor,anchor+'\n'+"function garageRoll(keys,current,allowed,random=Math.random){\n const pool=[...new Set(keys)].filter(allowed);\n const other=pool.filter(key=>modelOf(key)!==modelOf(current));\n const choices=other.length?other:pool.length>1?pool.filter(key=>key!==current):pool;\n return choices[Math.floor(random()*choices.length)];\n}\nconst roll=document.createElement('button'),rollMsg=document.createElement('span');\nroll.id='randomGarageCar';roll.type='button';roll.className='secondary';\nroll.style.cssText='width:auto;max-width:100%;min-height:36px;padding:6px 12px;font-size:13px;white-space:normal';\nrollMsg.setAttribute('role','status');rollMsg.hidden=true;\nbox.querySelector('.srGridTop').append(roll,rollMsg);\nroll.onclick=()=>{\n const net=window.NET;\n const locked=running||net?.race||net?.room;\n const available=new Set(carList().map(k=>modelOf(k)));\n const pick=garageRoll(['sport',...carKeys],equippedUnit,key=>!locked&&available.has(modelOf(key)));\n rollMsg.hidden=false;\n if(!pick){rollMsg.textContent=L('В этом режиме смена недоступна. Выйдите в главное меню.','Cannot switch in this mode. Return to the main menu.');return}\n if(pick===equippedUnit){rollMsg.textContent=L('В гараже доступна только эта машина.','Only this car is available.');return}\n rollMsg.hidden=true;\n selectUnit(pick);applyPlayerCar();renderGarage();showGarageCar(pick);uiSound();\n};");
-          edit("function navUi(){if(!SR)return;","function navUi(){if(!SR)return;roll.textContent=L('Случайная машина','Random car');");
-          fs.writeFileSync('gonshchik_v438.html',s);
-          const p='tests/random-browser.cjs';
-          fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace("  for(const pick of","  const button=document.getElementById('randomGarageCar');\n  const prior=JSON.stringify([carKeys,tech,carPaints,carPlates]);\n  ok(button&&button.textContent.length>0,'button label');\n  button.click();ok(equippedUnit==='sport','no repeat including copies');\n  button.click();ok([id,unit].includes(equippedUnit),'owned car');\n  ok(localStorage.getItem('gonshchikEquippedCar')===equippedUnit,'saved');\n  ok(JSON.stringify([carKeys,tech,carPaints,carPlates])===prior&&balance===coins,'unchanged inventory');\n  selectUnit(unit);applyPlayerCar();renderGarage();\n  for(const pick of"));
+          edit("GAME_BUILD = 'v439'","GAME_BUILD = 'v439'");
+          const row=(id,name,n)=>'<div class="setting"><div class="settingTop"><label for="'+id+'Volume">'+name+'</label><b id="'+id+'Value">'+n+'%</b></div><input type="range" id="'+id+'Volume" min="0" max="100" value="'+n+'"></div>';
+          const anchor='<div class="toggleRow"><span>Звуки интерфейса и эффектов';
+          edit(anchor,row('master','Общая громкость',80)+row('ambient','Окружающий мир',65)+anchor);
+          edit('"Громкость эффектов":','"Общая громкость":"Master volume", "Окружающий мир":"Ambient sound", "Громкость эффектов":');
+          edit("musicVolume:'musicValue'","musicVolume:'musicValue',masterVolume:'masterValue',ambientVolume:'ambientValue'");
+          edit("#musicVolume,#engineVolume'","#musicVolume,#engineVolume,#masterVolume,#ambientVolume'");
+          edit('function initAudio(){','let ambientGain;\nfunction initAudio(){');
+          edit('sfxGain.connect(masterGain);','ambientGain=audioCtx.createGain();ambientGain.gain.value=.65;ambientGain.connect(masterGain);sfxGain.connect(masterGain);');
+          edit("roadGain.connect(engineGain)","roadGain.connect(ambientGain)");
+          if(s.split('p.connect(sfxGain);').length<3)throw Error('passing cars');
+          s=s.replace(/\bp\.connect\(sfxGain\);/g,'p.connect(ambientGain);');
+          edit(" sfxGain.gain.setTargetAtTime((sfxEnabled?", " masterGain.gain.setTargetAtTime($('masterVolume').value/100,audioCtx.currentTime,.04);\n ambientGain.gain.setTargetAtTime(sfxEnabled?$('ambientVolume').value/100:0,audioCtx.currentTime,.04);\n sfxGain.gain.setTargetAtTime((sfxEnabled?");
+          fs.writeFileSync('gonshchik_v439.html',s);
           JS
-          cat > tests/random.test.js <<'EOF'
-          const assert=require('node:assert/strict'),test=require('node:test');
-          const s=require('node:fs').readFileSync('index.html','utf8');
-          const roll=Function('modelOf','return '+s.slice(s.indexOf('function garageRoll('),s.indexOf('const roll=document.createElement'))) (x=>x.split('~')[0]);
-          test('garage random respects eligibility, copies and empty list',()=>{
-            const keys=['sport','ural','ural~2'];
-            assert.equal(roll(keys,'sport',()=>false),undefined);
-            assert.equal(roll(keys,'sport',k=>k==='sport'),'sport');
-            assert.equal(roll(keys,'ural',()=>true),'sport');
-            assert.equal(roll(keys,'ural',k=>k!=='sport'),'ural~2');
-            assert.equal(roll(keys,'sport',()=>true,()=>.99),'ural~2');
+          cat > tests/mixer.test.js <<'EOF'
+          const test=require('node:test'),assert=require('node:assert/strict'),vm=require('node:vm');
+          const html=require('fs').readFileSync('index.html','utf8');
+          test('saved mixer levels and mute round trip',()=>{
+           let saved=JSON.stringify({engineVolume:41,sfxVolume:54,musicVolume:31});
+           function boot(){
+            const nodes={},$=id=>nodes[id]??={value:id==='masterVolume'?80:65,min:0,max:100,addEventListener(k,f){this[k]=f},setAttribute(){}};
+            const ctx={$,localStorage:{getItem:()=>saved,setItem:(k,v)=>saved=v},audioCtx:{currentTime:0},sfxEnabled:true,musicEnabled:true,uiSound(){}};
+            for(const n of ['ambient','music','sfx','master','engine'])ctx[n+'Gain']={gain:{setTargetAtTime(v){this.value=v}}};
+            vm.runInNewContext(html.slice(html.indexOf('function applyVolumes(){'),html.indexOf('// ===== ЗВУК v2'))+html.slice(html.indexOf('function initPlayerSettings(){'),html.indexOf('initPlayerSettings();')+21),ctx);
+            return {ctx,$};
+           }
+           const {ctx,$}=boot();
+           for(const [id,v] of [['ambientVolume',22],['masterVolume',0],['masterVolume',77]]){$(id).value=v;$(id).input()}
+           $('sfxToggle').click();$('musicToggle').click();
+           for(const name of ['ambient','engine','sfx','music'])assert.equal(ctx[name+'Gain'].gain.value,0);
+           $('sfxToggle').click();$('musicToggle').click();
+           for(const c of [ctx,boot().ctx])for(const [k,v] of Object.entries({master:.77,ambient:.22,engine:.41,sfx:.54,music:.31}))assert.equal(c[k+'Gain'].gain.value,v);
           });
           EOF
-          node publish.js gonshchik_v438.html
+          node publish.js gonshchik_v439.html
           node --test tests/*.test.js
           npm install --prefix "$RUNNER_TEMP/qa" --ignore-scripts playwright@1.56.1
           export NODE_PATH="$RUNNER_TEMP/qa/node_modules" CHROME="$(which google-chrome)"
@@ -47,7 +60,7 @@ jobs:
           cat version.json
           git config user.name github-actions[bot]
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git tag rollback-before-v438 HEAD
-          git add index.html version.json tests/random*
-          git commit -m 'v438 — случайный выбор машины из гаража'
-          git push --atomic origin HEAD:refs/heads/main refs/tags/rollback-before-v438 HEAD:refs/tags/v438
+          git tag rollback-before-v439 HEAD
+          git add index.html version.json tests/mixer.test.js
+          git commit -m 'v439 — общая громкость и окружающий мир'
+          git push --atomic origin HEAD:refs/heads/main refs/tags/rollback-before-v439 HEAD:refs/tags/v439
