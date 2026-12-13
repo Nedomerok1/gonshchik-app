@@ -4,13 +4,14 @@ const source=fs.readFileSync('index.html','utf8').replace('batchRoadside();\n})(
 window.navTest={
  result(){showRunResult('Finish',1200,90,20,false)},
  balance(){return coins},
- race(){selectedMap='city';window.__mapLoad.busy=true;start()},
+ race(){selectedMap='city';window.__mapLoad.busy=true;start();window.__mapLoad.busy=false},
  state(){return {paused,running}}
 };
 })();`);
 async function run(browser,mobile){
  const tab=await browser.newPage({viewport:mobile?{width:844,height:390}:{width:1152,height:640},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block'});
  const errors=[];tab.on('pageerror',e=>errors.push(e.message));
+ await tab.routeWebSocket(/.*/,socket=>socket.close());
  await tab.route('**/*',route=>{
   const url=route.request().url();
   if(url==='http://localhost/')return route.fulfill({contentType:'text/html',body:source});
@@ -36,18 +37,40 @@ async function run(browser,mobile){
  assert.equal(await active(),'garagePage');
  await tab.keyboard.press('Escape');assert.equal(await active(),'mainPage');
  await click('#settingsBtn');await frames();
+ if(mobile){
+  await click('#installGuide');assert.equal(await tab.locator('#a2Ov').count(),1);
+  await tab.keyboard.press('Escape');assert.equal(await active(),'settingsPage');
+  assert.equal(await tab.locator('#a2Ov').count(),0);
+ }
  const scroll=()=>tab.evaluate(()=>['#menu .modal','#settingsPage'].map(q=>document.querySelector(q).scrollTop));
  await tab.evaluate(()=>{for(const q of ['#menu .modal','#settingsPage'])document.querySelector(q).scrollTop=110});
  const position=await scroll();
- console.log({mobile,position});
+ assert.ok(position.some(v=>v>0));
  await click('#devFromSettings');await frames();assert.equal(await active(),'devPage');
  await tab.keyboard.press('Escape');await frames();
  assert.equal(await active(),'settingsPage');assert.deepEqual(await scroll(),position);
  await tab.keyboard.press('Escape');
+ const setRide=key=>tab.evaluate(key=>localStorage.setItem('gonshchikLastSoloRide',key),key);
+ const balance=await tab.evaluate(()=>navTest.balance());
+ await setRide('desert');await click('#play');
+ assert.equal(await tab.locator('#repeatRide').isVisible(),false);
+ assert.ok(await tab.locator('#quickRide span').innerText());
+ await click('#repeatRide');assert.equal(await active(),'modePage');
+ assert.equal(await tab.evaluate(()=>navTest.balance()),balance);
+ assert.equal(await tab.locator('dialog[open]').count(),0);
+ await click('#modeBack');
  await tab.evaluate(()=>navTest.race());await tab.keyboard.press('Escape');
  assert.deepEqual(await tab.evaluate(()=>navTest.state()),{running:false,paused:true});
  assert.equal(await active(),'pausePage');
  await click('#home');
+ assert.equal(await tab.evaluate(()=>localStorage.getItem('gonshchikLastSoloRide')),'city');
+ await tab.locator('#play').click({timeout:12000});
+ assert.match(await tab.locator('#repeatRide').innerText(),mobile?/city/i:/город/i);
+ await tab.locator('#repeatRide').click({timeout:12000});
+ await tab.waitForFunction(()=>navTest.state().running,null,{timeout:15000});
+ await tab.waitForSelector('#mapLoad',{state:'hidden'});
+ await tab.keyboard.press('Escape');assert.equal(await active(),'pausePage');
+ await click('#home');console.log({mobile,position,repeatClicks:2});
  const result=await tab.evaluate(()=>{
   const before=navTest.balance();navTest.result();
   const skip=document.querySelector('#skipCount');skip.click();skip.click();
