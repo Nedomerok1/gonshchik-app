@@ -14,7 +14,7 @@ function review(){
   const l=new T.DirectionalLight(0xfff7ef,int);l.position.set(x,y,z);world.add(l);
  }
  const ids=['sport',...allVehicleVariants.map(v=>v.id)];
- const picked=ids.filter(id=>['brown','samara','vaz2107','niva','ural','porsche911','moto_ducati','fx_emerald','mt_grom','mt_plamya'].includes(id));
+ const picked=ids.slice(0,68);
  for(const id of ids)try{
   const v=allVehicleVariants.find(x=>x.id===id),m=garageModel(v,id,{});
   m.updateMatrixWorld(true);

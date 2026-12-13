@@ -29,7 +29,7 @@ function panigaleFairing(g,paint,black,metal,lamp,tail){
   rod([s*.079,1.017,.805],[s*.106,.961,.713],.014,stripe);
  }
  S(.045,1,.33,1,metal,0,1.095,-.137);
- hvMerge(body);body.name='moto_ducatiExterior';g.add(body);
+ if(mergeStyle)mergeStyle(body);body.name='moto_ducatiExterior';g.add(body);
  g.userData.headLamp={x:.128,y:.924,z:-.879,a:0,integrated:true};
  g.userData.tailLamp={x:.068,y:1.021,z:.895};
 }
