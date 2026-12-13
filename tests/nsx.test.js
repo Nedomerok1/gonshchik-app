@@ -1120,3 +1120,40 @@ for(const [id,color] of [['ny_bolid',0xc8102e],['formula',0x1d55d8]]){
   assert.equal(section(' // <src/cars/openwheel.js>\n',' // </src/cars/openwheel.js>'),' // <src/cars/openwheel.js>\n'+src);
  });
 }
+
+const stockVolga=()=>game.winterModel({id:'volga',model:'gaz24',color:0x263e58});
+test('Stock Volga uses the sedan shell with a bare roof, separate trim and original hitbox',()=>{
+ const a=stockVolga(),u=a.userData,festive=elka();
+ assert.ok(a.getObjectByName('volgaExterior'));
+ assert.equal(a.getObjectByName('elkaBulb0'),undefined);
+ assert.ok(festive.getObjectByName('elkaBulb0'));
+ assert.ok(new THREE.Box3().setFromObject(a).max.y<1.5);
+ assert.equal(u.collisionHalf.x,1.06);
+ assert.ok(Math.abs(u.collisionHalf.z-2.366167961)<1e-7);
+ assert.equal(u.wheels.length,4);
+ assert.ok(Math.abs(u.wheels[2].t.position.z-u.wheels[0].t.position.z-2.8)<1e-7);
+ u.tailLights(true);
+ assert.equal(a.getObjectByName('volgaRings').material.emissiveIntensity,.92);
+ assert.equal(festive.getObjectByName('ny_elkaRings').material.emissiveIntensity,0);
+ game.attachPlate(a,'volga~2',{});
+ assert.equal(a.getObjectByName('volgaPlaques').visible,false);
+ assert.equal(festive.getObjectByName('ny_elkaPlaques').visible,true);
+ game.buildStyle={kit:1,wing:1};
+ let tuned;
+ try{tuned=stockVolga()}finally{game.buildStyle={}}
+ for(const part of ['volgaWing','volgaKit']){
+  assert.ok(a.getObjectByName(part));assert.equal(tuned.getObjectByName(part),undefined);
+ }
+});
+test('Stock Volga traffic never acquires the Christmas tree',()=>{
+ const a=stockVolga(),b=elka(),cam=new THREE.PerspectiveCamera();
+ for(const car of [a,b]){
+  car.userData.setTraffic();car.userData.setTraffic();
+  const far=car.getObjectByName(car.userData.kind+'Far');
+  for(const d of [43.9,44,35]){
+   cam.position.z=d;cam.updateMatrixWorld(true);car.children[0].update(cam);assert.equal(far.visible,d>=44);
+  }
+  assert.equal(new THREE.Box3().setFromObject(far).max.y>1.6,car===b);
+ }
+});
+test('Stock Volga checks arch clearance for all styles',()=>checkTires(stockVolga,.848,.241,.008));

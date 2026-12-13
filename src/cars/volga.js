@@ -1,6 +1,6 @@
  // ГАЗ-24 первой серии. База 2800 мм, колея 1476/1420 мм.
  const volgaAxles=[[-1.49,.738],[1.31,.71]].map(([z,x])=>({x,z,r:.341,w:.194,rim:.194,arch:.445,classic:true}));
- function volgaBody(color){
+ function volgaBody(color,id='ny_elka'){
   const kit=panelTools(color);
   const {body,aero,lip,paint,piano,black,seam,chrome,glass,ruby,led,stop,amber,
    put,box,oval,grid,line,select,inset,ring,script,sign}=kit;
@@ -120,13 +120,20 @@
   sign(plaque,[0,.603,2.26],.484,.109);
   put(new T.CylinderGeometry(.034,.034,.31,16,1,true).rotateX(PI/2),chrome,[.56,.232,2.126]);
   put(new T.CircleGeometry(.031,16),black,[.56,.232,2.276]);
-  const bulbs=volgaTree(kit);
-  aero.name='ny_elkaKit';lip.name='ny_elkaWing';
+  const bulbs=id==='ny_elka'?volgaTree(kit):[];
+  if(id==='volga'){
+   // Штатная антенна на правом крыле, эмблема 24.
+   line(chrome,.004,[[.719,.969,-1.093],[.725,1.347,-1.022]]);
+   oval(piano,[.719,.961,-1.093],[.032,.037,.026]);
+   oval(chrome,[.725,1.347,-1.022],[.008,.009,.008]);
+   sign(script('24',96,113),[-.579,.582,2.243],.127,.058);
+  }
+  aero.name=id+'Kit';lip.name=id+'Wing';
   hvMerge(body);body.add(hvMerge(aero),hvMerge(lip));
-  for(const [m,name] of [[stop,'brakeStrip'],[running,'ny_elkaRings'],[plaque,'ny_elkaPlaques'],[beam,'ny_elkaBeam']])
+  for(const [m,name] of [[stop,'brakeStrip'],[running,id+'Rings'],[plaque,id+'Plaques'],[beam,id+'Beam']])
    body.children.find(o=>o.material===m).name=name;
   bulbs.forEach((m,i)=>{body.children.find(o=>o.material===m).name='elkaBulb'+i});
-  body.name='ny_elkaExterior';
+  body.name=id+'Exterior';
   return body;
  }
  function volgaTree({put,box,oval,grid,line,chrome,black,ruby,amber}){
@@ -181,8 +188,8 @@
   return bulbs;
  }
  // С расстояния сохраняем три объёма седана и контур ёлки с двумя ремнями.
- function distantElkaModel({put,band,beam,tail,rubber,dark,red,green}){
-  const blue=mat(0x031f64,.35,.41),trim=mat(0xabbaca,.3,.55);
+ function distantElkaModel({put,band,beam,tail,rubber,dark,red,green},holiday=true){
+  const blue=mat(holiday?0x031f64:0x050c19,.35,.41),trim=mat(0xabbaca,.3,.55);
   green.color.setHex(0x024130);
   band(blue,[[.251,.827,-2.208,2.18,.091],[.436,.88,-2.296,2.282,.094],
    [.835,.889,-2.253,2.221,.074],[.924,.844,-1.079,1.431,.108]]);
@@ -204,6 +211,7 @@
     put(new T.CircleGeometry(.19,12).rotateY(s*PI/2),trim,s*.899,r,z);
    }
   }
+  if(!holiday)return;
   for(const [z,r] of [[-.616,.228],[-.118,.292],[.384,.349],[.779,.431]])
    put(new T.ConeGeometry(r,.896,10).rotateX(-PI/2-.099),green,0,1.797+.099*z,z);
   for(const [z,r] of [[-.112,.239],[.672,.32]]){

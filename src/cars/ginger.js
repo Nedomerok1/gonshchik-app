@@ -170,7 +170,7 @@
   else if(id==='ny_comet')distantCometModel({put,band,beam,tail,dark,rubber});
   else if(id==='ny_sleigh')distantSleighModel({put,band,beam,tail,dark,red,icing,biscuit});
   else if(id==='ny_deer')distantDeerModel({put,band,beam,tail,rubber,dark,red,green,icing});
-  else if(id==='ny_elka')distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
+  else if(id==='ny_elka'||id==='volga')distantElkaModel({put,band,beam,tail,rubber,dark,red,green},id==='ny_elka');
   else{
    band(biscuit,[[.203,.795,-1.735,1.649,.16],[.43,.828,-1.78,1.737,.15],
     [.776,.855,-1.722,1.689,.193],[.939,.817,-.719,1.569,.159]]);

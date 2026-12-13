@@ -2331,7 +2331,7 @@ function formulaCar(v){
 function racingRoadCar(v){const g=car(v.color,'sport');const spoilerMat=mat(0x15191e,.35,.3),accent=mat(v.color,.28,.5);const wing=new THREE.Mesh(new THREE.BoxGeometry(1.55,.09,.28),spoilerMat);wing.position.set(0,1.12,1.78);g.add(wing);for(const x of [-.58,.58]){const support=new THREE.Mesh(new THREE.BoxGeometry(.07,.3,.08),spoilerMat);support.position.set(x,.98,1.73);g.add(support)}const splitter=new THREE.Mesh(new THREE.BoxGeometry(1.82,.08,.32),spoilerMat);splitter.position.set(0,.39,-1.95);g.add(splitter);if(v.model==='ferrariF40'){for(const x of [-.72,.72]){const intake=new THREE.Mesh(new THREE.BoxGeometry(.16,.18,.65),darkMaterial());intake.position.set(x,.76,.35);g.add(intake)}}return g;}
 function darkMaterial(){return mat(0x111820,.5,.2)}
 function foreignCar(v){const g=car(v.color,v.body||'sport');if(v.wing){const m=mat(0x15191e,.35,.3),h=v.body==='hatch',y=h?1.3:1.12,z=h?1.62:1.78;const wing=new THREE.Mesh(new THREE.BoxGeometry(1.55,.09,.28),m);wing.position.set(0,y,z);g.add(wing);for(const x of [-.58,.58]){const sp=new THREE.Mesh(new THREE.BoxGeometry(.07,.3,.08),m);sp.position.set(x,y-.15,z-.05);g.add(sp)}}g.userData.kind=v.id;return g}
-function ownedModelCar(v){if(v.model==='fx')return fortunaCar(v);if(v.model==='foreign')return foreignCar(v);if(v.model==='2101')return zhiguliCar(v.color);if(v.model==='ural_sidecar')return uralSidecar();if(v.model==='formula')return winterModel?winterModel(v):formulaCar(v);if(v.model==='ferrariF40'||v.model==='porsche911')return racingRoadCar(v);return russianClassicCar(v.model,v.color)}
+function ownedModelCar(v){if(v.model==='fx')return fortunaCar(v);if(v.model==='foreign')return foreignCar(v);if(v.model==='2101')return zhiguliCar(v.color);if(v.model==='ural_sidecar')return uralSidecar();if(v.model==='gaz24'&&winterModel)return winterModel(v);if(v.model==='formula')return winterModel?winterModel(v):formulaCar(v);if(v.model==='ferrariF40'||v.model==='porsche911')return racingRoadCar(v);return russianClassicCar(v.model,v.color)}
 // The model drives physics and collection progress. The garage key identifies one copy.
 // v359. Keys identify individual copies, including the starter car.
 const styleKey='gonshchikStyles';
@@ -2758,7 +2758,7 @@ function styleCar(g,id,preview){
    const rows=[],line=[],end=bumper(d);
    for(let j=-6;j<=6;j++){
     // У купе бампер уже колеи. Крайние лучи должны попадать в скругления.
-    const compact=ud.kind==='sport'||ud.kind==='ny_ginger'||ud.kind==='ny_elka'||ud.kind==='ny_deer';
+    const compact=ud.kind==='volga'||ud.kind==='sport'||ud.kind==='ny_ginger'||ud.kind==='ny_elka'||ud.kind==='ny_deer';
     const u=j/6,x=u*width*(compact?.439:.485);
     const hit=probe(x,level+.105*unit,end+d*unit,0,0,-d);
     const z=end+d*T.MathUtils.clamp(d*((hit?.z??end)-end),-.22*unit,.12*unit);
@@ -2818,7 +2818,7 @@ function styleCar(g,id,preview){
 
 function modelOf(key){return String(key).split('~')[0]}
 // Меняем ключ снимка только при смене внешней модели, включая её дубликаты.
-function photoRevision(id){const model=modelOf(id);return model==='sport'?':sport419':model==='ny_ginger'?':ginger421':model==='ny_elka'?':elka423':model==='ny_bolid'||model==='formula'?':open428':model==='ny_comet'?':comet427':model==='ny_sleigh'?':sleigh426':model==='ny_deer'?':deer425':model==='nsx'?':nc1:2':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':model==='supra'?':a80':''}
+function photoRevision(id){const model=modelOf(id);return model==='sport'?':sport419':model==='ny_ginger'?':ginger421':model==='volga'?':gaz429':model==='ny_elka'?':elka423':model==='ny_bolid'||model==='formula'?':open428':model==='ny_comet'?':comet427':model==='ny_sleigh'?':sleigh426':model==='ny_deer'?':deer425':model==='nsx'?':nc1:2':model==='gtr'?':r35c':model==='ferrariF40'?':f40b':model==='rx7'?':fd3sc':model==='supra'?':a80':''}
 function itemSortOptions(select,tab){
  const option=(key,ru,en)=>select.add(new Option(lang==='en'?en:ru,key));
  option('default','По умолчанию','Default');
@@ -4522,7 +4522,7 @@ function bikeTailOf(g){if(g.userData.kind==='ural_sidecar')return{y:.74,z:.96};c
 function isBikeModel(g){return !!(g&&g.userData&&(g.userData.isBike||g.userData.kind==='ural_sidecar'))}
 function attachPlate(g,carId,forced){if(!carPlates)return;const pl=forced||PLATES.find(x=>x.id===carPlates[carId]);if(!pl)return;const cv=document.createElement('canvas');drawPlate(cv,pl);if(isBikeModel(g)){const T=bikeTailOf(g),bt=new THREE.CanvasTexture(cv),bm=new THREE.Mesh(new THREE.PlaneGeometry(.46,.105),new THREE.MeshBasicMaterial({map:bt}));bm.position.set(0,T.y-.14,T.z+.074);g.add(bm);const dm=new THREE.MeshStandardMaterial({color:0x0c0f13,roughness:.6}),bb=new THREE.Mesh(new THREE.BoxGeometry(.5,.14,.014),dm),br=new THREE.Mesh(new THREE.BoxGeometry(.04,.12,.05),dm);bb.position.set(0,T.y-.14,T.z+.064);br.position.set(0,T.y-.09,T.z+.03);g.add(bb,br);return}
  const T=THREE,tex=new T.CanvasTexture(cv),ud=g.userData,heavy=ud.hvd;
- if(ud.kind==='ny_bolid'||ud.kind==='formula'||ud.kind==='ny_comet'||ud.kind==='ny_sleigh'||ud.kind==='ny_deer'||ud.kind==='ny_elka'||ud.kind==='ny_ginger'||ud.kind==='sport'||ud.kind==='supra'||ud.kind==='rx7'||ud.kind==='nsx'||ud.kind==='gtr'||ud.kind==='ferrariF40'){const plaques=g.getObjectByName(ud.kind+'Plaques');if(plaques)plaques.visible=false}
+ if(ud.kind==='volga'||ud.kind==='ny_bolid'||ud.kind==='formula'||ud.kind==='ny_comet'||ud.kind==='ny_sleigh'||ud.kind==='ny_deer'||ud.kind==='ny_elka'||ud.kind==='ny_ginger'||ud.kind==='sport'||ud.kind==='supra'||ud.kind==='rx7'||ud.kind==='nsx'||ud.kind==='gtr'||ud.kind==='ferrariF40'){const plaques=g.getObjectByName(ud.kind+'Plaques');if(plaques)plaques.visible=false}
  const hubs=heavy?.hubs||ud.wheels?.map(w=>w.t)||[],probe=panelProbe(g,hubs);
  const PFIX={hv_magistral:{fy:.82},hv_sokol:{fy:.85},hv_taiga:{fy:1.25},mt_grom:{fy:1.9},mt_dino:{fy:1.72},mt_plamya:{fy:1.9},trx:{fy:.71},wrangler:{ry:.56}};
  const box=new T.Box3().setFromObject(g),at=ud.plateAt,adjust=PFIX[modelOf(carId)]||PFIX[ud.kind];
@@ -5245,7 +5245,7 @@ function glowTex(rgb){_glowCache=_glowCache||{};if(_glowCache[rgb])return _glowC
 function glowSprite(rgb,size){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex(rgb),blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));sp.scale.set(size,size,1);return sp}
 function addBrakeLights(pm){
  // У фасонных фонарей подсвечиваем штатный контур.
- const strip=(pm.userData.kind==='ny_bolid'||pm.userData.kind==='formula'||pm.userData.kind==='ny_comet'||pm.userData.kind==='ny_sleigh'||pm.userData.kind==='ny_deer'||pm.userData.kind==='ny_elka'||pm.userData.kind==='ny_ginger'||pm.userData.kind==='sport'||pm.userData.kind==='supra'||pm.userData.kind==='rx7'||pm.userData.kind==='nsx'||pm.userData.kind==='gtr'||pm.userData.kind==='ferrariF40')&&pm.getObjectByName('brakeStrip');
+ const strip=(pm.userData.kind==='volga'||pm.userData.kind==='ny_bolid'||pm.userData.kind==='formula'||pm.userData.kind==='ny_comet'||pm.userData.kind==='ny_sleigh'||pm.userData.kind==='ny_deer'||pm.userData.kind==='ny_elka'||pm.userData.kind==='ny_ginger'||pm.userData.kind==='sport'||pm.userData.kind==='supra'||pm.userData.kind==='rx7'||pm.userData.kind==='nsx'||pm.userData.kind==='gtr'||pm.userData.kind==='ferrariF40')&&pm.getObjectByName('brakeStrip');
  if(strip){
   const {x,y,z,haloSize=1.05}=pm.userData.tailLamp,halos=[];
   strip.material=strip.material.clone();
@@ -11373,7 +11373,7 @@ Object.assign(EN,{'КОМБО':'COMBO','Пауза':'Pause'});apply([document.bo
    if(!snInit())return null;
    let model;try{model=ownedModelCar(v)}catch(e){return null}
    // Для маленькой карточки смягчаем пересвет на горизонтальном капоте.
-   if(v.id==='ny_elka'||v.id==='ny_deer'){
+   if(v.id==='volga'||v.id==='ny_elka'||v.id==='ny_deer'){
     let finish;
     model.traverse(o=>{
      if(o.material?.name!=='bodyPaint')return;
@@ -13463,7 +13463,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v428';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v429';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -26702,7 +26702,7 @@ let buildNsxView;
  // <src/cars/volga.js>
  // ГАЗ-24 первой серии. База 2800 мм, колея 1476/1420 мм.
  const volgaAxles=[[-1.49,.738],[1.31,.71]].map(([z,x])=>({x,z,r:.341,w:.194,rim:.194,arch:.445,classic:true}));
- function volgaBody(color){
+ function volgaBody(color,id='ny_elka'){
   const kit=panelTools(color);
   const {body,aero,lip,paint,piano,black,seam,chrome,glass,ruby,led,stop,amber,
    put,box,oval,grid,line,select,inset,ring,script,sign}=kit;
@@ -26822,13 +26822,20 @@ let buildNsxView;
   sign(plaque,[0,.603,2.26],.484,.109);
   put(new T.CylinderGeometry(.034,.034,.31,16,1,true).rotateX(PI/2),chrome,[.56,.232,2.126]);
   put(new T.CircleGeometry(.031,16),black,[.56,.232,2.276]);
-  const bulbs=volgaTree(kit);
-  aero.name='ny_elkaKit';lip.name='ny_elkaWing';
+  const bulbs=id==='ny_elka'?volgaTree(kit):[];
+  if(id==='volga'){
+   // Штатная антенна на правом крыле, эмблема 24.
+   line(chrome,.004,[[.719,.969,-1.093],[.725,1.347,-1.022]]);
+   oval(piano,[.719,.961,-1.093],[.032,.037,.026]);
+   oval(chrome,[.725,1.347,-1.022],[.008,.009,.008]);
+   sign(script('24',96,113),[-.579,.582,2.243],.127,.058);
+  }
+  aero.name=id+'Kit';lip.name=id+'Wing';
   hvMerge(body);body.add(hvMerge(aero),hvMerge(lip));
-  for(const [m,name] of [[stop,'brakeStrip'],[running,'ny_elkaRings'],[plaque,'ny_elkaPlaques'],[beam,'ny_elkaBeam']])
+  for(const [m,name] of [[stop,'brakeStrip'],[running,id+'Rings'],[plaque,id+'Plaques'],[beam,id+'Beam']])
    body.children.find(o=>o.material===m).name=name;
   bulbs.forEach((m,i)=>{body.children.find(o=>o.material===m).name='elkaBulb'+i});
-  body.name='ny_elkaExterior';
+  body.name=id+'Exterior';
   return body;
  }
  function volgaTree({put,box,oval,grid,line,chrome,black,ruby,amber}){
@@ -26883,8 +26890,8 @@ let buildNsxView;
   return bulbs;
  }
  // С расстояния сохраняем три объёма седана и контур ёлки с двумя ремнями.
- function distantElkaModel({put,band,beam,tail,rubber,dark,red,green}){
-  const blue=mat(0x031f64,.35,.41),trim=mat(0xabbaca,.3,.55);
+ function distantElkaModel({put,band,beam,tail,rubber,dark,red,green},holiday=true){
+  const blue=mat(holiday?0x031f64:0x050c19,.35,.41),trim=mat(0xabbaca,.3,.55);
   green.color.setHex(0x024130);
   band(blue,[[.251,.827,-2.208,2.18,.091],[.436,.88,-2.296,2.282,.094],
    [.835,.889,-2.253,2.221,.074],[.924,.844,-1.079,1.431,.108]]);
@@ -26906,6 +26913,7 @@ let buildNsxView;
     put(new T.CircleGeometry(.19,12).rotateY(s*PI/2),trim,s*.899,r,z);
    }
   }
+  if(!holiday)return;
   for(const [z,r] of [[-.616,.228],[-.118,.292],[.384,.349],[.779,.431]])
    put(new T.ConeGeometry(r,.896,10).rotateX(-PI/2-.099),green,0,1.797+.099*z,z);
   for(const [z,r] of [[-.112,.239],[.672,.32]]){
@@ -27089,7 +27097,7 @@ let buildNsxView;
   else if(id==='ny_comet')distantCometModel({put,band,beam,tail,dark,rubber});
   else if(id==='ny_sleigh')distantSleighModel({put,band,beam,tail,dark,red,icing,biscuit});
   else if(id==='ny_deer')distantDeerModel({put,band,beam,tail,rubber,dark,red,green,icing});
-  else if(id==='ny_elka')distantElkaModel({put,band,beam,tail,rubber,dark,red,green});
+  else if(id==='ny_elka'||id==='volga')distantElkaModel({put,band,beam,tail,rubber,dark,red,green},id==='ny_elka');
   else{
    band(biscuit,[[.203,.795,-1.735,1.649,.16],[.43,.828,-1.78,1.737,.15],
     [.776,.855,-1.722,1.689,.193],[.939,.817,-.719,1.569,.159]]);
@@ -27304,7 +27312,7 @@ let buildNsxView;
  foreignCar=v=>v.id==='supra'||v.id==='rx7'||v.id==='nsx'||v.id==='gtr'?buildSport(v):previous(v);
  racingRoadCar=v=>v?.model==='ferrariF40'?buildSport(v):road(v);
  function buildSport(v){
-  const comet=v.id==='ny_comet',deer=v.id==='ny_deer',elka=v.id==='ny_elka',ginger=v.id==='ny_ginger',starter=v.id==='sport',a80=v.id==='supra',fd=v.id==='rx7',gtr=v.id==='gtr',f40=v.model==='ferrariF40';
+  const comet=v.id==='ny_comet',deer=v.id==='ny_deer',sedan=v.id==='volga',elka=sedan||v.id==='ny_elka',ginger=v.id==='ny_ginger',starter=v.id==='sport',a80=v.id==='supra',fd=v.id==='rx7',gtr=v.id==='gtr',f40=v.model==='ferrariF40';
   const axles=comet?cometAxles:deer?deerAxles:elka?volgaAxles:ginger?gingerAxles:starter?starterAxles:a80?supraAxles:fd?fdAxles:f40?f40Axles:gtr?gtrAxles:nsxAxles;
   if(!templates.has(v.id)){
    const cabin=v.id==='nsx'?nsxCabin():fd?fdCabin():gtr?r35Cabin():buildCar(SPECS[comet?'apex':deer?'lcr':elka?'volga':ginger?'golf':f40?'f40':v.id],v.color,v.id,{cabinOnly:true});
@@ -27340,7 +27348,7 @@ let buildNsxView;
     cabin.show.traverse(o=>{if(o.material?.color?.getHex()===0xb09a7c)o.material=seats});
    }
    for(const part of Object.values(cabin))hvMerge(part);
-   const body=comet?cometBody(v.color):deer?deerBody(v.color):elka?volgaBody(v.color):ginger?gingerBody(v.color):starter?starterBody(v.color):a80?supraBody(v.color):fd?fdBody(v.color):f40?f40Body(v.color):gtr?gtrBody(v.color):nsxBody(v.color);
+   const body=comet?cometBody(v.color):deer?deerBody(v.color):elka?volgaBody(v.color,v.id):ginger?gingerBody(v.color):starter?starterBody(v.color):a80?supraBody(v.color):fd?fdBody(v.color):f40?f40Body(v.color):gtr?gtrBody(v.color):nsxBody(v.color);
    templates.set(v.id,{cabin,body,wheelSets:axles.map(sportWheel)});
   }
   const {cabin,body,wheelSets}=templates.get(v.id),exterior=body.clone();
@@ -27372,7 +27380,7 @@ let buildNsxView;
    g.userData.wingMount={x:.426,y:1.537,z:1.11};
   }
   if(elka){
-   g.userData.collisionHalf={x:1.05,z:2.294};
+   g.userData.collisionHalf=sedan?{x:1.06,z:2.366167961}:{x:1.05,z:2.294};
    g.userData.archRadius=volgaAxles[0].arch;
    g.userData.wingMount={x:.51,y:.881,z:2.037};
   }
@@ -27393,7 +27401,7 @@ let buildNsxView;
    if(ice)ice.material=ice.material.clone();
    const nose=deer&&exterior.getObjectByName('deerNose');
    if(nose)nose.material=nose.material.clone();
-   const sweets=ginger||elka?[0,1,2].map(i=>{
+   const sweets=ginger||v.id==='ny_elka'?[0,1,2].map(i=>{
     const bulb=exterior.getObjectByName((elka?'elkaBulb':'gingerBulb')+i);
     return bulb.material=bulb.material.clone();
    }):null;
