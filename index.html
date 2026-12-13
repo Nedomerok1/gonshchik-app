@@ -1112,7 +1112,7 @@ ML.busy=false;window.__mapLoad=ML})();
   else root.GonshchikNet = factory();
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
-  const VERSION = 2;   // версия сетевого протокола, которую понимает эта игра (сервер принимает 1…свою; общий язык — меньшая)
+  const VERSION = 3;   // версия сетевого протокола, которую понимает эта игра (сервер принимает 1…свою; общий язык — меньшая)
 
   class GonshchikNet {
     constructor(opts) {
@@ -12186,31 +12186,313 @@ function closeLu(){const e=$('pgLevelUp');e.classList.remove('show');luOpen=fals
 function titleOf(l){let best=1;for(const k in TITLES)if(Number(k)<=l)best=Math.max(best,Number(k));return TITLES[best][isEn()?1:0]}
 function rankOf(){let r=RANKS[0];RANKS.forEach(x=>{if(P.rep>=x[0])r=x});return r[isEn()?2:1]}
 function refreshMini(){if(document.getElementById('shopPage')?.classList.contains('active'))updateCaseLocks()}
-function render(){
- const pg=$('profilePage');if(!pg||!P)return;const en=isEn(),L=P.level,have=window.ACHV?.summary()||'—';
+// Shared with gonshchik-server/lib/friends.js
+function driverCard(data, models) {
+  const read = key => {
+    try { return JSON.parse(data['gonshchik' + key]) ?? {}; } catch { return {}; }
+  };
+  const list = v => Array.isArray(v) ? v : [];
+  const num = v => (typeof v === 'number' || typeof v === 'string') && Number.isFinite(+v) ? Math.max(0, Math.min(1e9, Math.floor(+v))) : 0;
+  const prog = read('Progress'), ach = read('Achievements'), prefs = read('Driver');
+  const claims = new Set(list(read('NYClaimed')));
+  let days = 0;
+  for (let i = 0; i < 35; i++) if (claims.has('calendar2027:' + i)) days++;
+  const badges = [days >= 1, days >= 7, days >= 21, claims.has(3)];
+  const event = ['frost', 'winter', 'polar', 'gifts'].indexOf(prefs.title);
+  const earned = ['t_vet','t_legend','t_km','t_speed','t_clean','t_fleet','t_champ','t_all','t_quest'];
+  const title = badges[event] ? prefs.title : prefs.title !== 'level' &&
+    earned.includes(ach.title) && list(ach.titles).includes(ach.title) ? ach.title : '';
+
+  // Rank distinct models using the best passport of any owned copy.
+  const docs = read('Passports'), scores = new Map();
+  for (const unit of [...list(read('OwnedCars')), 'sport']) {
+    if (typeof unit !== 'string') continue;
+    const id = unit.split('~')[0];
+    if (id !== 'sport' && !models.has(id)) continue;
+    const row = docs[unit] || {};
+    const score = [num(row.w), num(row.s), num(row.m)];
+    const prev = scores.get(id);
+    if (!prev || compare(score, prev) > 0) scores.set(id, score);
+  }
+  function compare(a, b) { return a[0]-b[0] || a[1]-b[1] || a[2]-b[2]; }
+  const ranked = [...scores.keys()].sort((a,b) => compare(scores.get(b), scores.get(a)));
+  const picks = list(prefs.show).slice(0,3).filter(id => scores.has(id));
+  const show = [...new Set([...picks, ...ranked])].slice(0,3);
+  const equipped = (data.gonshchikEquippedCar || '').split('~')[0];
+  const favorite = scores.has(prefs.favorite) ? prefs.favorite : scores.has(equipped) ? equipped : show[0];
+  return {
+    avatar: num(prefs.avatar) % 6, frame: num(prefs.frame) % 5, title, days, badges, favorite, show,
+    xp: num(prog.totalXp), runs: num(prog.runs), distance: num(data.gonshchikTotalDist),
+    best: num(data.gonshchikBest), speed: num(ach.n?.spd), coins: num(ach.n?.bestCoins)
+  };
+}
+
+const driverKey='gonshchikDriver';
+const eventTitles={
+ frost:['Первый снег','First snow'], winter:['Ветеран зимы','Winter veteran'],
+ polar:['Полярная звезда','Polar star'], gifts:['Хранитель подарков','Keeper of gifts']
+};
+const avatarNames=[['Шлем','Helmet'],['Молния','Bolt'],['Колесо','Wheel'],['Волк','Wolf'],['Крылья','Wings'],['Корона','Crown']];
+const frameNames=[['Лёд','Ice'],['Пламя','Fire'],['Золото','Gold'],['Аврора','Aurora'],['Неон','Neon']];
+const emblems=[
+ '<path d="M7 37C8 13 25 6 43 11Q58 17 59 37L53 51 13 55 5 48Z"/><path fill="#071a31" d="M8 34L44 29 35 42 6 44ZM20 18L34 15 22 29H12Z"/><circle fill="#071a31" cx="48" cy="32" r="4"/>',
+ '<path d="M30 5H53L36 25H54L12 60 25 35H10Z"/><path fill="#fff" d="M32 9H43L20 29Z"/>',
+ '<circle cx="32" cy="32" r="24" fill="none" stroke="currentColor" stroke-width="6"/><path d="M28 8H36L35 28 54 21 57 29 39 35 50 50 43 55 32 40 21 55 14 50 25 35 7 29 10 21 29 28Z"/><circle cx="32" cy="33" r="5" fill="#071a31"/>',
+ '<path d="M6 6L24 17H40L58 6 54 30 58 40 44 46 32 59 20 46 6 40 10 30Z"/><path fill="#071a31" d="M11 14L20 22 14 24ZM53 14L44 22 50 24ZM13 28L28 33 27 39ZM51 28L36 33 37 39ZM25 45H39L32 52Z"/>',
+ '<path d="M1 15L27 22 32 29 37 22 63 15 56 28 42 32 54 33 46 42 39 42 32 54 25 42 18 42 10 33 22 32 8 28Z"/><path fill="#071a31" d="M27 35L32 39 37 35 32 46Z"/>',
+ '<path d="M5 16L21 29 32 9 43 29 59 16 51 44H13ZM13 48H51V54H13Z"/><path fill="#071a31" d="M32 26L38 34 32 41 26 34Z"/>'
+];
+const escDriver=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function emblem(i,f){
+ return '<span class="drIcon drF'+f+'"><svg viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">'+emblems[i]+'</svg></span>';
+}
+function prefs(){
+ try{const p=JSON.parse(localStorage.getItem(driverKey));if(p&&typeof p==='object'&&!Array.isArray(p))return p}catch{}
+ return {};
+}
+function savePrefs(update){
+ try{localStorage.setItem(driverKey,JSON.stringify({...prefs(),...update}));return true}
+ catch{alert(T('Не удалось сохранить профиль','Cannot save profile'));return false}
+}
+function myCard(){
+ const data={};
+ for(const k of ['Driver','OwnedCars','Passports','EquippedCar','NYClaimed','Best','TotalDist'])data['gonshchik'+k]=localStorage.getItem('gonshchik'+k);
+ data.gonshchikProgress=JSON.stringify(P);
+ data.gonshchikAchievements=JSON.stringify(window.ACHV?.state());
+ return driverCard(data,new Set(allVehicleVariants.map(v=>v.id)));
+}
+function carLabel(id){
+ const v=allVehicleVariants.find(v=>v.id===id);
+ return id==='sport'?T('Стартовая машина','Starter car'):(isEn()&&v?.en)||v?.name||'—';
+}
+function driverTitle(id,level){
+ if(Object.hasOwn(eventTitles,id))return T(...eventTitles[id]);
+ return window.ACHV?.label(id)||titleOf(level);
+}
+function driverHeader(card,own){
+ const level=lvOf(card.xp),xp=card.xp-CUM[level];
+ const pct=level===MAXLV?100:Math.floor(xp*100/need(level));
+ const nick=own?(window.GX_ACCT?.acct?.registered?GX_ACCT.acct.nick:P.nick||T('Гонщик','Racer')):card.nick;
+ return '<div class="drHead">'+emblem(card.avatar,card.frame)+'<div class="drName"><b '+(own?'id="pgNickShow"':'')+'>'+escDriver(nick)+'</b>'+
+  '<strong>'+escDriver(driverTitle(card.title,level))+'</strong>'+
+  '<span>'+T('Уровень ','Level ')+level+' · '+(level===MAXLV?'MAX':xp+' / '+need(level)+' XP')+'</span>'+
+  '<div class="pgBar"><i style="width:'+pct+'%"></i></div></div></div>';
+}
+function driverBody(c,own){
  const cell=(a,b)=>'<div class="pgCell"><small>'+a+'</small><b>'+b+'</b></div>';
- const nxt=L<MAXLV?rewardsFor(L+1).map(rewText).join(' · '):T('Максимальный уровень','Max level');
- let h='<h1 style="font-size:34px">'+T('ПРОФИЛЬ','PROFILE')+'</h1>';
- h+='<div class="pgCard"><div class="pgBadge big">'+L+'</div><div class="pgCardMid"><b id="pgNickShow"></b><em>'+titleOf(L)+'</em><span>'+T('Репутация: ','Reputation: ')+rankOf()+' · '+P.rep+'</span></div></div>';
- h+='<div class="pgNick"><input id="pgNickIn" maxlength="16" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><button class="secondary" id="pgNickSave">'+T('СОХРАНИТЬ','SAVE')+'</button></div><div class="pgNickMsg" id="pgNickMsg">'+T('Ник: 2–16 символов, буквы, цифры, пробел, _ - .','Nickname: 2–16 chars, letters, digits, space, _ - .')+'</div>';
- h+='<div class="pgBar tall"><i style="width:'+Math.round(xpFrac()*100)+'%"></i></div><div class="pgXpLine">'+(L>=MAXLV?'MAX':(P.totalXp-CUM[L])+' / '+need(L)+' XP · '+T('до уровня ','to level ')+(L+1)+': '+(need(L)-(P.totalXp-CUM[L])))+'</div>';
- h+='<div class="pgGrid">'+cell(T('Уровень','Level'),L)+cell('XP',P.totalXp)+cell(T('Заездов','Runs'),P.runs)+cell(T('Дистанция','Distance'),(lsN('gonshchikTotalDist')/1000).toFixed(1)+(en?' km':' км'))+cell(T('Рекорд','Best'),lsN('gonshchikBest')+(en?' m':' м'))+cell(T('Автомобилей','Cars'),carCount()+' / '+carTotal())+cell(T('Достижений','Achievements'),have)+cell(T('Репутация','Reputation'),P.rep)+cell(T('Титул','Title'),titleOf(L))+'</div>';
- h+='<div class="pgNext"><small>'+T('Награда за следующий уровень','Next level reward')+'</small><div>'+nxt+'</div></div>';
- h+='<button id="pgAchievements">🏅 '+T('ДОСТИЖЕНИЯ','ACHIEVEMENTS')+' · '+have+'</button><button class="back secondary" id="pgBack">'+T('НАЗАД','BACK')+'</button>';
- pg.innerHTML=h;
- $('pgAchievements').onclick=()=>showPage('achPage');
- const ns=$('pgNickShow'),ni=$('pgNickIn');if(ns)ns.textContent=P.nick||T('Гонщик','Racer');
- if(ni){ni.value=P.nick;ni.placeholder=T('Введите ник','Enter nickname');['keydown','keyup','keypress'].forEach(ev=>ni.addEventListener(ev,e=>{e.stopPropagation();if(ev==='keydown'&&e.key==='Enter')saveNick();if(ev==='keydown'&&e.key==='Escape'){ni.blur();showPage('mainPage')}}))}}
-function saveNick(){const ni=$('pgNickIn'),m=$('pgNickMsg');if(!ni)return;const raw=ni.value,c=cleanNick(raw);
- if(raw.trim()&&!c){if(m)m.textContent=T('Слишком короткий ник или недопустимые символы','Nickname too short or has invalid characters');return}
- P.nick=c;save();const ns=$('pgNickShow');if(ns)ns.textContent=c||T('Гонщик','Racer');ni.value=c;
- if(m)m.textContent=c?T('Ник сохранён','Nickname saved'):T('Ник сброшен','Nickname cleared');try{uiSound()}catch(_){}}
+ const km=T(' км',' km'), locale=isEn()?'en-US':'ru-RU', fmt=n=>n.toLocaleString(locale);
+ let h=driverHeader(c,own)+'<div class="drFav">★ '+T('Любимая машина','Favorite car')+'<b>'+escDriver(carLabel(c.favorite))+'</b></div>';
+ h+='<div class="pgGrid">'+cell(T('Общий пробег','Total distance'),(c.distance/1000).toLocaleString(locale,{minimumFractionDigits:1,maximumFractionDigits:1})+km)+
+  cell(T('Рекорд заезда','Longest run'),fmt(c.best)+T(' м',' m'))+cell(T('Макс. скорость','Top speed'),sv(c.speed)+' '+su(isEn()))+
+  cell(T('Заезды','Runs'),fmt(c.runs))+cell(T('Рекорд монет','Best coins/run'),fmt(c.coins))+cell(T('Всего XP','Total XP'),fmt(c.xp))+'</div>';
+ h+='<h3>'+T('Витрина','Showcase')+'</h3><div class="drCars">';
+ for(let i=0;i<3;i++){
+  const id=c.show[i],v=allVehicleVariants.find(v=>v.id===id);
+  h+=id&&(v||id==='sport')?'<div class="drSlot"><img alt="" data-model="'+escDriver(id)+'"><b>'+escDriver(carLabel(id))+'</b><small>'+sv((v||starterSpec).maxSpeed)+' '+su(isEn())+'</small></div>':
+   '<div class="drSlot empty"><b>＋</b>'+T('Свободно','Free slot')+'</div>';
+ }
+ h+='</div><h3>'+T('Зимний ивент · 2027','Winter event · 2027')+'</h3><div class="drMedals">';
+ const req=[1,7,21],icons=['❄','✪','✦','◆'];
+ Object.keys(eventTitles).forEach((key,i)=>{
+  if(!own&&!c.badges[i])return;
+  const goal=i===3?T('Награда за 60 подарков','60-gift reward'):T('Дни календаря','Calendar days')+' · '+Math.min(req[i],c.days)+' / '+req[i];
+  h+='<div class="drMedal '+(c.badges[i]?'won':'')+'"><span>'+icons[i]+'</span><div><b>'+T(...eventTitles[key])+'</b><small>'+(c.badges[i]?T('Получено','Earned'):goal)+'</small></div></div>';
+ });
+ if(!own&&!c.badges.some(Boolean))h+='<small>'+T('Пока нет значков','No badges yet')+'</small>';
+ return h+'</div>';
+}
+function mountShots(root,own){
+ for(const img of root.querySelectorAll('img[data-model]')){
+  const model=img.dataset.model;
+  const key=own?carKeys.find(k=>modelOf(k)===model)||model:model;
+  window.PG.photo?.(img,key,!own);
+ }
+}
+function overview(c){
+ const have=window.ACHV?.summary()||'—',level=P.level;
+ const next=level<MAXLV?rewardsFor(level+1).map(rewText).join(' · '):T('Максимальный уровень','Max level');
+ return driverBody(c,true)+'<div class="pgNext">'+T('Репутация · ','Reputation · ')+rankOf()+' ('+P.rep+') · '+T('Машины ','Cars ')+carCount()+' / '+carTotal()+
+  '<small>'+T('Награда за следующий уровень','Next level reward')+'</small>'+next+'</div>'+
+  '<button id="pgAchievements">'+T('Достижения','Achievements')+' · '+have+'</button><div id="pgAccount"></div>';
+}
+function editor(c){
+ const p=prefs(),models=[...new Set(['sport',...ownedCars])].filter(id=>id==='sport'||allVehicleVariants.some(v=>v.id===id));
+ const option=(id,name,selected)=>'<option value="'+escDriver(id)+'"'+(selected?' selected':'')+'>'+escDriver(name)+'</option>';
+ const choices=id=>models.map(k=>option(k,carLabel(k),k===id)).join('');
+ const select=(key,label,content)=>'<label class="drField">'+label+'<select data-field="'+key+'">'+content+'</select></label>';
+ const picker=(key,arr,index)=>'<div class="drPick">'+arr.map((t,i)=>'<button class="secondary" data-pick="'+key+'" data-i="'+i+'" aria-pressed="'+(i===index)+'" aria-label="'+T(...t)+'" title="'+T(...t)+'">'+emblem(key==='avatar'?i:c.avatar,key==='frame'?i:c.frame)+'</button>').join('')+'</div>';
+ let h=driverHeader(c,true)+'<h3>'+T('Аватар','Avatar')+'</h3>'+picker('avatar',avatarNames,c.avatar)+
+  '<h3>'+T('Рамка','Frame')+'</h3>'+picker('frame',frameNames,c.frame);
+ let titles=option('level',titleOf(P.level)+' · '+T('по уровню','level'),!c.title);
+ for(const id of window.ACHV.state().titles)titles+=option(id,window.ACHV.label(id),c.title===id);
+ Object.keys(eventTitles).forEach((k,i)=>{if(c.badges[i])titles+=option(k,T(...eventTitles[k]),c.title===k)});
+ h+=select('title',T('Титул','Title'),titles)+'<small>'+T('Новые титулы открываются за достижения и значки ивента.','Earn more titles through achievements and event badges.')+'</small>';
+ const fixed=models.includes(p.favorite);
+ h+=select('favorite',T('Любимая машина','Favorite car'),option('',T('Как в гараже','Equipped car'),!fixed)+choices(fixed?p.favorite:null));
+ h+='<h3>'+T('Витрина','Showcase')+'</h3><small>'+T('Автовыбор по победам, затем по рекорду скорости и пробегу. Можно поменять места вручную.','Auto-rank by wins, then top speed and mileage. Pick a model to change the order.')+'</small>';
+ for(let i=0;i<3;i++)h+=c.show[i]?select('slot'+i,'0'+(i+1),choices(c.show[i])):'<p>0'+(i+1)+' · '+T('Открой ещё одну модель','Unlock another model')+'</p>';
+ return h+'<button class="secondary" id="drAuto">'+T('Вернуть автовыбор','Restore auto-ranking')+'</button><small role="status" id="drSaved"></small>';
+}
+function editField(key,value){
+ const c=myCard(),update={};
+ if(key.startsWith('slot')){
+  const i=Number(key.slice(4)),other=c.show.indexOf(value);
+  if(other>=0)c.show[other]=c.show[i];
+  c.show[i]=value;update.show=c.show;
+ }else if(key==='title'){
+  if(value.startsWith('t_')){window.ACHV.choose(value);update.title=''}
+  else{window.ACHV.choose('');update.title=value}
+ }else update[key]=value;
+ if(!savePrefs(update))return;
+ const page=$('profilePage'),modal=page.closest('.modal'),y=page.scrollTop,offset=modal?.scrollTop;
+ render();page.scrollTop=y;
+ if(modal)modal.scrollTop=offset;
+ const focus=page.querySelector('[data-field="'+key+'"],[data-pick="'+key+'"][aria-pressed=true]');
+ focus?.focus({preventScroll:true});
+ $('drSaved').textContent=T('Изменения сохранены','Changes saved');
+}
+let profileTab=0,roster=null,visitor=null,confirmId='',requestNo=0,pending=null,notice='',draft='';
+const socialText={
+ login:['Войди в аккаунт с подтверждённым ником.','Sign in with a valid nickname.'],
+ offline:['Нет связи с сервером.','Server unavailable.'],
+ old:['Сервер пока не поддерживает друзей.','This server does not support friends yet.'],
+ missing:['Аккаунт не найден. Проверь ник.','Account not found. Check the nickname.'],
+ self:['Это твой ник.','That is your nickname.'],
+ exists:['Вы уже друзья или заявка отправлена.','Already friends or request already sent.'],
+ incoming:['Этот игрок уже прислал заявку.','This player already sent you a request.'],
+ full:['Достигнут лимит друзей или заявок.','Friend or request limit reached.'],
+ stale:['Список изменился. Обнови его.','The list has changed. Refresh it.'],
+ slow:['Слишком часто. Подожди немного.','Too fast. Wait a moment.'],
+ busy:['Сервер занят. Попробуй ещё раз.','Server busy. Try again.'],
+ request:['Заявка отправлена','Request sent'],cancel:['Заявка отменена','Request cancelled'],
+ accept:['Теперь вы друзья','You are now friends'],decline:['Заявка отклонена','Request declined'],
+ remove:['Друг удалён','Friend removed']
+};
+function socialStatus(){
+ if(!window.NET?.net?.online)return 'offline';
+ if(!window.GX_ACCT?.acct?.registered||GX_ACCT.acct.needNick)return 'login';
+ if(!NET.net.welcome?.features?.includes('friends'))return 'old';
+ return '';
+}
+function updateSocial(){
+ const n=roster?.incoming.length||0;
+ $('profileBtn').classList.toggle('drAlert',!!n);
+ if($('drCount'))$('drCount').textContent=n?' ('+n+')':'';
+ if(profileTab!==2||!isActive())return;
+ const area=$('drPanel'),input=$('drNick'),typing=input&&document.activeElement===input;
+ if(input&&!pending)draft=input.value;
+ area.innerHTML=friendsPanel();
+ if(visitor)mountShots(area,false);
+ if(typing)$('drNick')?.focus({preventScroll:true});
+}
+function clearSocial(){
+ clearTimeout(pending?.timer);pending=roster=visitor=null;draft=notice=confirmId='';
+ updateSocial();
+}
+function socialSend(op,id){
+ if(pending||socialStatus())return;
+ const ref=++requestNo;
+ if(op==='request'){
+  draft=$('drNick').value.trim();
+  if(!draft){notice='missing';updateSocial();return}
+ }
+ notice='';confirmId='';
+ pending={ref,op,timer:setTimeout(()=>socialReply({ref,error:'busy'}),9000)};
+ if(!NET.net.send({t:'friends',op,id,ref,nick:op==='request'?draft:undefined}))return socialReply({ref,error:'offline'});
+ updateSocial();
+}
+function socialReply(m){
+ if(socialStatus()||(m.ref&&m.ref!==pending?.ref))return;
+ if(m.ref){
+  const op=pending.op;
+  clearTimeout(pending.timer);pending=null;
+  notice=m.error||(op==='view'||op==='list'?'':op);
+  if(!m.error&&op==='request'){draft='';if($('drNick'))$('drNick').value=''}
+  if(m.card&&profileTab===2&&isActive()){visitor=m.card;profileTop()}
+ }
+ if(Array.isArray(m.friends)){
+  if(!m.ref)notice=m.friends.some(q=>roster?.outgoing.some(row=>row.id===q.id))?'accept':'';
+  roster=m;
+  if(visitor&&!m.friends.some(v=>v.id===visitor.id))visitor=null;
+ }
+ updateSocial();
+}
+function socialStart(){
+ clearSocial();
+ if(!socialStatus())socialSend('list');
+}
+function friendsPanel(){
+ const btn=(op,text,id='',extra='')=>'<button type="button" class="secondary '+extra+'" data-social="'+op+'" data-id="'+escDriver(id)+'" '+(pending?'disabled':'')+'>'+text+'</button>';
+ const status=socialStatus();
+ if(status)return '<div class="pgNext">'+T(...socialText[status])+'</div>'+
+  (status==='login'?btn('account',T('Войти / Регистрация','Sign in / Register')):btn('refresh',T('Повторить','Retry')));
+ const message='<div role="status" class="drStatus">'+(pending?T('Загрузка…','Loading…'):notice?T(...(socialText[notice]||socialText.busy)):'')+'</div>';
+ if(visitor){
+  return btn('back',T('‹ К друзьям','‹ Back to friends'))+message+driverBody(visitor,false)+
+   (confirmId===visitor.id?'<p>'+T('Удалить из друзей?','Remove friend?')+'</p><div class="drActions">'+btn('remove',T('Удалить','Remove'),visitor.id)+btn('keep',T('Отмена','Cancel'))+'</div>':btn('confirm',T('Удалить из друзей','Remove friend'),visitor.id));
+ }
+ let h='<form id="drAdd"><input type="text" id="drNick" maxlength="16" required autocomplete="off" value="'+escDriver(draft)+'" placeholder="'+T('Точный ник игрока','Exact nickname')+'" aria-label="'+T('Ник игрока','Nickname')+'"><button '+(pending?'disabled':'')+'>'+T('Добавить','Add')+'</button></form>'+
+  '<small>'+T('После подтверждения вы увидите профили друг друга.','Once accepted, you can view each other’s profiles.')+'</small>'+message;
+ if(roster)for(const [key,ru,en] of [['incoming','Входящие','Received'],['friends','Друзья','Friends'],['outgoing','Отправленные','Sent']]){
+  const list=roster[key];
+  if(!list.length&&key!=='friends')continue;
+  h+='<h3>'+T(ru,en)+' · '+list.length+'</h3>';
+  if(!list.length)h+='<p>'+T('Пока нет друзей','No friends yet')+'</p>';
+  for(const {id,nick} of list){
+   const ops=key==='friends'?btn('view',T('Профиль','Profile'),id):key==='incoming'?
+    btn('accept',T('Принять','Accept'),id,'drYes')+btn('decline',T('Отклонить','Decline'),id):btn('cancel',T('Отменить','Cancel'),id);
+   h+='<div class="drFriend"><b>'+escDriver(nick)+'</b><div class="drActions">'+ops+'</div></div>';
+  }
+ }
+ return h+btn('list',T('Обновить список','Refresh list'));
+}
+function profileTop(){
+ const pg=$('profilePage');
+ pg.scrollTop=0;
+ if(pg.closest('.modal'))pg.closest('.modal').scrollTop=0;
+}
+function switchProfile(i){
+ profileTab=i;visitor=null;confirmId=notice='';
+ render();profileTop();
+ if(i===2&&!socialStatus())socialSend('list');
+}
+function render(){
+ const pg=$('profilePage');if(!pg||!P)return;
+ const tabs=[T('Гонщик','Driver'),T('Настроить','Customize'),T('Друзья','Friends')+'<span id="drCount"></span>'];
+ const body=profileTab===0?overview(myCard()):profileTab===1?editor(myCard()):friendsPanel();
+ pg.innerHTML='<h1>'+T('ПРОФИЛЬ','PROFILE')+'</h1><nav class="phTabs">'+tabs.map((t,i)=>'<button class="secondary" data-tab="'+i+'" aria-pressed="'+(i===profileTab)+'">'+t+'</button>').join('')+
+  '</nav><div id="drPanel">'+body+'</div><button class="back secondary" id="pgBack">'+T('НАЗАД','BACK')+'</button>';
+ if(profileTab===0){
+  mountShots(pg,true);
+  $('pgAchievements').onclick=()=>showPage('achPage');
+ }
+ if(profileTab===2&&visitor)mountShots(pg,false);
+ const count=roster?.incoming.length||0;
+ $('drCount').textContent=count?' ('+count+')':'';
+}
+function bindProfile(pg){
+ pg.addEventListener('submit',e=>{if(e.target.id==='drAdd'){e.preventDefault();socialSend('request')}});
+ pg.addEventListener('keydown',e=>{if(e.target.id==='drNick')e.stopPropagation()});
+ pg.addEventListener('change',e=>{if(e.target.dataset.field)editField(e.target.dataset.field,e.target.value)});
+ pg.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const {tab,pick,i,social,id}=b.dataset;
+  if(b.id==='pgBack'){if(visitor)switchProfile(2);else showPage('mainPage')}
+  else if(tab!==undefined)switchProfile(+tab);
+  else if(pick)editField(pick,+i);
+  else if(b.id==='drAuto')editField('show',[]);
+  else if(social==='account')window.GX_ACCT.showAccount();
+  else if(social==='refresh')window.GX_ACCT.retryFriends();
+  else if(social==='back')switchProfile(2);
+  else if(social==='confirm'||social==='keep'){confirmId=social==='keep'?'':id;updateSocial()}
+  else if(social)socialSend(social,id);
+ });
+}
 function init(){
  try{load()}catch(e){console.error(e);P=blank();P.level=1}
  const pg=$('profilePage');
- if(pg)pg.addEventListener('click',e=>{if(e.target.closest('#pgNickSave')){saveNick();return}if(e.target.closest('#pgBack')){try{uiSound()}catch(_){}showPage('mainPage')}});
- const b=$('profileBtn');if(b)b.onclick=()=>{try{uiSound()}catch(_){}checkAch();render();showPage('profilePage')};
- 
+ if(pg)bindProfile(pg);
+ const b=$('profileBtn');if(b)b.onclick=()=>{try{uiSound()}catch(_){}checkAch();switchProfile(0);showPage('profilePage')};
  const ok=$('pgLuOk');if(ok)ok.onclick=()=>{try{uiSound()}catch(_){}closeLu()};
  try{Object.assign(EN,{'ПРОФИЛЬ':'PROFILE'})}catch(e){}
  const _sp=showPage;showPage=function(id){_sp.apply(this,arguments);if(id==='mainPage'){refreshMini();setTimeout(pump,300)}};
@@ -12225,7 +12507,7 @@ function init(){
  setInterval(()=>{const r=!!running;if(r&&!wasRun)runId='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);wasRun=r;
   if(!r&&P){const c=carCount();if(c!==init.c){init.c=c;checkAch();refreshMini()}}},120);
  init.c=carCount();checkAch();refreshMini();
- window.PG={nick:()=>P.nick||'',quest(w,key,tier){try{if(!once('q:'+key))return;P.s.q++;addRep(3);addXp(Math.round((w?70:25)*(1+(tier||0)*.4)),'quest')}catch(e){console.error(e)}},
+ window.PG={socialStart,socialReply,clearSocial,achievementTitle:()=>savePrefs({title:''}),nick:()=>P.nick||'',quest(w,key,tier){try{if(!once('q:'+key))return;P.s.q++;addRep(3);addXp(Math.round((w?70:25)*(1+(tier||0)*.4)),'quest')}catch(e){console.error(e)}},
   bonus(w,key){try{if(!once('qb:'+key))return;addRep(w?15:6);addXp(w?250:80,'bonus')}catch(e){console.error(e)}},
   netRun(pre){try{if(!pre||!pre.run||!once('run:'+pre.run))return null;const r=runXp(pre,'');P.runs++;addRep(1);save();const o=addXp(r.xp,'run');return{xp:(o&&o.gain)||r.xp,level:P.level}}catch(e){console.error('pg net',e);return null}},
   get state(){return P},_addXp:addXp,_achRep:n=>{addRep(n);save()},_need:need,_lvOf:lvOf,_load:load}}
@@ -12505,7 +12787,7 @@ function init(){
  const pg=document.getElementById('achPage');
  if(pg){pg.addEventListener('click',e=>{if(e.target.closest('#acBack')){try{uiSound()}catch(_){}showPage('mainPage');return}
    const tb=e.target.closest('.acTab');if(tb){cur=tb.dataset.c;try{uiSound()}catch(_){}render()}});
-  pg.addEventListener('change',e=>{if(e.target.id==='acTitle'){S.title=TT[e.target.value]&&S.titles.includes(e.target.value)?e.target.value:'';save()}})}
+  pg.addEventListener('change',e=>{if(e.target.id==='acTitle'){window.ACHV.choose(e.target.value);window.PG.achievementTitle()}})}
  const _sp=showPage;showPage=function(id){const r=_sp.apply(this,arguments);if(id==='shopPage')updateCaseLocks();if(id==='achPage'){check();render()}else if(id==='mainPage')setTimeout(()=>check(),250);return r};
  const _sl=setLang;setLang=function(){const r=_sl.apply(this,arguments);if(isActive())render();if(document.getElementById('shopPage')?.classList.contains('active'))updateCaseLocks();return r};
  const _f=finish;
@@ -12522,7 +12804,9 @@ function init(){
   if(!r){const s=[val('cars'),val('rare'),val('moto'),val('paints'),val('level'),val('mapsOpen')].join();if(s!==sig){sig=s;check()}}},400);
  sig='';check(first);
  // API для будущих режимов: ACHV.add(ключ,n) / ACHV.max(ключ,n) — добавить статистику в N0 и достижения в список R(...)
- window.ACHV={summary:()=>ACTIVE.filter(a=>stage(a)===6).length+" / "+ACTIVE.length,netRun(p){try{onRun({...runExtras(),...p},'');save();setTimeout(()=>check(),400)}catch(e){console.error('ach net',e)}},state:()=>S,stats:()=>S.n,check,add(k,n){if(k in S.n){S.n[k]+=num(n,1);save();check()}},max(k,n){if(k in S.n&&n>S.n[k]){S.n[k]=num(n);save();check()}},title:()=>S.title?TT[S.title][isEn()?1:0]:'',activate(id){const a=ACH.find(x=>x.id===id);if(a){a.soon=0;ACTIVE.push(a);check()}}}}
+ window.ACHV={label:id=>Object.hasOwn(TT,id)?TT[id][isEn()?1:0]:'',
+  choose(id){S.title=Object.hasOwn(TT,id)&&S.titles.includes(id)?id:'';save()},
+  summary:()=>ACTIVE.filter(a=>stage(a)===6).length+" / "+ACTIVE.length,netRun(p){try{onRun({...runExtras(),...p},'');save();setTimeout(()=>check(),400)}catch(e){console.error('ach net',e)}},state:()=>S,stats:()=>S.n,check,add(k,n){if(k in S.n){S.n[k]+=num(n,1);save();check()}},max(k,n){if(k in S.n&&n>S.n[k]){S.n[k]=num(n);save();check()}},title:()=>S.title?TT[S.title][isEn()?1:0]:'',activate(id){const a=ACH.find(x=>x.id===id);if(a){a.soon=0;ACTIVE.push(a);check()}}}}
 init();
 })();
 
@@ -13117,7 +13401,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v394';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v395';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -26154,18 +26438,18 @@ try{const r=indexedDB.open('gonshchikGarSnaps',1);r.onupgradeneeded=()=>r.result
 const dbGet=k=>new Promise(res=>{if(!db)return res(null);try{const q=db.transaction('s').objectStore('s').get(k);q.onsuccess=()=>res(q.result||null);q.onerror=()=>res(null)}catch(e){res(null)}});
 const dbPut=(k,v)=>{try{db&&db.transaction('s','readwrite').objectStore('s').put(v,k)}catch(e){}};
 function snInit(){snR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});snR.setPixelRatio(1);snR.setSize(320,200,false);snR.setClearColor(0,0);snS=new THREE.Scene();snS.add(new THREE.HemisphereLight(0xdfeaff,0x223044,1.25));const k=new THREE.DirectionalLight(0xffffff,1.3);k.position.set(-4,7,6);snS.add(k);const r=new THREE.DirectionalLight(0x8fd0ff,.6);r.position.set(5,3,-5);snS.add(r);snC=new THREE.PerspectiveCamera(30,1.6,.1,60)}
-function snap(id){if(!snR)snInit();const v=spec(id);let m;try{m=garageModel(v,id);attachPlate(m,id);styleCar(m,id)}catch(e){return ''}
+function snap(id,stock=false){if(!snR)snInit();const v=spec(id);let m;try{m=garageModel(v,id,stock?{}:carStyles[id]);if(!stock){attachPlate(m,id);styleCar(m,id)}}catch(e){return ''}
  if(m.userData.hvd){const c0=m.userData.hvd.v.cls;m.scale.setScalar(c0==='truck'?.6:c0==='pickup'?.8:.74)}
  m.rotation.y=-2.05;const g=new THREE.Group();g.add(m);snS.add(g);const b=vbox(m),c=b.getCenter(new THREE.Vector3()),z=b.getSize(new THREE.Vector3());m.position.x-=c.x;m.position.z-=c.z;m.position.y-=b.min.y;
  const R=Math.max(z.x,z.z,z.y*1.4)*.5;snC.position.set(R*1.9,R*1.15+z.y*.35,R*2.25);snC.lookAt(0,z.y*.42,0);snR.render(snS,snC);const url=snR.domElement.toDataURL('image/png');
  snS.remove(g);m.traverse(o=>{if(o.geometry)o.geometry.dispose()});return url}
 function snPump(){while(snQ.length&&!snQ[0].img.isConnected)snQ.shift();
  if(!snQ.length){snOn=false;return}
- if(!$('garagePage').classList.contains('active')&&!$('bookPage').classList.contains('active')){snOn=false;for(const it of snQ)io?.observe(it.img);snQ.length=0;return}
- snOn=true;const it=snQ.shift();const k=lookKey(it.id);
+ if(!$('garagePage').classList.contains('active')&&!$('bookPage').classList.contains('active')&&!$('profilePage').classList.contains('active')){snOn=false;for(const it of snQ)io?.observe(it.img);snQ.length=0;return}
+ snOn=true;const it=snQ.shift();const k=it.img.dataset.stock?'stock:'+it.id:lookKey(it.id);
  dbGet(k).then(u=>{
   if(!it.img.isConnected||it.img.dataset.k!==k||running){setTimeout(snPump,10);return}
-  if(!u){try{u=snap(it.id)}catch(e){u=''}if(u)dbPut(k,u)}
+  if(!u){try{u=snap(it.id,!!it.img.dataset.stock)}catch(e){u=''}if(u)dbPut(k,u)}
   if(u){
    if(SN.size>=64)SN.delete(SN.keys().next().value);
    SN.set(k,u);it.img.src=u;
@@ -26173,6 +26457,14 @@ function snPump(){while(snQ.length&&!snQ[0].img.isConnected)snQ.shift();
   setTimeout(snPump,u?30:10)
  })}
 const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);const img=e.target;snQ.push({id:img.dataset.id,img});if(!snOn)snPump()}),{rootMargin:'200px'}):null;
+window.PG.photo=(img,id,stock)=>{
+ const k=stock?'stock:'+id:lookKey(id);
+ img.dataset.id=id;img.dataset.k=k;
+ if(stock)img.dataset.stock='1';
+ if(SN.has(k))img.src=SN.get(k);
+ else if(io)io.observe(img);
+ else requestAnimationFrame(()=>{snQ.push({id,img});if(!snOn)snPump()});
+};
 function grid(){const g=$('srGrid');if(!g)return;io?.disconnect();snQ.length=0;g.innerHTML='';const en=lang==='en';
  box.querySelector('.srGridT').textContent=L('ВСЕ МАШИНЫ','ALL CARS')+' · '+(1+carKeys.length);box.querySelector('.srSortL span').textContent=L('СОРТИРОВКА:','SORT:');
  sel.innerHTML='';SORTS.forEach(([k,r,e])=>{const o=document.createElement('option');o.value=k;o.textContent=en?e:r;sel.append(o)});sel.value=sk;
@@ -28380,7 +28672,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
   /* ---------- какие ключи localStorage — это прогресс игрока (остальное — настройки устройства) ---------- */
-  var SYNC = ['gonshchikMisses','gonshchikDrops','gonshchikFavorites','gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
+  var SYNC = ['gonshchikDriver','gonshchikMisses','gonshchikDrops','gonshchikFavorites','gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
     'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikTech', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates', 'gonshchikStyles',
     'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikCircusUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
     'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
@@ -28450,6 +28742,8 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   /* ---------- состояние ---------- */
   var A = { acct: null, id: null, guestId: null, laterShown: false, view: null, busy: false, savedAt: 0, waitingApply: null };
   window.GX_ACCT = A;
+  A.showAccount = chipClick;
+  A.retryFriends = function(){ ensureNet(); PG.socialStart(); };
   function net() { var N = window.NET; return N && N.net ? N.net : null; }
   function ensureNet() {
     var N = window.NET; if (!N || !N.api) return null;
@@ -28556,6 +28850,12 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     n.on('auth.out', onAuthOut);
     n.on('auth.state', function (m) { A.acct = m.account; afterNick(); });
     n.on('market.state', marketReply);
+    n.on('friends.state', PG.socialReply);
+    n.on('welcome', PG.socialStart);
+    n.on('auth.ok', PG.socialStart);
+    n.on('auth.state', PG.socialStart);
+    n.on('auth.out', PG.clearSocial);
+    n.on('state', function(s) { if(s!=='online')PG.clearSocial(); });
     n.on('save.ok', onSaveOk);
     n.on('save.conflict', onSaveConflict);
     n.on('save.data', function (m) { syncOnWelcome(m.save); });
@@ -28563,7 +28863,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     n.on('nick.result', onNickResult);
     n.on('error', onErr);
     n.on('auth.error', onErr);
-    if (n.welcome) onWelcome(n.welcome);
+    if (n.welcome) { onWelcome(n.welcome); PG.socialStart(); }
   }
   function onWelcome(w) {
     if (!w.account) { A.acct = null; renderChip(); return; }     // старый сервер без аккаунтов
@@ -29307,11 +29607,9 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
     var ac = A.acct, ns = $('pgNickShow');
     var shown = ac && (ac.registered || !ac.guest) ? ac.nick : (!nickCode(localNick()) ? localNick() : null);
     if (shown && ns && ns.textContent !== shown) ns.textContent = shown;
-    var box = pg.querySelector('.pgNick'), msg = $('pgNickMsg');
-    if (box && box.style.display !== 'none') box.style.display = 'none';
-    if (msg && msg.style.display !== 'none') msg.style.display = 'none';
-    var line = pg.querySelector('.gxaLine.pg');
-    if (!line && box) { line = document.createElement('div'); line.className = 'gxaLine pg'; box.insertAdjacentElement('afterend', line); line.addEventListener('click', function (e) { if (e.target.closest('[data-a]')) chipClick(); }); }
+    var box = $('pgAccount'); if(!box)return;
+    var line = box.querySelector('.gxaLine.pg');
+    if (!line) { line = document.createElement('div'); line.className = 'gxaLine pg'; box.append(line); line.addEventListener('click', function (e) { if (e.target.closest('[data-a]')) chipClick(); }); }
     if (line) {
       var h = ac && ac.registered ? '<div class="gxaLineTop"><span>👤 <b>' + esc(ac.nick) + '</b> · ' + T('прогресс на сервере', 'progress on the server') + '</span><button class="secondary" data-a="1">' + T('АККАУНТ', 'ACCOUNT') + '</button></div>' + infoGrid(false) +
           '<button class="secondary gxaPgOut" data-out="1">' + T('ВЫЙТИ ИЗ АККАУНТА', 'SIGN OUT') + '</button>'
@@ -30265,6 +30563,63 @@ body #casePrev.paintPreview #pvCanvas{width:100%!important;height:min(60vw,50dvh
   :is(#menu,#gxAcct,#invAsk,#purchaseWarning,#finishWarning) :is(button,.page.active>*,.caseCard,.mapChoice,.mdCard){
    animation:none!important;transition:none!important;
   }
+ }
+}
+</style>
+<style>
+@layer mobileNavigation {
+ #menu #profilePage h1{font-size:30px!important}
+ #menu #profilePage .phTabs{display:flex;gap:6px;margin-bottom:10px}
+ #menu #profilePage .phTabs button{flex:1;min-width:0!important;width:auto!important;margin:0!important;padding:10px 2px!important;letter-spacing:0!important;font:800 13px system-ui!important}
+ #menu #profilePage #drPanel{width:100%!important;max-width:620px!important;margin:auto!important;color:#eef8ff;font:600 14px/1.35 system-ui;text-align:left}
+ #drPanel h3{font:850 13px/1.2 system-ui;text-transform:uppercase;letter-spacing:.09em;color:#a6d2ea;margin:16px 0 8px}
+ #drPanel small{display:block;color:#b6cce1;font:600 12px/1.35 system-ui}
+ #drPanel .drHead{display:flex;align-items:center;gap:16px;padding:14px;border-radius:18px;border:1px solid #366785;background:repeating-linear-gradient(120deg,transparent 0 20px,#8ad6ff08 20px 32px),linear-gradient(110deg,#174062,#0c172c 75%)}
+ #drPanel .drName{flex:1;min-width:0;overflow-wrap:anywhere}
+ #drPanel .drName b{font:900 italic 22px/1.1 system-ui;display:block}
+ #drPanel .drName strong{display:block;color:#ffdc81;margin:3px 0;font-size:15px}
+ #drPanel .drName span{color:#c7e5ff;font-size:12px}
+ #drPanel .pgBar i{background:linear-gradient(95deg,#25f2d3,#55baff)}
+ #drPanel .drIcon{display:grid;place-items:center;border-radius:50%;aspect-ratio:1;width:80px;flex:none;padding:4px;background:linear-gradient(140deg,#fff,var(--rim) 32%,#0c1525 52%,var(--rim) 58%,#fff);color:var(--rim);box-shadow:0 3px 14px #0006}
+ #drPanel .drIcon svg{display:block;width:100%;height:100%;padding:13%;border-radius:50%;background:radial-gradient(ellipse at top,#304567,#081426 74%);border:2px solid #06121f}
+ .drF0{--rim:#56e7ff}.drF1{--rim:#ff6556}.drF2{--rim:#ffcb47}.drF3{--rim:#46f6bf}.drF4{--rim:#d396ff}
+ #drPanel .drFav{display:flex;align-items:center;gap:6px;justify-content:space-between;padding:10px 2px;color:#ffdb75;font-size:13px}
+ #drPanel .drFav b{max-width:59%;text-align:right;color:#fff;overflow-wrap:anywhere}
+ #drPanel .pgGrid,#drPanel .drCars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #drPanel .pgCell{padding:9px 2px;display:grid;align-content:space-between}
+ #drPanel .pgCell b{font-size:clamp(12px,3.4vw,15px);overflow-wrap:anywhere;white-space:normal}
+ #drPanel .pgCell small{font-size:11px;letter-spacing:0}
+ #drPanel .drSlot{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;text-align:center;padding:5px 3px 9px;background:radial-gradient(ellipse at top,#214b6b,#0d1d33 76%);border:1px solid #375776;border-radius:14px;color:#f3fbff;overflow:hidden}
+ #drPanel .drSlot img:not([src]){visibility:hidden}
+ #drPanel .drSlot img{width:100%;aspect-ratio:1.6;object-fit:contain}
+ #drPanel .drSlot b{flex:1;font-size:12px;overflow-wrap:anywhere}
+ #drPanel .drSlot small{font-size:11px;color:#79e8fc;margin-top:5px}
+ #drPanel .drSlot.empty{background:#08152980;color:#91adca;font-size:11px;border-style:dashed}
+ #drPanel .empty b{flex:none;font-size:20px}
+ #drPanel .drMedals{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+ #drPanel .drMedal{display:flex;align-items:center;gap:7px;padding:8px;background:#0d2036;border-radius:12px;border:1px solid #304458;color:#a0b7cb;font-size:12px}
+ #drPanel .drMedal span{font-size:21px}
+ #drPanel .drMedal small{font-size:10px}
+ #drPanel .drMedal.won{color:#ffdb77;border-color:#956b35;background:linear-gradient(130deg,#50381c,#13253b)}
+ #drPanel .pgNext small{margin-top:6px}
+ #drPanel .drPick,#drPanel .drActions,#drAdd{display:flex;gap:6px}
+ #menu #drPanel .drPick button{flex:1;width:0!important;min-width:0!important;padding:3px!important;margin:0!important;display:grid!important;place-items:center;min-height:44px!important;border:1px solid #426081!important;background:#0b1b30!important;box-shadow:none!important}
+ #menu #drPanel .drPick button[aria-pressed=true]{border-color:#64f3f9!important;background:#194968!important;box-shadow:inset 0 0 0 1px #64f3f9!important}
+ #drPanel .drPick .drIcon{width:100%;max-width:50px;padding:2px}
+ #drPanel .drField{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px}
+ #menu #drPanel select,#menu #drPanel input{min-width:0!important;flex:1;width:0!important;padding:9px!important;min-height:44px!important;font:650 15px system-ui!important;border:1px solid #375776}
+ #menu #drPanel input{user-select:text!important;-webkit-user-select:text!important;font-size:16px!important}
+ #drPanel .drFriend{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #304861}
+ #menu #drPanel .drActions button,#menu #drAdd button{margin:0!important;width:auto!important;padding:9px 11px!important;font:800 13px system-ui!important;letter-spacing:0!important;min-height:42px!important}
+ #menu #drPanel .drActions button.drYes{color:#85ffe3!important}
+ #drPanel .drStatus,#drPanel #drSaved{color:#84f3e4;margin:8px 0;text-align:center}
+ #drAdd{margin:8px 0}
+ #menu #profileBtn.drAlert{position:relative!important}
+ #menu #profileBtn.drAlert::after{content:""!important;position:absolute!important;inset:6px 6px auto auto!important;background:#ff6368!important;border-radius:50%;width:10px!important;height:10px!important}
+ @media(max-width:380px){
+  #drPanel .drIcon{width:62px}
+  #drPanel .drName b{font-size:18px}
+  #drPanel .drPick{gap:3px}
  }
 }
 </style>
