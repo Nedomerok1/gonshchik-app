@@ -1,0 +1,19 @@
+name: Verify v433 restore
+on:
+  push:
+    branches: [restore-from-v433]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: |
+          git show 5e666c24759a167f6434608c397f3939e0d01f9a:scripts/prepare-rollback.js > scripts/prepare-rollback.js
+          git rev-parse --verify refs/tags/rollback-before-v434 || git tag rollback-before-v434 47551482a2f69df52ec0ec2db7dafe8c430da9c0
+          node scripts/prepare-rollback.js 434 435 ../restore-v433
+          cat ../restore-v433/version.json
