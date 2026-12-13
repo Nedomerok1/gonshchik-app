@@ -4104,18 +4104,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v447'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v448'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  13.12.2026');add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в гараже','Show in garage'));
   demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v447')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v448')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -13814,7 +13814,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v447';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v448';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -17560,6 +17560,7 @@ function motion(g,t) {
 /* v223: визуальный мост — только чтение состояния для спидометра, ничего не меняет */
 try{window.__gx223=Object.freeze({get speed(){return window.KOTH&&KOTH.active?KOTH.speedKmh:speed},get running(){return running||!!(window.KOTH&&KOTH.active&&KOTH.racing)},get paused(){return paused},get gas(){try{return !!gas}catch(e){return false}},get brake(){try{return !!brake}catch(e){return false}},get max(){try{if(window.KOTH&&KOTH.active)return KOTH.maxKmh;var s=allVehicleVariants.find(function(v){return v.id===equippedCar})||starterSpec,m=1;try{m=spdMulF()||1}catch(e){}return ((s&&s.maxSpeed)||0)*m}catch(e){return 0}},get scene(){try{return window.KOTH&&KOTH.active?KOTH.scene:scene}catch(e){return null}},get camera(){try{return window.KOTH&&KOTH.active?KOTH.camera:camera}catch(e){return null}},get renderer(){try{return renderer}catch(e){return null}},get sun(){try{return window.KOTH&&KOTH.active?KOTH.sun:sun}catch(e){return null}},get hemi(){try{return window.KOTH&&KOTH.active?KOTH.hemi:hemi}catch(e){return null}},get player(){try{return window.KOTH&&KOTH.active&&KOTH.me?KOTH.me:player}catch(e){return null}},get tod(){try{return currentTod}catch(e){return 'day'}},get map(){try{return window.KOTH&&KOTH.active?'arena':selectedMap}catch(e){return 'city'}},get firstPerson(){try{return !!firstPerson}catch(e){return false}}})}catch(e){}
 
+let comparisonSpec=()=>({steer:1,brake:1});
 /* ===== v228: тяжеловесы ===== */
 try{(function(){
 /* ===== v227: ТЯЖЕЛОВЕСЫ — грузовики и монстр-траки (gx227_heavy.js) =====
@@ -18117,8 +18118,8 @@ const hvRun=()=>{const v=hvEq();return v&&running&&!(window.KOTH&&KOTH.active)?v
 let __hvJ=0;
 {const _sj=slipJoy;slipJoy=function(j,dt){const r=_sj(j,dt),v=hvRun();if(!v){__hvJ=r;return r}__hvJ+=(r-__hvJ)*Math.min(1,dt*HV_CLS[v.cls].steerRate);return __hvJ}}
 // разгон: у грузовика провал тяги на время переключения передачи, монстр буксует на старте
-{const _ra=realAccel;realAccel=function(sp,v){const a=_ra(sp,v),h=sp&&sp.model==='heavy'?sp:null;if(!h)return a;
- let k=1;if(eg_shiftT>0)k=h.cls==='truck'?.28:.65;if(h.cls==='monster'&&v<25)k*=.82+.18*(v/25);return a*k}}
+{const _ra=realAccel;realAccel=function(sp,v,dry=false){const a=_ra(sp,v),h=sp&&sp.model==='heavy'?sp:null;if(!h)return a;
+ let k=1;if(!dry&&eg_shiftT>0)k=h.cls==='truck'?.28:.65;if(h.cls==='monster'&&v<25)k*=.82+.18*(v/25);return a*k}}
 // ямы и кочки деревни: у монстра огромный ход подвески, «Тайга» — вездеход
 {const _vb=villageBump;villageBump=function(dt){const r=_vb(dt),v=hvRun();if(!v)return r;const k=v.cls==='monster'?.3:v.offroad?.35:.75;return{y:r.y*k,p:r.p*k}}}
 // обороты дизеля и V8: свои передачи, холостые, отсечка
@@ -20382,11 +20383,11 @@ const usSurf=(f,k,d)=>{const s=f.surf&&f.surf[typeof selectedMap!=='undefined'?s
 {const _bm=brakeMul;brakeMul=function(){const f=usRun();return _bm()*(f?f.brake*usSurf(f,'brake',1):1)}}
 let __usJ=0;
 {const _sj=slipJoy;slipJoy=function(j,dt){const f0=usRun();if(f0&&f0.slipK){if(window.__sjImp)window.__sjImp*=f0.slipK;if(window.__slip)window.__slip=Math.max(0,window.__slip-dt*.37*(1/f0.slipK-1))}const r=_sj(j,dt),f=f0;if(!f){__usJ=r;return r}__usJ+=(r-__usJ)*Math.min(1,dt*f.rate);return __usJ}}
-{const _ra=realAccel;realAccel=function(sp,v){const a=_ra(sp,v),f=sp&&US_FEEL[sp.id];if(!f)return a;let k=1;
+{const _ra=realAccel;realAccel=function(sp,v,dry=false){const a=_ra(sp,v,dry),f=sp&&US_FEEL[sp.id];if(!f)return a;let k=1;
  if(f.launch&&v<f.launch[0])k*=f.launch[1]+(1-f.launch[1])*(v/f.launch[0]);
  if(f.mid&&v>f.mid[0]&&v<f.mid[1])k*=1+(f.mid[2]-1)*Math.sin(Math.PI*(v-f.mid[0])/(f.mid[1]-f.mid[0]));
- if(typeof selectedMap!=='undefined'&&selectedMap==='winter'&&f.launch&&v<f.launch[0]*1.4)k*=.92;
- if(running)k*=usSurf(f,'accel',1);return a*k}}
+ if(!dry&&typeof selectedMap!=='undefined'&&selectedMap==='winter'&&f.launch&&v<f.launch[0]*1.4)k*=.92;
+ if(!dry&&running)k*=usSurf(f,'accel',1);return a*k}}
 {const _vb=villageBump;villageBump=function(dt){const r=_vb(dt),f=usRun();if(!f)return r;const k=f.bump*usSurf(f,'bump',1);return{y:r.y*k,p:r.p*k}}}
 // занос: модель (только кузов, не точка движения) доворачивается внутрь поворота — видно, что «зад гуляет»
 let __usYaw=0;
@@ -28957,6 +28958,11 @@ makeSportCockpit=function(key){
 styleReady=!!mergeStyle;
 try{if(typeof running==='undefined'||!running)applyPlayerCar()}catch(e){console.error('final reapply',e)}
 
+comparisonSpec=(v,id)=>{
+ const info=CAR_SPEC[id],italy=IT_SPEC[id],feel=HV_CLS[v.cls]||US_FEEL[id];
+ const number=n=>Array.isArray(n)?n[0]:n;
+ return {hp:number(info?.[1]??italy?.hp),kg:number(info?.[2]??italy?.kg),steer:feel?.steer??1,brake:feel?.brake??1};
+};
 try{window.__txEyes=()=>{const m={},T=(n,f)=>{try{const e=f();if(e)m[n]=e}catch(_){}};T("nsx",()=>NSX_EYE);T("gtr",()=>R35_EYE);T("rx7",()=>FD_EYE);T("mustang",()=>MU_EYE);T("wrangler",()=>JP_EYE);T("charger",()=>CH_EYE);T("corvette",()=>CV_EYE);T("trx",()=>TRX_EYE);T("gclass",()=>GC_EYE);T("fx_sofa",()=>SOFA_EYE);T("fx_tub",()=>TUB_EYE);T("fx_pumpkin",()=>PK_EYE);T("fx_ufo",()=>UFO_EYE);T("it_f8",()=>F8_EYE);T("it_svj",()=>SV_EYE);T("it_500",()=>F5_EYE);T("it_delta",()=>DL_EYE);T("it_panda",()=>PD_EYE);T("de_kafer",()=>KF_EYE);T("de_300sl",()=>SL_EYE);try{for(const k in HV_EYE)if(!m[k])m[k]=HV_EYE[k]}catch(_){}Object.assign(m,FR_EYES);return m}}catch(e){}
 })()}catch(e){console.error("heavy init",e)}
 
@@ -32515,8 +32521,8 @@ passportBtn.onclick=()=>showPassport(SR?.cur||equippedUnit);
 const go=d=>{if(!SR)return;const l=SR.list,i=l.indexOf(SR.cur)+d;if(i<0||i>=l.length)return;try{uiSound()}catch(e){}showGarageCar(l[i])};
 bl.onclick=()=>go(-1);br.onclick=()=>go(1);
 bs.onclick=()=>{if(!SR||SR.cur===equippedUnit)return;selectUnit(SR.cur);applyPlayerCar();try{uiSound()}catch(e){}renderGarage()};
-addEventListener('keydown',e=>{if(!$('garagePage').classList.contains('active')||running)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
-function navUi(){if(!SR)return;roll.textContent=L('Случайная машина','Random car');exitGarage.setAttribute('aria-label',L('Закрыть гараж','Close garage'));passportBtn.textContent=L('Паспорт','Passport');const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
+addEventListener('keydown',e=>{if(!$('garagePage').classList.contains('active')||running||$('garageCompare')?.open)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
+function navUi(){if(!SR)return;compareBtn.textContent=L('Сравнить','Compare');roll.textContent=L('Случайная машина','Random car');exitGarage.setAttribute('aria-label',L('Закрыть гараж','Close garage'));passportBtn.textContent=L('Паспорт','Passport');const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
 // ---------- снизу: все машины в маленьком масштабе (вместо старых списков) ----------
 ['garageList','plateTitle','plateList','paintTitle','paintList','sortCars','sortPlates','sortPaints'].forEach(i=>{const e=$(i);if(e)e.classList.add('srHide')});
 const box=document.createElement('div');box.id='srGridBox';box.innerHTML='<div class="srGridTop"><b class="srGridT"></b><label class="srSortL"><span></span><select id="srSort"></select></label></div><div id="srGrid"></div>';
@@ -32532,6 +32538,113 @@ roll.id='randomGarageCar';roll.type='button';roll.className='secondary';
 roll.style.cssText='width:auto;max-width:100%;min-height:36px;padding:6px 12px;font-size:13px;white-space:normal';
 rollMsg.setAttribute('role','status');rollMsg.hidden=true;
 box.querySelector('.srGridTop').append(roll,rollMsg);
+// Normalised dry-road estimates. Do not equip the compared cars or read race boosts.
+function comparisonStats(key,v,stock){
+ const id=modelOf(key),spec=comparisonSpec(v,id);
+ const level=k=>stock?0:techLevel(key,k);
+ const cap=stageSpeed(v,level('engine')),factor=enginePower(level('engine'));
+ const layout=driveLayout(v);
+ let kmh=0,time=0;
+ if(cap>=100){
+  while(kmh<100&&time<120){
+   const a=realAccel(v,kmh,true)*factor*drivePull(layout,kmh,0,0);
+   if(!(a>0))break;
+   const dt=Math.min(.025,(100-kmh)/a);
+   kmh+=a*dt;time+=dt;
+  }
+ }
+ const decel=34.2/3.6*(.76+.08*level('brakes'))*spec.brake;
+ return {
+  speed:sv(cap),sprint:kmh>=100?+time.toFixed(2):null,
+  hp:spec.hp,handling:Math.round(100*(.85+.05*level('suspension'))*spec.steer),
+  braking:cap>=100?+((100/3.6)**2/(2*decel)).toFixed(1):null,
+  weight:spec.kg,value:vehicleValue(key,v),rarity:carRarity(v).k,
+  tune:techKinds.reduce((sum,k)=>sum+level(k),0)
+ };
+}
+function comparisonRank(a,b,lower){
+ if(!Number.isFinite(a)||!Number.isFinite(b))return '';
+ if(a===b)return '=';
+ return (a<b)===lower?'↑':'↓';
+}
+const compareBtn=document.createElement('button');
+compareBtn.id='compareCars';compareBtn.type='button';compareBtn.className='secondary';
+compareBtn.style.cssText=roll.style.cssText;
+roll.after(compareBtn);
+function openComparison(){
+ const variants=new Map(allVehicleVariants.map(v=>[v.id,v]));
+ variants.set('sport',starterSpec);
+ const owned=['sport',...carKeys.filter(k=>variants.has(modelOf(k)))];
+ const models=new Set(owned.map(modelOf));
+ const catalogue=[...variants.keys()].filter(k=>!models.has(k));
+ const dlg=document.createElement('dialog');dlg.id='garageCompare';
+ const make=(parent,tag,text)=>{const el=document.createElement(tag);if(text!=null)el.textContent=text;parent.append(el);return el};
+ const head=make(dlg,'header');
+ make(head,'h2',L('Сравнение','Compare cars'));
+ const close=make(head,'button',L('Закрыть','Close'));close.onclick=()=>dlg.close();
+ const picks=make(dlg,'div');picks.className='cmpPicks';
+ const counts=new Map();
+ const choices=owned.concat(catalogue).map(key=>{
+  const id=modelOf(key),n=(counts.get(id)||0)+1;counts.set(id,n);
+  return {key,name:carNm(key,'')+(n>1?' №'+n:'')};
+ });
+ const selects=[0,1].map(i=>{
+  const sel=make(picks,'select');
+  sel.setAttribute('aria-label',L('Машина ','Car ')+(i+1));
+  const groups=[L('Мой гараж','My garage'),L('Каталог · без тюнинга','Catalog · stock')].map(name=>{
+   const group=make(sel,'optgroup');group.label=name;return group
+  });
+  choices.forEach(({key,name},n)=>groups[+(n>=owned.length)].append(new Option(name,key)));
+  return sel;
+ });
+ const first=SR?.cur||equippedUnit;
+ selects[0].value=owned.includes(first)?first:'sport';
+ selects[1].value=choices.find(c=>c.key!==selects[0].value).key;
+ const tabs=make(dlg,'div');tabs.className='cmpPicks';
+ const modes=[L('Сейчас','Current'),L('Заводские','Stock')].map((label,i)=>{
+  const button=make(tabs,'button',label);button.onclick=()=>{stock=!!i;paint()};return button
+ });
+ const table=make(dlg,'table');
+ const en=lang==='en';
+ const rows=[
+  ['speed',L('Макс. скорость','Top speed')+' · '+su(en)],
+  ['sprint',L('0–100 км/ч · с','0–100 km/h · s'),true],
+  ['hp',L('Мощность · л.с.','Power · hp')],
+  ['handling',L('Отклик руля · %','Steering · %')],
+  ['braking',L('100–0 км/ч · м','100–0 km/h · m'),true],
+  ['weight',L('Масса · кг','Weight · kg'),true],
+  ['value',L('Оценка · монеты','Value · coins')],
+  ['rarity',L('Редкость','Rarity')],
+  ['tune',L('Тюнинг · из 9','Tuning · of 9')]
+ ];
+ let stock=false;
+ const format=new Intl.NumberFormat(en?'en-US':'ru-RU',{maximumFractionDigits:2});
+ const note=make(dlg,'p');
+ note.textContent=L('Заводские — без улучшений. Разгон и торможение рассчитаны для сухой прямой. Отклик руля дан относительно базового коэффициента 100%. Мощность и масса взяты из каталога. Прочерк означает, что данных нет или машина не достигает 100 км/ч.','Stock excludes upgrades. Acceleration and stopping distance are dry-road estimates. Steering uses a 100% reference. Power and mass are catalog values. A dash means unavailable or below 100 km/h.');
+ function paint(){
+  modes.forEach((b,i)=>b.setAttribute('aria-pressed',String(+stock===i)));
+  const keys=selects.map(s=>s.value);
+  selects.forEach((s,i)=>{for(const opt of s.options)opt.disabled=opt.value===keys[1-i]});
+  const pair=keys.map(k=>comparisonStats(k,variants.get(modelOf(k)),stock||!owned.includes(k)));
+  table.replaceChildren();
+  const titles=make(table,'tr');
+  make(titles,'th',L('Параметр','Metric'));
+  selects.forEach((s,i)=>make(titles,'th',s.selectedOptions[0].textContent+(!owned.includes(keys[i])?L(' · каталог',' · catalog'):'')));
+  for(const [prop,label,lower=false] of rows){
+   const row=make(table,'tr');make(row,'th',label).scope='row';
+   pair.forEach((stats,i)=>{
+    const val=stats[prop],rank=comparisonRank(val,pair[1-i][prop],lower);
+    const text=!Number.isFinite(val)?'—':prop==='rarity'?carRarities[val].n[+en]:format.format(val);
+    const td=make(row,'td',text+(rank?' '+rank:''));
+    if(rank==='↑')td.className='cmpBest';
+   });
+  }
+ }
+ for(const s of selects)s.onchange=paint;
+ paint();document.body.append(dlg);dlg.onclose=()=>{dlg.remove();compareBtn.focus({preventScroll:true})};dlg.showModal();
+}
+compareBtn.onclick=openComparison;
+
 roll.onclick=()=>{
  const net=window.NET;
  const locked=running||net?.race||net?.room;
@@ -36182,6 +36295,20 @@ body.desktop-mode #garageSelectedName{grid-row:5}
 body.desktop-mode #garagePage.inStudio #srWrap>#garagePreview{height:clamp(200px,38vh,440px)}
 body.desktop-mode #garagePage.inStudio>.caseMeta{display:none}
 body.desktop-mode #garagePage.inStudio #srGridBox{grid-row:5;margin:0}
+#garageCompare{box-sizing:border-box;margin:auto;width:min(680px,96vw);max-width:96vw;max-height:94dvh;padding:0 16px 12px;background:#0b1626;color:#edf5ff;border:1px solid #39536e;border-radius:20px;box-shadow:0 24px 90px #000b;overflow:auto;overscroll-behavior:contain;text-align:left;font:600 14px system-ui}
+#garageCompare::backdrop{background:#020711cc}
+#garageCompare header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 0;position:sticky;top:0;background:#0b1626;z-index:1}
+#garageCompare h2{margin:0;font:850 21px system-ui;letter-spacing:0}
+#garageCompare .cmpPicks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:10px}
+#garageCompare :is(button,select){margin:0;min-width:0;width:100%;min-height:42px;padding:7px;border:1px solid #38526f;border-radius:11px;background:#152840;color:#f4faff;font:700 14px system-ui;letter-spacing:0;text-transform:none}
+#garageCompare header button{width:auto;padding-inline:13px}
+#garageCompare button[aria-pressed=true]{background:#1a4847;border-color:#59dbc4;color:#95ffe8}
+#garageCompare table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}
+#garageCompare :is(th,td){text-align:center;padding:8px 4px;border-bottom:1px solid #25384e;overflow-wrap:anywhere}
+#garageCompare th:first-child{width:36%;text-align:left;color:#b3c6dd}
+#garageCompare .cmpBest{color:#7df6bf;background:#12332f;font-weight:800}
+#garageCompare p{margin:12px 0 0;font:500 13px/1.45 system-ui;color:#a7bdd5}
+@media(max-width:500px){#garageCompare{font-size:12px;padding-inline:9px}#garageCompare :is(button,select){font-size:12px}}
 #srGridBox.editing :is(.srGridTop,#srGrid){display:none!important}
 #styleNav,.styleTabs,.styleChoices{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0}
 #menu #garagePage :is(#styleNav,#studio) button{width:auto!important;min-width:0;flex:1 0 auto;margin:0!important;padding:8px 10px!important;min-height:38px;border-radius:10px!important;background:#142a43!important;border:1px solid #466483!important;color:#e3efff!important;box-shadow:none!important;font:700 14px/1.2 system-ui!important;letter-spacing:0!important;text-transform:none}
