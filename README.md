@@ -760,3 +760,23 @@ Esc или крестик вверху закрывает состав кейс�
     git commit -m "v414 — возврат к игровой версии v412"
     git tag v414
     git push --atomic origin main refs/tags/v414
+
+## v414 · Вид назад из салона Mazda RX-7
+
+При повороте камеры назад в режиме от первого лица под полкой больше не видна дорога. За сиденьями появились перегородка с вещевыми ящиками, боковая обшивка и задние стойки. Через наклонное заднее стекло с нитями обогрева и небольшие боковые окна видно улицу.
+
+![Вид назад с места водителя Mazda RX-7](docs/rx7-rear-v414.jpg)
+
+### Возврат к v413 после выпуска v414
+
+Чтобы приложение Windows получило откат через обычное обновление, выпустите код из тега `v413` под новым номером. Команды рассчитаны на чистую ветку `main` сразу после v414, пока v415 свободна.
+
+    git fetch origin --tags
+    git show v413:index.html | sed "s/GAME_BUILD = 'v413'/GAME_BUILD = 'v415'/" > /tmp/gonshchik_v415.html
+    node publish.js /tmp/gonshchik_v415.html
+    git restore --source=v413 --staged --worktree tests/nsx.test.js
+    git add index.html version.json
+    node --test tests/*.test.js
+    git commit -m "v415 — возврат к игровой версии v413"
+    git tag v415
+    git push --atomic origin main refs/tags/v415

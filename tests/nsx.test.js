@@ -459,3 +459,24 @@ test('FD3S taxi driver sits on the right and the left passenger door opens outwa
  taxi.doorSet(0);
  assert.equal(d.door.visible,false);
 });
+
+test('RX-7 rear trim closes the space under the shelf without blocking the rear window',()=>{
+ cockpitFixture();
+ game.camera.add(game.fxCk);
+ game.fxCkShow('rx7');
+ const view=game.fxCkSets.rx7;
+ view.updateMatrixWorld(true);
+ const behind=(x,y)=>new THREE.Raycaster(
+  new THREE.Vector3(),new THREE.Vector3(x,y,1).normalize(),.1,2.5
+ ).intersectObject(view,true);
+ const opaque=hit=>!hit.object.material.transparent;
+ for(const x of [-1.2,-.8,-.4,0,.32,.65,1]){
+  for(const y of [-.28,-.46,-.75,-1.1,-1.6,.4]){
+   assert.ok(behind(x,y).some(opaque),`gap behind driver at ${x},${y}`);
+  }
+ }
+ for(const x of [-.57,-.32,0]){
+  const hits=behind(x,.025);
+  assert.ok(hits.length&&!hits.some(opaque),'rear sightline should pass through glass');
+ }
+});

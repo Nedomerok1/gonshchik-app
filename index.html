@@ -13440,7 +13440,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v413';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v414';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -25793,9 +25793,51 @@ makeSportCockpit=function(key){
  }
  const seats=group(fixed,-eye.x,-eye.y,-eye.z);
  if(fd)fdSeats(seats,true);else r35Seats(seats,true);
- box(fixed,hide,-eye.x,-.157,1.225,1.56,.08,.55);
+ if(fd){
+  // Spirit R Type A: за двумя ковшами — вещевые ящики и полка под наклонным стеклом.
+  const hatch=group(fixed,-eye.x);
+  box(hatch,plastic,0,-.55,.59,1.64,.71,.14);
+  box(hatch,leather,0,-.235,1.04,1.55,.078,1.09);
+  slab(hatch,hide,0,-.218,.563,1.44,.072,.085,.028);
+  const glass=new T.MeshBasicMaterial({color:0x1b3041,transparent:true,opacity:.16,depthWrite:false});
+  // Одна и та же кромка задаёт стекло, уплотнитель и вырез в обшивке.
+  function windowPanel(at,bounds){
+   patch(hatch,glass,16,12,at);
+   for(const s of [0,1]){
+    const edge=v=>at(s,v),end=u=>at(u,s);
+    const join=(a,b,t)=>a.map((p,i)=>p+(b[i]-p)*t);
+    patch(hatch,hide,2,12,(u,v)=>join(edge(v),bounds(s,v),u));
+    patch(hatch,hide,16,2,(u,v)=>join(end(u),bounds(u,s),v));
+    for(const line of [edge,end])path(hatch,shadow,.011,Array.from({length:9},(_,i)=>line(i/8)),16);
+   }
+  }
+  const pane=(u,v)=>{
+   const t=2*u-1;
+   return [t*(.526+.064*v+.04*Math.sin(pi*v)),.164-.315*v+.017*Math.sin(pi*v)-.026*t*t*(1-2*v),.838+.608*v];
+  };
+  const surround=(u,v)=>[(2*u-1)*.7,.242-.471*v,.695+.867*v];
+  windowPanel(pane,surround);
+  for(let i=1;i<=9;i++){
+   path(hatch,gloss,.00085,[0,.25,.5,.75,1].map(u=>pane(u,i/10)),12);
+  }
+  for(const s of [-1,1]){
+   const x=s*.351;
+   slab(hatch,shadow,x,-.424,.525,.646,.31,.015,.034);
+   slab(hatch,leather,x,-.424,.519,.631,.295,.019,.03);
+   slab(hatch,plastic,x,-.324,.507,.123,.043,.014,.016);
+   slab(hatch,darkSteel,x,-.319,.498,.092,.012,.008,.005);
+   // Боковые ниши переходят в задние стойки за маленькими боковыми окнами.
+   box(hatch,plastic,s*.742,-.54,.509,.144,.686,.27);
+   patch(hatch,leather,10,16,(u,v)=>[s*(.462+.253*u),-.199+.097*Math.sin(u*pi/2)*Math.sin(v*pi),.475+1.065*v]);
+   const quarter=(u,v)=>[s*.7,.242-.471*v,.39+(.305+.475*v)*u];
+   windowPanel((u,v)=>[s*.7,.125-.276*v-.158*u+.154*u*v,.466+(.182+.28*v)*u],quarter);
+   patch(hatch,hide,1,1,(u,v)=>[s*.7,quarter(1,v)[1],quarter(1,v)[2]+.392*v*u]);
+  }
+ }else{
+  box(fixed,hide,-eye.x,-.157,1.225,1.56,.08,.55);
+  for(const s of [-1,1])path(fixed,leather,.083,[[-eye.x+s*.684,.186,.57],[-eye.x+s*.74,-.165,1.16]]);
+ }
  box(fixed,shadow,-eye.x,-.788,-1.083,1.624,.571,.128);
- for(const s of [-1,1])path(fixed,leather,.083,[[-eye.x+s*.684,.186,.57],[-eye.x+s*.74,-.165,1.16]]);
  box(fixed,plastic,fd?-.37:.395,-.715,-.654,.323,.177,.198);
  const tunnel=group(fixed,-eye.x,-.691,-.266,-1.46);
  slab(tunnel,hide,0,0,0,.314,.874,.21,.036);
