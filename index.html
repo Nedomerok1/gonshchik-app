@@ -12507,7 +12507,7 @@ function init(){
  setInterval(()=>{const r=!!running;if(r&&!wasRun)runId='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);wasRun=r;
   if(!r&&P){const c=carCount();if(c!==init.c){init.c=c;checkAch();refreshMini()}}},120);
  init.c=carCount();checkAch();refreshMini();
- window.PG={socialStart,socialReply,clearSocial,achievementTitle:()=>savePrefs({title:''}),nick:()=>P.nick||'',quest(w,key,tier){try{if(!once('q:'+key))return;P.s.q++;addRep(3);addXp(Math.round((w?70:25)*(1+(tier||0)*.4)),'quest')}catch(e){console.error(e)}},
+ window.PG={inviteList:()=>roster?.friends||[],socialStart,socialReply,clearSocial,achievementTitle:()=>savePrefs({title:''}),nick:()=>P.nick||'',quest(w,key,tier){try{if(!once('q:'+key))return;P.s.q++;addRep(3);addXp(Math.round((w?70:25)*(1+(tier||0)*.4)),'quest')}catch(e){console.error(e)}},
   bonus(w,key){try{if(!once('qb:'+key))return;addRep(w?15:6);addXp(w?250:80,'bonus')}catch(e){console.error(e)}},
   netRun(pre){try{if(!pre||!pre.run||!once('run:'+pre.run))return null;const r=runXp(pre,'');P.runs++;addRep(1);save();const o=addXp(r.xp,'run');return{xp:(o&&o.gain)||r.xp,level:P.level}}catch(e){console.error('pg net',e);return null}},
   get state(){return P},_addXp:addXp,_achRep:n=>{addRep(n);save()},_need:need,_lvOf:lvOf,_load:load}}
@@ -13401,11 +13401,11 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v395';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v396';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
-    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4', 'territory', 'paint-bombs'] }));
+    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4', 'territory', 'paint-bombs','room-invites'] }));
     net.on('state', (s) => { NET.st = s; renderStatus(); netBannerUpdate(); });
     net.on('welcome', onWelcome);
     net.on('profile.update', (m) => { NET.profile = m.profile; if (NET.profile.equipped === equippedCar) NET.equipErr = null; renderRoom(); });
@@ -14257,6 +14257,39 @@ render();setInterval(render,500);
     else NET.net.send({ t: 'room.create', mode, max: MODES[mode].def, diff: 'medium' });
   }
 
+  const selectedFriends = new Set();
+  function inviteButton(root,o,setup){
+    const btn=root.querySelector('[data-invite]');
+    if(!btn)return;
+    const label=()=>btn.textContent=T('Пригласить друзей','Invite friends')+(setup&&selectedFriends.size?' · '+selectedFriends.size:'');
+    label();
+    btn.onclick=()=>{
+      if(!srvHas('room-invites'))return toast(T('Сервер пока не поддерживает приглашения','Invitations unavailable'));
+      const room=setup?null:NET.room;
+      const friends=PG.inviteList().filter(f=>!room?.players.some(p=>p.id===f.id));
+      const slots=o.max-(room?.players.length||1);
+      if(slots<1)return toast(T('Комната заполнена','Room full'));
+      if(!friends.length)return toast(T('Нет доступных друзей. Добавь друзей в профиле.','No available friends. Add friends in Profile.'));
+      const box=document.createElement('dialog');
+      box.className='roomInvite';
+      box.innerHTML='<b>'+T('Пригласить друзей','Invite friends')+'</b><p>'+
+        (setup?T('Отправим после создания комнаты.','Sent after room creation.'):T('Приглашения получат друзья онлайн.','Online friends will receive invitations.'))+
+        ' '+T('Свободных мест: ','Free slots: ')+slots+'</p>'+
+        friends.map(f=>'<label><input type="checkbox" value="'+esc(f.id)+'" '+(setup&&selectedFriends.has(f.id)?'checked':'')+'> '+esc(f.nick)+'</label>').join('')+
+        '<p role="status"></p><button>'+ (setup?T('Готово','Done'):T('Пригласить','Invite'))+'</button><button class="secondary">'+T('Отмена','Cancel')+'</button>';
+      document.body.append(box);
+      box.onclose=()=>box.remove();
+      box.lastChild.onclick=()=>box.close();
+      box.querySelector('button').onclick=()=>{
+        const ids=Array.from(box.querySelectorAll(':checked'),el=>el.value);
+        if(ids.length>slots){box.querySelector('[role=status]').textContent=T('Максимум: ','Maximum: ')+slots;return}
+        if(setup){selectedFriends.clear();ids.forEach(id=>selectedFriends.add(id));label()}
+        else if(ids.length)NET.net.send({t:'room.invite',code:room.code,invites:ids});
+        box.close();
+      };
+      box.showModal();
+    };
+  }
   function optControls(mode, o, host, occupied = 0) {
     const M = MODES[mode], dis = host ? '' : ' disabled';
     let h = '';
@@ -14267,6 +14300,7 @@ render();setInterval(render,500);
     if (mode === 'ice') h += `<div class="mdRow"><label>${T('Ножи','Knives')}</label><select data-o="knives"${dis}>${[0,1,2,3].map(n=>`<option value="${n}"${n === o.knives ? ' selected' : ''}>${n || T('Авто','Auto')}</option>`).join('')}</select></div>`;
     const botsOk = mode === 'koth' || !NET.serverInfo || srvHas(mode === 'ice' ? 'ice-bots' : 'bots-all');
     if (botsOk) h += `<div class="mdRow"><label>${T('Боты', 'Bots')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="bots"${o.bots ? ' checked' : ''}${dis}> ${T('боты займут свободные места', 'bots fill the free slots')}</label></div>`;
+    if(host)h+='<button class="secondary" data-invite style="width:100%"></button>';
     if (!M.noDiff || (o.bots && botsOk)) h += `<div class="mdRow"><label>${mode === 'koth' || mode === 'taxi' || M.noDiff ? T('Боты', 'Bots') + ' ⚙' : T('Сложность', 'Difficulty')}</label><select data-o="diff"${dis}>${['easy', 'medium', 'hard'].map((d) => `<option value="${d}"${o.diff === d ? ' selected' : ''}>${T(DIFN[d][0], DIFN[d][1])}</option>`).join('')}</select></div>`;
     const minSlots = Math.max(2, M.min, occupied);
     if (!M.fixedMax) h += `<div class="mdRow"><label>${T('Игроков', 'Players')}</label><select data-o="max"${dis}>${Array.from({ length: M.max - minSlots + 1 }, (_, i) => minSlots + i).map((n) => `<option value="${n}"${Number(o.max) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
@@ -14279,6 +14313,7 @@ render();setInterval(render,500);
   }
 
   function openSetup(mode) {
+    selectedFriends.clear();
     const M0 = MODES[mode], mp = M0.maps ? M0.maps[0] : ROAD_MAPS.includes(L.opts.map) ? L.opts.map : 'city';
     L.mode = mode; L.view = 'setup'; L.opts = { map: mp, diff: L.opts.diff || 'medium', max: M0.def, knives: 0, objective: 'distance', traffic: true, len: 180, bots: !!M0.bots };
     renderPage();
@@ -14288,10 +14323,13 @@ render();setInterval(render,500);
     $('mdSetup').innerHTML = `<div class="mdBox setupHead" style="--c1:${M.c[0]};--c2:${M.c[1]}"><div class="hcArt big">${ART[mode] || ''}</div><div style="text-align:center;font-weight:1000;font-size:20px;color:#ffe08a">${T(M.ru, M.en)}</div>
       <div class="mdHint" style="margin-top:6px">${T(M.d[0], M.d[1])}</div><div class="mdHint">${T(M.r[0], M.r[1])}</div></div>
       <div class="mdBox">${optControls(mode, L.opts, true)}<button id="mdCreate" data-needs-net style="width:100%;margin-top:6px">${T('СОЗДАТЬ КОМНАТУ', 'CREATE ROOM')}</button></div>`;
+    inviteButton($('mdSetup'),L.opts,true);
     bindOpts($('mdSetup'), L.opts, (k) => { if (k === 'bots') renderSetup(); });
     $('mdCreate').onclick = () => {
       API.syncEquip();
       const o = L.opts, msg = { t: 'room.create', mode, max: o.max, diff: o.diff, opts: { bots: !!o.bots } };
+      if(selectedFriends.size>=o.max)return toast(T('Увеличь число мест или выбери меньше друзей','Increase room size or select fewer friends'));
+      if(selectedFriends.size)msg.invites=[...selectedFriends];
       if (MODES[mode].road) msg.map = o.map;
       if (MODES[mode].maps) msg.map = MODES[mode].maps.includes(o.map) ? o.map : MODES[mode].maps[0];
       if (mode === 'territory') msg.opts.len = o.len;
@@ -14333,6 +14371,7 @@ render();setInterval(render,500);
         <div class="mdHint" style="margin-top:6px">${T('Твоя машина (из гаража)', 'Your car (from garage)')}</div><select id="mdCar" style="width:100%;padding:11px 12px;border-radius:12px;border:1px solid #ffffff30;background:#0b1a2b;color:#fff;font:inherit;font-size:16px;font-weight:800;box-sizing:border-box;margin-bottom:6px"${rm.phase === 'lobby' && NET.st === 'online' ? '' : ' disabled'}>${API.carOptionsHtml()}</select>
       <div class="mdRow">${host ? `<button id="mdStart" data-need="${can ? 0 : 1}" data-needs-net${can ? '' : ' disabled'}>${stTxt}</button>` : `<button id="mdReady" class="secondary" data-needs-net>${me && me.ready ? T('НЕ ГОТОВ', 'NOT READY') : T('ГОТОВ', 'READY')}</button>`}</div>
       <button class="secondary" id="mdLeaveRoom" style="width:100%">${T('ПОКИНУТЬ КОМНАТУ', 'LEAVE ROOM')}</button></div>`;
+    inviteButton($('mdRoom'),o,false);
     bindOpts($('mdRoom'), o, (k) => {
       const msg = { t: 'room.config' };
       if (k === 'map' || k === 'diff' || k === 'max') msg[k] = o[k]; else msg.opts = { [k]: o[k] };
@@ -14349,6 +14388,26 @@ render();setInterval(render,500);
 
   /* ============================== подписки на сеть ============================== */
   const net = API.ensure();
+  net.on('room.invited',m=>toast(T('Отправлено приглашений: ','Invitations sent: ')+m.sent+'/'+m.total+
+    (m.sent<m.total?T('. Некоторые друзья офлайн, заняты или недавно приглашены.',' Some friends are offline, busy or recently invited.') : ''),5000));
+  net.on('room.invitation',m=>{
+    const M=MODES[m.mode];
+    const idle=()=>!NET.room&&!NET.race&&$('menu').style.display!=='none'&&!running;
+    if(!M||!idle()||document.querySelector('dialog[open]'))return;
+    const box=document.createElement('dialog');
+    box.className='roomInvite';
+    box.innerHTML='<b>'+esc(m.nick)+T(' приглашает в комнату',' invites you to join')+'</b><p>'+T(M.ru,M.en)+' · '+esc(m.code)+'</p><button>'+T('Войти','Join')+'</button><button class="secondary">'+T('Отклонить','Decline')+'</button>';
+    document.body.append(box);
+    const timer=setTimeout(()=>box.close(),30000);
+    box.onclose=()=>{clearTimeout(timer);box.remove()};
+    box.lastChild.onclick=()=>box.close();
+    box.querySelector('button').onclick=()=>{
+      box.close();
+      if(!idle()||!net.online)return;
+      open();API.syncEquip();net.send({t:'room.join',code:m.code});
+    };
+    box.showModal();
+  });
   net.on('state', () => { renderStatus(); });
   net.on('welcome', () => { if (NET.view === 'modes') { L.view = myRoom() ? 'room' : L.view; renderPage(); } });
   /* уведомления о составе комнаты: кто вошёл, кто вышел, кто теперь хост */
@@ -30623,4 +30682,11 @@ body #casePrev.paintPreview #pvCanvas{width:100%!important;height:min(60vw,50dvh
  }
 }
 </style>
-</body></html>
+<style>
+dialog.roomInvite{background:#10243b;color:#effaff;border:1px solid #4683ae;border-radius:18px;width:min(92vw,390px);max-height:82dvh;overflow:auto;padding:18px;font:600 15px system-ui;touch-action:pan-y}
+.roomInvite::backdrop{background:#020916ba}
+.roomInvite label{display:flex;gap:10px;align-items:center;min-height:44px;border-bottom:1px solid #375776}
+.roomInvite input{width:21px;height:21px;accent-color:#55d7ed}
+.roomInvite button{width:100%;margin:6px 0;padding:12px}
+.roomInvite p{color:#aadbf7}
+</style></body></html>
