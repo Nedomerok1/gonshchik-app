@@ -539,3 +539,27 @@ test('Supra paint, brake lamps, number plates and replacement aero stay local to
   assert.ok(tuned.getObjectByName('supra'+keep)&&a.getObjectByName('supra'+remove));
  }
 });
+
+test('Supra night rings are independent of braking, garage lighting and other cars',()=>{
+ const car=supra(),other=supra();
+ const rings=m=>m.getObjectByName('supraTailRings').material;
+ game.addBrakeLights(car);
+ const brakes=game.window.__bl;
+ const tick=()=>game.v2Spin(car,0,.016,0);
+ game.window.__night=true;
+ tick();
+ assert.ok(rings(car).emissiveIntensity>0);
+ assert.equal(rings(other).emissiveIntensity,0);
+ assert.equal(brakes.mat.color.getHex(),0x5a0c0c);
+ brakes.mat.color.setHex(0xff2a1a);
+ tick();
+ assert.ok(rings(car).emissiveIntensity>0);
+ car.userData.act='car';
+ tick();
+ assert.equal(rings(car).emissiveIntensity,0);
+ delete car.userData.act;
+ game.window.__night=false;
+ tick();
+ assert.equal(rings(car).emissiveIntensity,0);
+ assert.equal(brakes.mat.color.getHex(),0xff2a1a);
+});

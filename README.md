@@ -804,3 +804,23 @@ Esc или крестик вверху закрывает состав кейс�
     git commit -m "v416 — возврат к игровой версии v414"
     git tag v416
     git push --atomic origin main refs/tags/v416
+
+## v416 · Ночные габариты Toyota Supra
+
+Ночью на корме Supra светятся четыре красных кольца. При торможении загораются центры фонарей и полоса под антикрылом. Ореол стоп-сигналов стал компактнее. В гараже габариты выключены.
+
+[Сравнение габаритов и торможения с одного ракурса](docs/supra-lights-v416.jpg)
+
+### Возврат к v415 после выпуска v416
+
+Команды для чистой ветки `main` сразу после v416, пока v417 свободна. Новый номер версии позволяет приложению Windows получить откат через обычное обновление.
+
+    git fetch origin --tags
+    git show v415:index.html | sed "s/GAME_BUILD = 'v415'/GAME_BUILD = 'v417'/" > /tmp/gonshchik_v417.html
+    node publish.js /tmp/gonshchik_v417.html
+    git restore --source=v415 --staged --worktree tests/nsx.test.js
+    git add index.html version.json
+    node --test tests/*.test.js
+    git commit -m "v417 — возврат к игровой версии v415"
+    git tag v417
+    git push --atomic origin main refs/tags/v417
