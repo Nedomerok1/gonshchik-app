@@ -23,7 +23,7 @@ function review(){
   ok(popup.open&&popup.textContent.includes(window.testBuild),'notes shown');
   ok(localStorage.getItem('gonshchikSeenNews')===window.testBuild,'read');
   popup.querySelector('button').click();
-  ok(!popup.open&&document.getElementById('settingsPage').classList.contains('active'),'demo');
+  ok(!popup.open&&document.getElementById('garagePage').classList.contains('active'),'demo');
   initAudio();
   for(const [key,n] of [['masterVolume',61],['ambientVolume',17]]){
    const slider=document.getElementById(key);slider.value=n;slider.dispatchEvent(new Event('input'));

@@ -3108,7 +3108,7 @@ function showGarageCar(id){
  const oldPV=garagePreviewObject;if(garagePreviewObject)garagePreviewScene.remove(garagePreviewObject);
  const v=allVehicleVariants.find(x=>x.id===modelOf(id));
  garagePreviewObject=garageModel(v,id,previewParts);
- attachPlate(garagePreviewObject,id,previewFinish?.paint,previewFinish?.plate);styleCar(garagePreviewObject,id,previewParts);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);if(oldPV&&oldPV!==garagePreviewObject)try{window.__gpuFree?.release([oldPV])}catch(e){}
+ attachPlate(garagePreviewObject,id,previewFinish?.paint,previewFinish?.plate);styleCar(garagePreviewObject,id,previewParts);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);try{window.__dirt?.dress(garagePreviewObject,id)}catch(e){}if(oldPV&&oldPV!==garagePreviewObject)try{window.__gpuFree?.release([oldPV])}catch(e){}
  $('garageSelectedName').textContent=v?v.name.toUpperCase()+groupTag(id)+' · '+(equippedUnit===id?'ВЫБРАНА':'В КОЛЛЕКЦИИ'):'СТАРТОВАЯ МАШИНА'+(equippedUnit==='sport'?' · ВЫБРАНА':'');
 }
 applyPlayerCar();
@@ -4454,18 +4454,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v455'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v456'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
-  const demo=add('button',tr('Показать в настройках','Show in settings'));
-  demo.onclick=()=>{panel.close();$('settingsBtn').click();requestAnimationFrame(()=>{const t=[...document.querySelectorAll('#settingsPage .phTabs button')][0];if(t&&document.body.classList.contains('phone-mode'))t.click();const e=$('soundSettings');e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
+  const demo=add('button',tr('Показать в гараже','Show in garage'));
+  demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('washBtn');e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v455')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v456')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -5468,7 +5468,7 @@ function garageFrame(){
  if(document.hidden||(!window.__gd&&garageSize===innerWidth+'x'+innerHeight&&elapsed<1000/30-2))return;
  lastGarageDraw=now;
  if(!garageScene)buildGarage();
- if(window.__gd){window.__gd=false;const oldGC=garageCar;if(garageCar)garageTurn.remove(garageCar);const v=allVehicleVariants.find(x=>x.id===equippedCar);garageCar=garageModel(v,equippedUnit);attachPlate(garageCar,equippedUnit);styleCar(garageCar,equippedUnit);garageCar.position.y=.14;garageTurn.add(garageCar);if(oldGC&&oldGC!==garageCar)try{window.__gpuFree?.release([oldGC])}catch(e){};const n=$('garageCarName');if(n)n.textContent=(v?v.name:'Стартовая машина').toUpperCase()+copyTag(equippedUnit)}
+ if(window.__gd){window.__gd=false;const oldGC=garageCar;if(garageCar)garageTurn.remove(garageCar);const v=allVehicleVariants.find(x=>x.id===equippedCar);garageCar=garageModel(v,equippedUnit);attachPlate(garageCar,equippedUnit);styleCar(garageCar,equippedUnit);garageCar.position.y=.14;garageTurn.add(garageCar);try{window.__dirt?.dress(garageCar,equippedUnit)}catch(e){}if(oldGC&&oldGC!==garageCar)try{window.__gpuFree?.release([oldGC])}catch(e){};const n=$('garageCarName');if(n)n.textContent=(v?v.name:'Стартовая машина').toUpperCase()+copyTag(equippedUnit)}
  const w=innerWidth,h=innerHeight;if(garageSize!==w+'x'+h){garageSize=w+'x'+h;const a=w/h;garageCam.aspect=a;garageCam.clearViewOffset();
   if(deviceMode==='phone'){
    const wide=w>h;
@@ -14180,7 +14180,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v455';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v456';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -32889,13 +32889,14 @@ function showPassport(unit){
  const close=part('button',L('ЗАКРЫТЬ','CLOSE'));close.onclick=()=>passport.close();
  if(!passport.open)passport.showModal();
 }
-const passportBtn=mk('passBtn','');
+const passportBtn=mk('passBtn','');const washBtn=mk('washBtn','');washBtn.id='washBtn';
+washBtn.onclick=()=>{const u=SR?.cur||equippedUnit;if(!(window.__dirt?.get(u)>0))return;window.__dirt.clean(u);try{uiSound()}catch(e){}washBtn.animate?.([{boxShadow:'0 0 0 0 #7fe9ff'},{boxShadow:'0 0 0 14px #7fe9ff00'}],{duration:700});navUi()};
 passportBtn.onclick=()=>showPassport(SR?.cur||equippedUnit);
 const go=d=>{if(!SR)return;const l=SR.list,i=l.indexOf(SR.cur)+d;if(i<0||i>=l.length)return;try{uiSound()}catch(e){}showGarageCar(l[i])};
 bl.onclick=()=>go(-1);br.onclick=()=>go(1);
 bs.onclick=()=>{if(!SR||SR.cur===equippedUnit)return;selectUnit(SR.cur);applyPlayerCar();try{uiSound()}catch(e){}renderGarage()};
 addEventListener('keydown',e=>{if(!$('garagePage').classList.contains('active')||running||$('garageCompare')?.open)return;if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft'){go(-1);e.preventDefault()}else if(e.key==='ArrowRight'){go(1);e.preventDefault()}});
-function navUi(){if(!SR)return;compareBtn.textContent=L('Сравнить','Compare');roll.textContent=L('Случайная машина','Random car');exitGarage.setAttribute('aria-label',L('Закрыть гараж','Close garage'));passportBtn.textContent=L('Паспорт','Passport');const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
+function navUi(){if(!SR)return;compareBtn.textContent=L('Сравнить','Compare');roll.textContent=L('Случайная машина','Random car');exitGarage.setAttribute('aria-label',L('Закрыть гараж','Close garage'));passportBtn.textContent=L('Паспорт','Passport');{const dl=Math.round((window.__dirt?.get(SR.cur)||0)*100);washBtn.textContent=dl?L('🧽 Помыть · '+dl+'%','🧽 Wash · '+dl+'%'):L('✨ Чистая','✨ Clean');washBtn.disabled=!dl;washBtn.title=L('Бесплатная мойка. Машина пачкается в поездках: на грунте, в пустыне, зимой и в дождь быстрее.','Free wash. Cars get dirty while driving, faster off-road, in the desert, in winter and in rain.')}const i=SR.list.indexOf(SR.cur),n=SR.list.length;bl.disabled=i<=0;br.disabled=i>=n-1;cnt.textContent=(i+1)+' / '+n;const on=SR.cur===equippedUnit;bs.textContent=on?L('✓ ВЫБРАНА','✓ EQUIPPED'):(document.body.classList.contains('phone-mode')?L('ВЫБРАТЬ','DRIVE'):L('ВЫБРАТЬ ЭТУ МАШИНУ','DRIVE THIS CAR'));bs.classList.toggle('on',on)}
 // ---------- снизу: все машины в маленьком масштабе (вместо старых списков) ----------
 ['garageList','plateTitle','plateList','paintTitle','paintList','sortCars','sortPlates','sortPaints'].forEach(i=>{const e=$(i);if(e)e.classList.add('srHide')});
 const box=document.createElement('div');box.id='srGridBox';box.innerHTML='<div class="srGridTop"><b class="srGridT"></b><label class="srSortL"><span></span><select id="srSort"></select></label></div><div id="srGrid"></div>';
@@ -33649,6 +33650,105 @@ window.__gpuFree=gpuFree;
  try{const gone=old.filter(o=>!o.parent);if(gone.length)gpuFree.release(gone)}catch(e){}
  return r}}
 
+
+// v456 · этап 3.4. Загрязнение машины.
+// Грязь копится от пробега: на грунте, в пустыне и зимой быстрее, в дождь ещё быстрее.
+// Хранится у каждого экземпляра (gonshchikDirt, облачное сохранение). Стёкла, фары и салон не пачкаются.
+// Очистка бесплатная в гараже (кнопка «Помыть»), до появления автомоек.
+const carDirt=(()=>{
+ const KEY='gonshchikDirt',RATE={city:.04,track:.02,village:.12,desert:.1,winter:.08,circus:.03},TAXI=.05;
+ let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){data={}}
+ const clamp=v=>Math.max(0,Math.min(1,+v||0));
+ const get=u=>clamp(data[u]);
+ let dirty=false;
+ function save(){if(!dirty)return;dirty=false;const o={};for(const k in data)o[k]=Math.round(data[k]*1e4)/1e4;try{localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+ const U={};const uni=u=>U[u]||(U[u]={value:get(u)});
+ function set(u,v){v=clamp(v);if(v<=0)delete data[u];else data[u]=v;uni(u).value=get(u);dirty=true}
+ const VS='varying vec3 vDirtP;varying float vDirtY;\n',
+  FS='uniform float uDirt;uniform float uDirtBase;uniform float uDirtH;varying vec3 vDirtP;varying float vDirtY;\n'+
+  'float dHash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}\n'+
+  'float dNoise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(dHash(i),dHash(i+vec3(1,0,0)),f.x),mix(dHash(i+vec3(0,1,0)),dHash(i+vec3(1,1,0)),f.x),f.y),mix(mix(dHash(i+vec3(0,0,1)),dHash(i+vec3(1,0,1)),f.x),mix(dHash(i+vec3(0,1,1)),dHash(i+vec3(1,1,1)),f.x),f.y),f.z);}\n';
+ const MIX='\nfloat dirtK=0.;if(uDirt>.002){float h=clamp((vDirtY-uDirtBase)/max(uDirtH,.1),0.,1.);float n=dNoise(vDirtP*6.)*.6+dNoise(vDirtP*21.)*.4;'+
+  'dirtK=clamp(smoothstep(.12,.7,uDirt*(1.45-h*1.15)+(n-.5)*.55*uDirt+uDirt*.15),0.,.82);'+
+  'diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.36,.29,.2)*(.72+.56*n),dirtK);}\n';
+ function shared(){const s=new Set();try{for(const v of Object.values(GC))for(const m of [].concat(v))if(m&&m.isMaterial)s.add(m)}catch(e){}return s}
+ function patchMat(m,state){
+  const prev=m.onBeforeCompile,prevKey=m.customProgramCacheKey;
+  m.onBeforeCompile=function(sh,r){
+   if(prev&&prev!==THREE.Material.prototype.onBeforeCompile)prev.call(this,sh,r);
+   const st=this.userData.__dirtState;if(!st)return;
+   sh.uniforms.uDirt=st.u;sh.uniforms.uDirtBase=st.base;sh.uniforms.uDirtH=st.h;
+   sh.vertexShader=VS+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n{vec4 dW=modelMatrix*vec4(transformed,1.);vDirtY=dW.y;vDirtP=transformed;}');
+   sh.fragmentShader=FS+sh.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>'+MIX)
+    .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,1.,dirtK);')
+    .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-dirtK;');
+  };
+  m.customProgramCacheKey=function(){return (prevKey?prevKey.call(this):'')+'|dirt1'};
+  m.userData.__dirtState=state;m.needsUpdate=true;
+ }
+ function eligible(m){
+  if(!m||m.userData?.__noDirt||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshToonMaterial))return false;
+  if(m.transparent||m.opacity<1||m.alphaTest>0)return false;
+  if(m.emissive&&m.emissive.r+m.emissive.g+m.emissive.b>.25&&(m.emissiveIntensity??1)>.05)return false; // фары, фонари, неон
+  return true;
+ }
+ // Одевает модель в «грязные» материалы. unit — экземпляр машины.
+ function dress(root,unit){
+  if(!root||!unit)return;
+  try{
+   root.updateMatrixWorld(true);
+   const box=new THREE.Box3();root.traverse(o=>{if(o.isMesh&&!o.userData.shadowProxy&&o.geometry){o.geometry.computeBoundingBox?.();if(o.geometry.boundingBox){const b=o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld);box.union(b)}}});
+   if(box.isEmpty())return;
+   const wp=new THREE.Vector3();root.getWorldPosition(wp);
+   const state={u:uni(unit),base:{value:box.min.y},h:{value:Math.max(.3,box.max.y-box.min.y)},off:box.min.y-wp.y};
+   root.userData.__dirt={unit,state};
+   const sh=shared(),outside=new Set();
+   for(const sc of [scene,window.__TX?.scene,typeof garageScene!=='undefined'?garageScene:null,typeof garagePreviewScene!=='undefined'?garagePreviewScene:null])
+    if(sc)sc.traverse(o=>{if(o.isMesh&&!isIn(o,root))for(const m of [].concat(o.material))if(m)outside.add(m)});
+   const done=new Map();
+   root.traverse(o=>{
+    if(!o.isMesh||o.userData.shadowProxy)return;
+    const list=[].concat(o.material),out=list.map(m=>{
+     if(!eligible(m))return m;
+     if(m.userData.__dirtState===state)return m;
+     if(done.has(m))return done.get(m);
+     let t=m;
+     if(sh.has(m)||outside.has(m)||(m.userData.__dirtState&&m.userData.__dirtState!==state)){t=m.clone();t.userData={...m.userData};if(m.onBeforeCompile!==THREE.Material.prototype.onBeforeCompile&&!m.userData.__dirtState)t.onBeforeCompile=m.onBeforeCompile;if(m.userData.__dirtOrig){t.onBeforeCompile=m.userData.__dirtOrig.obc;t.customProgramCacheKey=m.userData.__dirtOrig.key}}
+     if(!t.userData.__dirtOrig)t.userData.__dirtOrig={obc:t.onBeforeCompile,key:t.customProgramCacheKey};
+     else{t.onBeforeCompile=t.userData.__dirtOrig.obc;t.customProgramCacheKey=t.userData.__dirtOrig.key}
+     patchMat(t,state);done.set(m,t);return t;
+    });
+    if(out.some((m,i)=>m!==list[i]))o.material=Array.isArray(o.material)?out:out[0];
+   });
+  }catch(e){console.warn('dirt',e)}
+ }
+ function isIn(o,root){for(let p=o;p;p=p.parent)if(p===root)return true;return false}
+ const wp=new THREE.Vector3();
+ function follow(root){const d=root?.userData.__dirt;if(!d)return;root.getWorldPosition(wp);d.state.base.value=wp.y+d.state.off}
+ // Накопление от пробега
+ let lastRoad=-1,lastTaxi=-1,saveT=0;
+ function tick(){
+  try{
+   const tx=window.__TX,unit=typeof equippedUnit!=='undefined'?equippedUnit:null;if(!unit)return;
+   let km=0,rate=0;
+   if(tx&&tx.on){const d=tx.dist||0;if(lastTaxi>=0&&d>=lastTaxi&&d-lastTaxi<300){km=(d-lastTaxi)/1000;rate=TAXI}lastTaxi=d;lastRoad=-1}
+   else if(running&&!paused){const d=distance||0;if(lastRoad>=0&&d>=lastRoad&&d-lastRoad<300){km=(d-lastRoad)/1000;rate=RATE[selectedMap]??.04}lastRoad=d;lastTaxi=-1}
+   else{lastRoad=-1;lastTaxi=-1}
+   if(km>0){rate*=1+1.5*(window.__wet||0);set(unit,get(unit)+km*rate)}
+   const pd=player.userData.__dirt;if(!pd||pd.unit!==unit||pd.first!==player.children[0])dressPlayer();
+   for(const c of player.children)follow(c);
+   const now=performance.now();if(now-saveT>5000){saveT=now;save()}
+  }catch(e){}
+ }
+ function dressPlayer(){const unit=equippedUnit;player.userData.__dirt={unit,first:player.children[0]};for(const c of player.children)if(c!==window.__hl&&!c.userData.shadowProxy&&!c.isLight)dress(c,unit)}
+ function clean(unit){set(unit,0);save()}
+ return {get,set,clean,dress,dressPlayer,tick,save,uni};
+})();
+window.__dirt=carDirt;
+{const _r2=renderer.render;renderer.render=function(sc,cam){if(sc===scene||(window.__TX&&sc===__TX.scene))carDirt.tick();return _r2.apply(this,arguments)}}
+{const _apc2=applyPlayerCar;applyPlayerCar=function(){const r=_apc2.apply(this,arguments);try{carDirt.dressPlayer()}catch(e){}return r}}
+addEventListener('pagehide',()=>carDirt.save());
+try{Object.assign(EN,{'ВЫБРАНА':'EQUIPPED','В КОЛЛЕКЦИИ':'IN COLLECTION'})}catch(e){}
 
 batchRoadside();
 })();
@@ -35616,7 +35716,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   var SYNC = ['gonshchikDriver','gonshchikMisses','gonshchikDrops','gonshchikFavorites','gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
     'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikTech', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates', 'gonshchikStyles',
     'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikCircusUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
-    'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot'];
+    'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot', 'gonshchikDirt'];
   var SYNC_SET = {}; SYNC.forEach(function (k) { SYNC_SET[k] = 1; });
   // резервные копии модулей игры (…Bak, …Corrupt) при смене аккаунта тоже убираем, чтобы не всплыл чужой прогресс
   var isSide = function (k) { return /^gonshchik(Progress|Achievements)(Bak|Corrupt)/.test(k); };
@@ -36715,7 +36815,7 @@ body.phone-mode #potHud:not(.race){top:auto;bottom:74px;left:8px}
 body.desktop-mode #srWrap{grid-column:1/-1;grid-row:3}
 #srWrap>#garagePreview{background:#0a1220;margin:6px 0}
 body.desktop-mode #srWrap>#garagePreview{height:clamp(300px,50vh,480px)}
-#menu #garagePage #srWrap .passBtn{top:8px;right:8px;width:auto!important;min-height:36px!important;padding:6px 12px!important;background:#0a1a2eee!important;border:1px solid #69cfef80!important;color:#9aeaff!important;font-size:12px!important}
+#menu #garagePage #srWrap .washBtn{top:52px;right:8px;width:auto!important;min-height:36px!important;padding:6px 12px!important;background:#0a1a2eee!important;border:1px solid #69cfef80!important;color:#9aeaff!important;font-size:12px!important}#menu #garagePage #srWrap .washBtn:disabled{opacity:.6}#menu #garagePage #srWrap .passBtn{top:8px;right:8px;width:auto!important;min-height:36px!important;padding:6px 12px!important;background:#0a1a2eee!important;border:1px solid #69cfef80!important;color:#9aeaff!important;font-size:12px!important}
 #carPassport{width:min(410px,94vw);max-height:90dvh;overflow:auto;padding:22px;color:white;border:1px solid #5bb9dc80;background:linear-gradient(150deg,#173850,#081626 70%);border-radius:19px;box-shadow:0 18px 62px #000b}
 #carPassport::backdrop{background:#010814cb}
 #carPassport header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:5px;font-size:11px;color:#98dfff;font-weight:900;letter-spacing:1px}
