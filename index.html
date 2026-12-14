@@ -100,6 +100,7 @@ button:active{transform:scale(.98)}
 .rocker[aria-checked=true]::before{transform:translateX(36px)}
 .rocker::after{content:'ВЫКЛ';position:absolute;right:7px;top:9px;font-size:8px;font-weight:900;color:#fff9}
 .rocker[aria-checked=true]::after{content:'ВКЛ';left:9px;right:auto}
+html[lang=en] .rocker::after{content:'OFF'}html[lang=en] .rocker[aria-checked=true]::after{content:'ON'}
 #turnPad{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;gap:4px;pointer-events:auto}
 #turnPad[hidden],body.kothOn #turnPad,body.phone-mode #turnPad kbd{display:none!important}
 #turnPad button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;width:59px;margin:0;padding:0;border:1px solid #aec7e555;background:#071725e0;border-radius:12px;color:#e6f3ff;touch-action:manipulation;cursor:pointer}
@@ -155,7 +156,7 @@ body.desktop-mode #controls{display:none!important}
 .pvCard h2{margin:0 0 8px;font-size:18px;letter-spacing:1px}#pvCanvas{width:100%;height:220px;display:block;border-radius:14px;background:radial-gradient(ellipse at 50% 80%,#27425e,#0a1523)}#pvPlate{width:78%;margin:60px auto;display:none;border-radius:6px}
 #pvInfo{margin:8px 0;font-weight:900;color:#ffe08a}.pvOwn{font-style:normal;display:inline-block;margin-left:6px;width:15px;height:15px;line-height:15px;text-align:center;border-radius:50%;background:#2ecc71;color:#06210f;font-size:10px;font-weight:900;vertical-align:middle}.pvRow{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;margin:5px 0;padding:9px 12px;border-radius:12px;background:#1d3048;border:1px solid #ffffff20;color:#e5f1ff;font-size:13px;text-align:left}.pvRow.sel{border-color:#22d3ee;background:#16405a}.pvRow b{color:#7de3ff;white-space:nowrap}
 
-#gfxSettings{display:none;margin:18px 0;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff08;text-align:left}body.desktop-mode #gfxSettings,body.phone-mode #gfxSettings{display:block}body.phone-mode #gfxSettings .toggleRow:has(#shadowToggle){display:none!important}#gfxSettings .gfxQ{min-width:0;padding-inline:4px;font-size:clamp(10px,2.8vw,14px);letter-spacing:0}#gfxHelp{font-size:13px;line-height:1.4;color:#b5cde5}#gfxSettings h3{margin:0 0 10px;color:#7dd3fc;font-size:15px}#gfxSettings .toggleRow:last-child{margin-bottom:2px}
+#gfxSettings{display:none;margin:18px 0;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff08;text-align:left}body.desktop-mode #gfxSettings,body.phone-mode #gfxSettings{display:block}body.phone-mode #gfxSettings .toggleRow:has(#shadowToggle){display:none!important}#gfxSettings .gfxQ{min-width:0;padding-inline:4px;font-size:clamp(10px,2.8vw,14px);letter-spacing:0}#gfxHelp{font-size:13px;line-height:1.4;color:#b5cde5}#gfxSettings h3,#soundSettings h3{margin:0 0 10px;color:#7dd3fc;font-size:15px}#soundSettings{margin:6px 0 18px;padding:14px;border:1px solid #ffffff22;border-radius:14px;background:#ffffff08;text-align:left}#soundSettings .soundHint{margin:8px 2px 0;font-size:12px;line-height:1.4;opacity:.7}#soundSettings.muted .setting{opacity:.45}#gfxSettings .toggleRow:last-child{margin-bottom:2px}
 .segRow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.segRow button{padding:10px 4px;font-size:12px}.segRow button.on{background:linear-gradient(135deg,#22d3ee,#2563eb);color:#061322}
 #phoneCtl,#keyPart{display:none}body.phone-mode #phoneCtl,body.desktop-mode #keyPart{display:block}.segRow.two{grid-template-columns:1fr 1fr}#tiltMsg{margin:8px 0 0;font-size:12px;color:#fbbf24}body.desktop-mode #horn{display:none!important}body.tilt-mode #controls{display:none!important}.tiltNote{display:none;margin:8px 0 0;font-size:12px;color:#7de3ff}body.tilt-mode .tiltNote{display:block}
 #garagePreview,#pvCanvas{touch-action:none;cursor:grab}#garagePreview.grabbing,#pvCanvas.grabbing{cursor:grabbing}#mainPage{touch-action:none}
@@ -464,11 +465,7 @@ ML.busy=false;window.__mapLoad=ML})();
  <section id="garagePage" class="page"><h1 style="font-size:34px">ГАРАЖ</h1><div class="caseMeta">Осмотр и выбор автомобиля</div><canvas id="garagePreview" class="garagePreview"></canvas><div id="garageSelectedName" class="garageTitle">СТАРТОВАЯ МАШИНА</div><div id="garageList" class="garageList"></div><div class="garageTitle" id="plateTitle">НОМЕРА</div><div id="plateList" class="garageList"></div><div class="garageTitle" id="paintTitle">ОКРАСЫ</div><div id="paintList" class="garageList"></div><button class="back secondary" id="garageBack">НАЗАД</button></section>
  <section id="settingsPage" class="page"><h1 style="font-size:34px">НАСТРОЙКИ</h1>
  <div id="gfxSetBox"><div class="gfxSetT">ПУЛЬТ ГАРАЖА</div></div>
- <div class="setting"><div class="settingTop"><label for="masterVolume">Общая громкость</label><b id="masterValue">80%</b></div><input type="range" id="masterVolume" min="0" max="100" value="80"></div><div class="setting"><div class="settingTop"><label for="ambientVolume">Окружающий мир</label><b id="ambientValue">65%</b></div><input type="range" id="ambientVolume" min="0" max="100" value="65"></div><div class="toggleRow"><span>Звуки интерфейса и эффектов</span><button class="rocker" id="sfxToggle" role="switch" aria-checked="true" aria-label="Звуки интерфейса и эффектов"></button></div>
- <div class="setting"><div class="settingTop"><span>Громкость эффектов</span><b id="sfxValue">75%</b></div><input type="range" id="sfxVolume" min="0" max="100" value="75"></div>
- <div class="setting"><div class="settingTop"><span>Громкость двигателя и машин</span><b id="engineValue">65%</b></div><input type="range" id="engineVolume" min="0" max="100" value="65"></div>
- <div class="toggleRow"><span>Фоновая музыка</span><button class="rocker" id="musicToggle" role="switch" aria-checked="true" aria-label="Фоновая музыка"></button></div>
- <div class="setting"><div class="settingTop"><span>Громкость музыки</span><b id="musicValue">30%</b></div><input type="range" id="musicVolume" min="0" max="100" value="30"></div>
+ <div id="soundSettings"><h3>ЗВУК</h3><div class="toggleRow"><span>Весь звук</span><button class="rocker" id="allSoundToggle" role="switch" aria-checked="true" aria-label="Весь звук"></button></div><div class="setting"><div class="settingTop"><label for="masterVolume">Общая громкость</label><b id="masterValue">80%</b></div><input type="range" id="masterVolume" min="0" max="100" value="80"></div><div class="setting"><div class="settingTop"><label for="engineVolume">Двигатель и машины</label><b id="engineValue">65%</b></div><input type="range" id="engineVolume" min="0" max="100" value="65"></div><div class="toggleRow"><span>Фоновая музыка</span><button class="rocker" id="musicToggle" role="switch" aria-checked="true" aria-label="Фоновая музыка"></button></div><div class="setting"><div class="settingTop"><label for="musicVolume">Громкость музыки</label><b id="musicValue">30%</b></div><input type="range" id="musicVolume" min="0" max="100" value="30"></div><div class="toggleRow"><span>Звуки интерфейса и эффектов</span><button class="rocker" id="sfxToggle" role="switch" aria-checked="true" aria-label="Звуки интерфейса и эффектов"></button></div><div class="setting"><div class="settingTop"><label for="sfxVolume">Громкость эффектов</label><b id="sfxValue">75%</b></div><input type="range" id="sfxVolume" min="0" max="100" value="75"></div><div class="setting"><div class="settingTop"><label for="ambientVolume">Окружающий мир</label><b id="ambientValue">65%</b></div><input type="range" id="ambientVolume" min="0" max="100" value="65"></div><p class="soundHint">Общая громкость меняет все группы, сохраняя их соотношение. «Весь звук» выключает игру без потери настроек.</p></div>
  <div class="setting"><div class="settingTop"><span>Единицы скорости</span></div><div class="segRow two"><button class="secondary spdUnitBtn" data-u="kmh">КМ/Ч</button><button class="secondary spdUnitBtn" data-u="mph">МИЛИ/Ч</button></div></div>
  <div id="gfxSettings"><h3>ГРАФИКА</h3>
  <div class="setting"><div class="settingTop"><span>Качество графики</span></div><div class="segRow"><button class="secondary gfxQ" data-q="low">НИЗКОЕ</button><button class="secondary gfxQ" data-q="medium">СРЕДНЕЕ</button><button class="secondary gfxQ" data-q="high">ВЫСОКОЕ</button></div></div>
@@ -3325,10 +3322,10 @@ function initAudio(){
 }
 function applyVolumes(){
  if(!audioCtx)return;
- masterGain.gain.setTargetAtTime($('masterVolume').value/100,audioCtx.currentTime,.04);
- ambientGain.gain.setTargetAtTime(sfxEnabled?$('ambientVolume').value/100:0,audioCtx.currentTime,.04);
+ masterGain.gain.setTargetAtTime(globalThis.__soundMuted?0:$('masterVolume').value/100,audioCtx.currentTime,.04);
+ ambientGain.gain.setTargetAtTime($('ambientVolume').value/100,audioCtx.currentTime,.04);
  sfxGain.gain.setTargetAtTime((sfxEnabled?1:0)*$('sfxVolume').value/100,audioCtx.currentTime,.04);
- engineGain.gain.setTargetAtTime((sfxEnabled?1:0)*$('engineVolume').value/100,audioCtx.currentTime,.04);
+ engineGain.gain.setTargetAtTime($('engineVolume').value/100,audioCtx.currentTime,.04);
  musicGain.gain.setTargetAtTime((musicEnabled?1:0)*$('musicVolume').value/100,audioCtx.currentTime,.04);
 }
 // ===== ЗВУК v2: реверберация, музыкальный секвенсор, новые эффекты =====
@@ -3692,7 +3689,7 @@ function initPlayerSettings(){
  let saved;
  try{saved=JSON.parse(localStorage.getItem(key))}catch{}
  function save(){
-  const data={sfxEnabled,musicEnabled};
+  const data={sfxEnabled,musicEnabled,muted:!!globalThis.__soundMuted};
   for(const id of Object.keys(labels))data[id]=Number($(id).value);
   try{localStorage.setItem(key,JSON.stringify(data))}catch{}
  }
@@ -3701,15 +3698,20 @@ function initPlayerSettings(){
   if(Number.isInteger(value)&&value>=Number(slider.min)&&value<=Number(slider.max))slider.value=value;
   const refresh=()=>{$(label).textContent=slider.value+'%'};
   refresh();
-  slider.addEventListener('input',()=>{refresh();save();applyVolumes()});
+  slider.addEventListener('input',()=>{if(id==='masterVolume'&&globalThis.__soundMuted&&+slider.value>0)globalThis.__soundMuted=false;refresh();save();refreshSound()});
  }
  if(typeof saved?.sfxEnabled==='boolean')sfxEnabled=saved.sfxEnabled;
  if(typeof saved?.musicEnabled==='boolean')musicEnabled=saved.musicEnabled;
+ globalThis.__soundMuted=saved?.muted===true;
  function refreshSound(){
   setRocker('sfxToggle',sfxEnabled);
   setRocker('musicToggle',musicEnabled);
+  setRocker('allSoundToggle',!globalThis.__soundMuted);
+  $('soundSettings')?.classList?.toggle('muted',!!globalThis.__soundMuted);
   applyVolumes();
  }
+ globalThis.__refreshSound=refreshSound;
+ $('allSoundToggle').addEventListener('click',()=>{globalThis.__soundMuted=!globalThis.__soundMuted;save();refreshSound();if(!globalThis.__soundMuted)uiSound()});
  refreshSound();
  $('sfxToggle').addEventListener('click',()=>{sfxEnabled=!sfxEnabled;save();refreshSound();if(sfxEnabled)uiSound()});
  $('musicToggle').addEventListener('click',()=>{musicEnabled=!musicEnabled;save();refreshSound();uiSound()});
@@ -4452,18 +4454,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v453'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v454'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
-  const demo=add('button',tr('Показать в гараже','Show in garage'));
-  demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
+  const demo=add('button',tr('Показать в настройках','Show in settings'));
+  demo.onclick=()=>{panel.close();$('settingsBtn').click();requestAnimationFrame(()=>{const t=[...document.querySelectorAll('#settingsPage .phTabs button')][0];if(t&&document.body.classList.contains('phone-mode'))t.click();const e=$('soundSettings');e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v453')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v454')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -11334,7 +11336,7 @@ renderPaints();
  applyGfx(true);
  addEventListener('resize',()=>{pf.resetWindows();renderer.setPixelRatio(Math.min(devicePixelRatio||1,Q[cfg.q].pr))});
 })();
-Object.assign(EN,{'ГРАФИКА':'GRAPHICS','Качество графики':'Graphics quality','НИЗКОЕ':'LOW','СРЕДНЕЕ':'MEDIUM','ВЫСОКОЕ':'HIGH','Тени':'Shadows','Счётчик FPS':'FPS counter'});
+Object.assign(EN,{'ЗВУК':'AUDIO','Весь звук':'All sound','Двигатель и машины':'Engine and vehicles','Общая громкость меняет все группы, сохраняя их соотношение. «Весь звук» выключает игру без потери настроек.':'Master volume scales every group and keeps their balance. «All sound» silences the game without losing your levels.','ГРАФИКА':'GRAPHICS','Качество графики':'Graphics quality','НИЗКОЕ':'LOW','СРЕДНЕЕ':'MEDIUM','ВЫСОКОЕ':'HIGH','Тени':'Shadows','Счётчик FPS':'FPS counter'});
 
 // ===== Сложность заезда: ЛЕГКО ×0.5 / СРЕДНИЙ ×1 / СЛОЖНО ×1.5 (множитель монет за заезд) =====
 // spawn — интервал между машинами, ts — скорость трафика, cross — расстояние между пешеходными переходами,
@@ -14178,7 +14180,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v453';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v454';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
