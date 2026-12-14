@@ -3105,10 +3105,10 @@ function resizeGaragePreview(){
 function showGarageCar(id){
  if(!setupGaragePreview)return;
  setupGaragePreview();
- if(garagePreviewObject)garagePreviewScene.remove(garagePreviewObject);
+ const oldPV=garagePreviewObject;if(garagePreviewObject)garagePreviewScene.remove(garagePreviewObject);
  const v=allVehicleVariants.find(x=>x.id===modelOf(id));
  garagePreviewObject=garageModel(v,id,previewParts);
- attachPlate(garagePreviewObject,id,previewFinish?.paint,previewFinish?.plate);styleCar(garagePreviewObject,id,previewParts);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);
+ attachPlate(garagePreviewObject,id,previewFinish?.paint,previewFinish?.plate);styleCar(garagePreviewObject,id,previewParts);garagePreviewObject.position.y=0;garagePreviewScene.add(garagePreviewObject);if(oldPV&&oldPV!==garagePreviewObject)try{window.__gpuFree?.release([oldPV])}catch(e){}
  $('garageSelectedName').textContent=v?v.name.toUpperCase()+groupTag(id)+' · '+(equippedUnit===id?'ВЫБРАНА':'В КОЛЛЕКЦИИ'):'СТАРТОВАЯ МАШИНА'+(equippedUnit==='sport'?' · ВЫБРАНА':'');
 }
 applyPlayerCar();
@@ -4454,18 +4454,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v454'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v455'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в настройках','Show in settings'));
   demo.onclick=()=>{panel.close();$('settingsBtn').click();requestAnimationFrame(()=>{const t=[...document.querySelectorAll('#settingsPage .phTabs button')][0];if(t&&document.body.classList.contains('phone-mode'))t.click();const e=$('soundSettings');e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v454')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v455')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -5468,7 +5468,7 @@ function garageFrame(){
  if(document.hidden||(!window.__gd&&garageSize===innerWidth+'x'+innerHeight&&elapsed<1000/30-2))return;
  lastGarageDraw=now;
  if(!garageScene)buildGarage();
- if(window.__gd){window.__gd=false;if(garageCar)garageTurn.remove(garageCar);const v=allVehicleVariants.find(x=>x.id===equippedCar);garageCar=garageModel(v,equippedUnit);attachPlate(garageCar,equippedUnit);styleCar(garageCar,equippedUnit);garageCar.position.y=.14;garageTurn.add(garageCar);const n=$('garageCarName');if(n)n.textContent=(v?v.name:'Стартовая машина').toUpperCase()+copyTag(equippedUnit)}
+ if(window.__gd){window.__gd=false;const oldGC=garageCar;if(garageCar)garageTurn.remove(garageCar);const v=allVehicleVariants.find(x=>x.id===equippedCar);garageCar=garageModel(v,equippedUnit);attachPlate(garageCar,equippedUnit);styleCar(garageCar,equippedUnit);garageCar.position.y=.14;garageTurn.add(garageCar);if(oldGC&&oldGC!==garageCar)try{window.__gpuFree?.release([oldGC])}catch(e){};const n=$('garageCarName');if(n)n.textContent=(v?v.name:'Стартовая машина').toUpperCase()+copyTag(equippedUnit)}
  const w=innerWidth,h=innerHeight;if(garageSize!==w+'x'+h){garageSize=w+'x'+h;const a=w/h;garageCam.aspect=a;garageCam.clearViewOffset();
   if(deviceMode==='phone'){
    const wide=w>h;
@@ -14180,7 +14180,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v454';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v455';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -33556,6 +33556,99 @@ Object.assign(EN,{'ВЫБРАТЬ ЭТУ МАШИНУ':'DRIVE THIS CAR'});
 window.__SR=()=>SR;
 window.__srDirty=id=>{if(!SR)return;const s=SR.slots.get(id);if(s&&s.built&&id!==SR.cur)dropParked(s)};
 })()}catch(e){console.error('showroom',e)}
+
+// v455 · этап 2.3. Тень машины считается по упрощённому силуэту вместо полной модели.
+// Детальные кузова (стартовое купе ~90 тыс. треугольников) раньше рисовались второй раз целиком
+// в карту теней. Силуэт — до 48 коробок по сетке «длина × ширина», ≤576 треугольников.
+const carShadow=(()=>{
+ const mat=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false});
+ const inv=new THREE.Matrix4(),m=new THREE.Matrix4(),v=new THREE.Vector3();
+ const NZ=12,NX=4;
+ function meshes(root){const a=[];root.traverse(o=>{if(o.isMesh&&!o.userData.shadowProxy&&o.visible&&o.geometry?.attributes?.position)a.push(o)});return a}
+ function build(root,list){
+  root.updateMatrixWorld(true);inv.copy(root.matrixWorld).invert();
+  let total=0;for(const o of list)if(o.castShadow||o.userData.shadowWas)total+=o.geometry.attributes.position.count;
+  if(!total)return null;
+  const step=Math.max(1,Math.ceil(total/60000)),pts=[];
+  let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;
+  for(const o of list){if(!(o.castShadow||o.userData.shadowWas))continue;
+   m.multiplyMatrices(inv,o.matrixWorld);const p=o.geometry.attributes.position;
+   for(let i=0;i<p.count;i+=step){v.fromBufferAttribute(p,i).applyMatrix4(m);
+    if(!isFinite(v.x+v.y+v.z))continue;pts.push(v.x,v.y,v.z);
+    if(v.x<x0)x0=v.x;if(v.x>x1)x1=v.x;if(v.z<z0)z0=v.z;if(v.z>z1)z1=v.z}}
+  if(!pts.length||x1-x0<.05||z1-z0<.05)return null;
+  const cells=new Float32Array(NZ*NX*6).fill(NaN);
+  for(let i=0;i<pts.length;i+=3){const x=pts[i],y=pts[i+1],z=pts[i+2];
+   const ix=Math.min(NX-1,(x-x0)/(x1-x0)*NX|0),iz=Math.min(NZ-1,(z-z0)/(z1-z0)*NZ|0),c=(iz*NX+ix)*6;
+   if(!(cells[c]<=x))cells[c]=x;if(!(cells[c+1]>=x))cells[c+1]=x;
+   if(!(cells[c+2]<=y))cells[c+2]=y;if(!(cells[c+3]>=y))cells[c+3]=y;
+   if(!(cells[c+4]<=z))cells[c+4]=z;if(!(cells[c+5]>=z))cells[c+5]=z}
+  const pos=[];
+  const F=[[0,2,1,0,3,2],[4,5,6,4,6,7],[0,1,5,0,5,4],[3,7,6,3,6,2],[0,4,7,0,7,3],[1,2,6,1,6,5]];
+  for(let c=0;c<cells.length;c+=6){if(cells[c]!==cells[c])continue;
+   const a=cells[c],b=Math.max(cells[c+1],a+.02),y0=cells[c+2],y1=Math.max(cells[c+3],y0+.02),za=cells[c+4],zb=Math.max(cells[c+5],za+.02);
+   const q=[[a,y0,za],[b,y0,za],[b,y1,za],[a,y1,za],[a,y0,zb],[b,y0,zb],[b,y1,zb],[a,y1,zb]];
+   for(const f of F)for(const k of f)pos.push(...q[k])}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+  const proxy=new THREE.Mesh(g,mat);proxy.castShadow=true;proxy.receiveShadow=false;proxy.userData.shadowProxy=true;proxy.name='shadowProxy';
+  proxy.frustumCulled=false;proxy.renderOrder=-1;
+  return proxy;
+ }
+ function apply(root){
+  if(!root||!root.children.length)return;
+  const ud=root.userData,list=meshes(root);
+  if(ud.__shp&&ud.__shp.parent===root&&ud.__shpN===list.length&&!list.some(o=>o.castShadow||o.receiveShadow))return;
+  if(ud.__shp){root.remove(ud.__shp);ud.__shp.geometry.dispose();ud.__shp=null}
+  let tri=0;for(const o of list)if(o.castShadow)tri+=(o.geometry.index||o.geometry.attributes.position).count/3;
+  ud.__shpN=list.length;
+  if(tri<1500&&!list.some(o=>o.userData.shadowWas))return; // лёгкие модели оставляем как есть
+  // Силуэт перекрывает сам кузов, поэтому кузов не принимает тени (иначе полосы на капоте и крыше).
+  for(const o of list){if(o.castShadow){o.userData.shadowWas=true;o.castShadow=false}if(o.receiveShadow){o.userData.recvWas=true;o.receiveShadow=false}}
+  const proxy=build(root,list);if(!proxy)return;
+  root.add(proxy);ud.__shp=proxy;
+ }
+ let n=0;
+ function mark(r){if(!r)return;apply(r);r.userData.__shpC=r.children[0]}
+ return {apply,tick(sc){
+  if(!renderer.shadowMap.enabled)return;
+  try{
+   // Новые машины обрабатываем сразу, полную сверку делаем раз в 15 кадров.
+   const full=!(n++%15),fresh=r=>r.userData.__shpN===undefined||r.userData.__shpC!==r.children[0];
+   if(!full){if(fresh(player))mark(player);for(const c of traffic)if(fresh(c))mark(c);return}
+   mark(player);
+   for(const c of traffic)mark(c);
+   for(const o of (sc||scene).children)if(o!==player&&(o.userData.trafficAxles||o.userData.wheels)&&o.isGroup&&!traffic.includes(o))mark(o);
+  }catch(e){}
+ }};
+})();
+window.__carShadow=carShadow;
+{const _render=renderer.render;renderer.render=function(sc,cam){if(sc===scene||(window.__TX&&sc===__TX.scene))carShadow.tick(sc);return _render.apply(this,arguments)}}
+
+// v455 · этап 2.3. При смене машины старая модель удалялась из сцены, но её геометрия и текстуры
+// оставались в памяти видеокарты: +45 геометрий и +1–2 текстуры на каждую смену.
+// Теперь освобождаем то, что больше нигде не используется (общие ресурсы three.js загрузит заново при необходимости).
+const gpuFree=(()=>{
+ function collect(root,geo,tex){root.traverse(o=>{if(o.geometry)geo.add(o.geometry);if(o.material)for(const m of [].concat(o.material)){if(!m)continue;for(const k in m){const t=m[k];if(t&&t.isTexture)tex.add(t)}if(m.uniforms)for(const u of Object.values(m.uniforms))if(u&&u.value&&u.value.isTexture)tex.add(u.value)}})}
+ function release(oldRoots){
+  const og=new Set(),ot=new Set();for(const r of oldRoots)if(r)collect(r,og,ot);
+  if(!og.size&&!ot.size)return 0;
+  const ug=new Set(),ut=new Set();collect(scene,ug,ut);if(scene.environment)ut.add(scene.environment);if(scene.background&&scene.background.isTexture)ut.add(scene.background);if(window.__TX&&__TX.scene)collect(__TX.scene,ug,ut);
+  if(typeof garagePreviewScene!=='undefined'&&garagePreviewScene)collect(garagePreviewScene,ug,ut);
+  if(typeof garageScene!=='undefined'&&garageScene)collect(garageScene,ug,ut);
+  let n=0;
+  for(const g of og)if(!ug.has(g)&&!g.userData?.keep){g.dispose();n++}
+  for(const t of ot)if(!ut.has(t)&&!t.userData?.keep&&!t.isCubeTexture){t.dispose();n++}
+  return n;
+ }
+ return {release};
+})();
+window.__gpuFree=gpuFree;
+{const _apc=applyPlayerCar;applyPlayerCar=function(){
+ const old=player.children.filter(o=>o!==window.__hl&&!o.userData?.shadowProxy);
+ const r=_apc.apply(this,arguments);
+ try{const gone=old.filter(o=>!o.parent);if(gone.length)gpuFree.release(gone)}catch(e){}
+ return r}}
+
 
 batchRoadside();
 })();
