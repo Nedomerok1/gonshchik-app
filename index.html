@@ -4459,18 +4459,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v459'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v460'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[459,'Клаксоны: звучат при нажатии в составе кейса и на выпавшем клаксоне, кнопка ▶ в инвентаре слышна даже при выключенных эффектах. В инвентаре клаксоны теперь во вкладке «Внешность машины» рядом со стайлингом. Поставить клаксон можно и в гараже: «Тюнинг» → «Клаксон».','Horns: they play when tapped in the case contents and on a dropped horn, and ▶ in the inventory is audible even with effects off. In the inventory horns now sit in the Car appearance tab next to styling. You can also fit a horn in Garage → Tuning → Horn.'],[458,'«Гонка» теперь только онлайн. В комнате «Гонка» хозяин выбирает дистанцию: 1, 3, 5 или 10 км. Каждые 500 м контрольная точка с временем, финиш засчитывается только после всех точек. Время считается до сотых секунды, одинаковое время — ничья. Награда за места растёт с дистанцией. Твоя статистика побед на трассе сохранена.','«Race» is now online only. In a Race room the host picks the distance: 1, 3, 5 or 10 km. A timed checkpoint every 500 m; the finish counts only after all of them. Times to 0.01 s, the same time is a tie. Place rewards grow with distance. Your track win stats are kept.'],[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[460,'Динамостенд. В «Свободном заезде» появилась карточка «Динамостенд», а в онлайн-комнате свободного заезда — такая же кнопка. Выбираешь машину из гаража и видишь разгон 0–100 и 100–200 км/ч, тормозной путь со 100 км/ч и максимальную скорость. Если скорость машине недоступна, так и написано: «не достигнута». Графики мощности и момента расчётные, по физике игры и с учётом тюнинга.','Dyno. Free drive now has a «Dyno» card, and the online free-drive room has the same button. Pick a car from your garage to see 0–100 and 100–200 km/h, braking from 100 km/h and top speed. Speeds a car cannot reach are shown as «not reached». Power and torque charts are estimated from the game physics, tuning included.'],[459,'Клаксоны: звучат при нажатии в составе кейса и на выпавшем клаксоне, кнопка ▶ в инвентаре слышна даже при выключенных эффектах. В инвентаре клаксоны теперь во вкладке «Внешность машины» рядом со стайлингом. Поставить клаксон можно и в гараже: «Тюнинг» → «Клаксон».','Horns: they play when tapped in the case contents and on a dropped horn, and ▶ in the inventory is audible even with effects off. In the inventory horns now sit in the Car appearance tab next to styling. You can also fit a horn in Garage → Tuning → Horn.'],[458,'«Гонка» теперь только онлайн. В комнате «Гонка» хозяин выбирает дистанцию: 1, 3, 5 или 10 км. Каждые 500 м контрольная точка с временем, финиш засчитывается только после всех точек. Время считается до сотых секунды, одинаковое время — ничья. Награда за места растёт с дистанцией. Твоя статистика побед на трассе сохранена.','«Race» is now online only. In a Race room the host picks the distance: 1, 3, 5 or 10 km. A timed checkpoint every 500 m; the finish counts only after all of them. Times to 0.01 s, the same time is a tie. Place rewards grow with distance. Your track win stats are kept.'],[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
-  const demo=add('button',tr('Показать в онлайне','Show online'));
-  demo.onclick=()=>{panel.close();$('onlineBtn').click();requestAnimationFrame(()=>{const e=document.querySelector('.hubCard[data-m="race"]')||document.body;e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
+  const demo=add('button',tr('Открыть динамостенд','Open dyno'));
+  demo.onclick=()=>{panel.close();window.__dyno.open();requestAnimationFrame(()=>{const e=document.getElementById('dynoRun');e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v459')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v460')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -14190,7 +14190,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v459';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v460';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -15106,6 +15106,7 @@ render();setInterval(render,500);
     const minSlots = Math.max(2, M.min, occupied);
     if (!M.fixedMax) h += `<div class="mdRow"><label>${T('Игроков', 'Players')}</label><select data-o="max"${dis}>${Array.from({ length: M.max - minSlots + 1 }, (_, i) => minSlots + i).map((n) => `<option value="${n}"${Number(o.max) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
     if (mode === 'coop') h += `<div class="mdRow"><label>${T('Цель', 'Goal')}</label><select data-o="objective"${dis}>${Object.keys(OBJN).map((k) => `<option value="${k}"${o.objective === k ? ' selected' : ''}>${T(OBJN[k][0], OBJN[k][1])}</option>`).join('')}</select></div>`;
+    if (mode === 'free') h += `<button class="secondary" data-dyno style="width:100%">⏱️ ${T('Динамостенд: замер своей машины', 'Dyno: test your car')}</button>`;
     if (mode === 'free') h += `<div class="mdRow"><label>${T('Трафик', 'Traffic')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="traffic"${o.traffic !== false ? ' checked' : ''}${dis}> ${T('машины на дороге', 'cars on the road')}</label></div>`;
     return h;
   }
@@ -31873,7 +31874,7 @@ document.addEventListener('visibilitychange',()=>{if(TX.on&&document.hidden&&!S.
 {const MODES=[
  {k:'over',e:'🚗',n:'ОБГОН',d:'Бесконечная дорога и плотный поток: обгоняй, набирай комбо и дистанцию',maps:['cityMapChoice','desertMapChoice','villageMapChoice','circusMapChoice','winterMapChoice'],diff:true},
  {k:'taxi',e:'🚕',n:'ТАКСИ',d:'Развози пассажиров по большому городу на время и получай звёзды',maps:['taxiMapChoice']},
- {k:'free',e:'🏟️',n:'СВОБОДНЫЙ ЗАЕЗД',d:'Катайся без правил: трамплины, холмы и машины под колёса',maps:['arenaMapChoice']}];
+ {k:'free',e:'🏟️',n:'СВОБОДНЫЙ ЗАЕЗД',d:'Катайся без правил: трамплины, холмы и машины под колёса. Здесь же динамостенд',maps:['arenaMapChoice','dynoMapChoice']}];
  const mp=document.getElementById('mapPage');
  if(mp&&!document.getElementById('modePage')){
   const st=document.createElement('style');st.textContent=`.txHideMap{display:none!important}
@@ -33921,6 +33922,130 @@ window.__dirt=carDirt;
 {const _apc2=applyPlayerCar;applyPlayerCar=function(){const r=_apc2.apply(this,arguments);try{carDirt.dressPlayer()}catch(e){}return r}}
 addEventListener('pagehide',()=>carDirt.save());
 try{Object.assign(EN,{'ВЫБРАНА':'EQUIPPED','В КОЛЛЕКЦИИ':'IN COLLECTION'})}catch(e){}
+
+
+// v460 · этап 4.2. Динамометрический стенд: замеры по той же физике, что и в заезде
+// (realAccel × мощность ступени двигателя × привод, тормоза 34,2 км/ч/с × уровень тормозов, дистанция как в игре).
+// Без бустеров, зелий, дождя и руления. Графики мощности и момента — расчётные, на тонну массы.
+const dyno=(()=>{
+ const EN=()=>lang==='en',L=(r,e)=>EN()?e:r;
+ const specOf=u=>{const m=modelOf(u);return m==='sport'?starterSpec:allVehicleVariants.find(v=>v.id===m)};
+ const nameOf=u=>{const v=specOf(u);return (modelOf(u)==='sport'?L('Стартовая машина','Starter car'):(EN()&&v?.en)||v?.name||u)+copyTag(u)};
+ function measure(u){
+  const sp=specOf(u);if(!sp)return null;
+  const le=techLevel(u,'engine'),lb=techLevel(u,'brakes'),ep=engineFactors[le],cap=Math.floor(sp.maxSpeed*ep),lay=driveLayout(sp),bm=.76+.08*lb;
+  const dt=1/240,R={le,lb,cap,t100:null,t200:null,ttop:null,brake:null,trace:[]};
+  let v=0,t=0,next=0;
+  while(t<120){
+   const acc=realAccel(sp,Math.min(v,sp.maxSpeed))*ep*drivePull(lay,v,0,0);
+   v=Math.min(cap,v+acc*dt);t+=dt;
+   if(R.t100==null&&v>=100)R.t100=t;if(R.t200==null&&v>=200)R.t200=t;
+   if(t>=next){R.trace.push([t,v]);next+=.05}
+   if(v>=cap-.5){R.ttop=t;break}
+  }
+  R.trace.push([t,v]);
+  if(cap>=100){let s=100,d=0,tb=0;while(s>0){s=Math.max(0,s-34.2*bm*dt);d+=s/3.6*dt*.8;tb+=dt}R.brake=d;R.tbrake=tb}
+  // Тяга на колёсах по модели игры (без сопротивления воздуха и качения), на тонну массы; момент — на колесе радиусом 0,33 м.
+  const a=accSetup(sp);R.curve=[];
+  for(let kmh=2;kmh<=cap;kmh+=2){const u_=kmh/3.6,tr=Math.min(a.aT,a.W/Math.max(u_,.5))*ep*drivePull(lay,kmh,0,0);R.curve.push({v:kmh,P:tr*u_,T:tr*1000*.33})}
+  R.pmax=Math.max(...R.curve.map(p=>p.P));R.tmax=Math.max(...R.curve.map(p=>p.T));
+  return R;
+ }
+ const fmt=(x,d=1)=>x==null?null:x.toFixed(d).replace('.',EN()?'.':',');
+ let dlg=null,anim=0;
+ function ui(){
+  if(dlg)return dlg;
+  const st=document.createElement('style');st.textContent=`
+#dynoDlg{width:min(980px,96vw);max-height:94dvh;overflow:auto;padding:18px;border-radius:20px;border:1px solid #3a6a96;background:linear-gradient(160deg,#0c1b2e,#060d18);color:#e8f3ff;box-sizing:border-box}
+#dynoDlg::backdrop{background:#000a}
+#dynoDlg h2{margin:0 0 4px;font:1000 26px system-ui;letter-spacing:3px;text-align:center;color:#ffe08a}
+#dynoDlg .dySub{text-align:center;color:#9fb6cf;font-size:13px;margin-bottom:12px}
+#dynoDlg .dyTop{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:12px}
+#dynoDlg select{min-height:44px;font-size:15px;max-width:100%}
+#dynoDlg .dyRes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+#dynoDlg .dyRes div{background:#0f2238;border:1px solid #2c5278;border-radius:14px;padding:10px;text-align:center}
+#dynoDlg .dyRes small{display:block;color:#9fb6cf;font:800 11px system-ui;letter-spacing:1px;text-transform:uppercase}
+#dynoDlg .dyRes b{display:block;font:1000 26px system-ui;color:#7df9ff;margin-top:4px}
+#dynoDlg .dyRes b.na{font-size:15px;color:#ffb86b}
+#dynoDlg .dyRes em{display:block;font-style:normal;color:#9fb6cf;font-size:12px}
+#dynoDlg .dyCharts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#dynoDlg canvas{width:100%;aspect-ratio:16/10;background:#081426;border:1px solid #23415f;border-radius:14px;display:block}
+#dynoDlg .dyNote{color:#9fb6cf;font-size:12px;margin:10px 2px;line-height:1.4}
+#dynoDlg .dyBtns{display:flex;gap:10px;justify-content:center;margin-top:6px}
+#dynoDlg .dyBtns button{min-width:160px}
+body.phone-mode #dynoDlg .dyRes{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.phone-mode #dynoDlg .dyCharts{grid-template-columns:1fr}
+`;document.head.append(st);
+  dlg=document.createElement('dialog');dlg.id='dynoDlg';
+  dlg.innerHTML='<h2></h2><div class="dySub"></div><div class="dyTop"><select id="dynoCar"></select><button id="dynoRun"></button></div><div class="dyRes"></div><div class="dyCharts"><canvas id="dynoSpd" width="640" height="400"></canvas><canvas id="dynoPow" width="640" height="400"></canvas></div><p class="dyNote"></p><div class="dyBtns"><button class="secondary" id="dynoClose"></button></div>';
+  document.body.append(dlg);
+  dlg.querySelector('#dynoClose').onclick=()=>{try{uiSound()}catch(e){}dlg.close()};
+  dlg.addEventListener('close',()=>{cancelAnimationFrame(anim)});
+  dlg.querySelector('#dynoRun').onclick=()=>{try{uiSound()}catch(e){}run(dlg.querySelector('#dynoCar').value,true)};
+  dlg.querySelector('#dynoCar').onchange=e=>run(e.target.value,true);
+  return dlg;
+ }
+ function boxes(R,shown){
+  const res=dlg.querySelector('.dyRes');res.replaceChildren();
+  const item=(label,val,unit,sub)=>{const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b'),e=document.createElement('em');s.textContent=label;
+   if(val==null){b.className='na';b.textContent=L('не достигнута','not reached')}else b.textContent=val+' '+unit;e.textContent=sub||'';d.append(s,b,e);res.append(d)};
+  const done=k=>shown>=(R[k]??Infinity);
+  item('0–100 '+L('км/ч','km/h'),R.t100!=null&&done('t100')?fmt(R.t100,2):R.t100==null?null:'…',L('с','s'));
+  item('100–200 '+L('км/ч','km/h'),R.t200!=null&&done('t200')?fmt(R.t200-R.t100,2):R.t200==null?null:'…',L('с','s'),R.t200!=null&&done('t200')?'0–200: '+fmt(R.t200,2)+L(' с',' s'):'');
+  item(L('Тормоза 100→0','Braking 100→0'),R.brake==null?null:shown>=R.ttop?fmt(R.brake,1):'…',L('м','m'),R.brake!=null&&shown>=R.ttop?fmt(R.tbrake,2)+L(' с',' s'):'');
+  item(L('Максимум','Top speed'),R.cap,L('км/ч','km/h'),R.ttop!=null&&shown>=R.ttop?L('за ','in ')+fmt(R.ttop,1)+L(' с',' s'):'');
+ }
+ function chartSpeed(R,shown){
+  const c=dlg.querySelector('#dynoSpd'),x=c.getContext('2d'),W=c.width,H=c.height,pl=54,pr=14,pt=34,pb=40;
+  x.clearRect(0,0,W,H);const tMax=Math.max(5,R.ttop||R.trace[R.trace.length-1][0]),vMax=Math.max(100,Math.ceil(R.cap/50)*50);
+  const X=t=>pl+(W-pl-pr)*t/tMax,Y=v=>H-pb-(H-pt-pb)*v/vMax;
+  x.font='800 15px system-ui';x.fillStyle='#ffe08a';x.fillText(L('Разгон: скорость от времени','Acceleration: speed over time'),pl,22);
+  x.strokeStyle='#23415f';x.lineWidth=1;x.fillStyle='#8fa9c4';x.font='600 12px system-ui';
+  for(let v=0;v<=vMax;v+=50){x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.fillText(v,8,Y(v)+4)}
+  const step=tMax>40?10:tMax>16?5:2;for(let t=0;t<=tMax;t+=step){x.fillText(t+L(' с',' s'),X(t)-8,H-14)}
+  for(const [v,col] of [[100,'#4ade80'],[200,'#f59e0b']])if(v<=vMax){x.setLineDash([6,6]);x.strokeStyle=col;x.beginPath();x.moveTo(pl,Y(v));x.lineTo(W-pr,Y(v));x.stroke();x.setLineDash([])}
+  x.strokeStyle='#7df9ff';x.lineWidth=3;x.beginPath();let first=true;
+  for(const [t,v] of R.trace){if(t>shown)break;first?x.moveTo(X(t),Y(v)):x.lineTo(X(t),Y(v));first=false}x.stroke();
+  const cur=R.trace.filter(p=>p[0]<=shown).pop();if(cur){x.fillStyle='#fff';x.beginPath();x.arc(X(cur[0]),Y(cur[1]),5,0,7);x.fill();x.font='1000 22px system-ui';x.fillText(Math.round(cur[1])+L(' км/ч',' km/h'),Math.min(W-150,X(cur[0])+8),Math.max(52,Y(cur[1])-10))}
+ }
+ function chartPower(R){
+  const c=dlg.querySelector('#dynoPow'),x=c.getContext('2d'),W=c.width,H=c.height,pl=54,pr=54,pt=34,pb=40;
+  x.clearRect(0,0,W,H);const r0=0,r1=Math.max(50,R.cap),Pm=Math.ceil(R.pmax/40)*40||40,Tm=Math.ceil(R.tmax/500)*500||500;
+  const X=r=>pl+(W-pl-pr)*(r-r0)/Math.max(1,r1-r0),YP=p=>H-pb-(H-pt-pb)*p/Pm,YT=t=>H-pb-(H-pt-pb)*t/Tm;
+  x.font='800 15px system-ui';x.fillStyle='#ffe08a';x.fillText(L('Расчётные мощность и момент на колёсах','Estimated wheel power and torque'),pl,22);
+  x.strokeStyle='#23415f';x.lineWidth=1;x.font='600 12px system-ui';
+  for(let i=0;i<=4;i++){const y=pt+(H-pt-pb)*i/4;x.beginPath();x.moveTo(pl,y);x.lineTo(W-pr,y);x.stroke();x.fillStyle='#ff9f5a';x.fillText(Math.round(Pm*(1-i/4)),8,y+4);x.fillStyle='#a78bfa';x.fillText(Math.round(Tm*(1-i/4)),W-pr+6,y+4)}
+  x.fillStyle='#8fa9c4';for(let i=0;i<=4;i++){const r=r0+(r1-r0)*i/4;x.fillText(Math.round(r)+'',X(r)-10,H-14)}
+  x.fillText(L('скорость, км/ч','speed, km/h'),W/2-40,H-2);
+  for(const [key,col,Y] of [['P','#ff9f5a',YP],['T','#a78bfa',YT]]){x.strokeStyle=col;x.lineWidth=3;x.beginPath();R.curve.forEach((p,i)=>i?x.lineTo(X(p.v),Y(p[key])):x.moveTo(X(p.v),Y(p[key])));x.stroke()}
+  x.font='800 12px system-ui';x.fillStyle='#ff9f5a';x.fillText(L('кВт на тонну','kW per tonne'),pl,pt+14);x.fillStyle='#a78bfa';const tl=L('Н·м на тонну','N·m per tonne');x.fillText(tl,W-pr-x.measureText(tl).width,pt+14);
+ }
+ function run(u,animate){
+  ui();cancelAnimationFrame(anim);const R=measure(u);if(!R)return;
+  const en=EN();dlg.querySelector('.dyNote').textContent=L('Замер по физике игры на сухой ровной дороге, без бустеров и зелий. Учтён тюнинг этой машины: двигатель '+R.le+'/3, тормоза '+R.lb+'/3. Тормозной путь — в метрах игровой дистанции. Графики мощности и момента расчётные: тяга модели игры на колёсах, на тонну массы, момент — для колеса радиусом 0,33 м.','Measured with the game physics on a dry flat road, no boosters or potions. This car\'s tuning is included: engine '+R.le+'/3, brakes '+R.lb+'/3. Braking distance is in game metres. Power and torque charts are estimated: the game\'s wheel traction per tonne of mass, torque for a 0.33 m wheel.');
+  chartPower(R);
+  const total=R.ttop||R.trace[R.trace.length-1][0],speedUp=Math.max(1,total/8),t0=performance.now();
+  const frame=now=>{const shown=animate?(now-t0)/1000*speedUp:Infinity;chartSpeed(R,shown);boxes(R,shown);if(shown<total)anim=requestAnimationFrame(frame);else{chartSpeed(R,Infinity);boxes(R,Infinity)}};
+  anim=requestAnimationFrame(frame);dlg.__last=R;
+ }
+ function open(){
+  ui();const en=EN();
+  dlg.querySelector('h2').textContent=L('ДИНАМОСТЕНД','DYNO');dlg.querySelector('.dySub').textContent=L('Разгон 0–100 и 100–200 км/ч, тормозной путь со 100 км/ч, мощность и момент','0–100 and 100–200 km/h, braking from 100 km/h, power and torque');
+  dlg.querySelector('#dynoRun').textContent=L('ЗАМЕР ЕЩЁ РАЗ','RUN AGAIN');dlg.querySelector('#dynoClose').textContent=L('ЗАКРЫТЬ','CLOSE');
+  const sel=dlg.querySelector('#dynoCar');sel.replaceChildren();
+  for(const k of ['sport',...carKeys.filter(k=>k!=='sport')]){if(!specOf(k))continue;sel.add(new Option(nameOf(k)+' · '+Math.floor(specOf(k).maxSpeed*engineFactors[techLevel(k,'engine')])+L(' км/ч',' km/h'),k))}
+  sel.value=[...sel.options].some(o=>o.value===equippedUnit)?equippedUnit:'sport';
+  if(!dlg.open)dlg.showModal();run(sel.value,true);
+ }
+ return {open,measure};
+})();
+window.__dyno=dyno;
+// Вход: в «Свободном заезде» офлайн — карточка «Динамостенд», в онлайн-комнате свободного заезда — кнопка.
+{const back=$('mapBack');if(back&&!$('dynoMapChoice')){const d=document.createElement('div');d.className='mapChoice';d.id='dynoMapChoice';
+ d.innerHTML='<div class="mapEmoji">⏱️</div><div class="mapInfo"><b>ДИНАМОСТЕНД</b><small>Замер выбранной машины: разгон 0–100 и 100–200 км/ч, тормозной путь со 100 км/ч, расчётные графики мощности и момента. Бесплатно</small></div><button id="openDyno">ОТКРЫТЬ</button>';
+ back.before(d);$('openDyno').onclick=()=>{try{uiSound()}catch(e){}dyno.open()};
+ Object.assign(EN,{'ДИНАМОСТЕНД':'DYNO','ОТКРЫТЬ':'OPEN','Замер выбранной машины: разгон 0–100 и 100–200 км/ч, тормозной путь со 100 км/ч, расчётные графики мощности и момента. Бесплатно':'Test the selected car: 0–100 and 100–200 km/h, braking from 100 km/h, estimated power and torque charts. Free'});}}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dyno]');if(!b)return;e.preventDefault();try{uiSound()}catch(_){}dyno.open()});
 
 batchRoadside();
 })();
