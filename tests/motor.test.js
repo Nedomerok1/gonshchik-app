@@ -30,3 +30,29 @@ test('Race audio receives the active car before the physics step',()=>{
  });
  assert.equal(played,car);
 });
+
+test('Each catalog vehicle has a distinct engine profile; tuning shapes tone, not ownership',()=>{
+ const vm=require('node:vm');
+ function object(name,end){
+  const a=html.indexOf(name)+name.length;
+  return vm.runInNewContext('('+html.slice(a,html.indexOf(end,a))+')');
+ }
+ const ids=[...Object.keys(object('const CAR_SPEC=',';\n{const G=')),...Object.keys(object('const IT_SPEC=',';\n'))];
+ const signatures=new Set();
+ for(const id of ids){
+  const m=motorVoice({id}),tuned=motorVoice({id},3);
+  assert.equal(m.id,id);assert.ok(m.red>m.idle&&m.idle>0&&m.pulse>0,id);
+  assert.ok(tuned.bright>m.bright&&tuned.bass>m.bass);
+  signatures.add([m.pulse,m.bright,m.bass,m.idle,m.red].join('/'));
+ }
+ assert.equal(signatures.size,ids.length);
+});
+test('Electric and jet sounds have no mechanical upshift or exhaust pops',()=>{
+ for(const id of ['fx_ufo','ny_sleigh','rc_jet']){
+  const count=events.length;
+  motorTone({id},6300,true,1,10);
+  motorTone({id},6500,true,2,11);
+  motorTone({id},6450,false,2,12);
+  assert.equal(events.length,count,id);
+ }
+});
