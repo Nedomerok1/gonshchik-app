@@ -4459,18 +4459,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v461'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v462'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[461,'Свободный заезд и динамостенд. Динамостенд переехал в паспорт машины: Гараж → «Паспорт» → «⏱️ Динамостенд». Арена монстров теперь всегда просто поездка: без таймера, заданий, наград и без «Лунного пути». В «Свободный заезд» добавлен Пауберг: катайся по всему городу без пассажиров и таймера, удары только сбивают скорость.','Free drive and dyno. The dyno moved to the car passport: Garage → «Passport» → «⏱️ Dyno». The monster arena is now always a plain drive: no timer, objectives, rewards or Moon trail. Free drive now includes Pauberg: drive around the whole city with no passengers or timer; crashes only slow you down.'],[460,'Динамостенд. В «Свободном заезде» появилась карточка «Динамостенд», а в онлайн-комнате свободного заезда — такая же кнопка. Выбираешь машину из гаража и видишь разгон 0–100 и 100–200 км/ч, тормозной путь со 100 км/ч и максимальную скорость. Если скорость машине недоступна, так и написано: «не достигнута». Графики мощности и момента расчётные, по физике игры и с учётом тюнинга.','Dyno. Free drive now has a «Dyno» card, and the online free-drive room has the same button. Pick a car from your garage to see 0–100 and 100–200 km/h, braking from 100 km/h and top speed. Speeds a car cannot reach are shown as «not reached». Power and torque charts are estimated from the game physics, tuning included.'],[459,'Клаксоны: звучат при нажатии в составе кейса и на выпавшем клаксоне, кнопка ▶ в инвентаре слышна даже при выключенных эффектах. В инвентаре клаксоны теперь во вкладке «Внешность машины» рядом со стайлингом. Поставить клаксон можно и в гараже: «Тюнинг» → «Клаксон».','Horns: they play when tapped in the case contents and on a dropped horn, and ▶ in the inventory is audible even with effects off. In the inventory horns now sit in the Car appearance tab next to styling. You can also fit a horn in Garage → Tuning → Horn.'],[458,'«Гонка» теперь только онлайн. В комнате «Гонка» хозяин выбирает дистанцию: 1, 3, 5 или 10 км. Каждые 500 м контрольная точка с временем, финиш засчитывается только после всех точек. Время считается до сотых секунды, одинаковое время — ничья. Награда за места растёт с дистанцией. Твоя статистика побед на трассе сохранена.','«Race» is now online only. In a Race room the host picks the distance: 1, 3, 5 or 10 km. A timed checkpoint every 500 m; the finish counts only after all of them. Times to 0.01 s, the same time is a tie. Place rewards grow with distance. Your track win stats are kept.'],[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[462,'Онлайн «Свободный заезд» теперь на арене монстров и в Пауберге, вместо дорог «Обгона». Создай комнату во вкладке «Онлайн» → «Свободный заезд», выбери карту и катайтесь вместе: без таймера и наград, машины толкаются, но не разбиваются. Для этого нужна новая версия сервера.','Online Free ride now takes place on the monster arena and in Pauberg instead of the Overtake roads. Create a room in Online → Free ride, pick a map and drive together: no timer or rewards; cars bump but never wreck. Needs the new server version.'],[461,'Свободный заезд и динамостенд. Динамостенд переехал в паспорт машины: Гараж → «Паспорт» → «⏱️ Динамостенд». Арена монстров теперь всегда просто поездка: без таймера, заданий, наград и без «Лунного пути». В «Свободный заезд» добавлен Пауберг: катайся по всему городу без пассажиров и таймера, удары только сбивают скорость.','Free drive and dyno. The dyno moved to the car passport: Garage → «Passport» → «⏱️ Dyno». The monster arena is now always a plain drive: no timer, objectives, rewards or Moon trail. Free drive now includes Pauberg: drive around the whole city with no passengers or timer; crashes only slow you down.'],[460,'Динамостенд. В «Свободном заезде» появилась карточка «Динамостенд», а в онлайн-комнате свободного заезда — такая же кнопка. Выбираешь машину из гаража и видишь разгон 0–100 и 100–200 км/ч, тормозной путь со 100 км/ч и максимальную скорость. Если скорость машине недоступна, так и написано: «не достигнута». Графики мощности и момента расчётные, по физике игры и с учётом тюнинга.','Dyno. Free drive now has a «Dyno» card, and the online free-drive room has the same button. Pick a car from your garage to see 0–100 and 100–200 km/h, braking from 100 km/h and top speed. Speeds a car cannot reach are shown as «not reached». Power and torque charts are estimated from the game physics, tuning included.'],[459,'Клаксоны: звучат при нажатии в составе кейса и на выпавшем клаксоне, кнопка ▶ в инвентаре слышна даже при выключенных эффектах. В инвентаре клаксоны теперь во вкладке «Внешность машины» рядом со стайлингом. Поставить клаксон можно и в гараже: «Тюнинг» → «Клаксон».','Horns: they play when tapped in the case contents and on a dropped horn, and ▶ in the inventory is audible even with effects off. In the inventory horns now sit in the Car appearance tab next to styling. You can also fit a horn in Garage → Tuning → Horn.'],[458,'«Гонка» теперь только онлайн. В комнате «Гонка» хозяин выбирает дистанцию: 1, 3, 5 или 10 км. Каждые 500 м контрольная точка с временем, финиш засчитывается только после всех точек. Время считается до сотых секунды, одинаковое время — ничья. Награда за места растёт с дистанцией. Твоя статистика побед на трассе сохранена.','«Race» is now online only. In a Race room the host picks the distance: 1, 3, 5 or 10 km. A timed checkpoint every 500 m; the finish counts only after all of them. Times to 0.01 s, the same time is a tie. Place rewards grow with distance. Your track win stats are kept.'],[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
-  const demo=add('button',tr('Открыть свободный заезд','Open free drive'));
+  const demo=add('button',tr('Открыть свободный заезд','Open free drive'));demo.dataset.ver='462';
   demo.onclick=()=>{panel.close();try{window.__TX.showMode('free')}catch(e){}requestAnimationFrame(()=>{const e=document.getElementById('selectPaubergFree');if(!e)return;e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v461')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v462')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -14190,11 +14190,11 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v461';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v462';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
-    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4', 'territory', 'paint-bombs','room-invites'] }));
+    const net = (NET.net = new GonshchikNet({ url: defaultUrl(), name: cleanNick(savedNick()), client: 'gonshchik-' + GAME_BUILD, feat: ['koth', 'quick', 'stats', 'units2', 'taxi', 'taxi13', 'koth2', 'koth3', 'ice', 'cliff4', 'territory', 'paint-bombs','room-invites','free-roam'] }));
     net.on('state', (s) => { NET.st = s; renderStatus(); netBannerUpdate(); });
     net.on('welcome', onWelcome);
     net.on('profile.update', (m) => { NET.profile = m.profile; if (NET.profile.equipped === equippedCar) NET.equipErr = null; renderRoom(); });
@@ -14781,9 +14781,9 @@ render();setInterval(render,500);
     ice: { ico: '❄️', ru: 'ЛЕДОВАЯ АРЕНА', en: 'ICE ARENA', min: 1, bots: true, max: 8, def: 8, noDiff: true, feat: 'ice', isNew: true, c: ['#78faff','#5081ff'],
       d: ['Скользи по льду, подбери нож и врезайся в соперников. Побеждает последняя машина на катке!', 'Drift on ice, collect a knife and ram rivals. Last car on the rink wins!'],
       r: ['Можно играть одному с ботами или с друзьями. Нож действует до первого тарана или 10 секунд после подбора. Затем он появляется в случайном месте на льду. При столкновении двух машин с ножами выбывают обе. Если никто не остался — ничья. Авто: 2–4 игрока — 1 нож, 5–6 — 2, 7–8 — 3.', 'Play solo with bots or with friends. The knife respawns at a random spot after one hit or 10 seconds, whichever comes first. Two knife holders collide and both go out. No survivors means a draw. Auto: 2–4 players get 1 knife, 5–6 get 2, 7–8 get 3.'] },
-    free: { ico: '🌄', ru: 'СВОБОДНЫЙ ЗАЕЗД', en: 'FREE RIDE', road: true, min: 1, max: 8, def: 8, c: ['#ffd45e', '#3ee08c'],
-      d: ['Свободно ездите по выбранной карте: вместе, исследуя дорогу, устраивая свои соревнования и проверяя машины. Соревноваться не обязательно.', 'Drive freely on the map: together, exploring, staging your own contests and testing cars. No competition required.'],
-      r: ['Быстрые сообщения — кнопка 💬. Кнопка 🏁 запускает общий заезд на 90 секунд. Хост завершает заезд, остальные могут выйти в любой момент.', 'Quick messages — the 💬 button. The 🏁 button starts a shared 90 s dash. The host ends the ride, everyone may leave any time.'] },
+    free: { ico: '🌄', ru: 'СВОБОДНЫЙ ЗАЕЗД', en: 'FREE RIDE', road: false, feat: 'free-roam', maps: ['arena', 'pauberg'], min: 1, max: 8, def: 8, c: ['#ffd45e', '#3ee08c'],
+      d: ['Катайтесь вместе без правил: на арене монстров с трамплинами или по большому городу Пауберг. Соревноваться не обязательно.', 'Drive together with no rules: on the monster arena with ramps or around the big city of Pauberg. No competition required.'],
+      r: ['Без таймера, очков и наград. Машины толкаются, но не разбиваются. Выйти можно в любой момент через паузу, заезд закрывается, когда все вышли.', 'No timer, score or rewards. Cars bump but never wreck. Leave any time via Pause; the ride closes when everyone has left.'] },
   };
   const MODE_KEYS = ['territory', 'cliff', 'ice', 'koth', 'taxi', 'race', 'free'];
   const LENN = { 120: ['2 минуты', '2 minutes'], 180: ['3 минуты', '3 minutes'], 240: ['4 минуты', '4 minutes'] };
@@ -14800,7 +14800,7 @@ render();setInterval(render,500);
     ice: '<svg viewBox="0 0 160 90"><defs><linearGradient id="rink" x2="0" y2="1"><stop stop-color="#18325b"/><stop offset="1" stop-color="#48cbe1"/></linearGradient></defs><rect width="160" height="90" fill="url(#rink)"/><path d="M0 47L31 20 63 49 115 12 160 47V90H0" fill="#80dff6"/><path d="M0 46H160V90H0" fill="#c0efff"/><ellipse cx="80" cy="67" rx="45" ry="12" fill="none" stroke="#509fca" stroke-width="2"/><g transform="translate(78 41) rotate(38)"><path d="M-7 8V-30Q7-20 7 8Z" fill="#fff" stroke="#1e4479" stroke-width="2"/><path d="M-5 8H5V29H-5Z" fill="#ff4965"/><path d="M-12 8H12" stroke="#322f50" stroke-width="5"/></g><path d="M0 83Q55 81 40 58M160 82Q96 87 119 57" fill="none" stroke="#fff" stroke-width="5"/><g fill="#193855"><rect x="19" y="47" width="36" height="21" rx="7"/><rect x="108" y="47" width="36" height="21" rx="7"/></g><path d="M17 62V53L25 44H48L57 53V62Z" fill="#ff375c"/><path d="M106 62V53L114 44H137L146 53V62Z" fill="#2651ec"/><path d="M24 53L28 47H46L50 53ZM113 53L117 47H135L139 53Z" fill="#153058"/><path d="M20 57h8m18 0h8m55 0h8m18 0h8" stroke="white" stroke-width="3"/></svg>',
     free: '<svg viewBox="0 0 160 90"><rect width="160" height="90" fill="#16405a"/><circle cx="120" cy="26" r="13" fill="#ffe08a"/><path d="M0 70 Q40 50 80 66 T160 60 V90 H0Z" fill="#2c6b3f"/><path d="M0 84 Q60 64 160 78" stroke="#46505a" stroke-width="10" fill="none"/><rect x="38" y="66" width="14" height="7" rx="3" fill="#ffd45e"/><rect x="92" y="66" width="14" height="7" rx="3" fill="#7dff8a"/></svg>',
   };
-  const MAPN = { city: ['🏙️ Город', '🏙️ City'], village: ['🌲 Деревня', '🌲 Village'], desert: ['🏜️ Пустыня', '🏜️ Desert'], pauberg: ['🚕 Пауберг', '🚕 Pauberg'] };
+  const MAPN = { city: ['🏙️ Город', '🏙️ City'], village: ['🌲 Деревня', '🌲 Village'], desert: ['🏜️ Пустыня', '🏜️ Desert'], pauberg: ['🚕 Пауберг', '🚕 Pauberg'], arena: ['🏟️ Арена монстров', '🏟️ Monster arena'] };
   const DIFN = { easy: ['Лёгкая', 'Easy'], medium: ['Средняя', 'Medium'], hard: ['Сложная', 'Hard'] };
   const OBJN = { distance: ['🛣️ Общая дистанция', '🛣️ Shared distance'], coins: ['💰 Собрать монеты', '💰 Collect coins'], survive: ['⏳ Продержаться', '⏳ Survive'] };
   const CHAT = [['👋 Привет!', '👋 Hi!'], ['👍 Так держать!', '👍 Nice!'], ['⏳ Подожди меня!', '⏳ Wait for me!'], ['🚀 За мной!', '🚀 Follow me!'],
@@ -14811,7 +14811,7 @@ render();setInterval(render,500);
     survived: ['За время выживания', 'Survival time'], objective: ['За выполнение цели', 'Objective'], contrib: ['За личный вклад', 'Contribution'], stars_gem: ['Алмазы за звёзды', 'Star gems'],
     distance: ['За дистанцию', 'Distance'], coins: ['За монеты', 'Coins'], kpoints: ['За очки на вершине', 'Hill points'], king_gem: ['Алмазы победителю', 'Winner gems'], rides: ['За доставленных пассажиров', 'Passengers delivered'], vs_bots: ['Против ботов — половина награды', 'Versus bots — half reward'] };
   const REASON = { not_enough_players: ['Награды нет: слишком мало участников или матч слишком короткий', 'No reward: too few players or match too short'], left: ['Награды нет: ты покинул матч', 'No reward: you left the match'],
-    reward_limit: ['Достигнут часовой лимит наград', 'Hourly reward limit reached'], idle: ['Награды нет: ты почти не участвовал', 'No reward: you barely took part'], too_short: ['Награды нет: заезд слишком короткий', 'No reward: ride too short'], none: ['Награды нет', 'No reward'] };
+    reward_limit: ['Достигнут часовой лимит наград', 'Hourly reward limit reached'], idle: ['Награды нет: ты почти не участвовал', 'No reward: you barely took part'], too_short: ['Награды нет: заезд слишком короткий', 'No reward: ride too short'], none: ['Награды нет', 'No reward'], free_roam: ['Свободный заезд — без наград', 'Free ride — no rewards'] };
   const modeName = (k) => (MODES[k] ? T(MODES[k].ru, MODES[k].en) : k);
   const STATUS = { finished: ['🏁 финиш', '🏁 finished'], dnf: ['не финишировал', 'DNF'], left: ['вышел', 'left'], lost: ['потерялся', 'lost'], survivor: ['🏆 выжил', '🏆 survived'], out: ['выбыл', 'out'], bot: ['бот', 'bot'], done: ['', ''] };
 
@@ -15106,7 +15106,7 @@ render();setInterval(render,500);
     const minSlots = Math.max(2, M.min, occupied);
     if (!M.fixedMax) h += `<div class="mdRow"><label>${T('Игроков', 'Players')}</label><select data-o="max"${dis}>${Array.from({ length: M.max - minSlots + 1 }, (_, i) => minSlots + i).map((n) => `<option value="${n}"${Number(o.max) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></div>`;
     if (mode === 'coop') h += `<div class="mdRow"><label>${T('Цель', 'Goal')}</label><select data-o="objective"${dis}>${Object.keys(OBJN).map((k) => `<option value="${k}"${o.objective === k ? ' selected' : ''}>${T(OBJN[k][0], OBJN[k][1])}</option>`).join('')}</select></div>`;
-    if (mode === 'free') h += `<div class="mdRow"><label>${T('Трафик', 'Traffic')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="traffic"${o.traffic !== false ? ' checked' : ''}${dis}> ${T('машины на дороге', 'cars on the road')}</label></div>`;
+    if (mode === 'free' && MODES.free.road) h += `<div class="mdRow"><label>${T('Трафик', 'Traffic')}</label><label class="mdSw" style="width:auto;flex:1"><input type="checkbox" data-o="traffic"${o.traffic !== false ? ' checked' : ''}${dis}> ${T('машины на дороге', 'cars on the road')}</label></div>`;
     return h;
   }
   function bindOpts(root, o, cb) {
@@ -15252,6 +15252,8 @@ render();setInterval(render,500);
   net.on('mode.start', (m) => {
     if (m.mode === 'team') return;
     if (m.mode === 'territory' || m.mode === 'cliff' || m.mode === 'ice' || m.mode === 'koth') { if (G) endRoad(); hideResult(); if (window.KOTH) KOTH.start(m); else toast(T('Обнови игру, чтобы играть в «Царь горы»', 'Update the game to play King of the Hill')); return; }
+    if (m.mode === 'free' && (m.roam || m.map === 'arena' || m.map === 'pauberg')) { if (G) endRoad(); hideResult(); if (window.KOTH && KOTH.active) KOTH.stop();
+      if (m.map === 'pauberg') { if (window.__TX && __TX.startNet) __TX.startNet(m); } else if (window.__arNet) __arNet.start(m); else toast(T('Обнови игру', 'Update the game')); return; }
     if (m.mode === 'taxi') { if (G) endRoad(); hideResult(); if (window.KOTH && KOTH.active) KOTH.stop(); if (window.__TX && __TX.startNet) __TX.startNet(m); else toast(T('Обнови игру, чтобы играть в «Таксистов»', 'Update the game to play Taxi Rivals')); return; }
     if (window.KOTH && KOTH.active) KOTH.stop();
     onModeStart(m);
@@ -15670,6 +15672,7 @@ render();setInterval(render,500);
   net.on('mode.result', (m) => {
     if (window.KOTH && KOTH.id === m.raceId) { KOTH.onResult(m); return; }
     if (window.__TX && __TX.net && __TX.net.id === m.raceId) { __TX.onNetResult(m); return; }
+    if (window.__arNet && __arNet.result(m)) return;
     if (G && m.raceId === G.id) {
       G.over = true; G.result = m;
       speed = 0; cdEl.style.display = 'none';
@@ -15731,6 +15734,7 @@ render();setInterval(render,500);
     else if (m.mode === 'coop') { const unit = S.obj === 'coins' ? '💰' : S.obj === 'survive' ? T('с', 's') : T('м', 'm'); ch(T('Цель', 'Goal'), S.cur + '/' + S.goal + ' ' + unit); ch(T('Аварий', 'Crashes'), S.crashes); if (S.obj !== 'survive') ch(T('Монет', 'Coins'), S.coins); }
     else if (m.mode === 'survival') { ch(T('Участников', 'Players'), S.total); }
     else if (m.mode === 'taxi') { ch(T('Игроков', 'Players'), S.humans); if (S.bots) ch(T('Ботов', 'Bots'), S.bots); ch(T('Пассажиров', 'Passengers'), S.rides); ch(T('Карта', 'Map'), T('Пауберг', 'Pauberg')); }
+    else if (m.mode === 'free' && m.summary && m.summary.roam) { ch(T('Игроков', 'Players'), m.summary.humans || (m.rows || []).length); ch(T('Карта', 'Map'), MAPN[m.map] ? T(MAPN[m.map][0], MAPN[m.map][1]) : m.map); }
     else if (m.mode === 'free') { ch(T('Монет собрано', 'Coins'), S.coins); ch(T('Трафик', 'Traffic'), S.traffic ? T('вкл', 'on') : T('выкл', 'off')); }
     else if (m.mode === 'team') { ch(T('Трасса', 'Track'), m.len + ' ' + T('м', 'm')); }
     return c.join('');
@@ -18935,7 +18939,7 @@ function arPause(on){if(!AG||AG.over)return;AG.paused=on;if(!on){arModal.style.d
    choice.checked=enabled;choice.onchange();arSetTrail(enabled);arPause(false)};
   $('arQuit').before(btn);
  }
- $('arRes').onclick=()=>arPause(false);$('arAgain').onclick=()=>{arModal.style.display='none';arStart(true)};$('arQuit').onclick=()=>{arModal.style.display='none';arStop();showPage('mainPage')}}
+ $('arRes').onclick=()=>arPause(false);$('arAgain').onclick=()=>{arModal.style.display='none';arStart(true)};$('arQuit').onclick=()=>{arModal.style.display='none';arStop();showPage('mainPage')};if(AG.net)ARN.pause()}
 function arPick(){let v=hvEq();const rent=!v;if(!v)v=hvSpec('mt_grom');return{v,rent}}
 function arStart(again){
  arBuild();const W=AW,{v,rent}=arPick();
@@ -19005,6 +19009,7 @@ function arFrame(){
   // интерфейс
   if(now-(G.hudT||0)>120){G.hudT=now;if(G.waypoint!=null)arUpdateGuide(G);if(!G.casual){setGauge('arTime',arFmt(G.dur-Math.max(0,G.t)));setGauge('arScore',G.score);setGauge('arStars',G.stars+'/12')}setGauge('arSpd',sv(Math.abs(c.v)*G.v.maxSpeed/c.st.vmax))}
  }else{HVA.snd.on=false;hvAudioTick()}
+ if(G.net)try{ARN.tick(G,dt)}catch(e){console.warn('arena net',e)}
  // камера
  if(arFpOn()&&G.m){arFpCam(G,dt);return}
  if(G.m&&!G.m.visible)G.m.visible=true;fxCk.visible=false;
@@ -19033,6 +19038,81 @@ function arFrame(){
  choice.onchange=()=>{try{localStorage.setItem('gonshchikJustDrive',choice.checked?'1':'0')}catch(e){}refreshArena()};
  refreshArena();new MutationObserver(refreshArena).observe(document.documentElement,{attributeFilter:['lang']});
  back.before(d);$('playArena').onclick=()=>{uiSound();arStart()}}}
+
+/* v462: онлайн «Свободный заезд» на арене монстров. Каждый катается на своей арене (физика у себя),
+ * сервер (lib/roam.js, 2.35.0) пересылает положения: x, y, z, курс, наклоны. Чужие машины — те же модели,
+ * что выбрал бы сам игрок: свой тяжеловес или прокатный «Гром». Толкаемся без аварий, наград нет. */
+const ARN=(()=>{
+ const send=o=>{try{if(window.NET&&NET.net)NET.net.send(o)}catch(e){}};
+ const sNow=()=>{try{return NET.net.serverNow()}catch(e){return Date.now()}};
+ const nm=n=>Array.isArray(n)?n[0]:String(n==null?'':n);
+ let A=null;
+ const box=document.createElement('div');box.id='arNet';arHud.append(box);
+ const css=document.createElement('style');css.textContent=`#arNet{display:none;position:absolute;left:50%;top:calc(8px + var(--sat,0px));transform:translateX(-50%);background:#0b1626d9;border:1px solid #2c4a68;border-radius:12px;padding:6px 12px;color:#e8f1ff;font:700 13px system-ui,sans-serif;text-align:center;pointer-events:none;max-width:min(520px,70vw);z-index:5}
+#arNet small{display:block;color:#9fb6c8;font-weight:600;font-size:11px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.arNetOn #arNet{display:block}`;document.head.append(css);
+ function remSpec(car){return hvSpec(car)||hvSpec('mt_grom')}
+ function tag(r){const c=document.createElement('canvas');c.width=256;c.height=56;const g=c.getContext('2d');
+  g.fillStyle='rgba(10,14,22,.85)';g.beginPath();g.roundRect?g.roundRect(4,6,248,44,14):g.rect(4,6,248,44);g.fill();
+  g.font='bold 24px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#ffd45e';let s=nm(r.name);if(s.length>16)s=s.slice(0,15)+'…';g.fillText(s,128,29);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));sp.renderOrder=6;sp.scale.set(4.4,.96,1);return sp}
+ function addRem(g){const v=remSpec(g.car);let m;try{m=garageModel(v)}catch(e){m=new THREE.Group()}
+  m.rotation.order='YXZ';m.userData.hvExt={air:false,land:0,rough:1.2};m.traverse(o=>{if(o.isMesh)o.castShadow=AW.shadows});
+  const bb=new THREE.Box3().setFromObject(m);
+  const y=g.y||arH(g.x,g.z);m.position.set(g.x,y,g.z);m.rotation.set(0,g.yaw||0,0);m.visible=false;AW.sc.add(m);
+  const r={id:g.id,name:g.name,car:g.car,v,m,buf:[],x:g.x,y,z:g.z,yaw:g.yaw||0,p:0,r:0,s:0,left:!!g.left};
+  r.tag=tag(r);r.tag.position.set(0,bb.max.y+1.3,0);m.add(r.tag);return r}
+ function dropRem(r){try{AW.sc.remove(r.m);r.tag.material.map.dispose();r.tag.material.dispose()}catch(e){}}
+ const ang=(a,b,u)=>{let d=b-a;d=Math.atan2(Math.sin(d),Math.cos(d));return a+d*u};
+ function interp(r,t){const b=r.buf;if(!b.length)return;let a=b[0],z=b[b.length-1];
+  if(t<=a.t)z=a;else if(t>=z.t)a=z;else for(let i=1;i<b.length;i++)if(b[i].t>=t){a=b[i-1];z=b[i];break}
+  const u=z===a?0:(t-a.t)/Math.max(1,z.t-a.t);
+  r.x=a.x+(z.x-a.x)*u;r.y=a.y+(z.y-a.y)*u;r.z=a.z+(z.z-a.z)*u;r.yaw=ang(a.yaw,z.yaw,u);r.p=ang(a.p,z.p,u);r.r=ang(a.r,z.r,u);r.s=a.s+(z.s-a.s)*u}
+ function panel(){if(!A)return;const list=[...A.rem.values()].filter(r=>!r.left);
+  box.innerHTML='🌐 '+hvT('Свободный заезд онлайн','Online free ride')+' · '+(list.length+1)+' '+hvT('на арене','on the arena')+'<small>'+[hvT('Ты','You')].concat(list.map(r=>nm(r.name))).map(s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')).join(' · ')+'</small>'}
+ function start(m){
+  if(A&&A.id===m.raceId){A.goAt=m.goAt;return}
+  stop();
+  try{arStart()}catch(e){console.error('arena net start',e);return}
+  if(!AG)return;
+  A={id:m.raceId,goAt:m.goAt,rem:new Map(),q:0,lastSend:0,delay:160,me:window.NET&&NET.me,panT:0,over:false,slot:m.slot};
+  AG.net=A;
+  const sl=m.me||m.slot;if(sl){const c=AG.c;Object.assign(c,{x:sl.x,z:sl.z,yaw:sl.yaw!=null?sl.yaw:c.yaw,v:0,px:0,pz:0,vy:0,air:false,pitch:0,roll:0,pr:0});c.y=arH(c.x,c.z)}
+  for(const g of m.grid||[]){if(g.id===A.me||g.left)continue;try{A.rem.set(g.id,addRem(g))}catch(e){console.warn('arena remote',e)}}
+  document.body.classList.add('arNetOn');try{NET.view='arena'}catch(e){}panel();
+ }
+ function stop(){if(!A)return;for(const r of A.rem.values())dropRem(r);A.rem.clear();if(AG&&AG.net===A)AG.net=null;A=null;document.body.classList.remove('arNetOn');
+  try{arStop()}catch(e){}try{if(NET.view==='arena')NET.view='main'}catch(e){}}
+ function tick(G,dt){const N=G.net;if(!N||N!==A)return;const c=G.c,t=sNow(),pn=performance.now();
+  if(pn-N.lastSend>66&&!N.over){N.lastSend=pn;send({t:'race.state',q:++N.q,x:+c.x.toFixed(2),y:+c.y.toFixed(2),z:+c.z.toFixed(2),h:+c.yaw.toFixed(3),p:+(c.pitch||0).toFixed(3),r:+(c.roll||0).toFixed(3),s:+(Math.abs(c.v)*G.v.maxSpeed/c.st.vmax).toFixed(1),ts:t})}
+  const rt=t-N.delay;
+  for(const r of N.rem.values()){if(r.left){r.m.visible=false;continue}if(!r.buf.length)continue;
+   interp(r,rt);r.m.visible=true;r.m.position.set(r.x,r.y,r.z);r.m.rotation.set(r.p,r.yaw,r.r);try{v2Spin(r.m,r.s/3.6,dt,0)}catch(e){}
+   // толкаемся с соперником, без аварии
+   const dx=c.x-r.x,dz=c.z-r.z,d=Math.hypot(dx,dz);
+   if(d<3.4&&d>.01&&Math.abs(c.y-r.y)<2.6){const k=(3.4-d)*.5;c.x+=dx/d*k;c.z+=dz/d*k;c.v*=.93}}
+  if(pn-N.panT>700){N.panT=pn;panel()}}
+ function pause(){if(!A)return;
+  const p=arModal.querySelector('p');if(p)p.textContent=hvT('Свободный заезд онлайн · соперники не ждут','Online free ride · others keep driving');
+  const again=$('arAgain');again.textContent=hvT('НА СТАРТ','TO START');
+  again.onclick=()=>{arModal.style.display='none';const sl=A&&A.slot,c=AG.c;if(sl){Object.assign(c,{x:sl.x,z:sl.z,yaw:sl.yaw,v:0,px:0,pz:0,vy:0,air:false,pitch:0,roll:0,pr:0,rot:0,crash:0});c.y=arH(c.x,c.z)}else arRespawn();arPause(false)};
+  $('arQuit').textContent=hvT('ВЫЙТИ','LEAVE');
+  $('arQuit').onclick=()=>{arModal.style.display='none';send({t:'room.leave'});stop();showPage('mainPage')}}
+ function result(m){if(!A||A.id!==m.raceId)return false;A.over=true;const N=A;
+  setTimeout(()=>{if(A!==N)return;stop();showPage('mainPage');try{window.__modes&&__modes.showResult(m)}catch(e){console.error(e)}},900);return true}
+ (function hook(){const api=window.NET&&NET.api;if(!api||!api.ensure){setTimeout(hook,800);return}const net=api.ensure();
+  net.on('race.snap',m=>{if(!A||!m.p||!m.p.length||m.p[0].length!==12)return;
+   for(const e of m.p){if(e[0]===A.me)continue;const r=A.rem.get(e[0]);if(!r)continue;r.left=!!e[5];if(!e[6])continue;
+    r.buf.push({t:m.ts,x:e[1],z:e[2],s:e[3],yaw:e[8],y:e[9],p:e[10],r:e[11]});if(r.buf.length>30)r.buf.shift()}});
+  net.on('mode.event',m=>{if(!A||m.raceId!==A.id)return;
+   if(m.k==='join'&&m.id!==A.me&&!A.rem.has(m.id)){try{const sl=AG?{x:AG.c.x,z:AG.c.z}:{x:-24,z:-42};A.rem.set(m.id,addRem({id:m.id,name:m.name,car:m.car,x:sl.x,z:sl.z,yaw:0}))}catch(e){}panel()}
+   else if(m.k==='left'){const r=A.rem.get(m.id);if(r){r.left=true;r.m.visible=false}panel()}});
+  net.on('room.left',()=>{if(A&&!A.over){stop();showPage('mainPage')}});
+  net.on('room.closed',()=>{if(A&&!A.over){stop();showPage('mainPage')}});
+ })();
+ return {start,stop,tick,pause,result,get active(){return A}};
+})();
+window.__arNet=ARN;
 
 /* вид из кабины на арене: тот же салон, что и в обычном заезде, камера привязана к кабине */
 let arFp=false;try{arFp=localStorage.getItem('gonshchikArenaFp')==='1'}catch(e){}
@@ -31642,7 +31722,7 @@ function giSum(){const s=Math.floor(GI.t),b=giBest();if(s>b)try{localStorage.set
  return 'Продержался: <b>'+f(s)+'</b>'+(s>b?' · <span style="color:#ffd21f">новый рекорд!</span>':' · рекорд: <b>'+f(b)+'</b>')+'<br>Уворотов: <b>'+GI.dodges+'</b> · заработано: <b>'+GI.earned+'</b> монет'}
 TX.GI=GI;
 TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.start(opt));return}try{
- if(!TX.built)buildScene();buildHud();resetState();S.giants=!!(opt&&opt.giants);S.free=!!(opt&&opt.free)&&!S.giants;TX.lastOpt=S.giants?{giants:true}:S.free?{free:true}:undefined;treesReset();flInit();
+ if(!TX.built)buildScene();buildHud();resetState();S.giants=!!(opt&&opt.giants);S.free=!!(opt&&(opt.free||opt.net&&opt.net.free))&&!S.giants;TX.lastOpt=S.giants?{giants:true}:S.free?{free:true}:undefined;treesReset();flInit();
  const spec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;S.passUnit=equippedUnit;S.passMeters=0;S.passTop=0;S.spec=spec;S.vmax=Math.min(driveLimit(spec),210)/3.6;
  // старт — на случайной улице
  const e=C.edges[Math.floor(Math.random()*C.edges.length)],dir=1,p=laneP(e.id,dir,e.len/2);S.x=p.x;S.z=p.z;S.th=Math.atan2(-p.dx,-p.dz);if(opt&&opt.slot){S.x=opt.slot.x;S.z=opt.slot.z;S.th=opt.slot.yaw}
@@ -31709,11 +31789,11 @@ function nFeed(t,c){const N=TX.net;if(!N)return;N.feed.push({t,c:c||'#cfe',at:pe
 /* машины соперников и ботов */
 function nTag(r){const c=r.tagC||(r.tagC=document.createElement('canvas'));c.width=256;c.height=64;const g=c.getContext('2d');g.clearRect(0,0,256,64);
  g.fillStyle=r.bot?'rgba(40,46,60,.82)':'rgba(10,14,22,.85)';g.beginPath();g.roundRect?g.roundRect(4,8,248,48,14):g.rect(4,8,248,48);g.fill();g.strokeStyle='#ffd21f';g.lineWidth=3;g.stroke();
- g.fillStyle='#fff';g.font='bold 24px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';let s=(r.bot?'🤖 ':'')+nName(r.name);if(s.length>14)s=s.slice(0,13)+'…';g.fillText(s+'  '+r.done+'/'+(TX.net?TX.net.rides.length:5),128,33);
+ g.fillStyle='#fff';g.font='bold 24px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';let s=(r.bot?'🤖 ':'')+nName(r.name);if(s.length>14)s=s.slice(0,13)+'…';g.fillText(TX.net&&TX.net.free?s:s+'  '+r.done+'/'+(TX.net?TX.net.rides.length:5),128,33);
  if(!r.tag){r.tex=new THREE.CanvasTexture(c);r.tag=new THREE.Sprite(new THREE.SpriteMaterial({map:r.tex,depthTest:false,transparent:true}));r.tag.renderOrder=6;r.tag.scale.set(3.6,.9,1);r.m.add(r.tag)}else r.tex.needsUpdate=true;r.tagDone=r.done}
 function nRemote(g){const Tm=trafficTemplates();const t=Tm.find(q=>q.userData.id===g.car)||Tm.find(q=>q.userData.id==='sport')||Tm[0];const m=t.clone();
  const bb=new THREE.Box3().setFromObject(t);const bike=/^moto_|ural/.test(g.car||'');
- if(!bike){try{const sg=taxiSign();sg.position.set(0,bb.max.y+.12,(bb.min.z+bb.max.z)/2);m.add(sg)}catch(e){}}
+ if(!bike&&!(TX.net&&TX.net.free)){try{const sg=taxiSign();sg.position.set(0,bb.max.y+.12,(bb.min.z+bb.max.z)/2);m.add(sg)}catch(e){}}
  m.position.set(g.x,0,g.z);m.rotation.y=g.yaw||0;TX.scene.add(m);
  const r={id:g.id,name:g.name,bot:!!g.bot,car:g.car,m,buf:[],x:g.x,z:g.z,yaw:g.yaw||0,s:0,done:g.done||0,left:!!g.left,hl:t.userData.hl||2.2,top:bb.max.y};
  nTag(r);r.tag.position.set(0,bb.max.y+1.6,0);if(r.left)m.visible=false;return r}
@@ -31733,7 +31813,10 @@ function setupTaxiStandings(){
  };
  hud.stats.replaceChildren(toggle,details);
 }
-function nPanel(force){const N=TX.net;if(!N||!hud.stats)return;const now=performance.now();if(!force&&now-N.panAt<250)return;N.panAt=now;const n=N.rides.length;
+function nPanel(force){const N=TX.net;if(!N||!hud.stats)return;if(N.free){const now=performance.now();if(!force&&now-N.panAt<700)return;N.panAt=now;const list=[...N.rem.values()].filter(r=>!r.left);const fd=N.feed.filter(f=>now-f.at<6000);
+  const h='<div class="nG">🏙️ Свободный заезд по Паубергу · '+(list.length+1)+' в городе</div><div class="nT"><div class="me"><span>Ты</span><b></b></div>'+list.slice(0,7).map(r=>'<div><span>'+nEsc(nName(r.name))+'</span><b></b></div>').join('')+'</div>'+(fd.length?'<div class="nF">'+fd.map(f=>'<div style="color:'+f.c+'">'+nEsc(f.t)+'</div>').join('')+'</div>':'');
+  const tg=hud.stats.querySelector('.nCompact');if(tg){const sm='<span class="nScore"><span>🏙️ '+(list.length+1)+'</span></span>';if(sm!==N.summary){N.summary=sm;tg.innerHTML=sm}}
+  if(h!==N.panH){N.panH=h;(tg?tg.nextElementSibling:hud.stats).innerHTML=h}return}const now=performance.now();if(!force&&now-N.panAt<250)return;N.panAt=now;const n=N.rides.length;
  const rows=[{id:'me',name:'Ты',done:N.done,me:1,fin:N.fin,place:N.place}];for(const r of N.rem.values())if(!r.left)rows.push({id:r.id,name:(r.bot?'🤖 ':'')+nName(r.name),done:r.done,fin:r.fin,place:r.place});
  rows.sort((a,b)=>(a.fin&&b.fin?a.place-b.place:a.fin?-1:b.fin?1:b.done-a.done)||(a.me?-1:b.me?1:0));
  const myI=rows.findIndex(r=>r.me);let show=rows.slice(0,4);if(myI>=4)show=rows.slice(0,3).concat(rows[myI]);
@@ -31756,8 +31839,8 @@ function netTick(dt,now){const N=TX.net;if(!N)return;
  if(N.imm>0)N.imm-=dt;if(S.stun>0)S.stun-=dt;
  const sNow=nNow();
  // старт: до сигнала машина стоит
- if(!N.go){const left=(N.goAt-sNow)/1000;if(left>0){S.lock=true;S.v=0;const k=Math.ceil(left);if(N.cdN!==k){N.cdN=k;hud.state.innerHTML='🚦 <b>Старт через '+k+'</b> · подбери '+N.rides.length+' пассажиров';try{if(k<=3)uiSound()}catch(e){}}}
-  else{N.go=true;S.lock=false;try{tone(880,.18,'square',.08)}catch(e){}if(N.ph==='seek'||!S.pick)netPickup();else nState()}}
+ if(!N.go){const left=(N.goAt-sNow)/1000;if(left>0){S.lock=true;S.v=0;const k=Math.ceil(left);if(N.cdN!==k){N.cdN=k;hud.state.innerHTML='🚦 <b>Старт через '+k+'</b> · '+(N.free?'свободный заезд':'подбери '+N.rides.length+' пассажиров');try{if(k<=3)uiSound()}catch(e){}}}
+  else{N.go=true;S.lock=false;try{tone(880,.18,'square',.08)}catch(e){}if(N.free)hud.state.innerHTML='🏙️ <b>Свободный заезд</b> · катайтесь вместе, выход через паузу';else if(N.ph==='seek'||!S.pick)netPickup();else nState()}}
  // отправка своего положения ~15 раз в секунду
  if(now-N.lastSend>66&&!N.over){N.lastSend=now;nSend({t:'race.state',q:++N.q,sig:roadSignals.mask,x:+S.x.toFixed(2),z:+S.z.toFixed(2),h:+S.th.toFixed(3),s:+(Math.abs(S.v)*3.6).toFixed(1),ts:sNow})}
  // соперники
@@ -31776,7 +31859,7 @@ TX.startNet=function(m){
  if(old&&old.id===m.raceId){old.goAt=m.goAt;if(m.me&&(m.me.ri!==old.ri||m.me.done!==old.done)){old.ri=m.me.ri;old.done=m.me.done;old.ph=m.me.ph;if(old.go&&S.phase!=='board'&&S.phase!=='drop')netPickup()}return}
  if(TX.on)TX.exit(true);
  const me=window.NET&&NET.me;
- const N={id:m.raceId,goAt:m.goAt,rides:m.rides||[],rules:m.rules||{},ri:0,ph:'seek',done:0,fin:false,place:0,finT:null,over:false,go:false,lastSend:0,q:0,rem:new Map(),feed:[],panAt:0,panH:'',delay:160,imm:0,left:0,endAt:0};
+ const N={free:!!m.free,id:m.raceId,goAt:m.goAt,rides:m.rides||[],rules:m.rules||{},ri:0,ph:'seek',done:0,fin:false,place:0,finT:null,over:false,go:false,lastSend:0,q:0,rem:new Map(),feed:[],panAt:0,panH:'',delay:160,imm:0,left:0,endAt:0};
  if(m.me){N.ri=m.me.ri||0;N.done=m.me.done||0;N.ph=m.me.ph||'seek'}
  TX.net=N;
  try{if(m.city&&C.nodes&&m.city!==C.netCity)console.warn('taxi net: город не совпадает с сервером',m.city)}catch(e){}
@@ -31787,7 +31870,7 @@ TX.startNet=function(m){
  document.body.classList.add('txNet');if(isPhone())setupTaxiStandings();try{NET.view='taxi'}catch(e){}
  S.phase='free';S.lock=true;hud.state.innerHTML='🚦 <b>Приготовься</b>';nPanel(true)};
 TX.onNetResult=function(m){const N=TX.net;if(!N||N.id!==m.raceId)return;N.over=true;S.lock=true;nState();
- const w=m.rows&&m.rows[0];if(w)nFeed(w.id===(window.NET&&NET.me)?'🏆 Ты победил!':'🏆 Победил '+(w.bot?'🤖 ':'')+nName(w.name),'#ffd21f');
+ const w=!N.free&&m.rows&&m.rows[0];if(w)nFeed(w.id===(window.NET&&NET.me)?'🏆 Ты победил!':'🏆 Победил '+(w.bot?'🤖 ':'')+nName(w.name),'#ffd21f');
  setTimeout(()=>{if(TX.net!==N)return;TX.exit(true);try{window.__modes&&__modes.showResult(m)}catch(e){console.error(e)}},1500)};
 function netLeave(){nSend({t:'room.leave'});TX.exit(true);try{NET.view='main'}catch(e){}showPage('mainPage')}
 TX.netLeave=netLeave;
@@ -31801,6 +31884,7 @@ function netCleanup(){const N=TX.net;if(!N)return;for(const r of N.rem.values())
  net.on('mode.event',m=>{const N=TX.net;if(!N||m.raceId!==N.id)return;const me=window.NET&&NET.me,r=N.rem.get(m.id),nm=r?(r.bot?'🤖 ':'')+nName(r.name):'?';
   if(m.k==='fin'){if(m.id===me){N.fin=true;N.place=m.place;N.finT=m.time;nState();nFeed('🏁 Финиш! '+m.place+'-е место','#7dff9a');try{rewardSound()}catch(e){}}else{if(r){r.fin=true;r.place=m.place;r.done=m.n}nFeed('🏁 '+nm+' — '+m.place+'-е место','#ffd21f')}}
   else if(m.k==='drop'&&m.id!==me){if(r)r.done=m.n}
+  else if(m.k==='join'&&N.free&&m.id!==me&&!N.rem.has(m.id)){try{N.rem.set(m.id,nRemote({id:m.id,name:m.name,car:m.car,x:S.x,z:S.z,yaw:0}))}catch(e){}nFeed('➕ '+nName(m.name)+' приехал','#7dff9a')}
   else if(m.k==='left'){if(r){r.left=true;r.m.visible=false}nFeed('➖ '+nm+(m.why==='offline'?' потерял связь':' вышел'),'#8fa3b8')}
   nPanel(true)});
  net.on('taxi.fix',m=>{const N=TX.net;if(!N||m.raceId!==N.id)return;S.x=m.x;S.z=m.z;S.th=m.yaw;S.v=0});
