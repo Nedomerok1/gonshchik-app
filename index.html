@@ -460,6 +460,7 @@ ML.busy=false;window.__mapLoad=ML})();
 <div class="caseCard potCard"><div class="caseTop"><div class="caseIcon" data-t="ЗЕЛЬЯ"></div><div><div class="caseName">КЕЙС «ЗЕЛЬЯ»</div><div class="caseMeta">Бусты на 2, 7 или 15 минут: тюнинг на максимуме, скорость ×2, монеты ×2, алмазы ×2</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 6000 монет</div><button id="openPotionCase">КУПИТЬ</button></div>
 <div class="caseCard styleCard"><div class="caseTop"><div class="caseIcon" data-t="СТАЙЛИНГ"></div><div><div class="caseName">КЕЙС «СТАЙЛИНГ»</div><div class="caseMeta">46 вариантов тюнинга · один предмет в кейсе</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 3000 монет</div><button id="openStyleCase">КУПИТЬ</button></div>
 <div class="caseCard lsCard"><div class="caseTop"><div class="caseIcon" data-t="ЭКРАНЫ"></div><div><div class="caseName">КЕЙС «ЭКРАНЫ»</div><div class="caseMeta">19 загрузочных экранов перед заездом</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 5000 монет</div><button id="openScreenCase">КУПИТЬ</button></div>
+<div class="caseCard hornCard"><div class="caseTop"><div class="caseIcon" data-t="КЛАКСОНЫ"></div><div><div class="caseName">КЕЙС «КЛАКСОНЫ»</div><div class="caseMeta">13 звуков сигнала: от пищалки до «Кукарачи». Ставятся на любую машину</div></div></div><div class="casePrice"><span class="coinGlyph" aria-label="Монеты"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9 8.5h5a2 2 0 0 1 0 4H10a2 2 0 0 0 0 4h5M12 6.5v11"/></svg></span> 2500 монет</div><button id="openHornCase">КУПИТЬ</button></div>
 <div id="rollBox" class="rollBox"><div class="rollTitle">ОТКРЫТИЕ КЕЙСА «РОССИЯ»</div><div class="rollWindow"><div id="rollTrack" class="rollTrack"></div></div><div class="rollMarker"></div></div>
  <div id="caseResult" class="caseResult"></div><button class="back secondary" id="shopBack">НАЗАД</button></section>
  <section id="garagePage" class="page"><h1 style="font-size:34px">ГАРАЖ</h1><div class="caseMeta">Осмотр и выбор автомобиля</div><canvas id="garagePreview" class="garagePreview"></canvas><div id="garageSelectedName" class="garageTitle">СТАРТОВАЯ МАШИНА</div><div id="garageList" class="garageList"></div><div class="garageTitle" id="plateTitle">НОМЕРА</div><div id="plateList" class="garageList"></div><div class="garageTitle" id="paintTitle">ОКРАСЫ</div><div id="paintList" class="garageList"></div><button class="back secondary" id="garageBack">НАЗАД</button></section>
@@ -2949,6 +2950,10 @@ function itemSortOptions(select,tab){
    option('fitted','Сначала установленные','Fitted first');
   }
  }
+ if(tab==='horn'){
+  option('rare','Сначала редкие','Rarest first');option('common','Сначала обычные','Common first');
+  option('selected','Сначала установленный','Installed first');
+ }
  if(tab==='ls'){
   option('selected','Сначала выбранный','Selected first');
   option('video','Сначала анимация','Animated first');option('winter','Сначала НГ 2027','New Year first');
@@ -4454,18 +4459,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v456'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v457'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
-  const demo=add('button',tr('Показать в гараже','Show in garage'));
-  demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('washBtn');e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
+  const demo=add('button',tr('Показать в магазине','Show in shop'));
+  demo.onclick=()=>{panel.close();$('shopBtn').click();try{const t=[...document.querySelectorAll('#shopPage .phTabs button')][2];t&&t.click()}catch{}requestAnimationFrame(()=>{const e=$('openHornCase').closest('.caseCard');e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v456')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v457')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -14180,7 +14185,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v456';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v457';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -32117,7 +32122,7 @@ $('devPage').before(invPage);
 const TABS=[
  ['c','КЕЙСЫ','CASES'],['look','ВНЕШНОСТЬ МАШИНЫ','CAR APPEARANCE'],
  ['p','ЗЕЛЬЯ','POTIONS'],['ls','ЗАГРУЗОЧНЫЕ ЭКРАНЫ','LOADING SCREENS'],
- ['profile','ПРОФИЛЬ','PROFILE'],['garage','ГАРАЖ','GARAGE']
+ ['horn','КЛАКСОНЫ','HORNS'],['profile','ПРОФИЛЬ','PROFILE'],['garage','ГАРАЖ','GARAGE']
 ];
 const looks=[['style','СТАЙЛИНГ','STYLING'],['paint','ОКРАСЫ','PAINTS'],['plate','НОМЕРА','PLATES']];
 const priority=document.createElement('select');
@@ -32217,7 +32222,7 @@ function render(){
  const en=EN_();invPage.querySelector('h1').textContent=L('ИНВЕНТАРЬ','INVENTORY');$('invBack').textContent=L('НАЗАД','BACK');
  logBtn.textContent=L('История выпадений','Car drop history');logBtn.disabled=!!busy;logBtn.hidden=tab!=='c';
  const tb=$('invTabs');tb.innerHTML='';
- const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),style:Object.values(styleStock).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:1+LSX.st.own.length};counts.look=counts.style+counts.paint+counts.plate;
+ const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),style:Object.values(styleStock).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:1+LSX.st.own.length,horn:window.__horns?window.__horns.count():1};counts.look=counts.style+counts.paint+counts.plate;
  TABS.forEach(([k,r,e])=>{const b=document.createElement('button');b.className='secondary invTab'+(tab===k?' on':'');b.setAttribute('aria-pressed',tab===k);b.append(document.createTextNode(en?e:r));if(counts[k]){const s=document.createElement('small');s.textContent=counts[k];b.append(s)}b.onclick=()=>{if(busy||tab===k)return;uiSound();tab=k;render()};tb.append(b)});
  const g=$('invGrid');g.replaceChildren();sections=[];
  invTools.hidden=tab==='profile'||tab==='garage';
@@ -32253,6 +32258,7 @@ function render(){
  if(tab==='look')section('paint',[...new Set(ownedPaints)].map(id=>PAINTS.find(p=>p.id===id)).filter(Boolean).map(paintTile));
  if(tab==='look')section('plate',[...new Set(ownedPlates)].map(id=>PLATES.find(p=>p.id===id)).filter(Boolean).map(plateTile));
  if(tab==='ls')section('ls',LSX.tiles());
+ if(tab==='horn'&&window.__horns)section('horn',window.__horns.tiles());
  sortInventory();
  const any=sections.length>0;
  if(!any){const d=document.createElement('div');d.className='invEmpty';d.textContent=({look:L('Здесь появятся детали стайлинга, окрасы и номера.','Styling parts, paints and plates will appear here.'),c:L('Кейсов нет. Купи их в магазине.','No cases. Buy some in the shop.'),p:L('Зелий нет. Открой кейс «Зелья».','No potions. Open a Potions case.')})[tab];g.append(d);
@@ -32500,6 +32506,7 @@ function flick(d,box,j,credited,signal){return new Promise(resolve=>{const en=EN
  else if(d.k==='plate'){src=plateDeck();drawF=drawPlate;win=pickBy(src,'c')}
  else if(d.k==='style'){src=styleDrops;drawF=styleChip;win=src.find(x=>x.id===credited)}
  else if(d.k==='ls'){src=LS_CASE;drawF=(c,it)=>window.__lsDrawNY(c,it);win=credited?LS_CASE.find(o=>o.id===credited):pickBy(LS_CASE,'c')}
+ else if(d.k==='horn'){const H=window.__horns;src=H.DROP;drawF=H.draw;win=H.roll()}
  else{src=POT_ITEMS.filter(it=>it.c);drawF=(c,it)=>drawPotion(c,it,true);win=pickBy(src,'c')}
  let n=j*3;const iv=setInterval(()=>{drawF(cv,src[((n++)*(d.k==="paint"||d.k==="plate"||d.k==="ny"?17:1))%src.length]);if(j===0)try{if(sfxEnabled&&audioCtx)tickSound(n)}catch(e){}},90);
  // Skipping the animation must still grant the rolled item exactly once.
@@ -32538,6 +32545,7 @@ function flick(d,box,j,credited,signal){return new Promise(resolve=>{const en=EN
    cell.style.setProperty('--q','#7df9ff');
    info.textContent=LSX.nm(LSX.get(win.id))+' · ×'+LSX.count(win.id);
   }
+  else if(d.k==='horn'){const H=window.__horns;H.add(win.id);cell.style.setProperty('--q',PQC[win.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=PQC[win.q];b.textContent=L(win.n[0],win.n[1]);info.append(b,document.createElement('br'),document.createTextNode(PQN[win.q][en?1:0]+' · '+L('шанс ','chance ')+win.c+'% · ×'+H.get().own[win.id]));if(!signal.aborted&&box.childElementCount===1)setTimeout(()=>H.play(win.id),150)}
   else{INV.p[win.id]=(INV.p[win.id]||0)+1;invSave();cell.style.setProperty('--q',PQC[win.d.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=win.t.c;b.textContent=L(win.t.n[0],win.t.n[1]);info.append(b,document.createElement('br'),document.createTextNode(win.d.m+L(' мин · ',' min · ')+L(win.t.d[0],win.t.d[1])+' · '+L('шанс ','chance ')+win.c+'%'))}
   resolve({it:win,dup})};
  const finish=setTimeout(award,2200+j*260);
@@ -32634,6 +32642,137 @@ function styleChip(cv,it){
 {const pc=$('pvClose');if(pc){const o=pc.onclick;pc.onclick=function(){const b=$('pvPlate');b.style.width='';b.style.height='';return o&&o.apply(this,arguments)}}}
 
 Object.assign(EN,{'19 загрузочных экранов перед заездом':'19 pre-race loading screens','КЕЙС «ЭКРАНЫ»':'CASE “SCREENS”','ИНВЕНТАРЬ':'INVENTORY','КЕЙС «ЗЕЛЬЯ»':'CASE “POTIONS”','Бусты на 2, 7 или 15 минут: тюнинг на максимуме, скорость ×2, монеты ×2, алмазы ×2':'Boosts for 2, 7 or 15 minutes: max tuning, speed ×2, coins ×2, gems ×2','6000 монет':'6000 coins','КУПИТЬ':'BUY','РАЗРАБОТЧИКИ':'DEVELOPERS'});
+// ---------- v457: коллекция клаксонов + кейс «КЛАКСОНЫ» (этап 3.5) ----------
+{
+const HKEY='gonshchikHorns';
+// q — редкость (цвет PQC), c — шанс в кейсе, %.
+// hold — звучит, пока держишь кнопку; tune — проигрывает мелодию целиком.
+const HORNS=[
+ {id:'std',q:'common',c:0,col:'#b6c4d6',n:['Заводской','Factory'],d:['Родной сигнал машины','The car\'s own horn']},
+ {id:'beep',q:'common',c:18,col:'#9fd3ff',n:['Пищалка','Beeper'],d:['Тонкий двойной писк малолитражки','Thin double beep of a city car'],
+  hold:{w:'square',f:[440,554],lp:1800,g:.09}},
+ {id:'dual',q:'common',c:16,col:'#c7d2fe',n:['Двухтональный','Dual-tone'],d:['Классический европейский сигнал','Classic European horn'],
+  hold:{w:'sawtooth',f:[350,440],lp:2000,g:.13}},
+ {id:'sport',q:'green',c:14,col:'#4ade80',n:['Спорткар','Sports car'],d:['Звонкий высокий сигнал','Bright high horn'],
+  hold:{w:'square',f:[523,659,784],lp:2600,g:.08}},
+ {id:'truck',q:'green',c:12,col:'#facc15',n:['Фура','Lorry'],d:['Низкий пневмосигнал тягача','Low air horn of a tractor unit'],
+  hold:{w:'sawtooth',f:[185,233,277],lp:1300,g:.17,att:.06}},
+ {id:'clown',q:'rare',c:9,col:'#fb7185',n:['Клоун','Clown'],d:['Резиновая груша: «пу-пук»','Rubber bulb: honk-honk'],
+  tune:{w:'square',lp:1500,g:.12,n:[[520,.15,380],[0,.07],[540,.22,360]]}},
+ {id:'goose',q:'rare',c:8,col:'#e5e7eb',n:['Гусь','Goose'],d:['Возмущённый гусь','An outraged goose'],
+  tune:{w:'sawtooth',lp:2400,g:.12,vib:[38,25],n:[[360,.13,300],[0,.05],[370,.24,290]]}},
+ {id:'bit8',q:'rare',c:7,col:'#38bdf8',n:['8-бит','8-bit'],d:['Сигнал из старой приставки','Horn from an old game console'],
+  tune:{w:'square',lp:5000,g:.07,n:[[523,.07],[659,.07],[784,.07],[1047,.18]]}},
+ {id:'ship',q:'epic',c:5,col:'#60a5fa',n:['Пароход','Steamship'],d:['Гудок большого судна','Whistle of a big ship'],
+  hold:{w:'sawtooth',f:[98,147,196],lp:650,g:.24,att:.18}},
+ {id:'train',q:'epic',c:4,col:'#c36bff',n:['Локомотив','Locomotive'],d:['Пятитональный тифон поезда','Five-chime train horn'],
+  hold:{w:'sawtooth',f:[311,370,440,494,622],lp:1700,g:.12,att:.08,det:6}},
+ {id:'siren',q:'epic',c:3,col:'#ef4444',n:['Сирена','Siren'],d:['Воющая сирена: «уи-у-уи-у»','A wailing siren'],
+  hold:{w:'square',f:[880],lp:2600,g:.17,lfo:[1.6,260]}},
+ {id:'aooga',q:'legend',c:2,col:'#ffd45e',n:['Ретро «Ау-у-га»','Retro “Ah-oo-ga”'],d:['Механический клаксон 1920-х','Mechanical 1920s klaxon'],
+  tune:{w:'sawtooth',lp:1400,g:.15,n:[[170,.42,430],[430,.22],[0,.08],[170,.42,430],[430,.22]]}},
+ {id:'fanfare',q:'legend',c:1.5,col:'#fbbf24',n:['Фанфары','Fanfare'],d:['Торжественный выход на старт','A grand entrance'],
+  tune:{w:'sawtooth',lp:2200,g:.11,n:[[392,.12],[523,.12],[659,.12],[784,.32],[659,.12],[784,.5]]}},
+ {id:'cucaracha',q:'mythic',c:.5,col:'#ff3b3b',n:['Кукарача','La Cucaracha'],d:['Та самая мелодия (народная)','That tune (folk song)'],
+  tune:{w:'square',lp:3200,g:.07,n:[[523,.12],[0,.03],[523,.12],[0,.03],[523,.12],[0,.03],[698,.3],[880,.3],[0,.12],[523,.12],[0,.03],[523,.12],[0,.03],[523,.12],[0,.03],[698,.3],[880,.45]]}}
+];
+const DROP=HORNS.filter(h=>h.c>0),byId=id=>HORNS.find(h=>h.id===id);
+let HS={own:{},sel:{}};
+function hLoad(){try{const o=JSON.parse(localStorage.getItem(HKEY)||'{}');HS={own:o&&typeof o.own==='object'&&o.own?o.own:{},sel:o&&typeof o.sel==='object'&&o.sel?o.sel:{}}}catch(e){HS={own:{},sel:{}}}}
+hLoad();
+function hSave(){for(const k of Object.keys(HS.own))if(!(HS.own[k]>0)||!byId(k))delete HS.own[k];for(const k of Object.keys(HS.sel))if(!HS.own[HS.sel[k]])delete HS.sel[k];try{localStorage.setItem(HKEY,JSON.stringify(HS))}catch(e){}}
+addEventListener('storage',e=>{if(e.key===HKEY)hLoad()});
+const unitNow=()=>{try{return equippedUnit||equippedCar||'sport'}catch(e){return 'sport'}};
+const selOf=u=>{const id=HS.sel[u];return id&&HS.own[id]&&byId(id)?id:'std'};
+
+// ---------- синтез ----------
+function hold(def,ctx,dest,t){
+ const g=ctx.createGain(),f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=def.lp;
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(def.g,t+(def.att||.03));
+ const os=def.f.map((fr,i)=>{const o=ctx.createOscillator();o.type=def.w;o.frequency.value=fr;if(def.det)o.detune.value=(i%2?1:-1)*def.det;o.connect(f);o.start(t);return o});
+ if(def.lfo){const l=ctx.createOscillator(),lg=ctx.createGain();l.type='triangle';l.frequency.value=def.lfo[0];lg.gain.value=def.lfo[1];l.connect(lg);os.forEach(o=>lg.connect(o.frequency));l.start(t);os.push(l)}
+ f.connect(g);g.connect(dest);
+ return {stop(t2){if(g.gain.cancelAndHoldAtTime)g.gain.cancelAndHoldAtTime(t2);else{g.gain.cancelScheduledValues(t2);g.gain.setValueAtTime(def.g,t2)}g.gain.exponentialRampToValueAtTime(.0001,t2+.08);os.forEach(o=>{try{o.stop(t2+.1)}catch(e){}})},end:Infinity}}
+function tune(def,ctx,dest,t){
+ const f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=def.lp;f.connect(dest);let x=t;
+ for(const [fr,dur,to] of def.n){
+  if(fr){const o=ctx.createOscillator(),g=ctx.createGain();o.type=def.w;o.frequency.setValueAtTime(fr,x);if(to)o.frequency.exponentialRampToValueAtTime(to,x+dur);
+   if(def.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=def.vib[0];lg.gain.value=def.vib[1];l.connect(lg);lg.connect(o.frequency);l.start(x);l.stop(x+dur+.05)}
+   g.gain.setValueAtTime(.0001,x);const G=def.g*2.6;g.gain.exponentialRampToValueAtTime(G,x+.012);g.gain.setValueAtTime(G,x+Math.max(.013,dur-.03));g.gain.exponentialRampToValueAtTime(.0001,x+dur);
+   o.connect(g);g.connect(f);o.start(x);o.stop(x+dur+.02)}
+  x+=dur}
+ return {stop(){},end:x}}
+function sound(h,ctx,dest,t){return h.hold?hold(h.hold,ctx,dest,t):tune(h.tune,ctx,dest,t)}
+
+// ---------- в игре: гудок играет выбранный на машине клаксон ----------
+let cur=null;
+const _hs=hornStart,_he=hornStop;
+hornStart=function(){
+ const id=selOf(unitNow());if(id==='std'||!running)return _hs.apply(this,arguments);
+ if(cur||hornNodes)return;initAudio();if(!audioCtx)return;
+ const t=audioCtx.currentTime;cur=sound(byId(id),audioCtx,sfxGain,t);cur.t0=t;$('horn')?.classList.add('down');
+ if(cur.end!==Infinity){const c=cur;setTimeout(()=>{if(cur===c)cur=null},(cur.end-t)*1000+60)}};
+hornStop=function(){if(!cur)return _he.apply(this,arguments);$('horn')?.classList.remove('down');if(cur.end===Infinity){cur.stop(audioCtx.currentTime);cur=null}};
+
+// прослушивание (в меню, без заезда)
+let pvH=null;
+function play(id){const h=byId(id);initAudio();if(!audioCtx||!h)return;try{audioCtx.resume&&audioCtx.resume()}catch(e){}
+ const t=audioCtx.currentTime;try{pvH&&pvH.stop(t)}catch(e){}
+ if(h.id==='std'){const r=running;try{running=true;_hs()}finally{running=r}setTimeout(()=>{try{_he()}catch(e){}},800);return}
+ pvH=sound(h,audioCtx,sfxGain,t);if(pvH.end===Infinity){const p=pvH;setTimeout(()=>p.stop(audioCtx.currentTime),900)}}
+
+// ---------- картинка ----------
+function draw(cv,h){cv.width=160;cv.height=120;const c=cv.getContext('2d');
+ const bg=c.createRadialGradient(80,60,8,80,60,95);bg.addColorStop(0,h.col+'66');bg.addColorStop(1,'#071424');c.fillStyle=bg;c.fillRect(0,0,160,120);
+ glyph(c,80,62,1,h.col)}
+function glyph(c,x,y,s,col){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin=c.lineCap='round';
+ c.fillStyle='#e8f2ff';c.strokeStyle='#0b1626';c.lineWidth=3;
+ c.beginPath();c.moveTo(-46,-7);c.lineTo(-10,-7);c.lineTo(22,-30);c.lineTo(22,30);c.lineTo(-10,7);c.lineTo(-46,7);c.closePath();c.fill();c.stroke();
+ c.fillStyle=col;c.beginPath();c.ellipse(22,0,8,30,0,0,7);c.fill();c.stroke();
+ c.fillStyle='#e8f2ff';c.beginPath();c.arc(-48,0,11,0,7);c.fill();c.stroke();
+ c.strokeStyle=col;c.lineWidth=5;for(const r of [40,54]){c.beginPath();c.arc(22,0,r,-.6,.6);c.stroke()}
+ c.restore()}
+
+// ---------- кейс ----------
+CASES.openHornCase={id:'openHornCase',k:'horn',n:['КЛАКСОНЫ','HORNS'],price:2500};
+if(!CASE_IDS.includes('openHornCase'))CASE_IDS.push('openHornCase');
+if(!ORDER.includes('openHornCase'))ORDER.splice(ORDER.indexOf('openScreenCase')+1,0,'openHornCase');
+function add(id){HS.own[id]=(HS.own[id]||0)+1;hSave()}
+const roll=()=>pickBy(DROP,'c');
+
+// ---------- инвентарь ----------
+function carLabel(u){try{if(modelOf(u)==='sport')return L('Стартовая машина','Starter car');const v=allVehicleVariants.find(x=>x.id===modelOf(u));return v?carNm(v)+copyTag(u):u}catch(e){return u}}
+function tiles(){
+ const u=unitNow(),on=selOf(u);
+ const note=document.createElement('div');note.className='hornNote';note._order={pinned:1};
+ note.append(L('Клаксон ставится на выбранную машину: ','The horn is fitted to the selected car: '));const nb=document.createElement('b');nb.textContent=carLabel(u);note.append(nb,L('. Сменить машину можно в гараже.','. Change the car in the garage.'));
+ return [note].concat(HORNS.filter(h=>h.id==='std'||HS.own[h.id]>0).map(h=>{
+  const t=document.createElement('div');t.className='invTile horn'+(on===h.id?' on':'');t._quality=h.q;t._count=h.id==='std'?1:HS.own[h.id];t.style.setProperty('--q',PQC[h.q]);
+  const cv=document.createElement('canvas');cv.className='invHornCv';draw(cv,h);t.append(cv);
+  const nm=document.createElement('b');nm.style.color=h.id==='std'?'':PQC[h.q];nm.textContent=L(h.n[0],h.n[1]);t.append(nm);
+  const s=document.createElement('small');s.textContent=(h.id==='std'?'':PQN[h.q][+EN_()]+' · ')+L(h.d[0],h.d[1]);t.append(s);
+  if(h.id!=='std'){const ct=document.createElement('div');ct.className='invCnt';ct.textContent='×'+HS.own[h.id];t.append(ct)}
+  const used=Object.keys(HS.sel).filter(k=>HS.sel[k]===h.id).length;
+  if(used){const us=document.createElement('small');us.className='invUsed';us.textContent=L('на машинах: ','on cars: ')+used;t.append(us)}
+  const row=document.createElement('div');row.className='invBtns';
+  const p=document.createElement('button');p.className='secondary hornPlay';p.textContent='▶';p.title=L('Послушать','Listen');p.setAttribute('aria-label',p.title);p.onclick=e=>{e.stopPropagation();play(h.id)};
+  const b=document.createElement('button');b.className='hornSet';
+  if(on===h.id){b.textContent=L('СТОИТ ✓','INSTALLED ✓');b.disabled=true}
+  else b.textContent=L('ПОСТАВИТЬ','FIT');
+  b.onclick=()=>{if(h.id==='std')delete HS.sel[u];else HS.sel[u]=h.id;hSave();uiSound();play(h.id);toast('📯 '+L(h.n[0],h.n[1])+' → '+carLabel(u),true);render()};
+  row.append(p,b);t.append(row);t._order={selected:+(on===h.id)};return t}))}
+const count=()=>1+Object.values(HS.own).reduce((a,b)=>a+b,0);
+window.__horns={HORNS,DROP,sound,get:()=>HS,sel:selOf,play,tiles,count,add,roll,draw,glyph,reload:hLoad,save:hSave};
+
+// ---------- состав кейса (кнопка «i») ----------
+{const __op=openPrev;openPrev=function(id){if(id!=='openHornCase')return __op.apply(this,arguments);const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=(en?'CASE CONTENTS · HORNS':'СОСТАВ КЕЙСА · КЛАКСОНЫ');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
+ const sel=h=>{draw(big,h);big.style.width='160px';big.style.height='120px';$('pvInfo').textContent=L(h.n[0],h.n[1])+' · '+PQN[h.q][+en]+' · '+L(h.d[0],h.d[1]);play(h.id)};
+ DROP.forEach((h,i)=>{const r=document.createElement('button');r.className='pvRow';const c=document.createElement('canvas');c.style.cssText='width:48px;height:36px';draw(c,h);const s=document.createElement('span');s.textContent='▶ '+L(h.n[0],h.n[1])+' — '+PQN[h.q][+en];s.style.cssText='flex:1;text-align:left;color:'+PQC[h.q];const b=document.createElement('b');b.textContent=(en?'chance ':'шанс ')+h.c+'%';r.append(c,s,b);r.onclick=()=>{list.querySelectorAll('.pvRow').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');sel(h)};list.append(r);if(!i){r.classList.add('sel');draw(big,h);big.style.width='160px';big.style.height='120px';$('pvInfo').textContent=L(h.n[0],h.n[1])+' · '+PQN[h.q][+en]+' · '+L(h.d[0],h.d[1])}});
+ const note=document.createElement('div');note.className='caseMeta';note.style.margin='8px 4px';note.textContent=L('Нажми на строку, чтобы послушать. Клаксоны попадают в инвентарь (вкладка «Клаксоны»), там их можно поставить на любую машину. Звучат по кнопке гудка (H / 📯) во время заезда.','Tap a row to listen. Horns go to your inventory (Horns tab) where you can fit them to any car. They play on the horn button (H / 📯) while driving.');list.append(note)}}
+
+Object.assign(EN,{'КЕЙС «КЛАКСОНЫ»':'CASE “HORNS”','13 звуков сигнала: от пищалки до «Кукарачи». Ставятся на любую машину':'13 horn sounds, from a beeper to “La Cucaracha”. Fit them to any car','2500 монет':'2500 coins'});
+}
+
 invBadge();potHud();
 })()}catch(e){console.error('inventory',e)}
 
@@ -34364,6 +34503,7 @@ body.phone-mode #gfxBar button{width:calc(25% - 6px)!important;max-width:74px;he
   openStyleCase:{body:0x182e52,lid:0x391557,band:0xff52cd,glow:0x27faff,panel:['#342075','#051932'],em:'style'},
   openScreenCase:{body:0x9a3412,lid:0x6b2108,band:0xffd45e,glow:0xff8a3a,panel:['#c2410c','#2a0d05'],em:'screen'},
   openPotionCase:{body:0x4c1d95,lid:0x3b0f74,band:0x34d399,glow:0xa78bfa,panel:['#5b21b6','#1e0b3d'],em:'potion'},
+  openHornCase:{body:0x92400e,lid:0x6b2f08,band:0xfde68a,glow:0xffb020,panel:['#b45309','#2a1203'],em:'horn'},
   openHeavyCase:{body:0x2a2d33,lid:0x1b1d22,band:0xffc21a,glow:0xffb21a,panel:['#3a3d44','#121418'],em:'heavy'},
   nyCase:{body:0x1b5a7a,lid:0x14455d,band:0xe9fbff,glow:0x7df9ff,panel:['#1f6a8f','#0c2c3e'],em:'ny'}
  };
@@ -34405,6 +34545,7 @@ body.phone-mode #gfxBar button{width:calc(25% - 6px)!important;max-width:74px;he
   it:(c,x,y,w,h)=>flagBase(c,x,y,w,h,(c,x,y,w,h)=>{['#009246','#f4f1e8','#ce2b37'].forEach((k,i)=>{c.fillStyle=k;c.fillRect(x+w*i/3,y,w/3+1,h)})}),
   screen:(c,x,y,w,h)=>flagBase(c,x,y,w,h,(c,x,y,w,h)=>{let g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#ff8a3a');g.addColorStop(.55,'#ffd45e');g.addColorStop(.56,'#1f2937');g.addColorStop(1,'#0b1020');c.fillStyle=g;c.fillRect(x,y,w,h);c.fillStyle='#fff6c8';c.beginPath();c.arc(x+w*.5,y+h*.55,h*.16,Math.PI,0);c.fill();c.fillStyle='#e5e7eb';c.beginPath();c.moveTo(x+w*.47,y+h*.56);c.lineTo(x+w*.53,y+h*.56);c.lineTo(x+w*.7,y+h);c.lineTo(x+w*.3,y+h);c.closePath();c.fill();c.fillStyle='#1f2937';for(let i=0;i<4;i++){const t=i/4,yy=y+h*(.6+t*.4);c.fillRect(x+w*.497,yy,w*.006,h*.05)}c.strokeStyle='#111';c.lineWidth=h*.07;c.strokeRect(x,y,w,h);c.fillStyle='#ffffffcc';for(let i=0;i<6;i++){c.fillRect(x+w*(.06+i*.16),y+h*.02,w*.07,h*.05);c.fillRect(x+w*(.06+i*.16),y+h*.93,w*.07,h*.05)}}),
   potion:(c,x,y,w,h)=>flagBase(c,x,y,w,h,(c,x,y,w,h)=>{const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#6d28d9');g.addColorStop(1,'#1e0b3d');c.fillStyle=g;c.fillRect(x,y,w,h);const cx=x+w/2,s=h/100;c.save();c.translate(cx,y+h*.08);c.scale(s,s);c.beginPath();c.moveTo(-9,4);c.lineTo(9,4);c.lineTo(9,30);c.bezierCurveTo(34,40,40,62,32,76);c.bezierCurveTo(24,90,-24,90,-32,76);c.bezierCurveTo(-40,62,-34,40,-9,30);c.closePath();c.fillStyle='#e9d5ff44';c.fill();c.save();c.clip();const lg=c.createLinearGradient(0,46,0,90);lg.addColorStop(0,'#34d399');lg.addColorStop(1,'#065f46');c.fillStyle=lg;c.fillRect(-50,50,100,50);c.fillStyle='#ffffff88';[[-10,66,4],[8,60,3],[2,76,3.5]].forEach(([a,b,r])=>{c.beginPath();c.arc(a,b,r,0,7);c.fill()});c.restore();c.lineWidth=4;c.strokeStyle='#f5f3ff';c.stroke();c.fillStyle='#a16207';c.fillRect(-11,-6,22,11);c.restore()}),
+  horn:(c,x,y,w,h)=>flagBase(c,x,y,w,h,(c,x,y,w,h)=>{const g=c.createLinearGradient(x,y,x,y+h);g.addColorStop(0,'#b45309');g.addColorStop(1,'#2a1203');c.fillStyle=g;c.fillRect(x,y,w,h);if(window.__horns)window.__horns.glyph(c,x+w/2+6,y+h/2,h/110,'#ffb020')}),
   heavy:(c,x,y,w,h)=>flagBase(c,x,y,w,h,(c,x,y,w,h)=>{for(let i=-10;i<30;i++){c.fillStyle=i%2?'#1b1d22':'#ffc21a';c.beginPath();c.moveTo(x+i*28,y);c.lineTo(x+i*28+28,y);c.lineTo(x+i*28-h+28,y+h);c.lineTo(x+i*28-h,y+h);c.fill()}const cx=x+w/2,cy=y+h/2,R=h*.42;c.fillStyle='#111';c.beginPath();c.arc(cx,cy,R,0,7);c.fill();c.fillStyle='#888';c.beginPath();c.arc(cx,cy,R*.55,0,7);c.fill();c.fillStyle='#ffc21a';c.beginPath();c.arc(cx,cy,R*.2,0,7);c.fill();c.fillStyle='#111';for(let k=0;k<16;k++){const a=k/16*Math.PI*2;c.save();c.translate(cx+Math.cos(a)*R,cy+Math.sin(a)*R);c.rotate(a);c.fillRect(-4,-9,10,18);c.restore()}}),
   ny:(c,x,y,w,h)=>{c.font=Math.round(h*.85)+'px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🎄',x+w/2,y+h*.55)}
  };
@@ -35716,7 +35857,7 @@ body.phone-mode #mdPage{padding-bottom:96px!important}
   var SYNC = ['gonshchikDriver','gonshchikMisses','gonshchikDrops','gonshchikFavorites','gonshchikPassports','gonshchikCoins', 'gonshchikGems', 'gonshchikOwnedCars', 'gonshchikEquippedCar', 'gonshchikProgress', 'gonshchikAchievements',
     'gonshchikBest', 'gonshchikTotalDist', 'gonshchikUpg', 'gonshchikTech', 'gonshchikPaints', 'gonshchikPlates', 'gonshchikCarPaints', 'gonshchikCarPlates', 'gonshchikStyles',
     'gonshchikVillageUnlocked', 'gonshchikDesertUnlocked', 'gonshchikCircusUnlocked', 'gonshchikWinterUnlocked', 'gonshchikQuests', 'gonshchikWeekly',
-    'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot', 'gonshchikDirt'];
+    'gonshchikNYClaimed', 'gonshchikNYGifts', 'gonshchikNYQ', 'gonshchikGift12', 'gonshchikLS', 'gonshchikFortunaNext', 'gonshchikNetRewards', 'gonshchikOnlineName', 'gonshchikInv', 'gonshchikPot', 'gonshchikDirt', 'gonshchikHorns'];
   var SYNC_SET = {}; SYNC.forEach(function (k) { SYNC_SET[k] = 1; });
   // резервные копии модулей игры (…Bak, …Corrupt) при смене аккаунта тоже убираем, чтобы не всплыл чужой прогресс
   var isSide = function (k) { return /^gonshchik(Progress|Achievements)(Bak|Corrupt)/.test(k); };
@@ -36809,6 +36950,10 @@ body.phone-mode .invBtns button{font-size:11px;padding:8px 4px}
 body.phone-mode .invFlick{grid-template-columns:repeat(2,1fr)}
 body.phone-mode #potHud:not(.race){top:auto;bottom:74px;left:8px}
 .potCard .caseIcon{background:radial-gradient(circle at 50% 60%,#8b5cf6,#2e1065)}
+.hornCard .caseIcon{background:radial-gradient(circle at 50% 60%,#f59e0b,#3b1d04)}
+.invHornCv{width:100%;max-width:170px;aspect-ratio:4/3;border-radius:10px;display:block;margin:0 auto 6px}
+.hornNote{grid-column:1/-1;padding:10px 14px;border-radius:12px;background:#0d1d33;border:1px solid #29496e;color:#b9cbe0;font-size:14px}.hornNote b{color:#ffdc81}
+.invTile.horn .invBtns{display:flex;gap:6px}.invTile.horn .hornPlay{flex:0 0 46px;padding:0}.invTile.horn .hornSet{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style id="srCss">
 #srWrap{position:relative}
@@ -37334,7 +37479,7 @@ body.phone-mode #menu #mdJoinBox #mdCodeIn{font-size:16px!important;min-width:0!
  const groups=[
    ['Машины','Vehicles',['Fortuna','Zhiguli','Moto','Japan','Heavy','Racing']],
    ['Страны','Countries',['Uk','Usa','Germany','Italy','France']],
-   ['Предметы','Items',['Plate','Paint','Style','Potion','Screen']]
+   ['Предметы','Items',['Plate','Paint','Style','Potion','Screen','Horn']]
  ];
  tabs(shop,groups,i=>{
    for(const card of shop.querySelectorAll('.caseCard')){
