@@ -100,6 +100,21 @@ button:active{transform:scale(.98)}
 .rocker[aria-checked=true]::before{transform:translateX(36px)}
 .rocker::after{content:'ВЫКЛ';position:absolute;right:7px;top:9px;font-size:8px;font-weight:900;color:#fff9}
 .rocker[aria-checked=true]::after{content:'ВКЛ';left:9px;right:auto}
+#turnPad{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:4;display:flex;gap:4px;pointer-events:auto}
+#turnPad[hidden],body.kothOn #turnPad,body.phone-mode #turnPad kbd{display:none!important}
+#turnPad button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:42px;width:59px;margin:0;padding:0;border:1px solid #aec7e555;background:#071725e0;border-radius:12px;color:#e6f3ff;touch-action:manipulation;cursor:pointer}
+#turnPad button:focus-visible{outline:2px solid #90f4ff}
+#turnPad kbd{font:700 12px system-ui;color:#bdcada}
+#turnPad svg{width:23px;height:23px;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round;fill:none}
+#turnPad button:last-child svg{transform:scaleX(-1)}
+#turnPad button:nth-child(2){color:#ff8278}
+#turnPad button[aria-pressed=true]{border-color:#ffc15d;color:#ffcd80}
+#turnPad button.lit{background:#ffb135;color:#231700}
+#turnPad button.lit kbd{color:inherit}
+#turnPad button:nth-child(2).lit{background:#be3123;color:#fff}
+body.phone-mode #turnPad button{width:44px;min-height:44px}
+body.phone-mode:not(.txOn) #turnPad{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+@media(max-width:530px){body.phone-mode #turnPad,body.phone-mode:not(.txOn) #turnPad{bottom:calc(152px + env(safe-area-inset-bottom,0px))}}
 #joyZone{position:fixed;left:0;top:32%;bottom:0;width:46%;z-index:2;touch-action:none;display:none;-webkit-tap-highlight-color:transparent}
 #stick{margin:0 0 26px 22px;transition:transform .2s ease-out}#stick.jFloat{transition:none}
 #controls{position:fixed;inset:auto 0 18px;display:none;align-items:end;justify-content:space-between;padding:0 18px;z-index:3;pointer-events:none}
@@ -1335,7 +1350,7 @@ ML.busy=false;window.__mapLoad=ML})();
     _raw(o) { if (this.ws && this.ws.readyState === 1) { try { this.ws.send(JSON.stringify(o)); return true; } catch (_) {} } return false; }
     send(o) { return this.state === 'online' ? this._raw(o) : false; }
     /** Пакет состояния гонки: x — поперечное положение (м), s — скорость (км/ч), c — своя дистанция (м). */
-    sendRaceState(x, s, c) { return this.send({ t: 'race.state', q: ++this.q, x: Math.round(x * 100) / 100, s: Math.round(s * 10) / 10, c: Math.round(c * 10) / 10, ts: Math.round(this.serverNow()) }); }
+    sendRaceState(x, s, c) { return this.send({ t: 'race.state', q: ++this.q, sig: window.__roadSignals?.mask||0, x: Math.round(x * 100) / 100, s: Math.round(s * 10) / 10, c: Math.round(c * 10) / 10, ts: Math.round(this.serverNow()) }); }
   }
 
   GonshchikNet.VERSION = VERSION;
@@ -1664,8 +1679,8 @@ function updateCockpit(dt,now){
  const th=CK.look<.002?0:CK.look*.66;if(th||cockpit.rotation.x){camera.rotateX(-th);cockpit.rotation.x=th}
  if((equippedCar==='gtr'||equippedCar==='rx7')&&fxCk.parent===camera&&fxCkSets[equippedCar])fxCkSets[equippedCar].rotation.x+=th;
  // Цифровой дисплей (≈12 Гц): скорость, передача, трип, поворотники.
- CK.tl=joy<-.35?.9:Math.max(0,CK.tl-dt);CK.tr=joy>.35?.9:Math.max(0,CK.tr-dt);
- CK.lcdT-=dt;if(CK.lcdT<=0){CK.lcdT=.083;ckDrawLcd(spd,g?String(g):'N',distance/1000,CK.tl>0,CK.tr>0,((now/380)|0)%2===0)}
+ CK.tl=roadSignals.mask&1;CK.tr=(roadSignals.mask>>1)&1;
+ CK.lcdT-=dt;if(CK.lcdT<=0){CK.lcdT=.083;ckDrawLcd(spd,g?String(g):'N',distance/1000,CK.tl>0,CK.tr>0,roadSignals.lit)}
  CK.radT-=dt;if(CK.radT<=0){CK.radT=.2;ckDrawRadio(now,spd)}
 }
 // ===== v197: салон ГАЗ-24 «Волга» (вид от первого лица) =====
@@ -1824,7 +1839,7 @@ function vgTick(dt,now){
  VG.fuel+=(fT-VG.fuel)*Math.min(1,dt*2);VG.temp+=(tT-VG.temp)*Math.min(1,dt*2);
  vFuel.rotation.z=needleAng(VG.fuel);vTemp.rotation.z=needleAng(VG.temp);
  // одометр и поворотники — около 12 Гц
- VG.ovT-=dt;if(VG.ovT<=0){VG.ovT=.083;drawOv(14230+distance/1000,CK.tl,CK.tr,((now/380)|0)%2===0)}
+ VG.ovT-=dt;if(VG.ovT<=0){VG.ovT=.083;drawOv(14230+distance/1000,CK.tl,CK.tr,roadSignals.lit)}
  // часы показывают реальное время
  VG.clkT-=dt;if(VG.clkT<=0){VG.clkT=1;const d=new Date(),m=d.getMinutes()+d.getSeconds()/60,h=(d.getHours()%12)+m/60;hHour.rotation.z=-h*Math.PI/6;hMin.rotation.z=-m*Math.PI/30}
  radNeedle.position.x=CX-.09+.18*(.5+.5*Math.sin(now*.00011));
@@ -3749,10 +3764,146 @@ function makeDriveHud(root,mode,cab){
  new MutationObserver(sync).observe(document.documentElement,{attributeFilter:['lang']});
  sync();return sync;
 }
+// One clock per vehicle. Only the driver's choice travels over the network.
+function indicatorState(){
+ let side=0,hazard=false,epoch=0;
+ return {
+  get mask(){return hazard?3:side},
+  change(key,now){
+   const old=this.mask;
+   if(key===3)hazard=!hazard;
+   else if(key===1||key===2)side=side===key?0:key;
+   else side=0,hazard=false;
+   if(old!==this.mask)epoch=now;
+  },
+  lit(now){return this.mask!==0&&Math.floor(Math.max(0,now-epoch)/380)%2===0}
+ }
+}
+function signalFromSnapshot(p){
+ return p[4]||p[5]||!p[6]?0:(p[7]>>>4)&3
+}
+const carIndicators=new WeakMap();
+function makeIndicators(body){
+ const {headLamp,tailLamp,plateAt}=body.userData;
+ let bounds;
+ if(!headLamp||!tailLamp){
+  // A vehicle can be rotated and translated already. Measure only the local meshes.
+  body.updateWorldMatrix(true,true);
+  const inv=body.matrixWorld.clone().invert(),m=new THREE.Matrix4(),box=new THREE.Box3();
+  bounds=new THREE.Box3();
+  body.traverse(o=>{
+   if(!o.isMesh||!o.geometry)return;
+   if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();
+   bounds.union(box.copy(o.geometry.boundingBox).applyMatrix4(m.multiplyMatrices(inv,o.matrixWorld)))
+  });
+  if(bounds.isEmpty())bounds.setFromCenterAndSize(new THREE.Vector3(),new THREE.Vector3(1.8,1.4,4))
+ }
+ const root=new THREE.Group(),sides=[];
+ for(const sign of [-1,1]){
+  const group=new THREE.Group();sides.push(group);root.add(group);
+  for(const dz of [-1,1]){
+   const ref=dz<0?headLamp:tailLamp;
+   const x=ref?.x??Math.max(.14,Math.min(1.05,(bounds.max.x-bounds.min.x)*.35));
+   const y=ref?.y??Math.max(.45,Math.min(1.2,bounds.max.y*.51));
+   const z=ref?.z??(dz<0?plateAt?.fz??bounds.min.z:plateAt?.rz??bounds.max.z);
+   const lamp=new THREE.Mesh(_blkGeo,_blkMat),glow=glowSprite('255,148,12',x<.3?.44:.68);
+   lamp.scale.set(x<.3?.42:.75,.59,.75);
+   lamp.position.set(sign*(x+.075),y,z+dz*.046);
+   glow.position.copy(lamp.position);glow.position.z+=dz*.045;
+   group.add(lamp,glow)
+  }
+ }
+ return {root,sides,bits:-1}
+}
+function showIndicators(body,bits){
+ if(!body)return;
+ let lights=carIndicators.get(body);
+ if(!lights){
+  if(!bits)return;
+  lights=makeIndicators(body);carIndicators.set(body,lights)
+ }
+ if(lights.bits===bits)return;
+ lights.bits=bits;
+ if(bits&&!lights.root.parent)body.add(lights.root);
+ lights.sides[0].visible=!!(bits&1);lights.sides[1].visible=!!(bits&2);
+ lights.root.visible=!!bits
+}
+function removeIndicators(body){
+ const lights=carIndicators.get(body);
+ if(lights){body.remove(lights.root);lights.bits=-1}
+}
+function receiveSignal(r,p){
+ const mask=signalFromSnapshot(p);
+ if(mask!==r.signal){r.signal=mask;r.signalAt=performance.now()}
+}
+function drawRemoteSignal(r,body){
+ if(!r.signal&&!r.signalWasOn)return;
+ const on=r.signal&&Math.floor((performance.now()-r.signalAt)/380)%2===0;
+ showIndicators(body,on?r.signal:0);r.signalWasOn=!!on
+}
+const roadSignals=(()=>{
+ const state=indicatorState(),panel=document.createElement('div');
+ panel.id='turnPad';panel.hidden=true;panel.setAttribute('role','group');document.body.appendChild(panel);
+ const buttons=[],labels=[['KeyZ',1,'Левый поворотник','Left turn'],['KeyB',3,'Аварийная сигнализация','Hazard lights'],['KeyX',2,'Правый поворотник','Right turn']];
+ let car=null,allowed=null,wasLit=false,lastMask=-1;
+ function usable(){return car&&allowed()&&!document.hidden}
+ function paint(now){
+  const mask=state.mask,on=state.lit(now);
+  if(on===wasLit&&mask===lastMask)return;
+  if((on||wasLit)&&sfxEnabled&&audioCtx&&usable())tone(on?1190:840,.042,'triangle',.073,on?470:320);
+  wasLit=on;lastMask=mask;
+  showIndicators(car,on?mask:0);
+  if(!mask)removeIndicators(car);
+  for(const b of buttons){
+   const pressed=b.bit===3?mask===3:!!(mask&b.bit);
+   b.setAttribute('aria-pressed',String(pressed));b.classList.toggle('lit',pressed&&on)
+  }
+ }
+ function toggle(bit){
+  if(!usable())return;
+  const now=performance.now();state.change(bit,now);paint(now)
+ }
+ for(const [code,bit] of labels){
+  const b=document.createElement('button');b.type='button';b.bit=bit;
+  const shape=bit===3?'<path d="M12 3 22 21H2Z M12 10v4m0 3v.2"/>':'<path d="M11 5 3 12l8 7v-4h10V9H11Z"/>';
+  b.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24">'+shape+'</svg><kbd>'+code.slice(-1)+'</kbd>';
+  b.onclick=()=>toggle(bit);buttons.push(b);panel.appendChild(b)
+ }
+ function conflict(code){return Object.values(controlKeys).includes(code)}
+ function key(e){
+  if(e.repeat||e.ctrlKey||e.altKey||e.metaKey||e.defaultPrevented||!usable()||e.target?.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName)||document.querySelector('dialog[open]'))return false;
+  const found=labels.find(a=>a[0]===e.code);
+  if(!found||conflict(e.code))return false;
+  e.preventDefault();toggle(found[1]);return true
+ }
+ function end(){
+  removeIndicators(car);car=null;allowed=null;panel.hidden=true;
+  state.change(0,0);wasLit=false;lastMask=-1
+ }
+ function begin(body,check,host=document.body){
+  end();car=body;allowed=check;host.appendChild(panel);
+  const en=lang==='en';
+  panel.setAttribute('aria-label',en?'Signals':'Указатели поворота');
+  labels.forEach(([code,bit,ru,eng],i)=>{
+   const b=buttons[i],busy=conflict(code);
+   b.querySelector('kbd').hidden=busy;
+   b.title=(en?eng:ru)+(busy?'':' ('+code.slice(-1)+')');b.setAttribute('aria-label',b.title)
+  });
+  panel.hidden=!usable();paint(performance.now())
+ }
+ function frame(now){
+  if(!car)return;
+  const hide=!usable();if(panel.hidden!==hide)panel.hidden=hide;
+  if(!hide&&state.mask)paint(now)
+ }
+ return {begin,end,key,frame,get mask(){return state.mask},get lit(){return wasLit}}
+})();
+window.__roadSignals=roadSignals;
+
 const syncRoadHud=makeDriveHud($('hud'),'road',()=>firstPerson);
-function start(){syncRoadHud();if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();startSound();if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=0;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;rememberSoloRide(selectedMap);$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
+function start(){syncRoadHud();if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();startSound();if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=0;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;roadSignals.begin(player.children[0],()=>running&&!paused);rememberSoloRide(selectedMap);$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
 $('viewToggle').onclick=()=>{firstPerson=!firstPerson;syncRoadHud();const ridingUral=isBikeId(equippedCar);cockpit.visible=firstPerson&&!ridingUral;bikeCockpit.visible=firstPerson&&ridingUral;if(player.children[0])player.children[0].visible=!firstPerson;$('viewToggle').textContent=firstPerson?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';uiSound()};
-$('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{window.__PF&&__PF.sweepSoon();running=false;paused=false;window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
+$('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{window.__PF&&__PF.sweepSoon();running=false;paused=false;roadSignals.end();window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
 $('pause').onclick=()=>{if(!running)return;running=false;paused=true;stopEngineSound(true);window.__wxSync&&__wxSync();showPage('pausePage')};
 // ===== Удобство: автопауза при выходе из вкладки =====
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!(window.NET&&NET.race))$('pause').click()});
@@ -3794,7 +3945,7 @@ function showRunResult(reason,dist,earned,inRun,newRecord){
  if(total<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)finishCount();else step(t0);
  goalsResult(breakdown,en);el.append(breakdown);showPage('overPage');
 }
-function finish(reason='Заезд завершён'){if(!running)return;qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(distancePay(payDist,boostDist,dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));
+function finish(reason='Заезд завершён'){if(!running)return;roadSignals.end();qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(distancePay(payDist,boostDist,dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));
  recordCar(equippedUnit,distance,runStat.speed,!window.NET?.race&&selectedMap==='track'&&String(reason).startsWith('🏁')&&trkPlace===1);
  updateCoins();crashSound(reason);running=false;window.__wxSync&&__wxSync();$('controls').style.display='none';$('pause').style.display='none';showRunResult(reason,Math.floor(distance),earned,inRun,newRecord);showPage('overPage')}
 function spawnCar(opt){
@@ -3824,6 +3975,7 @@ document.addEventListener('keydown',e=>{
  // The browser sends cancel to the top modal dialog. Do not also leave the page.
  if(e.defaultPrevented||document.querySelector('dialog[open]'))return;
  if(waitingForKey){e.preventDefault();if(['Escape','Tab'].includes(e.key)&&!(e.key==='Escape'&&waitingForKey==='pause'))return;controlKeys[waitingForKey]=e.code;localStorage.setItem('gonshchikControlKeys',JSON.stringify(controlKeys));waitingForKey=null;document.querySelectorAll('.keyBind').forEach(b=>b.classList.remove('waiting'));refreshKeyLabels();return;}
+ if(running&&roadSignals.key(e))return;
  if(deviceMode==='computer'&&running){if(Object.values(controlKeys).includes(e.code)||e.code==='Space')e.preventDefault();pressedKeys.add(e.code);}
  const pk=controlKeys.pause||'Escape';
  if(running){if((e.code===pk||e.code==='Escape')&&!e.repeat)$('pause').click();return}
@@ -3940,6 +4092,7 @@ function setGauge(id,value){
  if(el.textContent!==next)el.textContent=next;
 }
 let last=performance.now();function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.04);last=now;
+roadSignals.frame(now);
 if(running){
 const activeSpec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;
 if(deviceMode==='computer'){gas=pressedKeys.has(controlKeys.gas)||pressedKeys.has('KeyW');brake=pressedKeys.has(controlKeys.brake)||pressedKeys.has('KeyS');const left=pressedKeys.has(controlKeys.left)||pressedKeys.has('KeyA'),right=pressedKeys.has(controlKeys.right)||pressedKeys.has('KeyD');joy=(right?1:0)-(left?1:0)}if(audioCtx){if(audioCtx.state!=='running'&&audioCtx.state!=='closed'){try{var _rp2=audioCtx.resume();if(_rp2&&_rp2.catch)_rp2.catch(function(){})}catch(e){}}const t=audioCtx.currentTime;const rpm=engRpm(dt);window.engineLevel.gain.setTargetAtTime(.045+Math.min(1,speed/200)*.12+(gas?.05:0)-(brake?.015:0),t,.07);motorTone(activeSpec,rpm,gas,eg_gear,t);roadGain.gain.setTargetAtTime(Math.min(.13,speed/260*.13),t,.18);roadFilter.frequency.setTargetAtTime(Math.min(16000,250+speed*13),t,.15);brakeGain.gain.setTargetAtTime(brake&&speed>8?Math.min(.22,.04+speed/280*.2):0,t,.045);brakeFilter.frequency.setTargetAtTime(Math.min(16000,1500+speed*7),t,.06);brakeFilter.Q.value=2.5;}
@@ -4203,18 +4356,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v451'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v452'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в гараже','Show in garage'));
   demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v451')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v452')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -7102,7 +7255,7 @@ function mtick(dt,now){
  if(running&&!paused)MM.heat=Math.min(.5,MM.heat+dt*.0035);
  const fT=Math.max(.1,.82-distance/1000*.006)+Math.sin(now*.0013)*.01,tT=MM.heat+Math.sin(now*.0007)*.01;
  MM.fuel+=(fT-MM.fuel)*Math.min(1,dt*2);MM.temp+=(tT-MM.temp)*Math.min(1,dt*2);
- const gearS=CK.gear?String(CK.gear):'N',blink=((now/380)|0)%2===0;
+ const gearS=CK.gear?String(CK.gear):'N',blink=roadSignals.lit;
  MM.clT-=dt;if(MM.clT<=0){MM.clT=.083;
   const f=Math.max(0,CK.spN),sv=Math.round(f*(CK.gMax||1));
   drawCl({f:f,v:sv},CK.tcN,CK.rpm,gearS,suU(),CK.tl,CK.tr,blink,MM.fuel,MM.temp,distance/1000,now);
@@ -7296,7 +7449,7 @@ function nvTick(dt,now){
  nFuel.rotation.z=nAng(NV.fuel);nTemp.rotation.z=nAng(NV.temp);
  nVolt.rotation.z=nAng((running?.62:.45)+Math.sin(now*.0011)*.012);nOil.rotation.z=nAng(running?.22+Math.min(1,CK.rpm/6600)*.4:0);
  // одометр, поворотники и контрольные лампы — около 12 Гц
- NV.ovT-=dt;if(NV.ovT<=0){NV.ovT=.083;drawOv(31870+distance/1000,CK.tl,CK.tr,((now/380)|0)%2===0,running)}
+ NV.ovT-=dt;if(NV.ovT<=0){NV.ovT=.083;drawOv(31870+distance/1000,CK.tl,CK.tr,roadSignals.lit,running)}
  // часы показывают реальное время
  NV.clkT-=dt;if(NV.clkT<=0){NV.clkT=1;const d=new Date(),m=d.getMinutes()+d.getSeconds()/60,h=(d.getHours()%12)+m/60;hHour.rotation.z=-h*PI/6;hMin.rotation.z=-m*PI/30}
  radNeedle.position.x=CX-.12+.18*(.5+.5*Math.sin(now*.00011));
@@ -9477,7 +9630,7 @@ function updateBikeCockpit(dt,now,joy){
  // стрелки / дисплей
  BK.sp+=(spd*spdK()/BK.ms-BK.sp)*Math.min(1,dt*12);BK.tc+=(rf*BK.red/(BK.red>9000?BK.red+1000:BK.red+2000)-BK.tc)*Math.min(1,dt*14);
  if(P.nS)P.nS.rotation.z=Math.PI*.75-Math.min(1.03,BK.sp)*Math.PI*1.5;if(P.nT)P.nT.rotation.z=Math.PI*.75-Math.min(1.03,BK.tc)*Math.PI*1.5;
- BK.tl=joy<-.35?.9:Math.max(0,BK.tl-dt);BK.tr=joy>.35?.9:Math.max(0,BK.tr-dt);const bl=((now/380)|0)%2===0;
+ BK.tl=roadSignals.mask&1;BK.tr=(roadSignals.mask>>1)&1;const bl=roadSignals.lit;
  if(P.ind){P.ind[0].material.color.setHex(BK.tl>0&&bl?0x44ff66:0x14331a);P.ind[1].material.color.setHex(BK.tr>0&&bl?0x44ff66:0x14331a)}
  if(P.tc){BK.tft-=dt;if(BK.tft<=0){BK.tft=.083;bkTft(spd,g,Math.min(1,rf),BK.tl>0,BK.tr>0,bl)}}
  // руль, газ, тормоз, сцепление
@@ -13929,7 +14082,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v451';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v452';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -14200,6 +14353,7 @@ render();setInterval(render,500);
     R.lastSnapAt = nowL;
     for (const p of m.p) {
       const e = { t: m.ts, x: p[1], d: p[2], s: p[3], fin: p[4], left: p[5], on: p[6] === undefined ? 1 : p[6] };
+      if (R.byId[p[0]]) receiveSignal(R.byId[p[0]],p);
       const tgt = p[0] === R.me ? R.myBuf : R.byId[p[0]] && R.byId[p[0]].buf;
       if (!tgt) continue;
       tgt.push(e); if (tgt.length > 48) tgt.shift();
@@ -14313,6 +14467,7 @@ render();setInterval(render,500);
         if (r.tag) { r.tag.visible = bz < pz - 5 && bz > pz - 80; r.tag.material.opacity = r.on ? 1 : 0.45; }
         if (r.bl) { const on = r.brake > 0.5 && s.s > 5; r.bl.mat.color.setHex(on ? 0xff2a1a : 0x5a0c0c); r.bl.halos.forEach((h) => (h.visible = on)); }
         if (r.body && r.body.userData.wheels) v2Spin(r.body, s.s / 3.6, dt, -clamp(r.vx, -6, 6) * 0.05);
+        drawRemoteSignal(r,r.body);
         if (r.body && r.body.userData.fx) r.body.userData.fx.forEach((q) => (q.visible = !!window.__night));
       }
       if (r.left && !r.notedLeft) { r.notedLeft = true; toast(r.name + ' ' + T('вышел из гонки', 'left the race'), 2600); }
@@ -14423,7 +14578,7 @@ render();setInterval(render,500);
     netBannerUpdate();
   }
   function stopLocalRun() {
-    running = false; paused = false;
+    running = false; paused = false; roadSignals.end();
     try { window.__wxSync && __wxSync(); stopEngineSound(); } catch (_) {}
     $('hud').style.display = 'none'; $('controls').style.display = 'none'; $('pause').style.display = 'none';
   }
@@ -15056,6 +15211,7 @@ render();setInterval(render,500);
     for (const p of m.p) {
       if (p[0] === G.me) { G.myPl = { d: p[2], flags: p[7] | 0, left: p[5] }; continue; }
       const r = G.byId[p[0]]; if (!r) continue;
+      receiveSignal(r,p);
       r.buf.push({ t: m.ts, x: p[1], d: p[2], s: p[3], fin: p[4], left: p[5], on: p[6] === undefined ? 1 : p[6], fl: p[7] | 0 });
       if (r.buf.length > 48) r.buf.shift();
     }
@@ -15227,7 +15383,7 @@ render();setInterval(render,500);
   }
   function eliminated(why) {
     if (!G || G.out) return;
-    G.out = true; G.crashed = true; speed = 0;
+    G.out = true; roadSignals.end(); G.crashed = true; speed = 0;
     const msg = why === 'stall' ? T('🐌 ТЫ ВЫБЫЛ: слишком медленно', '🐌 ELIMINATED: too slow') : why === 'left' ? '' : T('💥 ТЫ ВЫБЫЛ!', '💥 YOU ARE OUT!');
     if (msg) banner(msg + '\n' + T('Наблюдай за оставшимися', 'Spectate the others'), 4500);
     bannerEl.style.whiteSpace = 'pre-line';
@@ -15314,6 +15470,7 @@ render();setInterval(render,500);
         if (r.tag) { r.tag.visible = bz < pz - 5 && bz > pz - 90; r.tag.material.opacity = out || !r.on || (r.flags & 4) ? 0.4 : 1; }
         if (r.bl) { const on = (r.brake > 0.5 && s.s > 5) || out; r.bl.mat.color.setHex(on ? 0xff2a1a : 0x5a0c0c); r.bl.halos.forEach((h) => (h.visible = on)); }
         if (r.body && r.body.userData.wheels && !out) v2Spin(r.body, s.s / 3.6, dt, -clamp(r.vx, -6, 6) * 0.05);
+        drawRemoteSignal(r,r.body);
         if (r.body && r.body.userData.fx) r.body.userData.fx.forEach((q) => (q.visible = !!window.__night));
       }
       if (r.left && !r.notedLeft) { r.notedLeft = true; feed(r.name + T(' вышел из заезда', ' left the ride'), '#8fa3b8'); }
@@ -15424,7 +15581,7 @@ render();setInterval(render,500);
     } catch (e) { console.error('commitProgress', e); return null; }
   }
   function stopRun() {
-    running = false; paused = false;
+    running = false; paused = false; roadSignals.end();
     try { window.__wxSync && __wxSync(); stopEngineSound(); } catch (_) {}
     $('hud').style.display = 'none'; $('controls').style.display = 'none'; $('pause').style.display = 'none';
   }
@@ -31385,12 +31542,12 @@ TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.st
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('menu').style.display='none';
  hud.root.style.display='block';hud.over.style.display=hud.pauseO.style.display=hud.map.style.display=hud.res.style.display='none';say(null);
  try{initAudio();startSound()}catch(e){}
- camPos.set(0,0,0);camLook.set(S.x,1,S.z);lastT=performance.now();TX.on=true;document.body.classList.add('txOn');buildSpd();applyCtl();try{S.fp=!!firstPerson}catch(e){S.fp=false}document.getElementById('txView').textContent=S.fp?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';S.run=Math.random();S.phase='free';hud.state.innerHTML='🚕 <b>Свободен</b> · ждём первый вызов...';if(S.giants)giInit();else if(!TX.net){const run=S.run;setTimeout(()=>{if(S.run===run)newPickup()},2500)}
+ camPos.set(0,0,0);camLook.set(S.x,1,S.z);lastT=performance.now();TX.on=true;roadSignals.begin(carModel,()=>TX.on&&!S.mapOpen&&!S.paused&&!S.crashed&&!window.__txSet&&!TX.net?.over,hud.root);document.body.classList.add('txOn');buildSpd();applyCtl();try{S.fp=!!firstPerson}catch(e){S.fp=false}document.getElementById('txView').textContent=S.fp?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';S.run=Math.random();S.phase='free';hud.state.innerHTML='🚕 <b>Свободен</b> · ждём первый вызов...';if(S.giants)giInit();else if(!TX.net){const run=S.run;setTimeout(()=>{if(S.run===run)newPickup()},2500)}
  if(!TX.net&&!S.giants)rememberSoloRide('taxi');
  txHint();if(!TX.net&&!S.giants)hud.toast(isPhone()?'Подбери пассажира 🟢\nКарта — нажми на мини-карту':'Подбери пассажира 🟢\n'+keyLabel(controlKeys.map||'KeyM')+' — карта города');
 }catch(err){console.error('taxi start',err);TX.exit()}};
 TX.exit=function(again){window.__PF&&__PF.sweepSoon();if(TX.net&&!again&&!TX.net.over){netLeave();return}if(TX.on&&S.passMeters>0)recordCar(S.passUnit,S.passMeters,S.passTop);
- fpOff();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
+ fpOff();roadSignals.end();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
  if(pmesh){TX.scene.remove(pmesh);pmesh=null}if(S.pm){TX.scene.remove(S.pm);S.pm=null}if(S.lv){TX.scene.remove(S.lv.pm);S.lv=null}
  giClear();traffic.forEach(c=>TX.scene&&TX.scene.remove(c.m));traffic=[];PEDS.forEach(p=>{p.pm.visible=false;if(p.lod)p.lod.visible=false});if(C.nodes)C.nodes.forEach(n=>{n.occ=[];n.from=null});
  if(hud.root)hud.root.style.display='none';
@@ -31484,10 +31641,10 @@ function netTick(dt,now){const N=TX.net;if(!N)return;
  if(!N.go){const left=(N.goAt-sNow)/1000;if(left>0){S.lock=true;S.v=0;const k=Math.ceil(left);if(N.cdN!==k){N.cdN=k;hud.state.innerHTML='🚦 <b>Старт через '+k+'</b> · подбери '+N.rides.length+' пассажиров';try{if(k<=3)uiSound()}catch(e){}}}
   else{N.go=true;S.lock=false;try{tone(880,.18,'square',.08)}catch(e){}if(N.ph==='seek'||!S.pick)netPickup();else nState()}}
  // отправка своего положения ~15 раз в секунду
- if(now-N.lastSend>66&&!N.over){N.lastSend=now;nSend({t:'race.state',q:++N.q,x:+S.x.toFixed(2),z:+S.z.toFixed(2),h:+S.th.toFixed(3),s:+(Math.abs(S.v)*3.6).toFixed(1),ts:sNow})}
+ if(now-N.lastSend>66&&!N.over){N.lastSend=now;nSend({t:'race.state',q:++N.q,sig:roadSignals.mask,x:+S.x.toFixed(2),z:+S.z.toFixed(2),h:+S.th.toFixed(3),s:+(Math.abs(S.v)*3.6).toFixed(1),ts:sNow})}
  // соперники
  const rt=sNow-N.delay;
- for(const r of N.rem.values()){if(r.left){r.m.visible=false;continue}nInterp(r,rt);rollTraffic(r.m,r.x-r.m.position.x,r.z-r.m.position.z,r.yaw);r.m.position.set(r.x,0,r.z);r.m.rotation.y=r.yaw;const d=Math.hypot(r.x-S.x,r.z-S.z);r.m.visible=d<300;if(r.tag){const k=Math.max(.45,Math.min(1,d/28));r.tag.scale.set(3.6*k,.9*k,1);r.tag.position.y=r.top+.9+.7*k}
+ for(const r of N.rem.values()){if(r.left){r.m.visible=false;continue}nInterp(r,rt);rollTraffic(r.m,r.x-r.m.position.x,r.z-r.m.position.z,r.yaw);r.m.position.set(r.x,0,r.z);r.m.rotation.y=r.yaw;const d=Math.hypot(r.x-S.x,r.z-S.z);r.m.visible=d<300;if(r.m.visible)drawRemoteSignal(r,r.m);if(r.tag){const k=Math.max(.45,Math.min(1,d/28));r.tag.scale.set(3.6*k,.9*k,1);r.tag.position.y=r.top+.9+.7*k}
   if(r.tagDone!==r.done)nTag(r);
   // столкновение с соперником: толкаемся, без аварии
   if(d<4.2&&!N.over){const fx=-Math.sin(S.th),fz=-Math.cos(S.th),cfx=-Math.sin(r.yaw),cfz=-Math.cos(r.yaw);
@@ -31520,7 +31677,7 @@ function netCleanup(){const N=TX.net;if(!N)return;for(const r of N.rem.values())
 /* сеть */
 (function(){const A=nAPI();if(!A||!A.ensure){console.warn('taxi net: нет онлайн-клиента');return}const net=A.ensure();
  net.on('race.snap',m=>{const N=TX.net;if(!N||!m.p||!m.p.length||m.p[0].length!==10)return;
-  for(const e of m.p){const r=N.rem.get(e[0]);if(!r)continue;r.left=!!e[5];if(e[9]!==r.done)r.done=e[9];r.fin=!!e[4];r.buf.push({t:m.ts,x:e[1],z:e[2],s:e[3],yaw:e[8]});if(r.buf.length>30)r.buf.shift()}});
+  for(const e of m.p){const r=N.rem.get(e[0]);if(!r)continue;receiveSignal(r,e);r.left=!!e[5];if(e[9]!==r.done)r.done=e[9];r.fin=!!e[4];r.buf.push({t:m.ts,x:e[1],z:e[2],s:e[3],yaw:e[8]});if(r.buf.length>30)r.buf.shift()}});
  net.on('mode.state',m=>{const N=TX.net;if(!N||m.raceId!==N.id||!m.pl)return;N.endAt=m.endAt||0;const me=window.NET&&NET.me;
   for(const id in m.pl){const a=m.pl[id];if(id===me){if(a[2]!=null){N.fin=true;N.finT=a[2];N.place=a[3]}continue}const r=N.rem.get(id);if(r){r.done=a[0];r.fin=a[2]!=null;r.place=a[3];if(a[4])r.left=true}}});
  net.on('mode.event',m=>{const N=TX.net;if(!N||m.raceId!==N.id)return;const me=window.NET&&NET.me,r=N.rem.get(m.id),nm=r?(r.bot?'🤖 ':'')+nName(r.name):'?';
@@ -31576,6 +31733,7 @@ try{defaultKeys.view=defaultKeys.view||'KeyV';defaultKeys.map=defaultKeys.map||'
 function txHint(){const h=document.getElementById('txMiniHint');if(h)h.textContent=keyLabel(controlKeys.map||'KeyM')+' — карта города · '+keyLabel(controlKeys.view||'KeyV')+' — вид'}
 // клавиатура
 addEventListener('keydown',e=>{if(!TX.on||window.__txSet)return;if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;
+ if(roadSignals.key(e)){e.stopImmediatePropagation();return}
  const pk=(controlKeys&&controlKeys.pause)||'Escape';
  if(e.code===(controlKeys.map||'KeyM')&&!e.repeat){openMap(!S.mapOpen)}
  else if(e.code===(controlKeys.view||'KeyV')&&!e.repeat&&!S.crashed){toggleFP()}
