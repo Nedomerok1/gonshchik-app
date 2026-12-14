@@ -16,19 +16,18 @@ function checks(){
  rd.click();rs.click();ok(road.classList.contains('hudNoSpeed'),'cab gauges');
  rd.click();ok(!road.classList.contains('hudNoSpeed'),'one click restore');click('viewToggle');
  ok(road.classList.contains('hudMini')&&!road.classList.contains('hudNoSpeed'),'road chase restored');
- click('arCasual');click('arTrailChoice');click('playArena');
- const {G,W,trail,update,coins}=HVA.inspect();
- ok(G.casual&&G.waypoint===0&&W.vista.group.visible,'trail start');
+ ok(get('arCasual').closest('label').hidden&&get('arTrailChoice').closest('label').hidden,'no arena options');
+ click('playArena');
+ const {G,W,coins}=HVA.inspect();
+ ok(G.casual&&G.waypoint==null&&!(W.vista&&W.vista.group.visible)&&!visible(get('arHint')),'always just drive, no trail');
  HVA.frame();mini.click();click('arView');ok(!hud.classList.contains('hudMini'),'camera split');
  mini.click();speed.click();ok(!visible(hud.querySelector('.spd')),'hide speed');HVA.frame();
  const cab=boxes();click('arView');ok(visible(hud.querySelector('.spd'))&&!visible(speed),'chase speed');
  const chase=boxes();
- for(const [x,z] of trail){Object.assign(G.c,{x,z,y:4.5,air:false});update()}
- ok(G.waypoint==null&&!visible(get('arHint'))&&!G.over&&coins===HVA.inspect().coins,'free arrival');
- click('pause');click('arRouteSwitch');ok(G.waypoint===0&&!G.paused,'resume');
- click('pause');click('arRouteSwitch');ok(!W.vista.group.visible,'disable');
- click('pause');click('arQuit');click('arCasual');click('playArena');
- ok(!HVA.inspect().G.casual&&!visible(get('arHint'))&&W.stars.every(s=>s.g.visible),'normal mode');
+ click('pause');ok(!get('arRouteSwitch'),'no trail button');click('arRes');
+ ok(!G.over&&coins===HVA.inspect().coins,'no rewards');
+ click('pause');click('arQuit');click('playArena');
+ ok(HVA.inspect().G.casual&&!visible(get('arHint')),'again just drive');
  HVA.stop();return {cab,chase};
 }
 (async()=>{
