@@ -3764,6 +3764,96 @@ function makeDriveHud(root,mode,cab){
  new MutationObserver(sync).observe(document.documentElement,{attributeFilter:['lang']});
  sync();return sync;
 }
+// Surface pressure is approximated from braking and lateral grip. No change to handling.
+function tireInk(kmh,hardBrake,sideLoad,wet){
+ if(kmh<18)return 0;
+ const braking=hardBrake?Math.min(1,(kmh-18)/30):0;
+ const skid=Math.min(1,Math.max(0,(sideLoad-(.85-.32*wet))*2.2));
+ return Math.max(braking,skid)*(.61-.19*wet)
+}
+function tireContacts(body){
+ const points=[],v=new THREE.Vector3();
+ player.updateWorldMatrix(true,true);
+ const local=player.matrixWorld.clone().invert();
+ for(const w of body.userData.wheels||[]){
+  const hub=w.t||w.s;
+  if(w.f||!hub?.matrixWorld||!(w.r>0))continue;
+  v.setFromMatrixPosition(hub.matrixWorld).applyMatrix4(local);
+  if(!Number.isFinite(v.z)||v.z<.18||v.z>6||Math.abs(v.x)>2.6)continue;
+  if(points.some(p=>Math.abs(p.x-v.x)<.08&&Math.abs(p.z-v.z)<.1))continue;
+  points.push({x:v.x,z:v.z,w:Math.min(.16,Math.max(.065,w.r*.31))})
+ }
+ if(points.length)return points;
+ if(isBikeModel(body))return [{x:0,z:.75,w:.069}];
+ const rear=body.userData.tailLamp;
+ const x=Math.min(1.15,Math.max(.53,(rear?.x||.61)+.13)),z=Math.max(.56,(rear?.z||2)*.62);
+ return [{x:-x,z,w:.105},{x,z,w:.105}]
+}
+// One bounded geometry for all wheels. Keep the last contact until the car has moved enough.
+function createTireMarks(limit=256,life=7){
+ const pos=new THREE.BufferAttribute(new Float32Array(limit*12),3);
+ const rgba=new THREE.BufferAttribute(new Float32Array(limit*16),4);
+ const age=new Float32Array(limit),ink=new Float32Array(limit);
+ const index=[];
+ for(let i=0;i<limit;i++){
+  const a=i*4;index.push(a,a+1,a+2,a+2,a+1,a+3);
+  for(let j=a;j<a+4;j++)rgba.setXYZW(j,.012,.013,.016,0)
+ }
+ pos.setUsage(THREE.DynamicDrawUsage);rgba.setUsage(THREE.DynamicDrawUsage);
+ const geo=new THREE.BufferGeometry();geo.setIndex(index);geo.setAttribute('position',pos);geo.setAttribute('color',rgba);
+ const mesh=new THREE.Mesh(geo,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+ mesh.visible=false;mesh.frustumCulled=false;mesh.name='tireMarks';
+ let cursor=0,used=0,contacts=[],height=0;
+ function clear(){
+  mesh.parent?.remove(mesh);mesh.visible=false;used=cursor=0;contacts=[];ink.fill(0);
+  geo.setDrawRange(0,0)
+ }
+ function begin(world,points,y){
+  clear();height=y;contacts=points.map(p=>({...p,ready:false}));world.add(mesh)
+ }
+ function step(dt,x,z,yaw,move,amount){
+  if(!contacts.length)return;
+  let visible=false,dirty=false;
+  for(let i=0;i<used;i++){
+   if(!ink[i])continue;
+   age[i]+=dt;
+   if(age[i]>=life||(move>0&&pos.getZ(i*4)>94))ink[i]=0;
+   const a=ink[i]*Math.min(1,Math.max(0,(life-age[i])/(life*.7)));
+   visible=visible||a>0;
+   for(let j=i*4;j<i*4+4;j++){
+    if(move)pos.setZ(j,pos.getZ(j)+move);
+    rgba.setW(j,a)
+   }
+   dirty=true
+  }
+  const c=Math.cos(yaw),s=Math.sin(yaw);
+  for(const p of contacts){
+   if(!amount){p.ready=false;continue}
+   const tx=x+c*p.x+s*p.z,tz=z-s*p.x+c*p.z,dx=p.w*c,dz=-p.w*s;
+   if(p.ready){
+    p.pz+=move;
+    const len=(p.px-tx)**2+(p.pz-tz)**2;
+    if(len<.0064)continue;
+    // Network corrections and respawns must not draw lines across the map.
+    if(len<=36){
+     const i=cursor,j=i*4;cursor=(i+1)%limit;used=Math.min(limit,used+1);
+     ink[i]=amount;age[i]=0;
+     pos.setXYZ(j,p.px-p.dx,height,p.pz-p.dz);pos.setXYZ(j+1,p.px+p.dx,height,p.pz+p.dz);
+     pos.setXYZ(j+2,tx-dx,height,tz-dz);pos.setXYZ(j+3,tx+dx,height,tz+dz);
+     for(let v=j;v<j+4;v++)rgba.setW(v,amount);
+     dirty=visible=true
+    }
+   }
+   p.px=tx;p.pz=tz;p.dx=dx;p.dz=dz;p.ready=true
+  }
+  mesh.visible=visible;
+  if(dirty){pos.needsUpdate=true;rgba.needsUpdate=true;geo.setDrawRange(0,used*6)}
+  if(!visible)used=cursor=0
+ }
+ return {mesh,clear,begin,step}
+}
+const tireMarks=createTireMarks();
+
 // One clock per vehicle. Only the driver's choice travels over the network.
 function indicatorState(){
  let side=0,hazard=false,epoch=0;
@@ -3807,7 +3897,7 @@ function makeIndicators(body){
    const y=ref?.y??Math.max(.45,Math.min(1.2,bounds.max.y*.51));
    const z=ref?.z??(dz<0?plateAt?.fz??bounds.min.z:plateAt?.rz??bounds.max.z);
    const lamp=new THREE.Mesh(_blkGeo,_blkMat),glow=glowSprite('255,148,12',x<.3?.44:.68);
-   lamp.scale.set(x<.3?.42:.75,.59,.75);
+   lamp.name='turnLamp';lamp.scale.set(x<.3?.42:.75,.59,.75);
    lamp.position.set(sign*(x+.075),y,z+dz*.046);
    glow.position.copy(lamp.position);glow.position.z+=dz*.045;
    group.add(lamp,glow)
@@ -3901,9 +3991,9 @@ const roadSignals=(()=>{
 window.__roadSignals=roadSignals;
 
 const syncRoadHud=makeDriveHud($('hud'),'road',()=>firstPerson);
-function start(){syncRoadHud();if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();startSound();if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=0;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;roadSignals.begin(player.children[0],()=>running&&!paused);rememberSoloRide(selectedMap);$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
+function start(){syncRoadHud();if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(start);return}window.__wxReset&&__wxReset();window.__rc0=coins;currentTod=['day','dawn','sunset','night'][Math.random()*4|0];applyMap();typeof showTod==='function'&&showTod(currentTod);showDiffToast();if(player.children[0])player.children[0].visible=!firstPerson;cockpit.visible=firstPerson&&!isBikeId(equippedCar);bikeCockpit.visible=firstPerson&&isBikeId(equippedCar);initAudio();uiSound();startSound();if(audioCtx&&window.engineLevel)window.engineLevel.gain.setTargetAtTime(0,audioCtx.currentTime,.01);updateCoins();traffic.forEach(c=>scene.remove(c));traffic.length=0;window.__PF&&__PF.sweepSoon(2500);qResetRun();goalsRoll();refreshBest();resetRun();crossings.forEach(c=>scene.remove(c));crossings.length=0;crossGap=selectedMap==='city'?(40+Math.random()*200)*dcfg().cross:-1;speed=0;distance=0;spawn=0;trafficSpawnCount=0;jamReset();player.position.x=0;joy=0;player.rotation.z=0;running=true;paused=false;roadSignals.begin(player.children[0],()=>running&&!paused);tireMarks.begin(scene,tireContacts(player.children[0]),-.012);rememberSoloRide(selectedMap);$('menu').style.display='none';$('hud').style.display='flex';$('controls').style.display=deviceMode==='phone'?'flex':'none';$('pause').style.display='block';}
 $('viewToggle').onclick=()=>{firstPerson=!firstPerson;syncRoadHud();const ridingUral=isBikeId(equippedCar);cockpit.visible=firstPerson&&!ridingUral;bikeCockpit.visible=firstPerson&&ridingUral;if(player.children[0])player.children[0].visible=!firstPerson;$('viewToggle').textContent=firstPerson?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';uiSound()};
-$('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{window.__PF&&__PF.sweepSoon();running=false;paused=false;roadSignals.end();window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
+$('again').onclick=start;$('restart').onclick=start;$('resume').onclick=()=>{running=true;paused=false;$('menu').style.display='none';window.__wxSync&&__wxSync()};$('home').onclick=$('overHome').onclick=()=>{window.__PF&&__PF.sweepSoon();running=false;paused=false;roadSignals.end();tireMarks.clear();window.__wxSync&&__wxSync();stopEngineSound();$('hud').style.display='none';$('controls').style.display='none';$('pause').style.display='none';showPage('mainPage')};
 $('pause').onclick=()=>{if(!running)return;running=false;paused=true;stopEngineSound(true);window.__wxSync&&__wxSync();showPage('pausePage')};
 // ===== Удобство: автопауза при выходе из вкладки =====
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!(window.NET&&NET.race))$('pause').click()});
@@ -3945,7 +4035,7 @@ function showRunResult(reason,dist,earned,inRun,newRecord){
  if(total<=0||matchMedia('(prefers-reduced-motion: reduce)').matches)finishCount();else step(t0);
  goalsResult(breakdown,en);el.append(breakdown);showPage('overPage');
 }
-function finish(reason='Заезд завершён'){if(!running)return;roadSignals.end();qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(distancePay(payDist,boostDist,dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));
+function finish(reason='Заезд завершён'){if(!running)return;roadSignals.end();tireMarks.clear();qFinish();goalsEnd();stopEngineSound();const earned=tunedCoins(distancePay(payDist,boostDist,dcfg().mul));const prevBest=Number(localStorage.getItem('gonshchikBest'))||0,newRecord=prevBest>0&&Math.floor(distance)>prevBest;if(Math.floor(distance)>prevBest)localStorage.setItem('gonshchikBest',String(Math.floor(distance)));const inRun=Math.max(0,Math.round(coins-(typeof window.__rc0==='number'?window.__rc0:coins)));coins+=earned;addTotalDist(Math.floor(distance));
  recordCar(equippedUnit,distance,runStat.speed,!window.NET?.race&&selectedMap==='track'&&String(reason).startsWith('🏁')&&trkPlace===1);
  updateCoins();crashSound(reason);running=false;window.__wxSync&&__wxSync();$('controls').style.display='none';$('pause').style.display='none';showRunResult(reason,Math.floor(distance),earned,inRun,newRecord);showPage('overPage')}
 function spawnCar(opt){
@@ -4085,7 +4175,7 @@ function villageBump(dt){
 // Зона столкновения = реальные габариты кузова игрока + габариты машины потока (раньше она была меньше видимой, и можно было заехать в машину).
 // Проверка «сквозь кадр» (swept): на большой скорости машина не может перескочить зону между двумя кадрами.
 let __phFor=null,__ph={x:.95,z:1.95};
-function playerHalf(){const pm=player.children[0];if(!pm)return __ph;if(pm.userData.collisionHalf)return pm.userData.collisionHalf;if(pm!==__phFor){__phFor=pm;try{player.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(player.matrixWorld).invert(),bx=new THREE.Box3(),tmp=new THREE.Box3();pm.traverse(o=>{if(!o.isMesh||!o.geometry||o.name==='hvGroundGlow')return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tmp.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().copy(inv).multiply(o.matrixWorld));bx.union(tmp)});if(!bx.isEmpty())__ph={x:THREE.MathUtils.clamp((bx.max.x-bx.min.x)/2,.45,1.3),z:THREE.MathUtils.clamp((bx.max.z-bx.min.z)/2,1,2.7)}}catch(e){}}return __ph}
+function playerHalf(){const pm=player.children[0];if(!pm)return __ph;if(pm.userData.collisionHalf)return pm.userData.collisionHalf;if(pm!==__phFor){__phFor=pm;try{player.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(player.matrixWorld).invert(),bx=new THREE.Box3(),tmp=new THREE.Box3();pm.traverse(o=>{if(!o.isMesh||!o.geometry||o.name==='hvGroundGlow'||o.name==='turnLamp')return;if(!o.geometry.boundingBox)o.geometry.computeBoundingBox();tmp.copy(o.geometry.boundingBox).applyMatrix4(new THREE.Matrix4().copy(inv).multiply(o.matrixWorld));bx.union(tmp)});if(!bx.isEmpty())__ph={x:THREE.MathUtils.clamp((bx.max.x-bx.min.x)/2,.45,1.3),z:THREE.MathUtils.clamp((bx.max.z-bx.min.z)/2,1,2.7)}}catch(e){}}return __ph}
 function trafficHit(c,z0){const ph=playerHalf(),k=1,hz=(c.userData.hitLength||4)*.5+ph.z*k,hx=(c.userData.hitWidth||2)*.5+ph.x*k,z1=c.position.z,pz=player.position.z;return Math.abs(c.position.x-player.position.x)<hx&&pz>Math.min(z0,z1)-hz&&pz<Math.max(z0,z1)+hz}
 function setGauge(id,value){
  const el=$(id),next=String(value);
@@ -4097,7 +4187,13 @@ if(running){
 const activeSpec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;
 if(deviceMode==='computer'){gas=pressedKeys.has(controlKeys.gas)||pressedKeys.has('KeyW');brake=pressedKeys.has(controlKeys.brake)||pressedKeys.has('KeyS');const left=pressedKeys.has(controlKeys.left)||pressedKeys.has('KeyA'),right=pressedKeys.has(controlKeys.right)||pressedKeys.has('KeyD');joy=(right?1:0)-(left?1:0)}if(audioCtx){if(audioCtx.state!=='running'&&audioCtx.state!=='closed'){try{var _rp2=audioCtx.resume();if(_rp2&&_rp2.catch)_rp2.catch(function(){})}catch(e){}}const t=audioCtx.currentTime;const rpm=engRpm(dt);window.engineLevel.gain.setTargetAtTime(.045+Math.min(1,speed/200)*.12+(gas?.05:0)-(brake?.015:0),t,.07);motorTone(activeSpec,rpm,gas,eg_gear,t);roadGain.gain.setTargetAtTime(Math.min(.13,speed/260*.13),t,.18);roadFilter.frequency.setTargetAtTime(Math.min(16000,250+speed*13),t,.15);brakeGain.gain.setTargetAtTime(brake&&speed>8?Math.min(.22,.04+speed/280*.2):0,t,.045);brakeFilter.frequency.setTargetAtTime(Math.min(16000,1500+speed*7),t,.06);brakeFilter.Q.value=2.5;}
 const layout=driveLayout(activeSpec),wet=Math.min(1,Math.max(window.__wet||0,window.__slip||0,selectedMap==='winter'?.65:0));
-{const level=activeLevel("engine"),pm=spdMulF(),sCap=stageSpeed(activeSpec,level)*(level===3?pm:1),prev=speed;let acc=gas?realAccel(activeSpec,Math.min(prev,activeSpec.maxSpeed))*enginePower(level)*drivePull(layout,prev,joy,wet):brake?-34.2*brakeMul()*(1-.4*(window.__slip||0)):-5;if(gas)acc+=(window.__draft||0)*5;if(pm>1&&level<3&&gas)acc*=pm;if(pm>1&&level===3&&(gas||puT5>0))acc=Math.max(acc,sCap/(puT5>0?3:6));speed=THREE.MathUtils.clamp(prev+acc*dt,0,sCap);if(prev>sCap)speed=Math.max(sCap,prev-Math.max(140,(prev-sCap)*2.2)*dt)}player.position.x=THREE.MathUtils.clamp(player.position.x+roadDelta(slipJoy(joy,dt)*driveTurn(layout,speed,joy,gas,wet),speed,dt),-5.35,5.35);const __vb=villageBump(dt);player.position.y=__vb.y+puLift;player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,__vb.p,dt*8);player.rotation.z=roadRoll(player.rotation.z,joy,dt);const move=speed/3.6*dt;distance+=move*.8;{const pf=payFactor();payDist+=move*.8*pf;if(puTc>0)boostDist+=move*.8*pf}setGauge('speed',sv(speed));runStat.speed=Math.max(runStat.speed,Math.min(speed,activeSpec.maxSpeed));qTick(dt,move*.8);setGauge('distance',Math.floor(distance));$('distBar').style.transform='scaleX('+((distance%500)/500)+')';
+{const level=activeLevel("engine"),pm=spdMulF(),sCap=stageSpeed(activeSpec,level)*(level===3?pm:1),prev=speed;let acc=gas?realAccel(activeSpec,Math.min(prev,activeSpec.maxSpeed))*enginePower(level)*drivePull(layout,prev,joy,wet):brake?-34.2*brakeMul()*(1-.4*(window.__slip||0)):-5;if(gas)acc+=(window.__draft||0)*5;if(pm>1&&level<3&&gas)acc*=pm;if(pm>1&&level===3&&(gas||puT5>0))acc=Math.max(acc,sCap/(puT5>0?3:6));speed=THREE.MathUtils.clamp(prev+acc*dt,0,sCap);if(prev>sCap)speed=Math.max(sCap,prev-Math.max(140,(prev-sCap)*2.2)*dt)}
+const driftAxis=slipJoy(joy,dt),fromX=player.position.x;
+player.position.x=THREE.MathUtils.clamp(player.position.x+roadDelta(driftAxis*driveTurn(layout,speed,joy,gas,wet),speed,dt),-5.35,5.35);const __vb=villageBump(dt);player.position.y=__vb.y+puLift;player.rotation.x=THREE.MathUtils.lerp(player.rotation.x,__vb.p,dt*8);player.rotation.z=roadRoll(player.rotation.z,joy,dt);const move=speed/3.6*dt;
+const sideLoad=Math.abs(player.position.x-fromX)>.001?
+ Math.min(1.35,speed/92)*(Math.abs(driftAxis-joy)+Math.abs(driftAxis)*(gas&&layout==='RWD'?1.06:.54)):0;
+tireMarks.step(dt,player.position.x,player.position.z,0,move,puLift>.06?0:tireInk(speed,brake&&!gas,sideLoad,wet));
+distance+=move*.8;{const pf=payFactor();payDist+=move*.8*pf;if(puTc>0)boostDist+=move*.8*pf}setGauge('speed',sv(speed));runStat.speed=Math.max(runStat.speed,Math.min(speed,activeSpec.maxSpeed));qTick(dt,move*.8);setGauge('distance',Math.floor(distance));$('distBar').style.transform='scaleX('+((distance%500)/500)+')';
 if(selectedMap!=='village') dashes.forEach(d=>{d.position.z+=move;if(d.position.z>15)d.position.z-=240});
 if(selectedMap==='village'){
  villageObjects.forEach(o=>{o.position.z+=move;if(o.position.z>25)o.position.z-=245});roughPatches.forEach(o=>{o.position.z+=move;if(o.position.z>18)o.position.z-=235});
@@ -4356,18 +4452,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v452'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v453'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в гараже','Show in garage'));
   demo.onclick=()=>{panel.close();$('garageBtn').click();requestAnimationFrame(()=>{const e=$('randomGarageCar');e.scrollIntoView({block:'center'});e.focus();e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v452')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v453')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -14082,7 +14178,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v452';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v453';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -14578,7 +14674,7 @@ render();setInterval(render,500);
     netBannerUpdate();
   }
   function stopLocalRun() {
-    running = false; paused = false; roadSignals.end();
+    running = false; paused = false; roadSignals.end();tireMarks.clear();
     try { window.__wxSync && __wxSync(); stopEngineSound(); } catch (_) {}
     $('hud').style.display = 'none'; $('controls').style.display = 'none'; $('pause').style.display = 'none';
   }
@@ -15383,7 +15479,7 @@ render();setInterval(render,500);
   }
   function eliminated(why) {
     if (!G || G.out) return;
-    G.out = true; roadSignals.end(); G.crashed = true; speed = 0;
+    G.out = true; roadSignals.end();tireMarks.clear(); G.crashed = true; speed = 0;
     const msg = why === 'stall' ? T('🐌 ТЫ ВЫБЫЛ: слишком медленно', '🐌 ELIMINATED: too slow') : why === 'left' ? '' : T('💥 ТЫ ВЫБЫЛ!', '💥 YOU ARE OUT!');
     if (msg) banner(msg + '\n' + T('Наблюдай за оставшимися', 'Spectate the others'), 4500);
     bannerEl.style.whiteSpace = 'pre-line';
@@ -15581,7 +15677,7 @@ render();setInterval(render,500);
     } catch (e) { console.error('commitProgress', e); return null; }
   }
   function stopRun() {
-    running = false; paused = false; roadSignals.end();
+    running = false; paused = false; roadSignals.end();tireMarks.clear();
     try { window.__wxSync && __wxSync(); stopEngineSound(); } catch (_) {}
     $('hud').style.display = 'none'; $('controls').style.display = 'none'; $('pause').style.display = 'none';
   }
@@ -31362,6 +31458,7 @@ function playerStep(dt){const k=S.keys,ph=isPhone(),ck=controlKeys;
  if(Math.abs(S.v)*3.6>8&&TX.cbb){const hl=(TX.cbb.max.z-TX.cbb.min.z)/2+.25,hw=(TX.cbb.max.x-TX.cbb.min.x)/2+.25,rx=Math.cos(S.th),rz=-Math.sin(S.th);for(const p of PEDS){if(p.off||p.down>0||p.cx==null||Math.abs(p.cx-S.x)>7||Math.abs(p.cz-S.z)>7)continue;const dx=p.cx-S.x,dz=p.cz-S.z;if(Math.abs(dx*fx+dz*fz)<hl&&Math.abs(dx*rx+dz*rz)<hw){
   p.down=3.5;const pm=p.pm;pm.visible=true;if(p.lod)p.lod.visible=false;pm.position.set(p.cx,.18,p.cz);pm.rotation.set(-PI/2,S.th,0,'YXZ');crash('Наезд на пешехода на скорости '+Math.round(Math.abs(S.v)*3.6)+' км/ч');if(!TX.net)return;break}}}
  pmesh.position.set(S.x,0,S.z);pmesh.rotation.y=S.th;pmesh.children[0]&&(pmesh.children[0].rotation.z=THREE.MathUtils.lerp(pmesh.children[0].rotation.z,S.steer*Math.min(1,Math.abs(S.v)/20)*.06,dt*6));
+ tireMarks.step(dt,S.x,S.z,S.th,0,hit||S.crashed?0:tireInk(kmh,brk&&!gas&&pv>0,Math.abs(yaw*pv)/9.81,0));
  engine(kmh,gas)}
 
 /* ---------- v275: «как в заезде» для эффектов машины (подвеска, крен, вода в ванне, колёса) ---------- */
@@ -31542,12 +31639,12 @@ TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.st
  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$('menu').style.display='none';
  hud.root.style.display='block';hud.over.style.display=hud.pauseO.style.display=hud.map.style.display=hud.res.style.display='none';say(null);
  try{initAudio();startSound()}catch(e){}
- camPos.set(0,0,0);camLook.set(S.x,1,S.z);lastT=performance.now();TX.on=true;roadSignals.begin(carModel,()=>TX.on&&!S.mapOpen&&!S.paused&&!S.crashed&&!window.__txSet&&!TX.net?.over,hud.root);document.body.classList.add('txOn');buildSpd();applyCtl();try{S.fp=!!firstPerson}catch(e){S.fp=false}document.getElementById('txView').textContent=S.fp?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';S.run=Math.random();S.phase='free';hud.state.innerHTML='🚕 <b>Свободен</b> · ждём первый вызов...';if(S.giants)giInit();else if(!TX.net){const run=S.run;setTimeout(()=>{if(S.run===run)newPickup()},2500)}
+ camPos.set(0,0,0);camLook.set(S.x,1,S.z);lastT=performance.now();TX.on=true;tireMarks.begin(TX.scene,tireContacts(carModel),.055);roadSignals.begin(carModel,()=>TX.on&&!S.mapOpen&&!S.paused&&!S.crashed&&!window.__txSet&&!TX.net?.over,hud.root);document.body.classList.add('txOn');buildSpd();applyCtl();try{S.fp=!!firstPerson}catch(e){S.fp=false}document.getElementById('txView').textContent=S.fp?'ВИД: 1-Е ЛИЦО':'ВИД: СЗАДИ';S.run=Math.random();S.phase='free';hud.state.innerHTML='🚕 <b>Свободен</b> · ждём первый вызов...';if(S.giants)giInit();else if(!TX.net){const run=S.run;setTimeout(()=>{if(S.run===run)newPickup()},2500)}
  if(!TX.net&&!S.giants)rememberSoloRide('taxi');
  txHint();if(!TX.net&&!S.giants)hud.toast(isPhone()?'Подбери пассажира 🟢\nКарта — нажми на мини-карту':'Подбери пассажира 🟢\n'+keyLabel(controlKeys.map||'KeyM')+' — карта города');
 }catch(err){console.error('taxi start',err);TX.exit()}};
 TX.exit=function(again){window.__PF&&__PF.sweepSoon();if(TX.net&&!again&&!TX.net.over){netLeave();return}if(TX.on&&S.passMeters>0)recordCar(S.passUnit,S.passMeters,S.passTop);
- fpOff();roadSignals.end();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
+ fpOff();roadSignals.end();tireMarks.clear();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
  if(pmesh){TX.scene.remove(pmesh);pmesh=null}if(S.pm){TX.scene.remove(S.pm);S.pm=null}if(S.lv){TX.scene.remove(S.lv.pm);S.lv=null}
  giClear();traffic.forEach(c=>TX.scene&&TX.scene.remove(c.m));traffic=[];PEDS.forEach(p=>{p.pm.visible=false;if(p.lod)p.lod.visible=false});if(C.nodes)C.nodes.forEach(n=>{n.occ=[];n.from=null});
  if(hud.root)hud.root.style.display='none';
