@@ -4459,18 +4459,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v458'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v459'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[458,'«Гонка» теперь только онлайн. В комнате «Гонка» хозяин выбирает дистанцию: 1, 3, 5 или 10 км. Каждые 500 м контрольная точка с временем, финиш засчитывается только после всех точек. Время считается до сотых секунды, одинаковое время — ничья. Награда за места растёт с дистанцией. Твоя статистика побед на трассе сохранена.','«Race» is now online only. In a Race room the host picks the distance: 1, 3, 5 or 10 km. A timed checkpoint every 500 m; the finish counts only after all of them. Times to 0.01 s, the same time is a tie. Place rewards grow with distance. Your track win stats are kept.'],[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[459,'Клаксоны: звучат при нажатии в составе кейса и на выпавшем клаксоне, кнопка ▶ в инвентаре слышна даже при выключенных эффектах. В инвентаре клаксоны теперь во вкладке «Внешность машины» рядом со стайлингом. Поставить клаксон можно и в гараже: «Тюнинг» → «Клаксон».','Horns: they play when tapped in the case contents and on a dropped horn, and ▶ in the inventory is audible even with effects off. In the inventory horns now sit in the Car appearance tab next to styling. You can also fit a horn in Garage → Tuning → Horn.'],[458,'«Гонка» теперь только онлайн. В комнате «Гонка» хозяин выбирает дистанцию: 1, 3, 5 или 10 км. Каждые 500 м контрольная точка с временем, финиш засчитывается только после всех точек. Время считается до сотых секунды, одинаковое время — ничья. Награда за места растёт с дистанцией. Твоя статистика побед на трассе сохранена.','«Race» is now online only. In a Race room the host picks the distance: 1, 3, 5 or 10 km. A timed checkpoint every 500 m; the finish counts only after all of them. Times to 0.01 s, the same time is a tie. Place rewards grow with distance. Your track win stats are kept.'],[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
   const demo=add('button',tr('Показать в онлайне','Show online'));
   demo.onclick=()=>{panel.close();$('onlineBtn').click();requestAnimationFrame(()=>{const e=document.querySelector('.hubCard[data-m="race"]')||document.body;e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v458')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v459')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -14190,7 +14190,7 @@ render();setInterval(render,500);
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v458';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v459';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -32137,9 +32137,9 @@ $('devPage').before(invPage);
 const TABS=[
  ['c','КЕЙСЫ','CASES'],['look','ВНЕШНОСТЬ МАШИНЫ','CAR APPEARANCE'],
  ['p','ЗЕЛЬЯ','POTIONS'],['ls','ЗАГРУЗОЧНЫЕ ЭКРАНЫ','LOADING SCREENS'],
- ['horn','КЛАКСОНЫ','HORNS'],['profile','ПРОФИЛЬ','PROFILE'],['garage','ГАРАЖ','GARAGE']
+ ['profile','ПРОФИЛЬ','PROFILE'],['garage','ГАРАЖ','GARAGE']
 ];
-const looks=[['style','СТАЙЛИНГ','STYLING'],['paint','ОКРАСЫ','PAINTS'],['plate','НОМЕРА','PLATES']];
+const looks=[['style','СТАЙЛИНГ','STYLING'],['horn','КЛАКСОНЫ','HORNS'],['paint','ОКРАСЫ','PAINTS'],['plate','НОМЕРА','PLATES']];
 const priority=document.createElement('select');
 priority.id='invPriority';
 const priorityLabel=document.createElement('label');
@@ -32237,7 +32237,7 @@ function render(){
  const en=EN_();invPage.querySelector('h1').textContent=L('ИНВЕНТАРЬ','INVENTORY');$('invBack').textContent=L('НАЗАД','BACK');
  logBtn.textContent=L('История выпадений','Car drop history');logBtn.disabled=!!busy;logBtn.hidden=tab!=='c';
  const tb=$('invTabs');tb.innerHTML='';
- const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),style:Object.values(styleStock).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:1+LSX.st.own.length,horn:window.__horns?window.__horns.count():1};counts.look=counts.style+counts.paint+counts.plate;
+ const counts={c:Object.values(INV.c).reduce((a,b)=>a+b,0),style:Object.values(styleStock).reduce((a,b)=>a+b,0),paint:ownedPaints.length,plate:ownedPlates.length,p:Object.values(INV.p).reduce((a,b)=>a+b,0),ls:1+LSX.st.own.length,horn:window.__horns?window.__horns.count():1};counts.look=counts.style+counts.paint+counts.plate+(counts.horn||1)-1;
  TABS.forEach(([k,r,e])=>{const b=document.createElement('button');b.className='secondary invTab'+(tab===k?' on':'');b.setAttribute('aria-pressed',tab===k);b.append(document.createTextNode(en?e:r));if(counts[k]){const s=document.createElement('small');s.textContent=counts[k];b.append(s)}b.onclick=()=>{if(busy||tab===k)return;uiSound();tab=k;render()};tb.append(b)});
  const g=$('invGrid');g.replaceChildren();sections=[];
  invTools.hidden=tab==='profile'||tab==='garage';
@@ -32269,11 +32269,11 @@ function render(){
   section('c',ids.map(caseTile));
  }
  if(tab==='look')section('style',styleDrops.filter(it=>styleStock[it.id]).map(styleTile));
+ if(tab==='look'&&window.__horns)section('horn',window.__horns.tiles());
  if(tab==='p')section('p',POT_ITEMS.filter(it=>INV.p[it.id]>0).map(potTile));
  if(tab==='look')section('paint',[...new Set(ownedPaints)].map(id=>PAINTS.find(p=>p.id===id)).filter(Boolean).map(paintTile));
  if(tab==='look')section('plate',[...new Set(ownedPlates)].map(id=>PLATES.find(p=>p.id===id)).filter(Boolean).map(plateTile));
  if(tab==='ls')section('ls',LSX.tiles());
- if(tab==='horn'&&window.__horns)section('horn',window.__horns.tiles());
  sortInventory();
  const any=sections.length>0;
  if(!any){const d=document.createElement('div');d.className='invEmpty';d.textContent=({look:L('Здесь появятся детали стайлинга, окрасы и номера.','Styling parts, paints and plates will appear here.'),c:L('Кейсов нет. Купи их в магазине.','No cases. Buy some in the shop.'),p:L('Зелий нет. Открой кейс «Зелья».','No potions. Open a Potions case.')})[tab];g.append(d);
@@ -32560,7 +32560,7 @@ function flick(d,box,j,credited,signal){return new Promise(resolve=>{const en=EN
    cell.style.setProperty('--q','#7df9ff');
    info.textContent=LSX.nm(LSX.get(win.id))+' · ×'+LSX.count(win.id);
   }
-  else if(d.k==='horn'){const H=window.__horns;H.add(win.id);cell.style.setProperty('--q',PQC[win.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=PQC[win.q];b.textContent=L(win.n[0],win.n[1]);info.append(b,document.createElement('br'),document.createTextNode(PQN[win.q][en?1:0]+' · '+L('шанс ','chance ')+win.c+'% · ×'+H.get().own[win.id]));if(!signal.aborted&&box.childElementCount===1)setTimeout(()=>H.play(win.id),150)}
+  else if(d.k==='horn'){const H=window.__horns;H.add(win.id);cell.style.setProperty('--q',PQC[win.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=PQC[win.q];b.textContent=L(win.n[0],win.n[1]);info.append(b,document.createElement('br'),document.createTextNode(PQN[win.q][en?1:0]+' · '+L('шанс ','chance ')+win.c+'% · ×'+H.get().own[win.id]));cell.style.cursor='pointer';cell.title=L('Нажми, чтобы послушать','Tap to listen');cell.onclick=()=>H.play(win.id);if(!signal.aborted&&box.childElementCount===1)setTimeout(()=>H.play(win.id),150)}
   else{INV.p[win.id]=(INV.p[win.id]||0)+1;invSave();cell.style.setProperty('--q',PQC[win.d.q]);info.innerHTML='';const b=document.createElement('b');b.style.color=win.t.c;b.textContent=L(win.t.n[0],win.t.n[1]);info.append(b,document.createElement('br'),document.createTextNode(win.d.m+L(' мин · ',' min · ')+L(win.t.d[0],win.t.d[1])+' · '+L('шанс ','chance ')+win.c+'%'))}
   resolve({it:win,dup})};
  const finish=setTimeout(award,2200+j*260);
@@ -32663,7 +32663,7 @@ const HKEY='gonshchikHorns';
 // q — редкость (цвет PQC), c — шанс в кейсе, %.
 // hold — звучит, пока держишь кнопку; tune — проигрывает мелодию целиком.
 const HORNS=[
- {id:'std',q:'common',c:0,col:'#b6c4d6',n:['Заводской','Factory'],d:['Родной сигнал машины','The car\'s own horn']},
+ {id:'std',q:'common',c:0,col:'#b6c4d6',n:['Заводской','Factory'],d:['Родной сигнал машины','The car\'s own horn'],hold:{w:'sawtooth',f:[415,523,622],lp:2300,g:.16}},
  {id:'beep',q:'common',c:18,col:'#9fd3ff',n:['Пищалка','Beeper'],d:['Тонкий двойной писк малолитражки','Thin double beep of a city car'],
   hold:{w:'square',f:[440,554],lp:1800,g:.09}},
  {id:'dual',q:'common',c:16,col:'#c7d2fe',n:['Двухтональный','Dual-tone'],d:['Классический европейский сигнал','Classic European horn'],
@@ -32731,10 +32731,12 @@ hornStop=function(){if(!cur)return _he.apply(this,arguments);$('horn')?.classLis
 
 // прослушивание (в меню, без заезда)
 let pvH=null;
-function play(id){const h=byId(id);initAudio();if(!audioCtx||!h)return;try{audioCtx.resume&&audioCtx.resume()}catch(e){}
- const t=audioCtx.currentTime;try{pvH&&pvH.stop(t)}catch(e){}
- if(h.id==='std'){const r=running;try{running=true;_hs()}finally{running=r}setTimeout(()=>{try{_he()}catch(e){}},800);return}
- pvH=sound(h,audioCtx,sfxGain,t);if(pvH.end===Infinity){const p=pvH;setTimeout(()=>p.stop(audioCtx.currentTime),900)}}
+// Прослушивание идёт в общий канал (masterGain), а не в «Эффекты»: слышно, даже если эффекты выключены.
+function play(id,btn){const h=byId(id);initAudio();if(!audioCtx||!h)return;
+ const go=()=>{const t=audioCtx.currentTime+.02;try{pvH&&pvH.stop(t)}catch(e){}
+  pvH=sound(h,audioCtx,masterGain||audioCtx.destination,t);const dur=pvH.end===Infinity?.9:pvH.end-t;
+  if(btn){btn.classList.add('playing');setTimeout(()=>btn.classList.remove('playing'),dur*1000+150)}if(pvH.end===Infinity){const p=pvH;setTimeout(()=>p.stop(audioCtx.currentTime),900)}};
+ if(audioCtx.state!=='running'&&audioCtx.resume){try{audioCtx.resume().then(go,go)}catch(e){go()}}else go()}
 
 // ---------- картинка ----------
 function draw(cv,h){cv.width=160;cv.height=120;const c=cv.getContext('2d');
@@ -32762,28 +32764,43 @@ function tiles(){
  const note=document.createElement('div');note.className='hornNote';note._order={pinned:1};
  note.append(L('Клаксон ставится на выбранную машину: ','The horn is fitted to the selected car: '));const nb=document.createElement('b');nb.textContent=carLabel(u);note.append(nb,L('. Сменить машину можно в гараже.','. Change the car in the garage.'));
  return [note].concat(HORNS.filter(h=>h.id==='std'||HS.own[h.id]>0).map(h=>{
-  const t=document.createElement('div');t.className='invTile horn'+(on===h.id?' on':'');t._quality=h.q;t._count=h.id==='std'?1:HS.own[h.id];t.style.setProperty('--q',PQC[h.q]);
-  const cv=document.createElement('canvas');cv.className='invHornCv';draw(cv,h);t.append(cv);
+  const t=document.createElement('div'),p=document.createElement('button');t.className='invTile horn'+(on===h.id?' on':'');t._quality=h.q;t._count=h.id==='std'?1:HS.own[h.id];t.style.setProperty('--q',PQC[h.q]);
+  const cv=document.createElement('canvas');cv.className='invHornCv';draw(cv,h);cv.style.cursor='pointer';cv.title=L('Послушать','Listen');cv.onclick=()=>play(h.id,p);t.append(cv);
   const nm=document.createElement('b');nm.style.color=h.id==='std'?'':PQC[h.q];nm.textContent=L(h.n[0],h.n[1]);t.append(nm);
   const s=document.createElement('small');s.textContent=(h.id==='std'?'':PQN[h.q][+EN_()]+' · ')+L(h.d[0],h.d[1]);t.append(s);
   if(h.id!=='std'){const ct=document.createElement('div');ct.className='invCnt';ct.textContent='×'+HS.own[h.id];t.append(ct)}
   const used=Object.keys(HS.sel).filter(k=>HS.sel[k]===h.id).length;
   if(used){const us=document.createElement('small');us.className='invUsed';us.textContent=L('на машинах: ','on cars: ')+used;t.append(us)}
   const row=document.createElement('div');row.className='invBtns';
-  const p=document.createElement('button');p.className='secondary hornPlay';p.textContent='▶';p.title=L('Послушать','Listen');p.setAttribute('aria-label',p.title);p.onclick=e=>{e.stopPropagation();play(h.id)};
+  p.className='secondary hornPlay';p.textContent='▶';p.title=L('Послушать','Listen');p.setAttribute('aria-label',p.title);p.onclick=e=>{e.stopPropagation();play(h.id,p)};
   const b=document.createElement('button');b.className='hornSet';
   if(on===h.id){b.textContent=L('СТОИТ ✓','INSTALLED ✓');b.disabled=true}
   else b.textContent=L('ПОСТАВИТЬ','FIT');
-  b.onclick=()=>{if(h.id==='std')delete HS.sel[u];else HS.sel[u]=h.id;hSave();uiSound();play(h.id);toast('📯 '+L(h.n[0],h.n[1])+' → '+carLabel(u),true);render()};
+  b.onclick=()=>{if(h.id==='std')delete HS.sel[u];else HS.sel[u]=h.id;hSave();play(h.id);toast('📯 '+L(h.n[0],h.n[1])+' → '+carLabel(u),true);render()};
   row.append(p,b);t.append(row);t._order={selected:+(on===h.id)};return t}))}
 const count=()=>1+Object.values(HS.own).reduce((a,b)=>a+b,0);
-window.__horns={HORNS,DROP,sound,get:()=>HS,sel:selOf,play,tiles,count,add,roll,draw,glyph,reload:hLoad,save:hSave};
+function studio(u,make,redraw){
+ const on=selOf(u),cur=byId(on);
+ make('h3','neonTitle',L('Клаксон · ','Horn · ')+L(cur.n[0],cur.n[1]));
+ const top=make('div','partTop','');make('small','',L('Нажми на клаксон: он прозвучит и встанет на эту машину','Tap a horn to hear it and fit it to this car'),top);
+ const list=make('div','partCards','');
+ for(const h of HORNS.filter(h=>h.id==='std'||HS.own[h.id]>0)){
+  const b=make('button','partOption','',list);b.setAttribute('aria-pressed',h.id===on);
+  const icon=make('canvas','','',b);draw(icon,h);
+  make('b','',L(h.n[0],h.n[1]),b);
+  make('small','',h.id==='std'?L('Родной сигнал','Stock horn'):PQN[h.q][+EN_()],b).style.color=h.id===on?'':PQC[h.q];
+  make('small','',h.id===on?L('На авто','Fitted'):h.id==='std'?'':'×'+HS.own[h.id],b);
+  b.onclick=()=>{if(h.id==='std')delete HS.sel[u];else HS.sel[u]=h.id;hSave();play(h.id);redraw()};
+ }
+ if(!Object.keys(HS.own).length)make('small','techHint',L('Новые клаксоны — в кейсе «КЛАКСОНЫ» в магазине','Get more horns from the HORNS case in the shop'));
+}
+window.__horns={HORNS,DROP,sound,studio,get:()=>HS,sel:selOf,play,tiles,count,add,roll,draw,glyph,reload:hLoad,save:hSave};
 
 // ---------- состав кейса (кнопка «i») ----------
 {const __op=openPrev;openPrev=function(id){if(id!=='openHornCase')return __op.apply(this,arguments);const en=EN_(),list=$('pvList');list.innerHTML='';pv.classList.add('show');pvOpen=false;$('pvTitle').textContent=(en?'CASE CONTENTS · HORNS':'СОСТАВ КЕЙСА · КЛАКСОНЫ');$('pvCanvas').style.display='none';const big=$('pvPlate');big.style.display='block';
  const sel=h=>{draw(big,h);big.style.width='160px';big.style.height='120px';$('pvInfo').textContent=L(h.n[0],h.n[1])+' · '+PQN[h.q][+en]+' · '+L(h.d[0],h.d[1]);play(h.id)};
  DROP.forEach((h,i)=>{const r=document.createElement('button');r.className='pvRow';const c=document.createElement('canvas');c.style.cssText='width:48px;height:36px';draw(c,h);const s=document.createElement('span');s.textContent='▶ '+L(h.n[0],h.n[1])+' — '+PQN[h.q][+en];s.style.cssText='flex:1;text-align:left;color:'+PQC[h.q];const b=document.createElement('b');b.textContent=(en?'chance ':'шанс ')+h.c+'%';r.append(c,s,b);r.onclick=()=>{list.querySelectorAll('.pvRow').forEach(x=>x.classList.remove('sel'));r.classList.add('sel');sel(h)};list.append(r);if(!i){r.classList.add('sel');draw(big,h);big.style.width='160px';big.style.height='120px';$('pvInfo').textContent=L(h.n[0],h.n[1])+' · '+PQN[h.q][+en]+' · '+L(h.d[0],h.d[1])}});
- const note=document.createElement('div');note.className='caseMeta';note.style.margin='8px 4px';note.textContent=L('Нажми на строку, чтобы послушать. Клаксоны попадают в инвентарь (вкладка «Клаксоны»), там их можно поставить на любую машину. Звучат по кнопке гудка (H / 📯) во время заезда.','Tap a row to listen. Horns go to your inventory (Horns tab) where you can fit them to any car. They play on the horn button (H / 📯) while driving.');list.append(note)}}
+ const note=document.createElement('div');note.className='caseMeta';note.style.margin='8px 4px';note.textContent=L('Нажми на строку, чтобы послушать. Клаксоны попадают в инвентарь (вкладка «Внешность машины»), поставить их можно там или в гараже → «Тюнинг» → «Клаксон». Звучат по кнопке гудка (H / 📯) во время заезда.','Tap a row to listen. Horns go to your inventory (Car appearance tab); fit them there or in Garage → Tuning → Horn. They play on the horn button (H / 📯) while driving.');list.append(note)}}
 
 Object.assign(EN,{'КЕЙС «КЛАКСОНЫ»':'CASE “HORNS”','13 звуков сигнала: от пищалки до «Кукарачи». Ставятся на любую машину':'13 horn sounds, from a beeper to “La Cucaracha”. Fit them to any car','2500 монет':'2500 coins'});
 }
@@ -33303,7 +33320,7 @@ function drawStudio(){
  $('allCars').textContent=L('МАШИНЫ','CARS');$('styling').textContent=L('ТЮНИНГ','TUNING');
  if(studio.hidden||!SR?.cur)return;
  const id=SR.cur,installed=carStyles[id]||{};
- const options=finishes.concat(categories).filter(([key])=>styleFits(id,key));
+ const options=finishes.concat(categories).filter(([key])=>styleFits(id,key)).concat(window.__horns?[['horn','Клаксон','Horn']]:[]);
  if(!options.some(([key])=>key===slot))slot=options[0][0];
  const finish=finishOptions(slot);
  const current=finish?finish.items.find(x=>x.id===finish.map[id]):stylePart(slot,installed[slot]),selected=trial||current;
@@ -33324,12 +33341,13 @@ function drawStudio(){
  }
  const tabs=make('div','partTabs','');
  for(const [key,ru,en] of options){
-  const b=make('button','',L(ru,en)+((key==='paint'?carPaints[id]:key==='plate'?carPlates[id]:installed[key])?' ✓':''),tabs);
+  const b=make('button','',L(ru,en)+((key==='horn'?window.__horns.sel(id)!=='std':key==='paint'?carPaints[id]:key==='plate'?carPlates[id]:installed[key])?' ✓':''),tabs);
   b.dataset.slot=key;b.setAttribute('aria-pressed',key===slot);
   b.onclick=()=>{slot=key;if(trial)showGarageCar(id);else drawStudio();facePart()};
  }
  const active=tabs.querySelector('[aria-pressed=true]');
  tabs.scrollLeft=active.offsetLeft-(tabs.clientWidth-active.offsetWidth)/2;
+ if(slot==='horn'&&window.__horns){window.__horns.studio(id,make,()=>drawStudio());return}
  const caption=selected?L(selected.name,selected.en):slot==='plate'?L('Без номера','No plate'):slot==='paint'?L('Заводской цвет','Stock paint'):L('Штатная комплектация','Stock configuration');
  make('h3','neonTitle',(trial?L('Примерка · ','Preview · '):'')+caption);
  const actions=make('div','partTop','');
@@ -36968,7 +36986,7 @@ body.phone-mode #potHud:not(.race){top:auto;bottom:74px;left:8px}
 .hornCard .caseIcon{background:radial-gradient(circle at 50% 60%,#f59e0b,#3b1d04)}
 .invHornCv{width:100%;max-width:170px;aspect-ratio:4/3;border-radius:10px;display:block;margin:0 auto 6px}
 .hornNote{grid-column:1/-1;padding:10px 14px;border-radius:12px;background:#0d1d33;border:1px solid #29496e;color:#b9cbe0;font-size:14px}.hornNote b{color:#ffdc81}
-.invTile.horn .invBtns{display:flex;gap:6px}.invTile.horn .hornPlay{flex:0 0 46px;padding:0}.invTile.horn .hornSet{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invTile.horn .invBtns{display:flex;gap:6px}.hornPlay.playing{background:#ffb020!important;color:#1b1203!important}.invTile.horn .hornPlay{flex:0 0 46px;padding:0}.invTile.horn .hornSet{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
 <style id="srCss">
 #srWrap{position:relative}
