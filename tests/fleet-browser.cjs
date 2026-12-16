@@ -28,7 +28,7 @@ function review(){
    addTrafficLights(traffic);
    if(traffic.userData.fx.length!==2||traffic.userData.fx.some(l=>Math.abs(l.position.x)!==H.x))throw Error('Traffic lights');
   }
-  const data=[id,...[size.x,size.y,size.z,box.min.y].map(n=>+n.toFixed(3)),v&&v.fx&&!fxCkSets[v.ck||v.look]?'no-set':''];
+  const data=[id,...[size.x,size.y,size.z,box.min.y].map(n=>+n.toFixed(3)),v&&(v.ck||v.look)&&!isFormulaId(id)&&!hasCustomCabin(v)?'no-set':''];
   results.push(data);
   if(!picked.includes(id))continue;
   const out=document.createElement('canvas'),p=out.getContext('2d');
