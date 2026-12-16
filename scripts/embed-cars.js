@@ -1,11 +1,12 @@
-// Keep the downloadable HTML self-contained while editing car bodies separately.
+// Keep the downloadable HTML self-contained while editing car bodies and UI separately.
 const fs = require('node:fs');
 const path = require('node:path');
 const root = path.join(__dirname, '..');
 const file = path.join(root, 'index.html');
 let html = fs.readFileSync(file, 'utf8');
-for (const name of fs.readdirSync(path.join(root, 'src/cars')).filter(n => n.endsWith('.js'))) {
-  const moduleName = 'src/cars/' + name;
+for (const folder of ['src/cars', 'src/ui'])
+for (const name of fs.readdirSync(path.join(root, folder)).filter(n => n.endsWith('.js'))) {
+  const moduleName = folder + '/' + name;
   const open = ' // <' + moduleName + '>\n', close = ' // </' + moduleName + '>';
   const from = html.indexOf(open), to = html.indexOf(close);
   if (from < 0 || to < from || from !== html.lastIndexOf(open) || to !== html.lastIndexOf(close)) {
