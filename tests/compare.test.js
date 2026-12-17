@@ -23,3 +23,12 @@ test('Stock is independent of upgrades, and two units keep their own figures',()
  assert.equal(b.tune,9);assert.equal(a.tune,0);assert.equal(a.hp,b.hp);
  const slow=stats('sport',{maxSpeed:80},true);assert.equal(slow.sprint,null);assert.equal(slow.braking,null);
 });
+
+test('a 100 km/h cap counts, stopping distance uses the odometer and the model brake factor',()=>{
+ const run=vm.runInNewContext(section('const engineFactors=', 'function driveLimit(')+';dryPerformance',{...context,comparisonSpec:()=>({brake:.62})});
+ const a=run({maxSpeed:100},'truck',3,0,true);
+ assert.equal(a.cap,100);assert.equal(a.ttop,a.t100);
+ assert.equal(a.t200,null);assert.equal(a.trace.at(-1)[1],100);
+ assert.ok(Math.abs(a.brake-68.95)<.01);
+ assert.equal(run({maxSpeed:99},'truck',3,3,true).brake,null)
+});
