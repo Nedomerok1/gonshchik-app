@@ -12,7 +12,7 @@ function setup(){
   const title=card.querySelector('b').textContent;
   check(title===scenicRoads.routes[key][langTest?'en':'name'],'translation '+title);
   carPlates[equippedUnit]=PLATES[0].id;carPaints[equippedUnit]=PAINTS[0].id;
-  const slot=({miami:'tint'})[key];
+  const slot=({miami:'tint',dubai:'rim'})[key];
   if(slot){
    const part=styleDrops.find(p=>p.slot===slot);styleStock[part.id]=1;
    check(fitStyle(equippedUnit,part),'install '+slot);
@@ -21,6 +21,11 @@ function setup(){
   check(selectedMap===key&&running&&localStorage.gonshchikLastSoloRide===key,'start');
   check(straightWalks.length===4&&straightWalks.every(o=>!o.visible)&&!cityObjects.some(o=>o.visible)&&!buildings.some(o=>o.visible),'city objects');
   currentTod='day';applyMap();firstPerson=false;spawn=90;
+  if(scenicRoads.routes[key].warm){
+   const random=Math.random;
+   try{Math.random=()=>.22;window.__wxReset();window.__wxSync();check(window.weatherKind()===null,'warm snow')}
+   finally{Math.random=random}
+  }
   const w=scenicRoads.current;
   check(w&&w.parts.length===6&&w.root.visible,'world');
   for(let i=0;i<2300;i++)scenicRoads.tick(3.6,.03);
@@ -77,6 +82,7 @@ function setup(){
 }
 const source=fs.readFileSync('index.html','utf8')
  .replace('return {get pass(){return active?.pass},routes,show,tick,refresh};','return {get current(){return active},get pass(){return active?.pass},routes,show,tick,refresh};')
+ .replace('window.__wxSync=wxSync;', 'window.weatherKind=()=>kind;window.__wxSync=wxSync;')
  .replace('batchRoadside();\n})();',()=> 'batchRoadside();('+setup.toString()+')();\n})();');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});

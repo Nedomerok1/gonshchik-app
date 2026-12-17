@@ -1,7 +1,7 @@
 // Solo overtaking maps. The traffic simulation keeps its usual three lanes.
 function roadStylePay(map,base,unit,online){
  if(online||base<=0||!Number.isFinite(base))return 0;
- const slot=({miami:'tint'})[map];
+ const slot=({miami:'tint',dubai:'rim'})[map];
  if(slot){
   const part=stylePart(slot,carStyles[unit]?.[slot]);
   return part&&styleFits(unit,slot)&&styleStock[part.id]>0?Math.floor(base*.05):0;
@@ -22,7 +22,11 @@ const scenicRoads=(()=>{
   miami:{name:'МАЙАМИ',en:'MIAMI',icon:'🌴',warm:true,
    hint:'Пляж и отели Оушен-драйв. Установи тонировку и получи +5% за дистанцию.',
    tip:'Ocean Drive beach and hotels. Tint your windows for +5% distance pay.',
-   reward:['Майами · тонировка +5%','Miami · tint +5%'],grass:0xa07849,asphalt:0x1c242e,build:miami}};
+   reward:['Майами · тонировка +5%','Miami · tint +5%'],grass:0xa07849,asphalt:0x1c242e,build:miami},
+  dubai:{name:'ДУБАЙ',en:'DUBAI',icon:'🏙️',warm:true,
+   hint:'Башни, золотые ворота и метро. Установи диски и получи +5% за дистанцию.',
+   tip:'Towers, golden gates and an elevated metro. Fit custom rims for +5% distance pay.',
+   reward:['Дубай · диски +5%','Dubai · rims +5%'],grass:0x986f4b,asphalt:0x141a23,build:dubai}};
  const len=60;
  let active=null;
  const cards=new Map(),worlds=new Map();

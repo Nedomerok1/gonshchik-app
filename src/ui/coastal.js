@@ -83,3 +83,71 @@ function miami({i,group,box,lit,sign,rand,batch,low,shared}){
  lit(-15.5,3,1.81,.33,1.25,.08,0xfffafa);lit(-15.5,3,1.81,1.22,.33,.08,0xfffafa);
  box(-48,1,-6,5.8,2,17,ivory);box(-48,3,-6,4,2,8,0x1a4557);box(-48,4.2,-6,4.2,.72,9,ivory);
 }
+
+// Sand-coloured stone, blue glass, terraced towers and an elevated metro.
+function dubai({i,group,box,lit,sign,rand,batch,low,shared}){
+ const sand=0x947044,stone=0xa78c66,gold=0x9c6417,bronze=0x744524;
+ const glass=[0x163745,0x2f525c,0x1b3453,0x285759,0x243952];
+ const crowns=[];
+ for(const side of [-1,1]){
+  box(side*24,-.21,0,35,.2,60,sand);
+  box(side*9.5,-.04,0,6,.14,60,stone);
+  box(side*6.76,.28,0,.44,.66,60,bronze);
+  lit(side*6.74,.59,0,.48,.08,60,0xffc958);
+  lit(side*6.2,-.04,0,.11,.01,60,0xffd07c);
+  for(let j=0;j<4;j++){
+   const z=15*j-22,h=4.3+rand()*2;
+   box(side*9.5,h/2,z,.32,h,.31,0x4a2b14);
+   box(side*9.5,.29,z,1.7,.59,1.7,bronze);
+   crowns.push([side*9.5,h,z,2.72,1.95,2.72,0x35431b,0,rand()*6]);
+  }
+  for(let j=0;j<2;j++){
+   const z=j*30-15;
+   const h=25+Math.floor(39*rand()),x=side*(side===1?25:31);
+   const c=glass[(i+j+(side>0?2:0))%5],steps=i===2&&j===0?6:2;
+   for(let k=0;k<steps;k++){
+    const w=16-k*2.4,y=k*h*.45,ht=k===0?h*.69:h*.45;
+    box(x,y+ht/2,z,w,ht,w+2,c);
+    box(x,y+ht,z,w+.6,.78,w+2.6,stone);
+    for(const dir of [-1,1]){
+     for(const edge of [-1,1])box(x+dir*(w*.5-.12),y+ht/2,z+edge*(w*.5+.9),.5,ht,.8,bronze);
+     lit(x+dir*(w*.5+.16),y+ht/2,z,.12,ht,.39,0xffc762);
+    }
+    for(let f=2;f<ht;f+=low?4.8:2.9)
+     box(x,y+f,z,w+.75,.18,w+2.36,0x536579);
+   }
+   box(x,steps*h*.45+4,z,.31,8,.31,stone);lit(x,steps*h*.45+8,z,.44,.55,.44,0xfc603f);
+   box(side*53,23,z+8,18,46+rand()*32,18,c);
+  }
+ }
+ if(!shared.crown){
+  shared.crown=palmCrown();shared.leaf=new THREE.MeshLambertMaterial({side:THREE.DoubleSide});
+ }
+ batch(group,shared.crown,shared.leaf,crowns);
+ box(-14,7,0,4.8,1.1,60,stone);
+ for(const z of [-20,0,20]){
+  box(-14,3.25,z,1.2,6.5,1.54,stone);box(-14,6.3,z,3.8,1.1,2.25,stone);
+ }
+ for(const x of [-14.9,-13.1])box(x,7.6,0,.16,.12,60,bronze);
+ if(i===1||i===4)for(const z of [-19,0,19]){
+  box(-14,9.22,z,3.6,3.14,18.72,0x919487);
+  box(-14,9.62,z,3.69,1.55,18.76,0x092339);
+  box(-14,8.44,z,3.72,.46,18.78,0x005880);
+  for(const x of [-15.3,-12.7])lit(x,8.31,z+9.42,.57,.43,.12,0xffefd1);
+ }
+ if(i===1||i===4){
+  for(const side of [-1,1]){
+   box(side*8.1,6.2,0,1.72,12.4,2,gold);
+   for(const dx of [-.6,.6])lit(side*8.1+dx,6.2,1.02,.12,12.4,.1,0xffc452);
+  }
+  box(0,11.88,0,17.9,1.9,2.2,gold);
+  lit(0,12.72,1.13,17.9,.12,.08,0xffdc7c);
+  for(const dz of [-.68,.68])lit(0,10.84,dz,14.42,.14,.14,0xffecad);
+  sign(group,0,8.55,.31,10,2.5,'Dubai',g=>{
+   g.fillStyle='#043772';g.fillRect(0,0,768,192);g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(6,6,756,180);
+   g.textAlign='center';g.fillStyle='#ffdc86';g.font='bold 74px sans-serif';g.fillText('دبي',384,78);
+   g.fillStyle='#fff';g.font='bold 65px sans-serif';g.fillText('↑   D U B A I   ↑',384,164);
+  });
+  for(const x of [-3.9,3.9])box(x,10.55,0,.15,1.6,.19,bronze);
+ }
+}
