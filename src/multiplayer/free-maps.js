@@ -1,5 +1,6 @@
 // Shared by room setup, voting and match startup, including on older servers.
-NET.freeMaps=Object.freeze(['arena','pauberg']);
+const airportMaps=Object.freeze(['airport','pauberg']),cityOnly=Object.freeze(['pauberg']);
+Object.defineProperty(NET,'freeMaps',{get:()=>!NET.serverInfo||NET.serverInfo.features?.includes('airport')?airportMaps:cityOnly});
 NET.roomMaps=room=>{
  const maps=Array.isArray(room.maps)?room.maps:[];
  if(room.mode!=='free')return maps;

@@ -36,6 +36,7 @@ function rideCheck(){
     check(g.rent===rent&&g.soil,'arena');
     const state=g.m.userData.__dirt.state.u,base=state.value;
     check(base===(rent?0:.25),'initial '+base);
+    Object.assign(g.c,{x:-238,z:95});
     for(let i=0;i<8;i++){g.lastF=performance.now()-34;g.c.v=7;HVA.frame()}
     check(state.value>base,'movement on dirt');
     const old=state.value;

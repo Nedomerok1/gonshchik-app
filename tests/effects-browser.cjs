@@ -50,7 +50,7 @@ const source=fs.readFileSync('index.html','utf8')
   if(process.argv.includes('--tri'))return await require('./triathlon-browser.cjs')({a,b,app,wait,send,assert,errors});
   await a.evaluate(()=>{__dirt.set('sport',.73);__horns.add('train');__horns.get().sel.sport='train';__horns.save()});
   if(late&&!arena)await b.evaluate(()=>window.paintPeer());
-  await send(a,arena||late?{t:'room.create',mode:'free',map:arena?'arena':'pauberg'}:{t:'room.create',mode:'race'});await wait(a,()=>NET.room?.code);
+  await send(a,arena||late?{t:'room.create',mode:'free',map:arena?'airport':'pauberg'}:{t:'room.create',mode:'race'});await wait(a,()=>NET.room?.code);
   const code=await a.evaluate(()=>NET.room.code);
   if(late){
    await send(a,{t:'room.start'});

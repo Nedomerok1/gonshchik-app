@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
 const src=fs.readFileSync('index.html','utf8');
 const slice=(a,b)=>src.slice(src.indexOf(a),src.indexOf(b,src.indexOf(a)));
-const {arTrail,arGuide}=vm.runInNewContext(slice('const AR={X:68','const AR_CLS=')+
+const {arTrail,arGuide}=vm.runInNewContext(slice('const AR={X:300','const AR_CLS=')+
  slice('const arFwd=', ';')+';'+slice('const arTrail=', 'function arVista(')+';({arTrail,arGuide})');
 test('Moon trail at a steady 8 m/s takes 3–5 minutes and keeps the next stop on detours',()=>{
  let x=-24,z=-42,d=0;
