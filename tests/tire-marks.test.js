@@ -47,3 +47,19 @@ test('taxi turn, teleport, restart and fixed capacity for 10000 samples',()=>{
  assert.ok(mem.every(Number.isFinite));
  t.begin(new THREE.Scene(),[wheel],0);assert.equal(w.children.length,0);assert.equal(t.mesh.visible,false);
 });
+
+test('sloped tracks follow both edges, discontinuities and missing surfaces leave a gap',()=>{
+ const t=createTireMarks(),g=t.mesh.geometry;
+ let h=0;
+ t.begin(new THREE.Scene(),[wheel],(x,z)=>h+.15*x+.25*z);
+ const step=z=>t.step(.03,0,z,0,0,.6);
+ step(0);step(.3);
+ assert.equal(g.drawRange.count,6);
+ const a=g.attributes.position;
+ for(let i=0;i<4;i++)assert.ok(Math.abs(a.getY(i)-.15*a.getX(i)-.25*a.getZ(i))<1e-6);
+ h=4.5;step(.6);assert.equal(g.drawRange.count,6);
+ step(.9);assert.equal(g.drawRange.count,12);
+ h=NaN;step(1.2);h=4.5;step(1.5);assert.equal(g.drawRange.count,12);
+ step(1.8);assert.equal(g.drawRange.count,18);
+ assert.ok(a.array.every(Number.isFinite))
+});
