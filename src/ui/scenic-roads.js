@@ -1,6 +1,7 @@
 // Solo overtaking maps. The traffic simulation keeps its usual three lanes.
 function roadStylePay(map,base,unit,online){
  if(online||base<=0||!Number.isFinite(base))return 0;
+ if(map==='pass'&&PAINTS.some(p=>p.id===carPaints[unit]))return Math.floor(base*.05);
  if(map==='autobahn'&&PLATES.some(p=>p.id===carPlates[unit]))return Math.floor(base*.05);
  return 0;
 }
@@ -8,7 +9,11 @@ const scenicRoads=(()=>{
  const routes={autobahn:{name:'НЕМЕЦКИЙ АВТОБАН',en:'GERMAN AUTOBAHN',icon:'🇩🇪',
   hint:'Разделённые полосы, эстакады и ветряки. Установи номер на машину и получи +5% за дистанцию.',
   tip:'Divided highway, overpasses and wind farms. Fit a plate for +5% distance pay.',
-  reward:['Автобан · номер +5%','Autobahn · plate +5%'],grass:0x293e1f,asphalt:0x1a1d24,build:autobahn}};
+  reward:['Автобан · номер +5%','Autobahn · plate +5%'],grass:0x293e1f,asphalt:0x1a1d24,build:autobahn},
+  pass:{name:'ГОРНЫЙ СЕРПАНТИН',en:'MOUNTAIN PASS',icon:'🏔️',
+   hint:'Извилистая дорога среди заснеженных вершин. Установи окрас и получи +5% за дистанцию.',
+   tip:'Winding roads and snowy peaks. Apply a paint finish for +5% distance pay.',
+   reward:['Серпантин · окрас +5%','Mountain Pass · paint +5%'],grass:0x2c4629,asphalt:0x1f242b,build:mountainSection}};
  const len=60;
  let active=null;
  const cards=new Map(),worlds=new Map();
@@ -47,7 +52,9 @@ const scenicRoads=(()=>{
    group.position.z=-i*len;root.add(group);parts.push(group);
   }
   for(const m of cars)root.add(m);
-  scene.add(root);return {root,parts,cars,spin};
+  const w={root,parts,cars,spin};
+  if(route===routes.pass)w.pass=createPass(w);
+  scene.add(root);return w;
  }
  function autobahn({i,group,box,lit,fir,sign,low,rand,spin,cars,cube,batch,solid,unlit}){
   const dark=0x354351,rail=0x72828c,white=0xe5e5d8;
@@ -120,13 +127,16 @@ const scenicRoads=(()=>{
   }
  }
  function show(){
+  if(active?.pass){road.visible=true;groundMesh.visible=true}
   if(active)active.root.visible=false;
   active=null;
   const item=routes[selectedMap];
+  for(const mesh of straightWalks)mesh.visible=!item;
   if(!item)return;
   if(!worlds.has(selectedMap))worlds.set(selectedMap,makeWorld(item));
   active=worlds.get(selectedMap);active.root.visible=true;
   for(const list of [buildings,props,cityObjects,bridges,curbs,cityFill,vFill,villageObjects])for(const o of list)o.visible=false;
+  if(active.pass){road.visible=groundMesh.visible=false;for(const o of dashes)o.visible=false}
   road.material.color.setHex(item.asphalt);groundMat.color.setHex(item.grass);
   scene.fog.near=48*TOD[currentTod].fog;scene.fog.far=184*TOD[currentTod].fog;
  }
@@ -138,6 +148,7 @@ const scenicRoads=(()=>{
    if(p.position.z>55)p.position.z-=total;
    p.visible=p.position.z>=-224;
   }
+  if(active.pass)active.pass.update(move);
   for(const m of active.spin)m.rotation.z+=.6*dt;
   for(const m of active.cars){
    m.position.z+=move+dt*19;
@@ -167,7 +178,7 @@ const scenicRoads=(()=>{
   };
   cards.set(key,{button,card});
  }
- return {routes,show,tick,refresh};
+ return {get pass(){return active?.pass},routes,show,tick,refresh};
 })();
 {const prior=applyMap;applyMap=function(){prior.apply(this,arguments);scenicRoads.show()}}
 {const prior=refreshMapPicker;refreshMapPicker=function(){prior.apply(this,arguments);scenicRoads.refresh()}}

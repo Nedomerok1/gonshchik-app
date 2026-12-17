@@ -9,3 +9,22 @@ test('Autobahn distance bonus only counts a real plate on this vehicle, once per
  assert.equal(pay(400,'taxi~1',true),0);
  for(const key of ['city','desert','village','winter','circus','track','pauberg','airport'])assert.equal(env.roadStylePay(key,400,'taxi~1',false),0);
 });
+test('Mountain Pass only rewards the equipped copy with a valid paint finish',()=>{
+ env.PAINTS=[{id:'blue'}];env.carPaints={'taxi~2':'blue','taxi~3':'invalid'};
+ const pay=(unit,n=400,net=false)=>env.roadStylePay('pass',n,unit,net);
+ assert.equal(pay('taxi~1'),0);assert.equal(pay('taxi~3'),0);
+ assert.equal(pay('taxi~2',19),0);assert.equal(pay('taxi~2',399),19);
+ assert.equal(pay('taxi~2',400,true),0);assert.equal(pay('taxi~2'),20);
+ assert.equal(env.roadStylePay('autobahn',400,'taxi~2',false),0);
+});
+test('Pass bends both ways and stays tangent at the player for every phase',()=>{
+ const frame={};
+ vm.runInNewContext(fs.readFileSync('src/ui/serpentine.js','utf8'),frame);
+ const offset=frame.serpentineX;
+ for(let t=0;t<3000;t+=7){
+  assert.equal(offset(5,t),0);
+  assert.ok(Math.abs(offset(3,t))<.05&&Math.abs(offset(7,t))<.05);
+  for(let z=-210;z<45;z+=5)assert.ok(Math.abs(offset(z,t))<55);
+ }
+ assert.ok(offset(-100,0)*offset(-100,143)<0);
+});

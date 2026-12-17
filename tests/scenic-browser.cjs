@@ -11,10 +11,10 @@ function setup(){
   }
   const title=card.querySelector('b').textContent;
   check(title===scenicRoads.routes[key][langTest?'en':'name'],'translation '+title);
-  carPlates[equippedUnit]=PLATES[0].id;
+  carPlates[equippedUnit]=PLATES[0].id;carPaints[equippedUnit]=PAINTS[0].id;
   $('select_'+key).click();
   check(selectedMap===key&&running&&localStorage.gonshchikLastSoloRide===key,'start');
-  check(!cityObjects.some(o=>o.visible)&&!buildings.some(o=>o.visible),'city objects');
+  check(straightWalks.length===4&&straightWalks.every(o=>!o.visible)&&!cityObjects.some(o=>o.visible)&&!buildings.some(o=>o.visible),'city objects');
   currentTod='day';applyMap();firstPerson=false;spawn=90;
   const w=scenicRoads.current;
   check(w&&w.parts.length===6&&w.root.visible,'world');
@@ -24,23 +24,54 @@ function setup(){
   const keep=w.parts[0].position.z;
   paused=true;scenicRoads.tick(10,.03);paused=false;check(w.parts[0].position.z===keep,'pause');
   for(let i=0;i<w.parts.length;i++)w.parts[i].position.z=-60*i+24;
+  if(w.pass){
+   w.pass.update(0);
+   for(const b of w.root.children.filter(o=>o.geometry?.type==='PlaneGeometry')){
+    const pos=b.geometry.attributes.position;
+    for(let j=0;j<pos.count;j+=2){
+     const x=(pos.getX(j)+pos.getX(j+1))*.5;
+     check(Math.abs(x-w.pass.offset(pos.getZ(j))-(b.geometry.parameters.width>80?1.5:0))<.0001||b.geometry.parameters.width<1,'off-centre road');
+    }
+   }
+   spawnCoin(1,-85);
+   const c=pickups.at(-1);let projected=0;
+   w.pass.project(()=>{projected=c.position.x},[pickups]);
+   check(c.position.x===1&&Math.abs(projected-1)>1,'coin projection');
+   check(!road.visible&&!groundMesh.visible,'old road');
+  }
   animate(performance.now()+21);
   return {title,count:w.cars.length};
  };
  window.tripFinish=()=>{
   const w=scenicRoads.current,base=distancePay(2400,0,dcfg().mul),expected=roadStylePay(selectedMap,base,equippedUnit,false);
+  if(w.pass){
+   const coin=pickups.at(-1),x=coin.position.x,z=coin.position.z;
+   let atRender;
+   coin.onBeforeRender=()=>{atRender=coin.position.x};
+   renderer.render(scene,camera);
+   check(Math.abs(atRender-x-w.pass.offset(z))<.001&&coin.position.x===x,'render hook');
+   const car=new THREE.Group();car.position.set(-4.3,0,-40);scene.add(car);traffic.push(car);
+   let turned=false;
+   try{w.pass.project(()=>{turned=car.rotation.y!==0&&car.position.x!==-4.3;throw Error('test')},[traffic,pickups])}catch(e){if(e.message!=='test')throw e}
+   check(turned&&car.position.x===-4.3&&car.rotation.y===0&&coin.position.x===x,'restore');
+   traffic.pop();scene.remove(car);
+   for(const mode of [true,false]){
+    $('viewToggle').click();animate(performance.now()+20);
+    check(firstPerson===mode&&coin.position.x===x&&w.root.visible,'camera');
+   }
+  }
   payDist=distance=2400;boostDist=0;
   check(expected>0,'bonus');
   finish('Test finish');window.__crashSkip();
   const log=$('runBreakdown').textContent;
   check(log.includes('+'+expected)&&log.includes('5%'),'reward breakdown '+log);
   const amount=coins;finish('Duplicate');check(coins===amount,'duplicate');
-  selectedMap='city';applyMap();check(!w.root.visible&&!scenicRoads.current,'cleanup');
+  selectedMap='city';applyMap();check(straightWalks.every(o=>o.visible)&&road.visible&&groundMesh.visible&&!w.root.visible&&!scenicRoads.current,'cleanup');
   return {base,expected};
  };
 }
 const source=fs.readFileSync('index.html','utf8')
- .replace('return {routes,show,tick,refresh};','return {get current(){return active},routes,show,tick,refresh};')
+ .replace('return {get pass(){return active?.pass},routes,show,tick,refresh};','return {get current(){return active},get pass(){return active?.pass},routes,show,tick,refresh};')
  .replace('batchRoadside();\n})();',()=> 'batchRoadside();('+setup.toString()+')();\n})();');
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
