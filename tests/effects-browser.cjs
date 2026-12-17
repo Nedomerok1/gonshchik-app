@@ -8,7 +8,7 @@ const app=require(path.join(folder,'server')).createGameServer({dataFile:null,db
 const source=fs.readFileSync('index.html','utf8')
  .replace('batchRoadside();\n})();',()=> 'batchRoadside();\nwindow.paintPeer=()=>{carPaints.sport="pn_lime";NET.api.syncEquip()};window.soundReady=()=>{initAudio();return audioCtx.resume()};\n})();')
  .replace('function arFrame(){','HVA.inspect=()=>AG;HVA.tickNetwork=()=>ARN.tick(AG,.08);function arFrame(){')
- .replace('function netTick(dt,now){const N=TX.net;', 'TX.tickNetwork=netTick;function netTick(dt,now){const N=TX.net;')
+ .replace('function netTick(dt,now){const N=TX.net;', 'TX.inspectTri=()=>[S.spec?.id,carModel?.userData?.id,carModel?.parent?.parent===pmesh,equippedCar];TX.tickNetwork=netTick;function netTick(dt,now){const N=TX.net;')
  .replace('voices.set(id,v)','window.heard=key;voices.set(id,v)')
  .replace('voices.delete(id)','window.heard=null;voices.delete(id)');
 (async()=>{
@@ -25,17 +25,17 @@ const source=fs.readFileSync('index.html','utf8')
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.addInitScript(server=>{window.GONSHCHIK_CONFIG={server};window.requestAnimationFrame=()=>1;localStorage.gonshchikServerUrl=server;localStorage.gonshchikBest='12875'},url);
   await p.goto(base,{timeout:120000});
-  await p.evaluate(async([name,url,arena])=>{
+  await p.evaluate(async([name,url,arena,tri])=>{
    window.__mapLoad.busy=true;
    // Warm up the selected scene. Keep networking active while rendering is suspended.
    if(arena){
     HVA.start();HVA.stop();
     setInterval(()=>{if(__arNet.active){__roadSignals.frame(performance.now());HVA.tickNetwork()}},80)
-   }else{__TX.start();__TX.exit()}
+   }else if(!tri){__TX.start();__TX.exit()}
    setInterval(()=>{if(__TX.net&&__TX.on)__TX.tickNetwork(.05,performance.now())},80);
    const n=NET.api.ensure();n.opts.name=name;n.opts.url=url;
    n.on('error',e=>console.error(JSON.stringify(e)));n.connect();await window.soundReady()
-  },[name,url,arena]);
+  },[name,url,arena,process.argv.includes('--tri')]);
   await p.waitForFunction(()=>NET.net.online&&NET.me,null,{polling:80,timeout:10000});
   return p
  }
@@ -44,6 +44,7 @@ const source=fs.readFileSync('index.html','utf8')
  try{
   const a=await profile('ТестовыйГонщик',false),b=await profile('ДругойГонщик',true);
   console.log('Connected');
+  if(process.argv.includes('--tri'))return await require('./triathlon-browser.cjs')({a,b,app,wait,send,assert,errors});
   await a.evaluate(()=>{__dirt.set('sport',.73);__horns.add('train');__horns.get().sel.sport='train';__horns.save()});
   if(late&&!arena)await b.evaluate(()=>window.paintPeer());
   await send(a,arena||late?{t:'room.create',mode:'free',map:arena?'arena':'pauberg'}:{t:'room.create',mode:'race'});await wait(a,()=>NET.room?.code);
