@@ -7,6 +7,8 @@ const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'gonshchik-test-'
 const app=require(path.join(folder,'server')).createGameServer({dataFile:null,dbUrl:null,clientDir:tmp});
 const source=fs.readFileSync('index.html','utf8')
  .replace('batchRoadside();\n})();',()=> 'batchRoadside();\nwindow.paintPeer=()=>{carPaints.sport="pn_lime";NET.api.syncEquip()};window.soundReady=()=>{initAudio();return audioCtx.resume()};\n})();')
+ .replace('function drawBigMap(){','TX.testWash=()=>{const pos=[S.x,S.z,S.v],p=cityWash.testSite();S.x=p.x;S.z=p.z;S.v=0;for(let i=0;i<82;i++)cityWash.tick(.05);[S.x,S.z,S.v]=pos};function drawBigMap(){')
+ .replace('return {build,paint,configure,reset,tick,rate,','return {testSite:()=>sites[0],build,paint,configure,reset,tick,rate,')
  .replace('function arFrame(){','HVA.inspect=()=>AG;HVA.tickNetwork=()=>ARN.tick(AG,.08);function arFrame(){')
  .replace('function netTick(dt,now){const N=TX.net;', 'TX.inspectTri=()=>[S.spec?.id,carModel?.userData?.id,carModel?.parent?.parent===pmesh,equippedCar];TX.tickNetwork=netTick;function netTick(dt,now){const N=TX.net;')
  .replace('voices.set(id,v)','window.heard=key;voices.set(id,v)')
@@ -182,7 +184,8 @@ const source=fs.readFileSync('index.html','utf8')
    await wait(b,()=>!!__TX.net?.rem.size&&[...__TX.net.rem.values()][0].m.userData.__dirt?.state.u.value===.73);
    console.log('Late peer removed, rejoined and received dirt')
   }
-  await a.evaluate(()=>__dirt.clean('sport'));
+  if(late)await a.evaluate(()=>__TX.testWash());
+  else await a.evaluate(()=>__dirt.clean('sport'));
   await wait(b,()=>[...__TX.net.rem.values()].find(r=>!r.bot).m.userData.__dirt.state.u.value===0);
   await a.keyboard.down('h');await wait(b,()=>window.heard==='train');
   console.log('Wash received');

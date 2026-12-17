@@ -211,7 +211,7 @@ body.phone-mode #combo{top:134px;padding:2px 9px;border-radius:10px;font-size:11
 .pgNext{margin:10px 0;padding:10px;border-radius:12px;background:#ffffff0c;border:1px dashed #ffffff30;font-size:13px;line-height:1.5}.pgNext small{display:block;color:#7dd3fc;font-weight:900;letter-spacing:.5px;margin-bottom:3px}
 .pgAch{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.pgA{padding:8px 10px;border-radius:12px;background:#1d3048;border:1px solid #ffffff20;opacity:.6;text-align:left}.pgA.ok{opacity:1;border-color:#4ade8077}.pgA b{display:block;font-size:12px}.pgA small{color:#9fb0c5;font-weight:800;font-size:11px}
 .pgRes{max-width:340px;margin:10px auto 0;padding:8px 10px;border-radius:12px;background:#07111b99;border:1px solid #22d3ee55}.pgResTop{display:flex;justify-content:space-between;font-weight:900;color:#7de3ff}.pgRes small{display:block;margin-top:5px;font-size:11px;color:#9fb0c5;line-height:1.4}
-#pgToast{position:fixed;left:50%;top:14px;transform:translate(-50%,-90px);max-width:calc(100% - 28px);padding:9px 16px;border-radius:14px;background:#12263b;border:1px solid #ffd45e;color:#ffe9b0;font-weight:800;font-size:13px;text-align:center;z-index:9100;transition:transform .35s;pointer-events:none}#pgToast.show{transform:translate(-50%,0)}
+#pgToast{position:fixed;left:50%;top:14px;transform:translate(-50%,calc(-100% - 60px));max-width:calc(100% - 28px);padding:9px 16px;border-radius:14px;background:#12263b;border:1px solid #ffd45e;color:#ffe9b0;font-weight:800;font-size:13px;text-align:center;z-index:9100;transition:transform .35s;pointer-events:none}#pgToast.show{transform:translate(-50%,0)}
 #pgLevelUp{display:none;position:fixed;inset:0;z-index:9000;background:#030812e6;align-items:center;justify-content:center;padding:14px}#pgLevelUp.show{display:flex}#pgLevelUp .pgLuCard{max-height:90vh;overflow:auto}
 .pgLuCard{width:min(380px,100%);padding:22px 18px;border-radius:22px;background:linear-gradient(145deg,#172b40,#071321);border:1px solid #ffd45e88;box-shadow:0 0 40px #f59e0b55;text-align:center;animation:pgPop .5s cubic-bezier(.2,1.4,.4,1)}
 .pgLuKick{font-weight:900;letter-spacing:3px;color:#7de3ff;font-size:13px}.pgLuNum{margin:8px auto;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;font-size:48px;font-weight:900;color:#061322;background:linear-gradient(135deg,#ffe08a,#f59e0b);animation:pgGlow 1.6s ease-in-out infinite}
@@ -5416,18 +5416,18 @@ const lb=document.createElement('button');lb.id='langBtn';lb.className='secondar
  const tr=(ru,en)=>lang==='en'?en:ru;
  const title=()=>news.textContent=tr('Что нового','What’s new');
  title();new MutationObserver(title).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
- try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v488'?'0':'1'}catch{news.dataset.new='1'}
+ try{news.dataset.new=localStorage.getItem('gonshchikSeenNews')==='v489'?'0':'1'}catch{news.dataset.new='1'}
  news.onclick=()=>{
   panel.replaceChildren();
   function add(tag,t){const e=document.createElement(tag);e.textContent=t;panel.append(e);return e}
   add('h2',news.textContent);
-  for(const [v,ru,en] of [[488,'Фоторежим по кнопке камеры или P. Меняй ракурс и свет, скрывай интерфейс и сохраняй PNG. В сети матч продолжается.','Open Photo Mode with P or the camera icon. Adjust the angle and light, hide the HUD and save a PNG. Online matches continue.'],[487,'Пневмоподвеска на ходу. Нажми J или кнопку со стрелками рядом с поворотниками. Высота кузова видна в сети.','Adjust ride height on the move. Press J or tap the arrows by the turn signals. Other players see the chassis move.'],[486,'В комнате гонки по Паубергу выбери триатлон. Три машины меняются на ходу, а победителя определяет общее время.','Select Triathlon in a Pauberg race room. Three cars change on the move. Best total time wins.'],[485,'На сетевой арене состояние машин под трамплинами общее для всех. При позднем входе видно, какие машины уже сплющены.','Cars under jumps now stay crushed for everyone in the online arena, including late arrivals.'],[484,'В Пауберге у других игроков собственные модели машин. Их окраска и номер видны, если сервер передал эти данные.','Other drivers in Pauberg now use their own vehicle models, with paint and plate when provided by the server.'],[483,'Гараж и динамостенд одинаково считают разгон и тормозной путь. В замере учтены тормоза модели и тюнинг выбранной машины. Исправлен разгон двух скоростных моделей.','The garage and dyno now agree on acceleration and stopping distance, including model-specific brakes and upgrades. Two high-speed vehicles now accelerate correctly.'],[482,'На арене остаются следы шин при резком торможении и заносе. На мосту и под ним следы ложатся на свою поверхность.','Hard braking and skids leave tyre marks in the arena, on the bridge and below it.'],[481,'На арене работают поворотники и аварийка, в том числе онлайн. У «Дино-Круш» передние огни теперь видны поверх кузова.','Use indicators and hazards in the arena, including online. The front indicators on Dino-Crush are now visible.'],[480,'Дальние машины трафика теперь готовятся небольшими порциями. Пока идёт расчёт, машина остаётся видимой.','Distant traffic models are prepared in small steps. The car stays visible throughout.'],[479,'В онлайне видно, как пачкаются чужие машины, и слышно выбранные соперниками клаксоны. Нужен сервер 2.43.0.','See dirt on other cars and hear other drivers’ chosen horns online. Requires server 2.43.0.'],[478,'Кузов пачкается и на аренах, на льду и в режиме «На краю». Грязь с прокатного монстр-трака не попадёт на вашу машину.','Cars now pick up dirt in arenas, on ice and in On the Edge. A rental monster truck keeps its own dirt.'],[477,'Детали салона создаются при первом включении вида от водителя. При повторном переключении игра использует готовый салон.','Detailed interiors load on first use of the driver camera. Switching back reuses the existing interior.'],[476,'В гонках и такси обновляются только изменившиеся показания. Цели заезда и таблица мест сохраняют свои строки.','Races and taxi runs update only changed readings. Race goals and standings reuse the same rows.'],[475,'Вдали встречные машины и транспорт Пауберга рисуются с меньшим числом деталей. Вблизи снова видна полная модель.','Oncoming vehicles and city traffic use fewer details in the distance. Full detail returns up close.'],[474,'Все машины получили собственные вымышленные марки и названия: поменялись имена в гараже, кейсах, паспортах и надписи на кузовах и в салонах. Сами машины, их характеристики и ваши сохранения остались прежними.','Every car now has its own fictional make and name: names in the garage, cases and passports and the badges on bodies and in cabins have changed. The cars themselves, their stats and your saves are unchanged.'],[473,'Панель ворот, кнопка паузы и остальной интерфейс Пауберга больше не остаются на экране после выхода из онлайн-гонки или прогулки.','The gate panel, pause button and the rest of the Pauberg interface no longer stay on screen after leaving an online race or free ride.'],[472,'Поток машин в онлайн-Пауберге снова тормозит перед игроками: если встать поперёк дороги, машины останавливаются и ждут, а потом догоняют общий поток. Сам поток по-прежнему одинаковый у всех игроков.','Traffic in online Pauberg brakes for players again: block the road and cars stop and wait, then catch up with the shared flow. The flow itself is still the same for every player.'],[471,'Исправления по вашим отзывам. В виде из салона руль, кресла и панель больше не пачкаются. Машина пачкается только на грунте, в пустыне, зимой, на газоне и в дождь, а по чистому асфальту остаётся чистой. Пассажир теперь смотрит на машину сзади, а не сидит за рулём, и в машине все видят фигурку пассажира рядом с водителем. В онлайн-Пауберге поток машин одинаковый у всех игроков, и машин стало больше. В онлайн-гонке видно только ближайшие ворота и линию до них, а финиш появляется, только когда до него осталось одни ворота.','Fixes from your feedback. In the cockpit view the wheel, seats and dashboard no longer get dirty. Cars get dirty only on dirt, desert, snow, grass and in the rain, and stay clean on clean asphalt. A passenger now sees the car from behind instead of sitting at the wheel, and everyone sees the passenger figure next to the driver. In online Pauberg the traffic is the same for every player, and there is more of it. In the online race you only see the next gates and the line to them, and the finish appears only when one gate is left.'],[470,'Пассажир. В онлайн-свободном заезде по Паубергу подъедь или подойди к машине другого игрока ближе 15 м, остановись и нажми «🚗 Сесть к …» справа. Водитель увидит просьбу и сможет взять тебя или отказать. Внутри камера едет за его машиной, а твоя машина пропадает. Выйти можно кнопкой «🚪 Выйти», когда машина стоит, и ты окажешься на полосе позади неё. Водитель тоже может высадить пассажира. В машине одно место, а если водитель отключится, пассажир выйдет сам. Нужна новая версия сервера.','Passenger. In online Free ride in Pauberg get within 15 m of another player’s car, stop and press 🚗 Ride with … on the right. The driver sees the request and can take you or refuse. Inside, the camera follows their car and yours disappears. Press 🚪 Get out when the car is standing still and you appear in the lane behind it. The driver can drop the passenger too. There is one seat, and if the driver disconnects, the passenger gets out on their own. Needs the new server version.'],[469,'Исправления. Салон машины больше не пачкается: грязь бывает только снаружи кузова. В лобби онлайн-свободного заезда теперь один выбор карты в блоке «🗺️ Карта»: хост нажимает на карту или включает «Выбирать карту голосованием», и тогда все голосуют. Старый список карт ниже убран. У новогоднего болида в виде от 1-го лица снова виден кокпит, у Hayato NSZ из салона видно заднее стекло, а водители в Пауберге больше не сидят внутри спинки кресла (NSZ, GT-X и ещё ряд машин).','Fixes. The car interior no longer gets dirty: dirt only shows on the outside of the body. The online Free ride lobby now has a single map choice in the 🗺️ Map block: the host taps a map or turns on Pick the map by vote, and then everyone votes. The old map list below is gone. The Festive Bolide shows its cockpit again in first-person view, the Hayato NSZ rear glass is visible from the cabin, and drivers in Pauberg no longer sit inside the seat back (NSZ, GT-X and several other cars).'],[468,'Личные соперники. Во вкладке «Друзья» профиля у каждого друга видно, сколько раз вы встречались в онлайн-заездах и вызовах, кто сколько раз победил и какая сейчас серия побед. Ниже — список соперников, с которыми ты ездишь чаще всего. Заезды со своими правилами в зачёт не идут. Нужна новая версия сервера.','Personal rivals. In the Friends tab of your profile each friend shows how often you met in online rides and challenges, the wins and losses on both sides and the current win streak. Below is a list of rivals you ride with most. Rides with custom rules do not count. Needs the new server version.'],[467,'Быстрые вызовы в городе. В онлайн-свободном заезде по Паубергу нажми «⚔️ Вызов» справа вверху и выбери игрока рядом (ближе 120 м). Он увидит приглашение и сможет принять или отклонить. Если принял, у вас появится жёлтая линия на 1 км с воротами, и через 3 секунды старт. Кто первым проедет все ворота, тот победил, остальные увидят это в ленте. Нужна новая версия сервера.','Quick challenges in the city. In online Free ride in Pauberg press ⚔️ Challenge at the top right and pick a nearby player (closer than 120 m). They see the invite and can accept or decline. If accepted, a 1 km yellow line with gates appears and the start comes in 3 seconds. Whoever passes all gates first wins, and everyone sees it in the feed. Needs the new server version.'],[466,'Свои правила комнаты. При создании гонки по Паубергу или свободного заезда открой «⚙️ Свои правила»: скорость от ×0,75 до ×2, размер машин от маленьких до огромных, на арене гравитация (лунная или тяжёлая), в свободном заезде длительность 5, 10 или 20 минут. Правила видно до входа в комнату, после старта они не меняются, а итог не идёт в общий зачёт и без наград. Нужна новая версия сервера.','Custom room rules. When you create a Pauberg race or a Free ride, open ⚙️ Custom rules: speed from ×0.75 to ×2, car size from small to huge, gravity on the arena (moon or heavy), and a 5, 10 or 20 minute limit in Free ride. Rules are shown before joining and locked at the start, and results are kept apart from the general standings, with no rewards. Needs the new server version.'],[465,'Можно смотреть чужие заезды. Введи код комнаты и нажми «👁 Смотреть»: место ты не займёшь, а камера поедет за любым игроком, менять кнопками ◀ ▶ или стрелками. Работает в гонке по Паубергу и в свободном заезде. В лобби зритель может сесть за руль, если есть место. Нужна новая версия сервера.','You can watch other rides. Enter a room code and press 👁 Watch: you take no slot, and the camera follows any player, switch with ◀ ▶ or the arrow keys. Works in the Pauberg race and in Free ride. In the lobby a spectator can take a free seat. Needs the new server version.'],[464,'Комнаты стали удобнее. Хост может передать корону другому игроку кнопкой 👑 в списке игроков. В «Свободном заезде» все голосуют за карту, и хост может включить выбор карты по большинству голосов. После заезда появилась кнопка «Реванш»: когда согласятся все, новый заезд начнётся сразу тем же составом. Нужна новая версия сервера.','Rooms got handier. The host can hand the crown to another player with 👑 in the player list. In Free ride everyone votes for the map, and the host can let the most votes decide. After a ride there is a Rematch button: when everyone agrees, a new ride starts at once with the same players. Needs the new server version.'],[463,'Онлайн «Гонка» теперь по улицам Пауберга вместо старой трассы. Хозяин комнаты выбирает 1, 3, 5 или 10 км, сервер каждый раз прокладывает новый маршрут. Он показан жёлтой линией на дороге и на карте, ворота стоят каждые 250 м, в конце клетчатый финиш. Ворота засчитываются только по порядку, места считаются по времени. Нужна новая версия сервера.','Online Race now runs through the streets of Pauberg instead of the old track. The host picks 1, 3, 5 or 10 km and the server lays out a new route every time: a yellow line on the road and the map, a gate every 250 m and a checkered finish. Gates count only in order; places are by time. Needs the new server version.'],[462,'Онлайн «Свободный заезд» теперь на арене монстров и в Пауберге, вместо дорог «Обгона». Создай комнату во вкладке «Онлайн» → «Свободный заезд», выбери карту и катайтесь вместе: без таймера и наград, машины толкаются, но не разбиваются. Для этого нужна новая версия сервера.','Online Free ride now takes place on the monster arena and in Pauberg instead of the Overtake roads. Create a room in Online → Free ride, pick a map and drive together: no timer or rewards; cars bump but never wreck. Needs the new server version.'],[461,'Свободный заезд и динамостенд. Динамостенд переехал в паспорт машины: Гараж → «Паспорт» → «⏱️ Динамостенд». Арена монстров теперь всегда просто поездка: без таймера, заданий, наград и без «Лунного пути». В «Свободный заезд» добавлен Пауберг: катайся по всему городу без пассажиров и таймера, удары только сбивают скорость.','Free drive and dyno. The dyno moved to the car passport: Garage → «Passport» → «⏱️ Dyno». The monster arena is now always a plain drive: no timer, objectives, rewards or Moon trail. Free drive now includes Pauberg: drive around the whole city with no passengers or timer; crashes only slow you down.'],[460,'Динамостенд. В «Свободном заезде» появилась карточка «Динамостенд», а в онлайн-комнате свободного заезда — такая же кнопка. Выбираешь машину из гаража и видишь разгон 0–100 и 100–200 км/ч, тормозной путь со 100 км/ч и максимальную скорость. Если скорость машине недоступна, так и написано: «не достигнута». Графики мощности и момента расчётные, по физике игры и с учётом тюнинга.','Dyno. Free drive now has a «Dyno» card, and the online free-drive room has the same button. Pick a car from your garage to see 0–100 and 100–200 km/h, braking from 100 km/h and top speed. Speeds a car cannot reach are shown as «not reached». Power and torque charts are estimated from the game physics, tuning included.'],[459,'Клаксоны: звучат при нажатии в составе кейса и на выпавшем клаксоне, кнопка ▶ в инвентаре слышна даже при выключенных эффектах. В инвентаре клаксоны теперь во вкладке «Внешность машины» рядом со стайлингом. Поставить клаксон можно и в гараже: «Тюнинг» → «Клаксон».','Horns: they play when tapped in the case contents and on a dropped horn, and ▶ in the inventory is audible even with effects off. In the inventory horns now sit in the Car appearance tab next to styling. You can also fit a horn in Garage → Tuning → Horn.'],[458,'«Гонка» теперь только онлайн. В комнате «Гонка» хозяин выбирает дистанцию: 1, 3, 5 или 10 км. Каждые 500 м контрольная точка с временем, финиш засчитывается только после всех точек. Время считается до сотых секунды, одинаковое время — ничья. Награда за места растёт с дистанцией. Твоя статистика побед на трассе сохранена.','«Race» is now online only. In a Race room the host picks the distance: 1, 3, 5 or 10 km. A timed checkpoint every 500 m; the finish counts only after all of them. Times to 0.01 s, the same time is a tie. Place rewards grow with distance. Your track win stats are kept.'],[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
+  for(const [v,ru,en] of [[489,'В Пауберге появились автомойки. Выбери «К мойке» на карте свободного заезда и остановись под струями на четыре секунды. На грунте и в лужах машина пачкается сильнее.','Pauberg has car washes. Pick Car Wash on the free ride map and stop under the jets for four seconds. Dirt roads and puddles soil the car faster.'],[488,'Фоторежим по кнопке камеры или P. Меняй ракурс и свет, скрывай интерфейс и сохраняй PNG. В сети матч продолжается.','Open Photo Mode with P or the camera icon. Adjust the angle and light, hide the HUD and save a PNG. Online matches continue.'],[487,'Пневмоподвеска на ходу. Нажми J или кнопку со стрелками рядом с поворотниками. Высота кузова видна в сети.','Adjust ride height on the move. Press J or tap the arrows by the turn signals. Other players see the chassis move.'],[486,'В комнате гонки по Паубергу выбери триатлон. Три машины меняются на ходу, а победителя определяет общее время.','Select Triathlon in a Pauberg race room. Three cars change on the move. Best total time wins.'],[485,'На сетевой арене состояние машин под трамплинами общее для всех. При позднем входе видно, какие машины уже сплющены.','Cars under jumps now stay crushed for everyone in the online arena, including late arrivals.'],[484,'В Пауберге у других игроков собственные модели машин. Их окраска и номер видны, если сервер передал эти данные.','Other drivers in Pauberg now use their own vehicle models, with paint and plate when provided by the server.'],[483,'Гараж и динамостенд одинаково считают разгон и тормозной путь. В замере учтены тормоза модели и тюнинг выбранной машины. Исправлен разгон двух скоростных моделей.','The garage and dyno now agree on acceleration and stopping distance, including model-specific brakes and upgrades. Two high-speed vehicles now accelerate correctly.'],[482,'На арене остаются следы шин при резком торможении и заносе. На мосту и под ним следы ложатся на свою поверхность.','Hard braking and skids leave tyre marks in the arena, on the bridge and below it.'],[481,'На арене работают поворотники и аварийка, в том числе онлайн. У «Дино-Круш» передние огни теперь видны поверх кузова.','Use indicators and hazards in the arena, including online. The front indicators on Dino-Crush are now visible.'],[480,'Дальние машины трафика теперь готовятся небольшими порциями. Пока идёт расчёт, машина остаётся видимой.','Distant traffic models are prepared in small steps. The car stays visible throughout.'],[479,'В онлайне видно, как пачкаются чужие машины, и слышно выбранные соперниками клаксоны. Нужен сервер 2.43.0.','See dirt on other cars and hear other drivers’ chosen horns online. Requires server 2.43.0.'],[478,'Кузов пачкается и на аренах, на льду и в режиме «На краю». Грязь с прокатного монстр-трака не попадёт на вашу машину.','Cars now pick up dirt in arenas, on ice and in On the Edge. A rental monster truck keeps its own dirt.'],[477,'Детали салона создаются при первом включении вида от водителя. При повторном переключении игра использует готовый салон.','Detailed interiors load on first use of the driver camera. Switching back reuses the existing interior.'],[476,'В гонках и такси обновляются только изменившиеся показания. Цели заезда и таблица мест сохраняют свои строки.','Races and taxi runs update only changed readings. Race goals and standings reuse the same rows.'],[475,'Вдали встречные машины и транспорт Пауберга рисуются с меньшим числом деталей. Вблизи снова видна полная модель.','Oncoming vehicles and city traffic use fewer details in the distance. Full detail returns up close.'],[474,'Все машины получили собственные вымышленные марки и названия: поменялись имена в гараже, кейсах, паспортах и надписи на кузовах и в салонах. Сами машины, их характеристики и ваши сохранения остались прежними.','Every car now has its own fictional make and name: names in the garage, cases and passports and the badges on bodies and in cabins have changed. The cars themselves, their stats and your saves are unchanged.'],[473,'Панель ворот, кнопка паузы и остальной интерфейс Пауберга больше не остаются на экране после выхода из онлайн-гонки или прогулки.','The gate panel, pause button and the rest of the Pauberg interface no longer stay on screen after leaving an online race or free ride.'],[472,'Поток машин в онлайн-Пауберге снова тормозит перед игроками: если встать поперёк дороги, машины останавливаются и ждут, а потом догоняют общий поток. Сам поток по-прежнему одинаковый у всех игроков.','Traffic in online Pauberg brakes for players again: block the road and cars stop and wait, then catch up with the shared flow. The flow itself is still the same for every player.'],[471,'Исправления по вашим отзывам. В виде из салона руль, кресла и панель больше не пачкаются. Машина пачкается только на грунте, в пустыне, зимой, на газоне и в дождь, а по чистому асфальту остаётся чистой. Пассажир теперь смотрит на машину сзади, а не сидит за рулём, и в машине все видят фигурку пассажира рядом с водителем. В онлайн-Пауберге поток машин одинаковый у всех игроков, и машин стало больше. В онлайн-гонке видно только ближайшие ворота и линию до них, а финиш появляется, только когда до него осталось одни ворота.','Fixes from your feedback. In the cockpit view the wheel, seats and dashboard no longer get dirty. Cars get dirty only on dirt, desert, snow, grass and in the rain, and stay clean on clean asphalt. A passenger now sees the car from behind instead of sitting at the wheel, and everyone sees the passenger figure next to the driver. In online Pauberg the traffic is the same for every player, and there is more of it. In the online race you only see the next gates and the line to them, and the finish appears only when one gate is left.'],[470,'Пассажир. В онлайн-свободном заезде по Паубергу подъедь или подойди к машине другого игрока ближе 15 м, остановись и нажми «🚗 Сесть к …» справа. Водитель увидит просьбу и сможет взять тебя или отказать. Внутри камера едет за его машиной, а твоя машина пропадает. Выйти можно кнопкой «🚪 Выйти», когда машина стоит, и ты окажешься на полосе позади неё. Водитель тоже может высадить пассажира. В машине одно место, а если водитель отключится, пассажир выйдет сам. Нужна новая версия сервера.','Passenger. In online Free ride in Pauberg get within 15 m of another player’s car, stop and press 🚗 Ride with … on the right. The driver sees the request and can take you or refuse. Inside, the camera follows their car and yours disappears. Press 🚪 Get out when the car is standing still and you appear in the lane behind it. The driver can drop the passenger too. There is one seat, and if the driver disconnects, the passenger gets out on their own. Needs the new server version.'],[469,'Исправления. Салон машины больше не пачкается: грязь бывает только снаружи кузова. В лобби онлайн-свободного заезда теперь один выбор карты в блоке «🗺️ Карта»: хост нажимает на карту или включает «Выбирать карту голосованием», и тогда все голосуют. Старый список карт ниже убран. У новогоднего болида в виде от 1-го лица снова виден кокпит, у Hayato NSZ из салона видно заднее стекло, а водители в Пауберге больше не сидят внутри спинки кресла (NSZ, GT-X и ещё ряд машин).','Fixes. The car interior no longer gets dirty: dirt only shows on the outside of the body. The online Free ride lobby now has a single map choice in the 🗺️ Map block: the host taps a map or turns on Pick the map by vote, and then everyone votes. The old map list below is gone. The Festive Bolide shows its cockpit again in first-person view, the Hayato NSZ rear glass is visible from the cabin, and drivers in Pauberg no longer sit inside the seat back (NSZ, GT-X and several other cars).'],[468,'Личные соперники. Во вкладке «Друзья» профиля у каждого друга видно, сколько раз вы встречались в онлайн-заездах и вызовах, кто сколько раз победил и какая сейчас серия побед. Ниже — список соперников, с которыми ты ездишь чаще всего. Заезды со своими правилами в зачёт не идут. Нужна новая версия сервера.','Personal rivals. In the Friends tab of your profile each friend shows how often you met in online rides and challenges, the wins and losses on both sides and the current win streak. Below is a list of rivals you ride with most. Rides with custom rules do not count. Needs the new server version.'],[467,'Быстрые вызовы в городе. В онлайн-свободном заезде по Паубергу нажми «⚔️ Вызов» справа вверху и выбери игрока рядом (ближе 120 м). Он увидит приглашение и сможет принять или отклонить. Если принял, у вас появится жёлтая линия на 1 км с воротами, и через 3 секунды старт. Кто первым проедет все ворота, тот победил, остальные увидят это в ленте. Нужна новая версия сервера.','Quick challenges in the city. In online Free ride in Pauberg press ⚔️ Challenge at the top right and pick a nearby player (closer than 120 m). They see the invite and can accept or decline. If accepted, a 1 km yellow line with gates appears and the start comes in 3 seconds. Whoever passes all gates first wins, and everyone sees it in the feed. Needs the new server version.'],[466,'Свои правила комнаты. При создании гонки по Паубергу или свободного заезда открой «⚙️ Свои правила»: скорость от ×0,75 до ×2, размер машин от маленьких до огромных, на арене гравитация (лунная или тяжёлая), в свободном заезде длительность 5, 10 или 20 минут. Правила видно до входа в комнату, после старта они не меняются, а итог не идёт в общий зачёт и без наград. Нужна новая версия сервера.','Custom room rules. When you create a Pauberg race or a Free ride, open ⚙️ Custom rules: speed from ×0.75 to ×2, car size from small to huge, gravity on the arena (moon or heavy), and a 5, 10 or 20 minute limit in Free ride. Rules are shown before joining and locked at the start, and results are kept apart from the general standings, with no rewards. Needs the new server version.'],[465,'Можно смотреть чужие заезды. Введи код комнаты и нажми «👁 Смотреть»: место ты не займёшь, а камера поедет за любым игроком, менять кнопками ◀ ▶ или стрелками. Работает в гонке по Паубергу и в свободном заезде. В лобби зритель может сесть за руль, если есть место. Нужна новая версия сервера.','You can watch other rides. Enter a room code and press 👁 Watch: you take no slot, and the camera follows any player, switch with ◀ ▶ or the arrow keys. Works in the Pauberg race and in Free ride. In the lobby a spectator can take a free seat. Needs the new server version.'],[464,'Комнаты стали удобнее. Хост может передать корону другому игроку кнопкой 👑 в списке игроков. В «Свободном заезде» все голосуют за карту, и хост может включить выбор карты по большинству голосов. После заезда появилась кнопка «Реванш»: когда согласятся все, новый заезд начнётся сразу тем же составом. Нужна новая версия сервера.','Rooms got handier. The host can hand the crown to another player with 👑 in the player list. In Free ride everyone votes for the map, and the host can let the most votes decide. After a ride there is a Rematch button: when everyone agrees, a new ride starts at once with the same players. Needs the new server version.'],[463,'Онлайн «Гонка» теперь по улицам Пауберга вместо старой трассы. Хозяин комнаты выбирает 1, 3, 5 или 10 км, сервер каждый раз прокладывает новый маршрут. Он показан жёлтой линией на дороге и на карте, ворота стоят каждые 250 м, в конце клетчатый финиш. Ворота засчитываются только по порядку, места считаются по времени. Нужна новая версия сервера.','Online Race now runs through the streets of Pauberg instead of the old track. The host picks 1, 3, 5 or 10 km and the server lays out a new route every time: a yellow line on the road and the map, a gate every 250 m and a checkered finish. Gates count only in order; places are by time. Needs the new server version.'],[462,'Онлайн «Свободный заезд» теперь на арене монстров и в Пауберге, вместо дорог «Обгона». Создай комнату во вкладке «Онлайн» → «Свободный заезд», выбери карту и катайтесь вместе: без таймера и наград, машины толкаются, но не разбиваются. Для этого нужна новая версия сервера.','Online Free ride now takes place on the monster arena and in Pauberg instead of the Overtake roads. Create a room in Online → Free ride, pick a map and drive together: no timer or rewards; cars bump but never wreck. Needs the new server version.'],[461,'Свободный заезд и динамостенд. Динамостенд переехал в паспорт машины: Гараж → «Паспорт» → «⏱️ Динамостенд». Арена монстров теперь всегда просто поездка: без таймера, заданий, наград и без «Лунного пути». В «Свободный заезд» добавлен Пауберг: катайся по всему городу без пассажиров и таймера, удары только сбивают скорость.','Free drive and dyno. The dyno moved to the car passport: Garage → «Passport» → «⏱️ Dyno». The monster arena is now always a plain drive: no timer, objectives, rewards or Moon trail. Free drive now includes Pauberg: drive around the whole city with no passengers or timer; crashes only slow you down.'],[460,'Динамостенд. В «Свободном заезде» появилась карточка «Динамостенд», а в онлайн-комнате свободного заезда — такая же кнопка. Выбираешь машину из гаража и видишь разгон 0–100 и 100–200 км/ч, тормозной путь со 100 км/ч и максимальную скорость. Если скорость машине недоступна, так и написано: «не достигнута». Графики мощности и момента расчётные, по физике игры и с учётом тюнинга.','Dyno. Free drive now has a «Dyno» card, and the online free-drive room has the same button. Pick a car from your garage to see 0–100 and 100–200 km/h, braking from 100 km/h and top speed. Speeds a car cannot reach are shown as «not reached». Power and torque charts are estimated from the game physics, tuning included.'],[459,'Клаксоны: звучат при нажатии в составе кейса и на выпавшем клаксоне, кнопка ▶ в инвентаре слышна даже при выключенных эффектах. В инвентаре клаксоны теперь во вкладке «Внешность машины» рядом со стайлингом. Поставить клаксон можно и в гараже: «Тюнинг» → «Клаксон».','Horns: they play when tapped in the case contents and on a dropped horn, and ▶ in the inventory is audible even with effects off. In the inventory horns now sit in the Car appearance tab next to styling. You can also fit a horn in Garage → Tuning → Horn.'],[458,'«Гонка» теперь только онлайн. В комнате «Гонка» хозяин выбирает дистанцию: 1, 3, 5 или 10 км. Каждые 500 м контрольная точка с временем, финиш засчитывается только после всех точек. Время считается до сотых секунды, одинаковое время — ничья. Награда за места растёт с дистанцией. Твоя статистика побед на трассе сохранена.','«Race» is now online only. In a Race room the host picks the distance: 1, 3, 5 or 10 km. A timed checkpoint every 500 m; the finish counts only after all of them. Times to 0.01 s, the same time is a tie. Place rewards grow with distance. Your track win stats are kept.'],[457,'Коллекция клаксонов. В магазине новый кейс «КЛАКСОНЫ» (2500 монет, вкладка «Предметы»): 13 звуков от пищалки и гуся до пароходного гудка, сирены и «Кукарачи». В инвентаре во вкладке «Клаксоны» их можно послушать кнопкой ▶ и поставить на выбранную машину. В заезде клаксон звучит по кнопке гудка (H или 📯).','Horn collection. New «HORNS» case in the shop (2500 coins, Items tab): 13 sounds from a beeper and a goose to a ship whistle, a siren and «La Cucaracha». In the inventory Horns tab, listen with ▶ and fit one to the selected car. While driving it plays on the horn button (H or 📯).'],[456,'Машины пачкаются в поездках: на грунте, в пустыне и зимой быстрее, в дождь ещё сильнее. Стёкла и фары остаются чистыми. Помыть машину можно бесплатно в гараже кнопкой «Помыть».','Cars now get dirty while driving: faster off-road, in the desert and in winter, even more in rain. Windows and lights stay clean. Wash for free in the garage with the «Wash» button.'],[455,'Игра стала легче. Тень машины теперь считается по упрощённому силуэту, а не по всей детальной модели, поэтому на дороге и в такси меньше нагрузка на видеокарту. При смене машины старая модель больше не остаётся в памяти.','Lighter rendering. Car shadows now use a simplified silhouette instead of the full detailed model, so the road and taxi modes put less load on the GPU. Switching cars no longer leaves the old model in memory.'],[454,'Настройки → Звук. Новый переключатель «Весь звук» выключает игру и при включении возвращает прежние уровни. Двигатель, музыка, эффекты и окружающий мир регулируются отдельно, общая громкость сохраняет их соотношение.','Settings → Audio. The new «All sound» switch silences the game and restores your levels when turned back on. Engine, music, effects and ambient have separate sliders; master volume keeps their balance.'],[453,'Резкое торможение и занос оставляют на дороге следы шин. В такси полоса повторяет поворот машины и постепенно исчезает.','Hard braking and sliding leave fading tire marks on the road and in taxis.'],[452,'Поворотники на дороге и в такси. Z — влево, X — вправо, B — аварийка. На телефоне нажимайте значки.','Turn signals on the road and in taxis. Z for left, X for right, B for hazards. Tap the icons on mobile.'],[451,'На дороге и в такси у каждой модели свой звук. Послушайте запуск, переключения и сброс газа. Тюнинг двигателя меняет тембр.','Each road and taxi model now has its own sound. Listen to startup, shifts and lift-off. Engine upgrades change the tone.'],[450,'Графика → Авторазрешение. На телефоне и ПК можно задать предел качества и отключить подстройку под FPS.','Graphics → Adaptive resolution. Set your quality limit or disable FPS adjustments on mobile and desktop.'],[449,'Настройки → Управление → Раскладка кнопок. Передвигайте джойстик и педали, меняйте размер и видимость. Для стрелок такси и каждой ориентации есть своя раскладка.','Settings → Controls → Button layout. Move the joystick and pedals, adjust size and opacity. Taxi arrows and each orientation have separate layouts.'],[448,'В гараже нажмите «Сравнить». Выберите два экземпляра или модели из каталога и переключайтесь между текущими и заводскими параметрами.','Choose Compare in the garage. Select two cars from your collection or the catalog and switch between current and stock figures.'],[447,'В «Просто поездка» появился «Лунный путь» к смотровой площадке на мосту. На дороге и арене кнопка «Минимум» запоминает выбор для каждой камеры.','Follow the Moon trail to the bridge in Just drive. Minimal HUD remembers each road and arena camera.'],[446,'Кнопка «Назад» закрывает окно или ставит дорожный заезд на паузу.','Back closes the current dialog or pauses a road race.'],[445,'В свободном заезде включите «Просто поездка», чтобы кататься без таймера, очков и финиша.','Switch on Just drive in Free drive to explore without a timer, score or finish.'],[444,'В главном меню три крупные кнопки. Все разделы доступны сразу.','The main menu has three large buttons. Open any section directly.'],[443,'В сетевых заездах колёса встречных машин вращаются с учётом скорости их полосы.','Oncoming wheels now turn at each lane’s speed in online races.'],[442,'Исправлено вращение колёс в такси и на дороге. Нажмите «Играть», затем «Повторить», чтобы вернуться на последнюю карту.','Fixed wheel rotation in taxis and road traffic. Choose Play, then Repeat to return to your last map.'],[441,'Возврат в меню сохраняет прокрутку. На финише можно раскрыть детали или сразу увидеть итог.','Returning to a menu restores scrolling. Expand the breakdown or skip the finish counter.'],[440,'Здесь можно посмотреть изменения. Золотая точка отмечает непрочитанный выпуск.','Read release notes here. A gold dot marks an unread release.'],[439,'Общая громкость и звуки дороги теперь регулируются отдельно.','Adjust master volume and road sounds separately.'],[438,'В гараже появилась кнопка случайного выбора из своих машин.','Pick a random car from your garage.']]){
    add('b','v'+v+'  ·  '+(v>=475?'16.12.2026':v>=473?'15.12.2026':v>=451?'14.12.2026':'13.12.2026'));add('p',tr(ru,en))
   }
   const demo=add('button',tr('Открыть свободный заезд','Open free drive'));demo.dataset.ver='462';
   demo.onclick=()=>{panel.close();try{window.__TX.showMode('free')}catch(e){}requestAnimationFrame(()=>{const e=document.getElementById('selectPaubergFree');if(!e)return;e.scrollIntoView({block:'center'});e.animate?.([{outline:'3px solid #ffbc55'},{outline:'3px solid transparent'}],{duration:950,iterations:2})})};
   const close=add('button',tr('Закрыть','Close'));close.className='secondary';close.onclick=()=>panel.close();
-  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v488')}catch{}
+  panel.showModal();news.dataset.new='0';try{localStorage.setItem('gonshchikSeenNews','v489')}catch{}
  };
 }
 function trText(raw){const k=raw.trim();if(EN[k])return raw.replace(k,EN[k]);let r=raw.replace(/(\d+) монет(?![А-Яа-я])/g,'$1 coins').replace(/(\d+) алмазов/g,'$1 gems');for(const a of Object.keys(EN))if(a.length>5&&r.includes(a))r=r.split(a).join(EN[a]);return r}
@@ -14833,7 +14833,7 @@ function raceEffects(net){
   const carName = (id) => { const v = allVehicleVariants.find((q) => q.id === id); return v ? v.name : id === 'sport' ? T('Стартовая', 'Starter') : id; };
   const carSpec = (id) => allVehicleVariants.find((q) => q.id === id) || null;
 
-  const GAME_BUILD = 'v488';   // версия игры (для логов сервера); к протоколу отношения не имеет
+  const GAME_BUILD = 'v489';   // версия игры (для логов сервера); к протоколу отношения не имеет
   NET.build = GAME_BUILD;
   function ensureNet() {
     if (NET.net) return NET.net;
@@ -30880,6 +30880,163 @@ function cityPlot(g,trees,bld,i,j,x0,x1,z0,z1){
  return true;
 }
 
+ // <src/ui/city-wash.js>
+// Four roadside bays placed on open ground along the outer streets of Pauberg.
+const cityWash=(()=>{
+ const sites=[],wet=[],tracks=[],seconds=4;
+ let active=null,elapsed=0,marker=null,spray=null,notice='',progress=null,unit=null;
+ const text=(ru,en)=>lang==='en'?en:ru;
+ function place(x,z){
+  const sign=Math.sign(z);
+  for(let n=0;n<190;n++){
+   const px=x+(n%2?1:-1)*Math.ceil(n/2),pz=z+sign*12;
+   if(isWater(px,pz)||C.xs.some(a=>Math.abs(a-px)<20))continue;
+   if(TX.trees.some(t=>Math.abs(t.x-px)<10&&Math.abs(t.z-pz)<7))continue;
+   let clear=true;
+   for(let i=-9;i<=9;i+=3)for(let j=0;j<=17;j+=1)if(!isFree(px+i,z+sign*j,.5))clear=false;
+   if(!clear)continue;
+   const edge=nearestOnEdges(px,z);
+   if(!edge||edge.d>.1)continue;
+   sites.push({x:px,z:pz,s:edge.s,e:edge.e,wash:true});return;
+  }
+ }
+ function build(scene){
+  const last=C.N-2;
+  for(const x of [-435,380])for(const z of [C.zs[1],C.zs[last]])place(x,z);
+  const frame=new GB(),blue=col(0x0b6090),white=col(0xf1fafc),teal=col(0x14dfdd),base=col(0x264751);
+  const signs=new THREE.MeshBasicMaterial({map:lmSignTex('АВТОМОЙКА  /  CAR WASH','#006b84'),side:THREE.DoubleSide});
+  const plane=new THREE.PlaneGeometry(8,1.25);
+  for(const {x,z} of sites){
+   frame.flat(x-8,x+8,z-4.6,z+4.6,.046,base);
+   for(const side of [-1,1]){
+    const a=z+side*3.5;
+    frame.flat(x-8,x+8,a-.12,a+.12,.058,teal);
+    for(const i of [-5.8,5.8]){
+     frame.box(x+i-.27,x+i+.27,0,6.1,a-.27,a+.27,blue);
+     frame.box(x+i-.31,x+i+.31,.55,1.1,a-.31,a+.31,white);
+     frame.box(x+i-.31,x+i+.31,2.1,5.3,a-.31,a+.31,teal);
+    }
+    frame.box(x-6.15,x+6.15,5.6,6.5,a-.35,a+.35,blue);
+    const board=new THREE.Mesh(plane,signs);
+    board.position.set(x,6.1,a+side*.38);
+    if(side<0)board.rotation.y=Math.PI;
+    scene.add(board);
+   }
+   for(const i of [-5.8,0,5.8]){
+    frame.box(x+i-.24,x+i+.24,5.62,5.93,z-3.5,z+3.5,white);
+    frame.box(x+i-.19,x+i+.19,5.5,5.62,z-3.2,z+3.2,teal);
+   }
+   for(let i=-6;i<=6;i+=.6)frame.flat(x+i,x+i+.13,z-.65,z+.65,.06,blue);
+  }
+  scene.add(frame.mesh(new THREE.MeshLambertMaterial({vertexColors:true})));
+  // Deterministic puddles. Do not consume random numbers shared by traffic or navigation.
+  const pools=new GB();
+  for(const e of C.edges){
+   if(e.forest){tracks.push(e);continue}
+   if(e.bridge||e.id%8!==2||e.len<52)continue;
+   const p=laneP(e.id,e.id%3?1:-1,e.len*.56);
+   const dx=e.hz?4.4:1.8,dz=e.hz?1.8:4.4;
+   wet.push({x:p.x,z:p.z,dx,dz});
+   for(let j=0;j<16;j++){
+    const pt=a=>[p.x+dx*Math.cos(a),.056,p.z+dz*Math.sin(a)];
+    pools.quad([[p.x,.056,p.z],pt((j+1)*PI/8),pt((j+.5)*PI/8),pt(j*PI/8)],0,1,0,col(j%4===0?0x56707e:0x455f6c));
+   }
+  }
+  scene.add(pools.mesh(new THREE.MeshLambertMaterial({vertexColors:true})));
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(360*3),3));
+  spray=new THREE.Points(geo,new THREE.PointsMaterial({color:0xbceeff,size:.16,transparent:true,opacity:.86,depthWrite:false}));
+  spray.visible=false;spray.frustumCulled=false;scene.add(spray);
+ }
+ function animate(site){
+  spray.position.set(site.x,0,site.z);spray.visible=true;
+  const points=spray.geometry.attributes.position;
+  for(let i=0;i<points.count;i++){
+   const t=(i*.618+elapsed*1.45)%1;
+   points.setXYZ(i,(i%3-1)*5.8*(1-t*.9)+Math.sin(i*17)*t*1.5,5.5*(1-t*t),((i*37)%99-49)*.061);
+  }
+  points.needsUpdate=true;
+ }
+ function paint(g,size,mini){
+  for(const site of sites){
+   g.save();g.translate(C.mX(site.x),C.mZ(site.z));
+   if(mini)g.rotate(-S.th);
+   g.scale(size,size);
+   g.fillStyle='#00364d';g.strokeStyle='#5bf3ff';g.lineWidth=1.8;
+   g.beginPath();g.arc(0,0,11,0,2*PI);g.fill();g.stroke();
+   g.fillStyle='#64edff';g.beginPath();g.moveTo(0,-7);g.bezierCurveTo(3,-3,6,0,5,3);g.bezierCurveTo(3,8,-3,8,-5,3);g.bezierCurveTo(-6,0,-3,-3,0,-7);g.fill();
+   if(!mini&&size<=5.3){
+    g.font='bold 11px system-ui';g.textAlign='center';g.lineWidth=3;g.strokeStyle='#092737';
+    const name=text('Мойка','Wash'),y=site.z<0?-20:20;g.strokeText(name,0,y);g.fillStyle='#e4fdff';g.fillText(name,0,y);
+   }
+   g.restore();
+  }
+ }
+ function canRoute(){return S.free&&!S.giants&&!TX.net?.spec&&!TX.net?.race&&!TX.net?.duel&&!TX.net?.ride}
+ function configure(){
+  const btn=document.getElementById('txWashRoute');
+  btn.hidden=!canRoute()||!sites.length;
+  btn.textContent=marker?text('УБРАТЬ МОЙКУ','CLEAR WASH'):text('К МОЙКЕ','CAR WASH');
+  btn.onclick=()=>{
+   if(marker)marker=null;
+   else{
+    let best=Infinity;
+    for(const site of sites){
+     const d=route(S.x,S.z,site).len;
+     if(d<best){marker=site;best=d}
+    }
+   }
+   S.route=null;S.routeT=0;openMap(false);
+  };
+ }
+ function reset(){
+  active=marker=unit=null;elapsed=0;notice='';
+  if(spray)spray.visible=false;
+  if(progress)progress.hidden=true;
+ }
+ function tick(dt){
+  const d=window.__dirt;
+  if(!spray||!d)return;
+  const found=!S.crashed&&!TX.net?.spec&&!TX.net?.tri&&!TX.net?.ride&&!S.giants&&
+    sites.find(p=>Math.abs(p.x-S.x)<5.4&&Math.abs(p.z-S.z)<3.1);
+  if(!found||active!==found||unit!==equippedUnit||Math.abs(S.v)>.45){
+   elapsed=0;spray.visible=false;if(progress)progress.hidden=true;
+  }
+  active=found;unit=equippedUnit;
+  if(!found){notice='';return}
+  if(marker===found){marker=null;S.route=null;S.routeT=0}
+  if(!d.get(unit)){
+   if(notice!=='clean')hud.toast(text('Машина чистая','Car is clean'));
+   notice='clean';return
+  }
+  if(Math.abs(S.v)>.45){
+   if(notice!=='stop')hud.toast(text('Остановись под струями на 4 секунды','Stop under the jets for 4 seconds'));
+   notice='stop';return
+  }
+  if(!progress){
+   progress=document.createElement('div');progress.id='txWashProgress';progress.setAttribute('role','status');
+   progress.style.cssText='position:absolute;left:50%;top:29%;transform:translateX(-50%);color:white;border:1px solid #7ceaff;background:#05354eef;border-radius:16px;padding:9px 17px;font:bold 15px system-ui;white-space:nowrap;pointer-events:none';
+   hud.root.append(progress);
+  }
+  elapsed+=dt;animate(found);progress.hidden=false;notice='washing';
+  const label=text('Автомойка','Car wash')+' · '+Math.min(100,Math.floor(elapsed*100/seconds))+'%';
+  if(progress.textContent!==label)progress.textContent=label;
+  if(elapsed>=seconds){
+   d.clean(unit);spray.visible=false;progress.hidden=true;notice='clean';elapsed=0;
+   hud.toast(text('Мойка завершена','Wash complete'));
+  }
+ }
+ function rate(x,z){
+  if(wet.some(p=>Math.abs(p.x-x)<p.dx&&Math.abs(p.z-z)<p.dz&&((p.x-x)/p.dx)**2+((p.z-z)/p.dz)**2<1))return 5;
+  if(x<-660)for(const e of tracks){
+   const a=C.nodes[e.a],dx=x-a.x,dz=z-a.z,t=dx*e.dx+dz*e.dz;
+   if(t>=0&&t<=e.len&&Math.abs(dx*e.dz-dz*e.dx)<RW+1)return 1.2;
+  }
+  return 0;
+ }
+ return {build,paint,configure,reset,tick,rate,get target(){return canRoute()?marker:null}};
+})();
+ // </src/ui/city-wash.js>
 function buildScene(){
  genCity();growPauberg();const r=C.r,{xs,zs,N,iR,nodes,edges,h,v,nid}=C;
  const S=new THREE.Scene();S.background=new THREE.Color(0xa9cdee);S.fog=new THREE.Fog(0xa9cdee,120,400);
@@ -31020,6 +31177,7 @@ function buildScene(){
   }
  }
  S.add(support.mesh(lam));
+ cityWash.build(S);
  buildMapCanvas();TX.built=true;
 }
 
@@ -32108,6 +32266,7 @@ let traffic=[],pmesh=null,arrow=null,beam=null,ring=null,lastT=0,camPos=new V3()
 
 /* ---------- трафик ---------- */
 function laneP(e,dir,s){const E=C.edges[e],A=C.nodes[dir>0?E.a:E.b],dx=E.dx*dir,dz=E.dz*dir;return{x:A.x+dx*s-dz*LO,z:A.z+dz*s+dx*LO,dx,dz}}
+TX.soilRate=()=>cityWash.rate(S.x,S.z);
 TX.offRoad=()=>{const n=nearestOnEdges(S.x,S.z);return !!n&&n.d>RW+1.5};
 /* v471: в онлайне трафик одинаковый у всех: случайность из номера заезда, шаг по серверному времени */
 let TRND=Math.random;const TR=(a,b)=>a+TRND()*(b-a);
@@ -32235,6 +32394,8 @@ body.txOn #gfxBar{display:none!important}
 #txMap button{width:auto;min-height:42px;padding:8px 16px;margin:0;border-radius:12px;border:1px solid #6586a8;background:#19344d;color:white;font-size:13px;font-weight:800}
 #txMap #txMapClose{background:#ffd21f;color:#111;border-color:#ffd21f}
 #txMap button[hidden]{display:none}
+#txMap #txWashRoute{color:#9af3ff;border-color:#32bada}
+@media(max-width:520px){#txMap .mapActions{gap:4px}#txMap button{font-size:11px;padding:6px}}
 #txHud .hud.txSpdHud{position:absolute!important;inset:auto 14px 10px auto!important;display:block!important;padding:0!important;margin:0!important;gap:0!important;width:auto!important;height:auto!important;transform-origin:100% 100%;pointer-events:none!important;background:none!important;z-index:auto!important}
 #txHud .txSpdHud .panel{margin:0!important}
 #txCtl button.pedal{width:76px;height:112px;border-radius:13px 13px 18px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;font-size:15px;padding:0}
@@ -32284,7 +32445,7 @@ function buildHud(){if(hud.root)return;css();const d=document.createElement('div
 <div id="txCtl"><button id="txL" style="left:14px">◀</button><button id="txR" style="left:108px">▶</button><button id="txB" class="pedal" style="right:100px" aria-label="Тормоз"></button><button id="txG" class="pedal" style="right:14px" aria-label="Газ"></button></div>
 <div id="txPauseO"><h2>ПАУЗА</h2><p id="txPauseInfo" style="color:#cde;margin:0 0 6px"></p><button id="txResume">ПРОДОЛЖИТЬ</button><button class="sec" id="txSetB">НАСТРОЙКИ</button><div id="txPauseCtl" style="display:none;gap:8px"><button class="sec txCtlBtn" data-c="joy" style="min-width:0;padding:10px 12px;font-size:13px">ДЖОЙСТИК</button><button class="sec txCtlBtn" data-c="buttons" style="min-width:0;padding:10px 12px;font-size:13px">КНОПКИ</button></div><button class="sec" id="txExit1">В МЕНЮ</button></div>
 <div id="txOver"><h2>💥 АВАРИЯ</h2><p id="txOverWhy"></p><p id="txOverSum"></p><button id="txAgain">ЕЩЁ РАЗ</button><button class="sec" id="txExit2">В МЕНЮ</button></div>
-<div id="txMap"><div class="hint"></div><canvas id="txMapC"></canvas><div class="mapActions"><button id="txMapScale">ВЕСЬ ГОРОД</button><button id="txMapClose">ЗАКРЫТЬ</button></div></div>`;
+<div id="txMap"><div class="hint"></div><canvas id="txMapC"></canvas><div class="mapActions"><button id="txWashRoute" hidden></button><button id="txMapScale">ВЕСЬ ГОРОД</button><button id="txMapClose">ЗАКРЫТЬ</button></div></div>`;
  document.body.appendChild(d);const $$=id=>document.getElementById(id);
  Object.assign(hud,{root:d,timer:$$('txTimer'),state:$$('txState'),dist:$$('txDist'),stats:$$('txStats'),dlg:$$('txDlg'),dlgWho:$$('txDlgWho'),dlgTxt:$$('txDlgTxt'),dlgAns:$$('txDlgAns'),speed:$$('txSpeed'),mini:$$('txMini'),res:$$('txRes'),over:$$('txOver'),pauseO:$$('txPauseO'),map:$$('txMap'),mapC:$$('txMapC')});
  hud.toast=(t)=>{if(TX.net){nFeed(String(t).split('\n')[0]);return}const e=$$('txToast');e.textContent=t;e.style.opacity=1;clearTimeout(e._t);e._t=setTimeout(()=>e.style.opacity=0,2200)};
@@ -32371,10 +32532,10 @@ function routeExit(pts,x,z,r){
  }
  return null;
 }
-function target(){const R=TX.net&&(TX.net.race||TX.net.duel);if(R){const G=R.done?null:R.gates[R.i]||null;if(G&&G.e==null){const n=nearestOnEdges(G.x,G.z);G.e=n.e;G.s=n.s}return G}return S.phase==='seek'?S.pick:S.phase==='ride'?S.drop:null}
+function target(){const R=TX.net&&(TX.net.race||TX.net.duel);if(R){const G=R.done?null:R.gates[R.i]||null;if(G&&G.e==null){const n=nearestOnEdges(G.x,G.z);G.e=n.e;G.s=n.s}return G}return S.phase==='seek'?S.pick:S.phase==='ride'?S.drop:cityWash.target}
 function drawMini(){const c=hud.mini,g=c.getContext('2d'),W=c.width,sc=W/(isPhone()?205:260);
  g.save();g.fillStyle='#20262d';g.fillRect(0,0,W,W);g.translate(W/2,W/2);g.rotate(S.th);g.scale(sc,sc);g.translate(-(S.x-C.minX+C.mapPad),-(S.z-C.minZ+C.mapPad));
- g.drawImage(C.mapCanvas,0,0);
+ g.drawImage(C.mapCanvas,0,0);cityWash.paint(g,1.06/sc,true);
  g.fillStyle='#ff5a4a';for(const t of traffic){const dx=t.x-S.x,dz=t.z-S.z;if(dx*dx+dz*dz<170*170){g.fillRect(C.mX(t.x)-1.6,C.mZ(t.z)-1.6,3.2,3.2)}}
  if(S.giants)for(const q of GI.list){const dx=q.x-S.x,dz=q.z-S.z;if(dx*dx+dz*dz<260*260){g.fillStyle='#ff7a00';g.beginPath();g.arc(C.mX(q.x),C.mZ(q.z),10,0,7);g.fill();g.strokeStyle='#111';g.lineWidth=3;g.stroke()}}
  if(TX.net)for(const r of TX.net.rem.values()){if(r.left)continue;const dx=r.x-S.x,dz=r.z-S.z;if(dx*dx+dz*dz<200*200){g.fillStyle=r.bot?'#c9a0ff':'#ffd21f';g.beginPath();g.arc(C.mX(r.x),C.mZ(r.z),6.5,0,7);g.fill();g.strokeStyle='#111';g.lineWidth=2;g.stroke()}}
@@ -32405,7 +32566,8 @@ function drawBigMap(){
  S.mapTarget=T;S.route=T?route(S.x,S.z,T):null;
  const toggle=document.getElementById('txMapScale');
  toggle.hidden=!T;toggle.textContent=S.wholeCity?'МАРШРУТ':'ВЕСЬ ГОРОД';
- hud.map.querySelector('.hint').textContent=T?(S.phase==='seek'?'До пассажира':'До места назначения')+' · '+Math.round(S.route.len)+' м':'Пауберг';
+ cityWash.configure();
+ hud.map.querySelector('.hint').textContent=T?(T.wash?(lang==='en'?'To wash':'До мойки'):S.phase==='seek'?'До пассажира':'До места назначения')+' · '+Math.round(S.route.len)+' м':(lang==='en'?'Pauberg  ·  💧 Car wash':'Пауберг  ·  💧 Автомойка');
  const w=c.clientWidth,h=c.clientHeight;
  if(!w||!h)return;
  const dpr=Math.min(3,devicePixelRatio||1,Math.sqrt(3000000/(w*h)));
@@ -32426,12 +32588,14 @@ function drawBigMap(){
  g.textAlign='center';g.textBaseline='middle';g.font='bold '+12/k+'px Arial';g.lineJoin='round';
  if(!focus)for(const [x,z,label] of [[-722,-225,'БОР'],[-310,-589,'КАМПУС'],[170,-363,'СТАДИОН'],
   [-207,-26,'ЦЕНТР'],[369,57,'ДЕЛОВОЙ'],[650,28,'ВОКЗАЛ'],[-342,599,'ПЛЯЖ'],[480,601,'ПОРТ']]){
+  if(k<.14&&(z<-500||z>500))continue;
   g.lineWidth=Math.max(6,3/k);g.strokeStyle='#26313e';g.strokeText(label,C.mX(x),C.mZ(z));g.fillStyle='#fff7e2';g.fillText(label,C.mX(x),C.mZ(z));
  }
  if(T){
   drawRoute(g,C.mX,C.mZ,(focus?5:3.5)/k);
   g.fillStyle=S.phase==='seek'?'#3dff8a':'#ffd21f';g.beginPath();g.arc(C.mX(T.x),C.mZ(T.z),7/k,0,7);g.fill();g.strokeStyle='#101627';g.lineWidth=2/k;g.stroke();
  }
+ cityWash.paint(g,1/k,false);
  g.save();g.translate(C.mX(S.x),C.mZ(S.z));g.scale(1/k,1/k);g.rotate(-S.th);
  g.fillStyle='#fff';g.strokeStyle='#091527';g.lineWidth=2;g.beginPath();g.moveTo(0,-12);g.lineTo(-8,9);g.lineTo(0,5);g.lineTo(8,9);g.closePath();g.fill();g.stroke();g.restore();
 }
@@ -32511,6 +32675,7 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000||0
  }
  if(!S.paused){
   if(TX.net&&(TX.net.spec||TX.net.ride))specStep(dt);else if(!S.crashed)playerStep(dt);if(TX.net)netTraffic();else trafficStep(dt);pedsTick(dt);treeTick(dt);S.bumpCd-=dt;if(S.giants)giTick(dt);
+  cityWash.tick(dt);
   const sp=Math.abs(S.v)*3.6;updSpd(sp,S.inG,S.inB);document.body.classList.toggle('txDlgOn',hud.dlg.style.display!=='none');
   // пассажиры
   const T=target();
@@ -32534,7 +32699,7 @@ function frame(){const now=performance.now(),dt=Math.min(.05,(now-lastT)/1000||0
   }else{
    S.route.pts[0][0]=S.x;S.route.pts[0][1]=S.z;
   }
-  raceText(hud.dist,T&&S.route?Math.round(S.route.len)+' м'+((TX.net&&(TX.net.race||TX.net.duel))?((TX.net.race||TX.net.duel).i>=(TX.net.race||TX.net.duel).gates.length-1?' до финиша':' до ворот'):S.phase==='seek'?' до пассажира':' до места'):'');
+  raceText(hud.dist,T&&S.route?Math.round(S.route.len)+' м'+((TX.net&&(TX.net.race||TX.net.duel))?((TX.net.race||TX.net.duel).i>=(TX.net.race||TX.net.duel).gates.length-1?' до финиша':' до ворот'):T.wash?(lang==='en'?' to wash':' до мойки'):S.phase==='seek'?' до пассажира':' до места'):'');
   if(!TX.net){
   if(S.phase==='ride'){const t=Math.max(0,S.timer),m=Math.floor(t/60),s=Math.floor(t%60);raceText(hud.timer,m+':'+String(s).padStart(2,'0'));const el=S.elapsed/S.tlim;hud.timer.style.color=el<=.6?'#7dff9a':el<=.82?'#ffd21f':'#ff6a5a';if(hud.timer.title)hud.timer.title=''}
   else{raceText(hud.timer,S.giants?'🛻':S.free?'🏙️':'🚕');hud.timer.style.color='#fff'}
@@ -32655,7 +32820,7 @@ function giSum(){const s=Math.floor(GI.t),b=giBest();if(s>b)try{localStorage.set
  return 'Продержался: <b>'+f(s)+'</b>'+(s>b?' · <span style="color:#ffd21f">новый рекорд!</span>':' · рекорд: <b>'+f(b)+'</b>')+'<br>Уворотов: <b>'+GI.dodges+'</b> · заработано: <b>'+GI.earned+'</b> монет'}
 TX.GI=GI;
 TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.start(opt));return}try{
- if(!TX.built)buildScene();buildHud();resetState();S.giants=!!(opt&&opt.giants);S.free=!!(opt&&(opt.free||opt.net&&opt.net.free))&&!S.giants;TX.lastOpt=S.giants?{giants:true}:S.free?{free:true}:undefined;treesReset();flInit();
+ if(!TX.built)buildScene();buildHud();resetState();cityWash.reset();S.giants=!!(opt&&opt.giants);S.free=!!(opt&&(opt.free||opt.net&&opt.net.free))&&!S.giants;TX.lastOpt=S.giants?{giants:true}:S.free?{free:true}:undefined;treesReset();flInit();
  const spec=allVehicleVariants.find(v=>v.id===equippedCar)||starterSpec;S.passUnit=equippedUnit;S.passMeters=0;S.passTop=0;S.spec=spec;S.vmax=Math.min(driveLimit(spec),210)/3.6;
  // старт — на случайной улице
  const e=C.edges[Math.floor(Math.random()*C.edges.length)],dir=1,p=laneP(e.id,dir,e.len/2);S.x=p.x;S.z=p.z;S.th=Math.atan2(-p.dx,-p.dz);if(opt&&opt.slot){S.x=opt.slot.x;S.z=opt.slot.z;S.th=opt.slot.yaw}
@@ -32679,7 +32844,7 @@ TX.start=function(opt){if(window.__mapLoad&&!__mapLoad.busy){__mapLoad(()=>TX.st
  txHint();if(S.free&&!TX.net)hud.toast(isPhone()?'Свободный заезд по Паубергу 🏙️\nКарта — нажми на мини-карту':'Свободный заезд по Паубергу 🏙️\n'+keyLabel(controlKeys.map||'KeyM')+' — карта города');else if(!TX.net&&!S.giants)hud.toast(isPhone()?'Подбери пассажира 🟢\nКарта — нажми на мини-карту':'Подбери пассажира 🟢\n'+keyLabel(controlKeys.map||'KeyM')+' — карта города');
 }catch(err){console.error('taxi start',err);TX.exit()}};
 TX.exit=function(again){window.__PF&&__PF.sweepSoon();if(TX.net&&!again&&!TX.net.over){netLeave();return}if(TX.on&&!TX.net?.tri&&S.passMeters>0)recordCar(S.passUnit,S.passMeters,S.passTop);
- fpOff();roadSignals.end();tireMarks.clear();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
+ cityWash.reset();fpOff();roadSignals.end();tireMarks.clear();window.__txSet=false;TX.on=false;netCleanup();document.body.classList.remove('txOn');applyCtl();try{stopEngineSound()}catch(e){}
  if(pmesh){TX.scene.remove(pmesh);pmesh=null}if(S.pm){TX.scene.remove(S.pm);S.pm=null}if(S.lv){TX.scene.remove(S.lv.pm);S.lv=null}
  giClear();traffic.forEach(c=>TX.scene&&TX.scene.remove(c.m));traffic=[];PEDS.forEach(p=>{p.pm.visible=false;if(p.lod)p.lod.visible=false});if(C.nodes)C.nodes.forEach(n=>{n.occ=[];n.from=null});
  if(hud.root)hud.root.style.display='none';
@@ -35114,7 +35279,7 @@ window.__gpuFree=gpuFree;
 // v456 · этап 3.4. Загрязнение машины.
 // Грязь копится от пробега: на грунте, в пустыне и зимой быстрее, в дождь ещё быстрее.
 // Хранится у каждого экземпляра (gonshchikDirt, облачное сохранение). Стёкла, фары и салон не пачкаются.
-// Очистка бесплатная в гараже (кнопка «Помыть»), до появления автомоек.
+// Очистка бесплатная в гараже (кнопка «Помыть»), также доступна в Пауберге.
 const carDirt=(()=>{
  const KEY='gonshchikDirt',RATE={city:0,track:0,village:.12,desert:.1,winter:.05,circus:0},TAXI=0,OFF=.45,WET=.03;let offT=0,offOn=false;
  let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){data={}}
@@ -35224,7 +35389,7 @@ const carDirt=(()=>{
   try{
    const tx=window.__TX,unit=typeof equippedUnit!=='undefined'?equippedUnit:null;if(!unit)return;
    let km=0,rate=0;
-   if(tx&&tx.on){const d=tx.dist||0;{const t=performance.now();if(t-offT>500){offT=t;try{offOn=!!(tx.offRoad&&tx.offRoad())}catch(e){offOn=false}}}if(lastTaxi>=0&&d>=lastTaxi&&d-lastTaxi<300){km=(d-lastTaxi)/1000;rate=offOn?OFF:TAXI}lastTaxi=d;lastRoad=-1}
+   if(tx&&tx.on){if(tx.net?.tri||tx.net?.spec||tx.net?.ride){lastRoad=lastTaxi=-1;return}const d=tx.dist||0;{const t=performance.now();if(t-offT>500){offT=t;try{offOn=!!(tx.offRoad&&tx.offRoad())}catch(e){offOn=false}}}if(lastTaxi>=0&&d>=lastTaxi&&d-lastTaxi<300){km=(d-lastTaxi)/1000;rate=Math.max(offOn?OFF:TAXI,tx.soilRate?.()||0)}lastTaxi=d;lastRoad=-1}
    else if(running&&!paused){const d=distance||0;if(lastRoad>=0&&d>=lastRoad&&d-lastRoad<300){km=(d-lastRoad)/1000;rate=RATE[selectedMap]??.04}lastRoad=d;lastTaxi=-1}
    else{lastRoad=-1;lastTaxi=-1}
    if(km>0){const w=window.__wet||0;rate=rate*(1+1.5*w)+WET*w;if(rate>0)set(unit,get(unit)+km*rate)}

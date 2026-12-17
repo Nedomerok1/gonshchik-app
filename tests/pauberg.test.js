@@ -12,10 +12,11 @@ const section=(a,b)=>{
 const ctx=new Proxy({measureText:()=>({width:100}),createLinearGradient:()=>({addColorStop(){}})},
   {get:(o,key)=>o[key]||(()=>{})});
 const world={THREE,deviceMode:"computer",innerWidth:960,innerHeight:540,window:{},document:{createElement:()=>({getContext:()=>ctx})}};
-vm.runInNewContext(section('const TX={on:false,built:false}', 'const PEDS=[];')+
+vm.runInNewContext(section('const TX={on:false,built:false}', 'const PEDS=[];').replace('return {build,paint,configure,reset,tick,rate,','return {sites,wet,tracks,build,paint,configure,reset,tick,rate,')+
   section('const MS=1.0;', 'function matKey(')+
+  html.match(/function laneP\(e,dir,s\).*$/m)[0]+
   section('function corners(x,z,th)', 'function crash(why)')+
-  'buildScene();Object.assign(this,{TX,C,route,isFree,corners})',world);
+  'buildScene();Object.assign(this,{TX,C,route,isFree,corners,cityWash})',world);
 const {C,TX,isFree,route,corners}=world;
 
 test('Pauberg keeps the taxi protocol and all 13 original stops',()=>{
@@ -148,4 +149,30 @@ test('Mini-map arrow follows the first visible exit even if the road doubles bac
  const exit=vm.runInNewContext(section('function routeExit(', 'function target()')+'routeExit');
  assert.equal(exit([[0,0],[3,0],[3,4]],0,0,6),null);
  assert.equal(exit([[10,10],[10,10],[13,10],[13,20],[0,10]],10,10,5),Math.atan2(4,3));
+});
+test('Wash bays have clear approaches on either side of the river and are reachable by road',()=>{
+ const {sites}=world.cityWash;
+ assert.equal(sites.length,4);
+ assert.equal(new Set(sites.map(p=>Math.sign(p.x)+','+Math.sign(p.z))).size,4);
+ for (const p of sites) {
+  assert(C.edges[p.e]&&!C.edges[p.e].bridge);
+  for(let i=-8;i<=8;i+=2)for(let j=0;j<=15;j++)
+    assert(isFree(p.x+i,p.z-Math.sign(p.z)*j,1));
+  for(const other of sites)if(other!==p) {
+   const r=route(other.x,other.z,p);
+   assert(Number.isFinite(r.len)&&r.len>0);
+   assert.equal(r.pts.at(-1)[0],p.x);
+   assert.equal(r.pts.at(-1)[1],p.z);
+  }
+ }
+});
+test('Pauberg puddles and forest tracks soil the car faster than dry asphalt',()=>{
+ const {wet,tracks,rate}=world.cityWash;
+ assert(wet.length>0&&tracks.length>0);
+ for(const p of wet)assert.equal(rate(p.x,p.z),5);
+ for(const e of tracks){
+  const a=C.nodes[e.a];
+  assert.equal(rate(a.x+e.dx*e.len*.5,a.z+e.dz*e.len*.5),1.2);
+ }
+ const n=C.nodes[0];assert.equal(rate(n.x,n.z),0);
 });
