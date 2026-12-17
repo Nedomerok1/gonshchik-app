@@ -51,6 +51,16 @@ const source=fs.readFileSync('index.html','utf8')
   if(late){
    await send(a,{t:'room.start'});
    await wait(a,arena?()=>!!__arNet.active:()=>!!__TX.net);
+   if(arena){
+    await a.evaluate(()=>{
+     const g=HVA.inspect(),car=__HV.arena.cars()[0];
+     if(!g.c.sharedFleet)throw Error('missing fleet');
+     Object.assign(g.c,{x:car.x,z:car.z,y:1.35,air:false});
+     g.m.userData.__dirt.state.u.value=.61
+    });
+    await wait(a,()=>__HV.arena.cars()[0].crushed===1);
+    console.log('First car crushed before late arrival')
+   }
    console.log('Solo start before late arrival')
   }
   await send(b,{t:'room.join',code});await wait(b,()=>NET.room?.code);
@@ -61,6 +71,23 @@ const source=fs.readFileSync('index.html','utf8')
   if(arena){
    await Promise.all([a,b].map(p=>wait(p,()=>!!__arNet.active?.rem.size)));
    console.log('Arena started');
+   if(late){
+    assert.equal(await b.evaluate(()=>__HV.arena.cars()[0].crushed),1);
+    await b.evaluate(()=>{
+     const g=HVA.inspect(),car=__HV.arena.cars()[10];
+     Object.assign(g.c,{x:car.x+2.2,z:car.z,y:1.35,air:false})
+    });
+    await Promise.all([a,b].map(p=>wait(p,()=>__HV.arena.cars()[10].crushed===1)));
+    const fleet=p=>p.evaluate(()=>__HV.arena.cars().map(k=>[k.x,k.z,k.h,k.m.scale.y,k.crushed]));
+    const current=await fleet(a);
+    assert.deepEqual(await fleet(b),current);
+    assert.equal(current.filter(k=>k[4]>0).length,2);
+    assert.ok(Math.abs(current[10][2]-1.35*.38)<1e-6&&Math.abs(current[0][3]-.38)<1e-6);
+    await wait(b,()=>[...__arNet.active.rem.values()][0]?.m.userData.__dirt?.state.u.value===.61);
+    await a.keyboard.down('h');await wait(b,()=>window.heard==='train');
+    await a.keyboard.up('h');await wait(b,()=>window.heard===null);
+    console.log('Late entry, equal collision and mesh heights, rotated cars, dirt and horn OK')
+   }
    await a.keyboard.press('z');
    await wait(b,()=>[...__arNet.active.rem.values()].some(r=>r.signal===1&&r.m.getObjectByName('turnLamp')));
    await a.keyboard.press('z');await wait(b,()=>[...__arNet.active.rem.values()].some(r=>r.signal===0&&!r.signalWasOn));
@@ -91,6 +118,15 @@ const source=fs.readFileSync('index.html','utf8')
    await wait(b,()=>!HVA.active&&document.querySelector('#turnPad').hidden&&__roadSignals.mask===0);
    assert.equal(await b.evaluate(()=>localStorage.gonshchikBest),'12875');
    assert.deepEqual(errors,[]);
+   if(late){
+    await wait(a,()=>__arNet.active.rem.size===0);
+    await send(b,{t:'room.join',code});await wait(b,()=>!!__arNet.active?.rem.size);
+    assert.deepEqual(await b.evaluate(()=>__HV.arena.cars().map(k=>k.crushed)),[1,0,0,0,0,0,0,0,0,0,1,0,0,0]);
+    await send(b,{t:'room.leave'});await wait(b,()=>!HVA.active);
+    assert.equal(await b.evaluate(()=>{HVA.start();const n=__HV.arena.cars().filter(k=>k.crushed).length;HVA.stop();return n}),0);
+    assert.deepEqual(errors,[]);
+    console.log('Rejoin and offline reset OK')
+   }
    console.log('Pause, resume, room exit and local save OK');
    return
   }
