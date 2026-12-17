@@ -1,12 +1,12 @@
 // Two isolated Chromium profiles and the sibling server on loopback only.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
-const arena=process.argv.includes('--arena');
+const arena=process.argv.includes('--arena'),late=process.argv.includes('--late');
 const folder=path.resolve(process.env.GONSHCHIK_SERVER||'../gonshchik-server');
 const cfg=require(path.join(folder,'lib/config'));cfg.requireAccount=false;cfg.countdownMs=15000;
 const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'gonshchik-test-'));
 const app=require(path.join(folder,'server')).createGameServer({dataFile:null,dbUrl:null,clientDir:tmp});
 const source=fs.readFileSync('index.html','utf8')
- .replace('batchRoadside();\n})();',()=> 'batchRoadside();\nwindow.soundReady=()=>{initAudio();return audioCtx.resume()};\n})();')
+ .replace('batchRoadside();\n})();',()=> 'batchRoadside();\nwindow.paintPeer=()=>{carPaints.sport="pn_lime";NET.api.syncEquip()};window.soundReady=()=>{initAudio();return audioCtx.resume()};\n})();')
  .replace('function arFrame(){','HVA.inspect=()=>AG;HVA.tickNetwork=()=>ARN.tick(AG,.08);function arFrame(){')
  .replace('function netTick(dt,now){const N=TX.net;', 'TX.tickNetwork=netTick;function netTick(dt,now){const N=TX.net;')
  .replace('voices.set(id,v)','window.heard=key;voices.set(id,v)')
@@ -45,11 +45,19 @@ const source=fs.readFileSync('index.html','utf8')
   const a=await profile('ТестовыйГонщик',false),b=await profile('ДругойГонщик',true);
   console.log('Connected');
   await a.evaluate(()=>{__dirt.set('sport',.73);__horns.add('train');__horns.get().sel.sport='train';__horns.save()});
-  await send(a,arena?{t:'room.create',mode:'free',map:'arena'}:{t:'room.create',mode:'race'});await wait(a,()=>NET.room?.code);
+  if(late&&!arena)await b.evaluate(()=>window.paintPeer());
+  await send(a,arena||late?{t:'room.create',mode:'free',map:arena?'arena':'pauberg'}:{t:'room.create',mode:'race'});await wait(a,()=>NET.room?.code);
   const code=await a.evaluate(()=>NET.room.code);
+  if(late){
+   await send(a,{t:'room.start'});
+   await wait(a,arena?()=>!!__arNet.active:()=>!!__TX.net);
+   console.log('Solo start before late arrival')
+  }
   await send(b,{t:'room.join',code});await wait(b,()=>NET.room?.code);
-  await send(b,{t:'room.ready',ready:true});await wait(a,()=>NET.room.players?.some(p=>p.id!==NET.me&&p.ready));
-  await send(a,{t:'room.start'});
+  if(!late){
+   await send(b,{t:'room.ready',ready:true});await wait(a,()=>NET.room.players?.some(p=>p.id!==NET.me&&p.ready));
+   await send(a,{t:'room.start'})
+  }
   if(arena){
    await Promise.all([a,b].map(p=>wait(p,()=>!!__arNet.active?.rem.size)));
    console.log('Arena started');
@@ -88,6 +96,12 @@ const source=fs.readFileSync('index.html','utf8')
   }
   await Promise.all([a,b].map(p=>wait(p,()=>!!window.__TX?.net?.rem?.size)));
   console.log('Started');
+  if(late)assert.ok(await a.evaluate(()=>{
+   let painted=false;
+   [...__TX.net.rem.values()][0].m.traverse(o=>{if(o.isMesh&&[].concat(o.material).some(x=>x.color?.getHex()===0x7dff3a))painted=true});
+   return painted
+  }),'late arrival paint');
+  assert.equal(await b.evaluate(()=>[...__TX.net.rem.values()].find(r=>!r.bot)?.full),true);
   await wait(b,()=>[...__TX.net.rem.values()].find(r=>!r.bot).m.userData.__dirt?.state.u.value===.73);
   assert.equal(await b.evaluate(()=>__dirt.get('sport')),0);
   console.log('Dirt received');
@@ -95,6 +109,15 @@ const source=fs.readFileSync('index.html','utf8')
   console.log('Horn received');
   await a.keyboard.up('h');await wait(b,()=>window.heard===null);
   console.log('Release received');
+  if(late){
+   await send(b,{t:'room.leave'});
+   await wait(a,()=>__TX.net.rem.size===0);
+   await wait(b,()=>!__TX.net&&!NET.room);
+   await send(b,{t:'room.join',code});
+   await wait(a,()=>__TX.net.rem.size===1);
+   await wait(b,()=>!!__TX.net?.rem.size&&[...__TX.net.rem.values()][0].m.userData.__dirt?.state.u.value===.73);
+   console.log('Late peer removed, rejoined and received dirt')
+  }
   await a.evaluate(()=>__dirt.clean('sport'));
   await wait(b,()=>[...__TX.net.rem.values()].find(r=>!r.bot).m.userData.__dirt.state.u.value===0);
   await a.keyboard.down('h');await wait(b,()=>window.heard==='train');
