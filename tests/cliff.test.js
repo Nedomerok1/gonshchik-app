@@ -5,7 +5,7 @@ const source=html.match(/function roadSteerSpeed\(kmh\).*$/m)[0]+
   html.slice(html.indexOf('  function cliffSteer('),html.indexOf('  function cliffFrame('))+
   html.slice(html.indexOf('  function input() {'),html.indexOf('  // пауза: в сетевом матче'));
 function controls(phone){
-  const state={K:{cliff:true,me:{last:{vz:-24},z:-10},rules:{gates:[]},keys:new Set()},
+  const state={photoMode:{active:false},K:{cliff:true,me:{last:{vz:-24},z:-10},rules:{gates:[]},keys:new Set()},
     controlKeys:{},isPhone:()=>phone,joy:0,gas:false,brake:false,
     clamp:(x,a,b)=>Math.max(a,Math.min(x,b)),handMul:()=>.85,sensitivity:()=>1};
   state.input=require('node:vm').runInNewContext(source+';input',state);
@@ -113,4 +113,12 @@ test('Predicted cars stay apart abreast and brake behind a slower car',()=>{
  c.separateCliffCars([cars[1],rear],spacing);
  assert.equal(rear.z,5.1);
  assert.equal(rear.drive.speed,10);
+});
+test('Moving the photo camera does not steer or accelerate the vehicle',()=>{
+ const c=controls(false);
+ c.K.keys.add('KeyD');c.K.keys.add('KeyW');
+ c.photoMode.active=true;
+ assert.equal(c.input().t,0);assert.equal(c.input().s,0);
+ c.photoMode.active=false;
+ assert(c.input().s>0)
 });

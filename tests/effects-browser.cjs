@@ -97,6 +97,22 @@ const source=fs.readFileSync('index.html','utf8')
     await a.keyboard.up('h');await wait(b,()=>window.heard===null);
     console.log('Late entry, equal collision and mesh heights, rotated cars, dirt and horn OK')
    }
+   if(process.argv.includes('--photo')){
+    const driver=app.gs.rooms.get(code).match.players.get(await a.evaluate(()=>NET.me));
+    await a.evaluate(()=>{HVA.frame();document.getElementById('photoOpen').click()});
+    await wait(a,()=>document.body.classList.contains('photoActive'));
+    const prev=driver.lastRx;
+    await a.evaluate(()=>HVA.frame());
+    await b.keyboard.press('z');
+    await wait(a,()=>[...__arNet.active.rem.values()].some(r=>r.signal===1));
+    await b.keyboard.press('z');
+    await wait(a,()=>[...__arNet.active.rem.values()].some(r=>r.signal===0));
+    assert(driver.lastRx>prev&&driver.on);
+    assert(await a.evaluate(()=>document.body.classList.contains('photoActive')));
+    await a.keyboard.press('Escape');
+    await wait(a,()=>!document.body.classList.contains('photoActive')&&!HVA.inspect().paused);
+    console.log('Match packets, remote signals, exit without pausing OK')
+   }
    await a.keyboard.press('z');
    await wait(b,()=>[...__arNet.active.rem.values()].some(r=>r.signal===1&&r.m.getObjectByName('turnLamp')));
    await a.keyboard.press('z');await wait(b,()=>[...__arNet.active.rem.values()].some(r=>r.signal===0&&!r.signalWasOn));
