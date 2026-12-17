@@ -28,7 +28,7 @@ test('Pass bends both ways and stays tangent at the player for every phase',()=>
  }
  assert.ok(offset(-100,0)*offset(-100,143)<0);
 });
-for(const [map,slot,n] of [['miami','tint',1],['dubai','rim',1]]){
+for(const [map,slot,n] of [['miami','tint',1],['tokyo','neon',4],['dubai','rim',1]]){
  test(map+' pays only for a valid, owned '+slot+' installed on this copy',()=>{
   const id=slot+'_'+n;
   const local={carStyles:{a:{[slot]:n},b:{[slot]:99},bike:{[slot]:n}},

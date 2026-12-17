@@ -1,7 +1,7 @@
 // Solo overtaking maps. The traffic simulation keeps its usual three lanes.
 function roadStylePay(map,base,unit,online){
  if(online||base<=0||!Number.isFinite(base))return 0;
- const slot=({miami:'tint',dubai:'rim'})[map];
+ const slot=({miami:'tint',tokyo:'neon',dubai:'rim'})[map];
  if(slot){
   const part=stylePart(slot,carStyles[unit]?.[slot]);
   return part&&styleFits(unit,slot)&&styleStock[part.id]>0?Math.floor(base*.05):0;
@@ -26,7 +26,11 @@ const scenicRoads=(()=>{
   dubai:{name:'ДУБАЙ',en:'DUBAI',icon:'🏙️',warm:true,
    hint:'Башни, золотые ворота и метро. Установи диски и получи +5% за дистанцию.',
    tip:'Towers, golden gates and an elevated metro. Fit custom rims for +5% distance pay.',
-   reward:['Дубай · диски +5%','Dubai · rims +5%'],grass:0x986f4b,asphalt:0x141a23,build:dubai}};
+   reward:['Дубай · диски +5%','Dubai · rims +5%'],grass:0x986f4b,asphalt:0x141a23,build:dubai},
+  tokyo:{name:'НОЧНОЙ ТОКИО',en:'TOKYO BY NIGHT',icon:'🌃',tod:'night',
+   hint:'Неон и яркие вывески среди ночных башен. Установи подсветку днища и получи +5% за дистанцию.',
+   tip:'Neon signs and city lights after dark. Fit underglow for +5% distance pay.',
+   reward:['Токио · неон +5%','Tokyo · underglow +5%'],grass:0x12192d,asphalt:0x101329,build:tokyo}};
  const len=60;
  let active=null;
  const cards=new Map(),worlds=new Map();
@@ -51,7 +55,7 @@ const scenicRoads=(()=>{
     const t=new THREE.CanvasTexture(cv);t.anisotropy=4;
     labels.set(text,new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t})));
    }
-   const mesh=labels.get(text).clone();mesh.position.set(x,y,z);group.add(mesh);
+   const mesh=labels.get(text).clone();mesh.position.set(x,y,z);group.add(mesh);return mesh;
   }
   for(let i=0;i<6;i++){
    const group=new THREE.Group(),boxes=[],lights=[],trees=[];

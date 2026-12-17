@@ -12,7 +12,7 @@ function setup(){
   const title=card.querySelector('b').textContent;
   check(title===scenicRoads.routes[key][langTest?'en':'name'],'translation '+title);
   carPlates[equippedUnit]=PLATES[0].id;carPaints[equippedUnit]=PAINTS[0].id;
-  const slot=({miami:'tint',dubai:'rim'})[key];
+  const slot=({miami:'tint',tokyo:'neon',dubai:'rim'})[key];
   if(slot){
    const part=styleDrops.find(p=>p.slot===slot);styleStock[part.id]=1;
    check(fitStyle(equippedUnit,part),'install '+slot);
@@ -20,7 +20,9 @@ function setup(){
   $('select_'+key).click();
   check(selectedMap===key&&running&&localStorage.gonshchikLastSoloRide===key,'start');
   check(straightWalks.length===4&&straightWalks.every(o=>!o.visible)&&!cityObjects.some(o=>o.visible)&&!buildings.some(o=>o.visible),'city objects');
-  currentTod='day';applyMap();firstPerson=false;spawn=90;
+  const fixed=scenicRoads.routes[key].tod;
+  if(fixed)check(currentTod===fixed&&window.__night&&headlight.userData.spots.every(s=>s.visible),'night');
+  currentTod=fixed||'day';applyMap();firstPerson=false;spawn=90;
   if(scenicRoads.routes[key].warm){
    const random=Math.random;
    try{Math.random=()=>.22;window.__wxReset();window.__wxSync();check(window.weatherKind()===null,'warm snow')}
