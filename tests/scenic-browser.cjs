@@ -1,0 +1,70 @@
+const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict');
+function setup(){
+ const check=(ok,s)=>{if(!ok)throw Error(s)};
+ window.trip=(key,langTest)=>{
+  window.__mapLoad.busy=true;
+  const card=$(key+'MapChoice');
+  check(card,'missing card');
+  for(const k of ['taxi','free','over']){
+   __TX.showMode(k);
+   check(card.classList.contains('txHideMap')===(k!=='over'),'wrong mode '+k)
+  }
+  const title=card.querySelector('b').textContent;
+  check(title===scenicRoads.routes[key][langTest?'en':'name'],'translation '+title);
+  carPlates[equippedUnit]=PLATES[0].id;
+  $('select_'+key).click();
+  check(selectedMap===key&&running&&localStorage.gonshchikLastSoloRide===key,'start');
+  check(!cityObjects.some(o=>o.visible)&&!buildings.some(o=>o.visible),'city objects');
+  currentTod='day';applyMap();firstPerson=false;spawn=90;
+  const w=scenicRoads.current;
+  check(w&&w.parts.length===6&&w.root.visible,'world');
+  for(let i=0;i<2300;i++)scenicRoads.tick(3.6,.03);
+  const points=w.parts.map(o=>o.position.z).sort((a,b)=>a-b);
+  check(points.every((z,i)=>i===0||Math.abs(z-points[i-1]-60)<1e-6),'gap');
+  const keep=w.parts[0].position.z;
+  paused=true;scenicRoads.tick(10,.03);paused=false;check(w.parts[0].position.z===keep,'pause');
+  for(let i=0;i<w.parts.length;i++)w.parts[i].position.z=-60*i+24;
+  animate(performance.now()+21);
+  return {title,count:w.cars.length};
+ };
+ window.tripFinish=()=>{
+  const w=scenicRoads.current,base=distancePay(2400,0,dcfg().mul),expected=roadStylePay(selectedMap,base,equippedUnit,false);
+  payDist=distance=2400;boostDist=0;
+  check(expected>0,'bonus');
+  finish('Test finish');window.__crashSkip();
+  const log=$('runBreakdown').textContent;
+  check(log.includes('+'+expected)&&log.includes('5%'),'reward breakdown '+log);
+  const amount=coins;finish('Duplicate');check(coins===amount,'duplicate');
+  selectedMap='city';applyMap();check(!w.root.visible&&!scenicRoads.current,'cleanup');
+  return {base,expected};
+ };
+}
+const source=fs.readFileSync('index.html','utf8')
+ .replace('return {routes,show,tick,refresh};','return {get current(){return active},routes,show,tick,refresh};')
+ .replace('batchRoadside();\n})();',()=> 'batchRoadside();('+setup.toString()+')();\n})();');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROME||'/usr/bin/chromium',args:['--enable-unsafe-swiftshader','--use-angle=swiftshader']});
+ try{for(const mobile of [false,true]){
+  const page=await browser.newPage({viewport:mobile?{width:667,height:375}:{width:1152,height:640},isMobile:mobile,hasTouch:mobile,serviceWorkers:'block'});
+  const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.warn(e.message)});
+  await page.routeWebSocket(/.*/,s=>s.close());
+  await page.route('**/*',r=>{
+   if(r.request().url()==='http://localhost/')return r.fulfill({body:source,contentType:'text/html'});
+   if(r.request().url()==='http://localhost/three.min.js')return r.fulfill({path:'three.min.js',contentType:'text/javascript'});
+   return r.abort()
+  });
+  await page.addInitScript(m=>{window.requestAnimationFrame=()=>1;localStorage.setItem('gonshchikLang',m?'en':'ru')},mobile);
+  await page.goto('http://localhost/',{timeout:120000});
+  const key=process.argv[2]||'autobahn';
+  await page.waitForFunction(()=>{const e=document.getElementById('introSplash');return !e||!e.offsetWidth||getComputedStyle(e).pointerEvents==='none'},null,{polling:100,timeout:12000});
+  console.log(await page.evaluate(([id,m])=>trip(id,m),[key,mobile]));
+  await page.waitForFunction(()=>getComputedStyle(document.getElementById('diffToast')).opacity==='0',null,{polling:150});
+  assert(await page.evaluate(()=>{
+   const bar=document.querySelector('#hud .driveHudBar'),r=bar.getBoundingClientRect(),g=document.getElementById('goalsBox');
+   return !g.offsetWidth||r.bottom<=g.getBoundingClientRect().top
+  }),'goals cover controls');
+  if(process.env.ROAD_CAPTURE)await page.screenshot({path:process.env.ROAD_CAPTURE+key+(mobile?'m':'')+'.png',timeout:20000});
+  console.log(await page.evaluate(()=>tripFinish()));
+  assert.deepEqual(errors,[]);await page.close()
+ }}finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});
