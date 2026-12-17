@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const file = path.join(root, 'index.html');
 let html = fs.readFileSync(file, 'utf8');
-for (const folder of ['src/cars', 'src/ui'])
+for (const folder of ['src/cars', 'src/ui', 'src/multiplayer'])
 for (const name of fs.readdirSync(path.join(root, folder)).filter(n => n.endsWith('.js'))) {
   const moduleName = folder + '/' + name;
   const open = ' // <' + moduleName + '>\n', close = ' // </' + moduleName + '>';
