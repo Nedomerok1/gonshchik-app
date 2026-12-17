@@ -11,7 +11,7 @@ function prepare(modern=true){
   sfxGain:{},sfxEnabled:true,document:{hidden:false},audioCtx:{state:'running',currentTime:0,createGain:()=>({gain:{setTargetAtTime(){}},connect(){},disconnect(){}})},
   setInterval:f=>(repeat=f),clearInterval:()=>{repeat=null},setTimeout:f=>(timeout=f),clearTimeout:()=>{},equippedUnit:'sport',modelOf:x=>x};
  const fx=vm.runInNewContext(source+';raceEffects',ctx)(net);
- return {fx,sent,remote,handlers,tick:()=>repeat?.(),expire:()=>timeout?.(),counts:()=>[played,stopped]};
+ return {fx,sent,remote,handlers,net,ctx,tick:()=>repeat?.(),expire:()=>timeout?.(),counts:()=>[played,stopped]};
 }
 test('packaged effects match the module, legacy servers get no extra messages',()=>{
  assert.ok(html.includes(' // <src/multiplayer/effects.js>\n'+source+' // </src/multiplayer/effects.js>'));
@@ -41,4 +41,27 @@ test('spectators receive effects but never publish them',()=>{
  handlers['race.effects']({raceId:'r',id:'b',horn:'dual'});
  assert.deepEqual(counts(),[1,0]);assert.equal(sent.length,0);
  handlers.state('offline');assert.deepEqual(counts(),[1,1])
+});
+test('Lift updates are opt-in, scoped to a race and restored for a late arrival',()=>{
+ const {fx,handlers,net,ctx,sent,remote,tick}=prepare();
+ const received=[];
+ ctx.airRide={target:80,receive:(body,mm)=>received.push([body,mm])};
+ handlers['mode.start']({raceId:'r'});fx.register('b',remote);
+ fx.lift(80);assert.equal(sent.length,0);
+ net.welcome.features.push('air-suspension');
+ tick();assert.equal(sent.at(-1).lift,80);
+ fx.lift(-43);assert.equal(sent.at(-1).lift,-43);
+ const p={raceId:'r',id:'b',lift:75};
+ handlers['race.effects']({...p,raceId:'stale'});
+ handlers['race.effects'](p);
+ assert.deepEqual(received,[[remote,75]]);
+ handlers['mode.result']({raceId:'r'});
+ const count=sent.length;
+ fx.lift(0);tick();handlers['race.effects'](p);
+ assert.equal(sent.length,count);assert.equal(received.length,1)
+});
+test('A stock triathlon loaner does not inherit dirt from an identical owned car',()=>{
+ const {handlers,tick,sent}=prepare();
+ handlers['mode.start']({raceId:'r',tri:'pick',grid:[{id:'me',car:'sport'}]});
+ tick();assert.equal(sent[0].dirt,0)
 });

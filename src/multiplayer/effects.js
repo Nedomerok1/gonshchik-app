@@ -5,6 +5,9 @@ function raceEffects(net){
  const supported=()=>net.welcome?.features?.includes('race-effects');
  const available=()=>!!raceId&&!spectating&&net.online&&supported();
  const send=data=>{if(available())net.send({t:'race.effects',raceId,...data})};
+ function lift(mm){
+  if(Number.isInteger(mm)&&net.welcome?.features?.includes('air-suspension'))send({lift:mm})
+ }
  function publish(){
   if(!available())return;
   const foreign=ownCar&&ownCar!==modelOf(equippedUnit);
@@ -28,11 +31,12 @@ function raceEffects(net){
   if(!m.raceId||!supported())return;
   if(m.raceId!==raceId||spectating!==!!m.spec)end();
   raceId=m.raceId;spectating=!!m.spec;
-  ownCar=m.grid?.find(p=>p.id===net.id)?.car;
+  ownCar=m.tri?'loaner':m.grid?.find(p=>p.id===net.id)?.car;
   clearInterval(pulse);let i=0;
   if(!spectating)pulse=setInterval(()=>{
    // Periodic full values let late joiners see existing dirt.
    if(i%12===0)publish();
+   if(i%4===0&&typeof airRide!=='undefined')lift(airRide.target);
    if(activeHorn&&!document.hidden)send({horn:activeHorn});
    i++
   },500)
@@ -61,6 +65,7 @@ function raceEffects(net){
  function receive(m){
   const p=peers.get(m.id);
   if(!p||!raceId||m.raceId!==raceId||m.id===net.id)return;
+  if(m.lift!==undefined&&typeof airRide!=='undefined')airRide.receive(p.body,m.lift);
   if(m.horn!==undefined)play(m.id,m.horn);
   if(Number.isInteger(m.dirt)&&m.dirt>=0&&m.dirt<=100&&p.level!==m.dirt){
    if(p.level==null){
@@ -76,7 +81,7 @@ function raceEffects(net){
  net.on('state',state=>{if(state!=='online')mute()});
  net.on('race.effects',receive);
  net.on('mode.event',m=>{if(m.raceId===raceId&&m.k==='left'){silence(m.id);peers.delete(m.id)}});
- return {register,own:body=>{if(raceId)localBody=body},end,
+ return {register,lift,own:body=>{if(raceId)localBody=body},end,
   press(key,held){if(!available())return;activeHorn=held?key:null;send({horn:key})},
   release(){if(activeHorn)send({horn:null});activeHorn=null}
  }

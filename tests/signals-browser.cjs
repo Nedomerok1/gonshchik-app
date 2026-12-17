@@ -74,7 +74,7 @@ const source=fs.readFileSync('index.html','utf8')
   });
   await page.addInitScript(()=>{localStorage.setItem('gonshchikBest','12571');localStorage.setItem('gonshchikControlKeys','{"horn":"KeyJ"}');window.requestAnimationFrame=()=>1;let seed=411;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)});
   await page.goto('http://localhost/',{timeout:120000});
-  const report=await page.evaluate(()=>runSignalTest());console.log(report);assert.ok(report[0]>=3);assert.equal(report[1],3);
+  const report=await page.evaluate(()=>runSignalTest());console.log(report);assert.ok(report[0]>=3);assert.equal(report[1],4);
   for(const [width,height] of [[1280,720],[667,375],[390,844],[480,270],[568,320]]){
    await page.setViewportSize({width,height});
    const results=await page.evaluate(phone=>{

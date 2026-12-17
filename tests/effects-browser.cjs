@@ -32,7 +32,7 @@ const source=fs.readFileSync('index.html','utf8')
     HVA.start();HVA.stop();
     setInterval(()=>{if(__arNet.active){__roadSignals.frame(performance.now());HVA.tickNetwork()}},80)
    }else if(!tri){__TX.start();__TX.exit()}
-   setInterval(()=>{if(__TX.net&&__TX.on)__TX.tickNetwork(.05,performance.now())},80);
+   setInterval(()=>{if(__TX.net&&__TX.on){__roadSignals.frame(performance.now());__TX.tickNetwork(.05,performance.now())}},80);
    const n=NET.api.ensure();n.opts.name=name;n.opts.url=url;
    n.on('error',e=>console.error(JSON.stringify(e)));n.connect();await window.soundReady()
   },[name,url,arena,process.argv.includes('--tri')]);
@@ -62,6 +62,8 @@ const source=fs.readFileSync('index.html','utf8')
     await wait(a,()=>__HV.arena.cars()[0].crushed===1);
     console.log('First car crushed before late arrival')
    }
+   await a.keyboard.press('j');
+   await wait(a,()=>document.querySelector('#rideLevel span')?.textContent.startsWith('+'));
    console.log('Solo start before late arrival')
   }
   await send(b,{t:'room.join',code});await wait(b,()=>NET.room?.code);
@@ -72,6 +74,12 @@ const source=fs.readFileSync('index.html','utf8')
   if(arena){
    await Promise.all([a,b].map(p=>wait(p,()=>!!__arNet.active?.rem.size)));
    console.log('Arena started');
+   if(late){
+    await wait(b,()=>[...__arNet.active.rem.values()][0].m.userData.stance>0);
+    await a.keyboard.press('j');await a.keyboard.press('j');
+    await wait(b,()=>[...__arNet.active.rem.values()][0].m.userData.stance<0);
+    console.log('Remote ride height on late entry and rapid changes OK')
+   }
    if(late){
     assert.equal(await b.evaluate(()=>__HV.arena.cars()[0].crushed),1);
     await b.evaluate(()=>{
@@ -142,6 +150,9 @@ const source=fs.readFileSync('index.html','utf8')
   await wait(b,()=>[...__TX.net.rem.values()].find(r=>!r.bot).m.userData.__dirt?.state.u.value===.73);
   assert.equal(await b.evaluate(()=>__dirt.get('sport')),0);
   console.log('Dirt received');
+  if(!late)await a.keyboard.press('j');
+  await wait(b,()=>[...__TX.net.rem.values()].find(r=>!r.bot).m.userData.stance>0);
+  console.log('Remote ride height OK');
   await a.keyboard.down('h');await wait(b,()=>window.heard==='train');
   console.log('Horn received');
   await a.keyboard.up('h');await wait(b,()=>window.heard===null);
