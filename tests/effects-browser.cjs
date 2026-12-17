@@ -37,7 +37,7 @@ const source=fs.readFileSync('index.html','utf8')
    setInterval(()=>{if(__TX.net&&__TX.on){__roadSignals.frame(performance.now());__TX.tickNetwork(.05,performance.now())}},80);
    const n=NET.api.ensure();n.opts.name=name;n.opts.url=url;
    n.on('error',e=>console.error(JSON.stringify(e)));n.connect();await window.soundReady()
-  },[name,url,arena,process.argv.includes('--tri')]);
+  },[name,url,arena,process.argv.includes('--tri')||process.argv.includes('--maps')]);
   await p.waitForFunction(()=>NET.net.online&&NET.me,null,{polling:80,timeout:10000});
   return p
  }
@@ -46,6 +46,7 @@ const source=fs.readFileSync('index.html','utf8')
  try{
   const a=await profile('ТестовыйГонщик',false),b=await profile('ДругойГонщик',true);
   console.log('Connected');
+  if(process.argv.includes('--maps'))return await require('./free-maps-browser.cjs')({a,b,wait,send,assert,errors});
   if(process.argv.includes('--tri'))return await require('./triathlon-browser.cjs')({a,b,app,wait,send,assert,errors});
   await a.evaluate(()=>{__dirt.set('sport',.73);__horns.add('train');__horns.get().sel.sport='train';__horns.save()});
   if(late&&!arena)await b.evaluate(()=>window.paintPeer());
