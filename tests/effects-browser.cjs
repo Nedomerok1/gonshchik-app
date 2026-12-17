@@ -1,11 +1,13 @@
 // Two isolated Chromium profiles and the sibling server on loopback only.
 const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
+const arena=process.argv.includes('--arena');
 const folder=path.resolve(process.env.GONSHCHIK_SERVER||'../gonshchik-server');
 const cfg=require(path.join(folder,'lib/config'));cfg.requireAccount=false;cfg.countdownMs=15000;
 const tmp=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'gonshchik-test-'));
 const app=require(path.join(folder,'server')).createGameServer({dataFile:null,dbUrl:null,clientDir:tmp});
 const source=fs.readFileSync('index.html','utf8')
  .replace('batchRoadside();\n})();',()=> 'batchRoadside();\nwindow.soundReady=()=>{initAudio();return audioCtx.resume()};\n})();')
+ .replace('function arFrame(){','HVA.inspect=()=>AG;HVA.tickNetwork=()=>ARN.tick(AG,.08);function arFrame(){')
  .replace('function netTick(dt,now){const N=TX.net;', 'TX.tickNetwork=netTick;function netTick(dt,now){const N=TX.net;')
  .replace('voices.set(id,v)','window.heard=key;voices.set(id,v)')
  .replace('voices.delete(id)','window.heard=null;voices.delete(id)');
@@ -23,14 +25,17 @@ const source=fs.readFileSync('index.html','utf8')
   await p.route('**/*',r=>r.request().url().startsWith(base)?r.continue():r.abort());
   await p.addInitScript(server=>{window.GONSHCHIK_CONFIG={server};window.requestAnimationFrame=()=>1;localStorage.gonshchikServerUrl=server;localStorage.gonshchikBest='12875'},url);
   await p.goto(base,{timeout:120000});
-  await p.evaluate(async([name,url])=>{
+  await p.evaluate(async([name,url,arena])=>{
    window.__mapLoad.busy=true;
-   // Preload the arena before connecting. Rendering is suspended, keep network physics ticks.
-   __TX.start();__TX.exit();
+   // Warm up the selected scene. Keep networking active while rendering is suspended.
+   if(arena){
+    HVA.start();HVA.stop();
+    setInterval(()=>{if(__arNet.active){__roadSignals.frame(performance.now());HVA.tickNetwork()}},80)
+   }else{__TX.start();__TX.exit()}
    setInterval(()=>{if(__TX.net&&__TX.on)__TX.tickNetwork(.05,performance.now())},80);
    const n=NET.api.ensure();n.opts.name=name;n.opts.url=url;
    n.on('error',e=>console.error(JSON.stringify(e)));n.connect();await window.soundReady()
-  },[name,url]);
+  },[name,url,arena]);
   await p.waitForFunction(()=>NET.net.online&&NET.me,null,{polling:80,timeout:10000});
   return p
  }
@@ -40,11 +45,47 @@ const source=fs.readFileSync('index.html','utf8')
   const a=await profile('ТестовыйГонщик',false),b=await profile('ДругойГонщик',true);
   console.log('Connected');
   await a.evaluate(()=>{__dirt.set('sport',.73);__horns.add('train');__horns.get().sel.sport='train';__horns.save()});
-  await send(a,{t:'room.create',mode:'race'});await wait(a,()=>NET.room?.code);
+  await send(a,arena?{t:'room.create',mode:'free',map:'arena'}:{t:'room.create',mode:'race'});await wait(a,()=>NET.room?.code);
   const code=await a.evaluate(()=>NET.room.code);
   await send(b,{t:'room.join',code});await wait(b,()=>NET.room?.code);
   await send(b,{t:'room.ready',ready:true});await wait(a,()=>NET.room.players?.some(p=>p.id!==NET.me&&p.ready));
   await send(a,{t:'room.start'});
+  if(arena){
+   await Promise.all([a,b].map(p=>wait(p,()=>!!__arNet.active?.rem.size)));
+   console.log('Arena started');
+   await a.keyboard.press('z');
+   await wait(b,()=>[...__arNet.active.rem.values()].some(r=>r.signal===1&&r.m.getObjectByName('turnLamp')));
+   await a.keyboard.press('z');await wait(b,()=>[...__arNet.active.rem.values()].some(r=>r.signal===0&&!r.signalWasOn));
+   let pos;
+   for(const [width,height] of [[390,844],[480,270],[568,320],[667,375]]){
+    await b.setViewportSize({width,height});
+    // Wait for the room's transition overlay to leave before testing hit targets.
+    await b.waitForFunction(()=>{
+     const pad=document.querySelector('#turnPad');
+     return !pad.hidden&&[...pad.children].every(el=>{
+      const r=el.getBoundingClientRect();
+      return [.25,.5,.75].every(f=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height*f)))
+     })
+    },null,{polling:100,timeout:3500});
+    pos=await b.evaluate(()=>{
+     const r=document.querySelector('#turnPad').children[1].getBoundingClientRect();
+     return [r.x+r.width/2,r.y+r.height/2]
+    });
+    console.log('Buttons reachable',width,height)
+   }
+   await b.touchscreen.tap(...pos);
+   await wait(a,()=>[...__arNet.active.rem.values()].some(r=>r.signal===3&&r.signalWasOn));
+   console.log('Keyboard, touch and remote lights OK');
+   await a.keyboard.press('Escape');await wait(a,()=>HVA.inspect().paused&&document.querySelector('#turnPad').hidden);
+   await a.keyboard.press('x');assert.equal(await a.evaluate(()=>__roadSignals.mask),0);
+   await a.keyboard.press('Escape');await wait(a,()=>!document.querySelector('#turnPad').hidden);
+   await send(b,{t:'room.leave'});
+   await wait(b,()=>!HVA.active&&document.querySelector('#turnPad').hidden&&__roadSignals.mask===0);
+   assert.equal(await b.evaluate(()=>localStorage.gonshchikBest),'12875');
+   assert.deepEqual(errors,[]);
+   console.log('Pause, resume, room exit and local save OK');
+   return
+  }
   await Promise.all([a,b].map(p=>wait(p,()=>!!window.__TX?.net?.rem?.size)));
   console.log('Started');
   await wait(b,()=>[...__TX.net.rem.values()].find(r=>!r.bot).m.userData.__dirt?.state.u.value===.73);
