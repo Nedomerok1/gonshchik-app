@@ -28,3 +28,15 @@ test('Pass bends both ways and stays tangent at the player for every phase',()=>
  }
  assert.ok(offset(-100,0)*offset(-100,143)<0);
 });
+for(const [map,slot,n] of [['miami','tint',1]]){
+ test(map+' pays only for a valid, owned '+slot+' installed on this copy',()=>{
+  const id=slot+'_'+n;
+  const local={carStyles:{a:{[slot]:n},b:{[slot]:99},bike:{[slot]:n}},
+   stylePart:(k,v)=>k===slot&&v===n?{id}:null,styleFits:(unit,k)=>unit!=='bike'&&k===slot,styleStock:{[id]:1}};
+  vm.runInNewContext(code,local);
+  const pay=(unit,online=false,amount=299)=>local.roadStylePay(map,amount,unit,online);
+  assert.equal(pay('a'),14);assert.equal(pay('a',false,19),0);
+  for(const key of ['b','c','bike'])assert.equal(pay(key),0);
+  assert.equal(pay('a',true),0);local.styleStock[id]=0;assert.equal(pay('a'),0);
+ });
+}

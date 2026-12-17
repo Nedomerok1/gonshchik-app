@@ -1,6 +1,11 @@
 // Solo overtaking maps. The traffic simulation keeps its usual three lanes.
 function roadStylePay(map,base,unit,online){
  if(online||base<=0||!Number.isFinite(base))return 0;
+ const slot=({miami:'tint'})[map];
+ if(slot){
+  const part=stylePart(slot,carStyles[unit]?.[slot]);
+  return part&&styleFits(unit,slot)&&styleStock[part.id]>0?Math.floor(base*.05):0;
+ }
  if(map==='pass'&&PAINTS.some(p=>p.id===carPaints[unit]))return Math.floor(base*.05);
  if(map==='autobahn'&&PLATES.some(p=>p.id===carPlates[unit]))return Math.floor(base*.05);
  return 0;
@@ -13,12 +18,16 @@ const scenicRoads=(()=>{
   pass:{name:'ГОРНЫЙ СЕРПАНТИН',en:'MOUNTAIN PASS',icon:'🏔️',
    hint:'Извилистая дорога среди заснеженных вершин. Установи окрас и получи +5% за дистанцию.',
    tip:'Winding roads and snowy peaks. Apply a paint finish for +5% distance pay.',
-   reward:['Серпантин · окрас +5%','Mountain Pass · paint +5%'],grass:0x2c4629,asphalt:0x1f242b,build:mountainSection}};
+   reward:['Серпантин · окрас +5%','Mountain Pass · paint +5%'],grass:0x2c4629,asphalt:0x1f242b,build:mountainSection},
+  miami:{name:'МАЙАМИ',en:'MIAMI',icon:'🌴',warm:true,
+   hint:'Пляж и отели Оушен-драйв. Установи тонировку и получи +5% за дистанцию.',
+   tip:'Ocean Drive beach and hotels. Tint your windows for +5% distance pay.',
+   reward:['Майами · тонировка +5%','Miami · tint +5%'],grass:0xa07849,asphalt:0x1c242e,build:miami}};
  const len=60;
  let active=null;
  const cards=new Map(),worlds=new Map();
  function makeWorld(route){
-  const root=new THREE.Group(),parts=[],spin=[],cars=[],labels=new Map();
+  const root=new THREE.Group(),parts=[],spin=[],cars=[],labels=new Map(),shared={};
   const low=deviceMode==='phone',solid=new THREE.MeshLambertMaterial(),unlit=new THREE.MeshBasicMaterial();
   const cube=new THREE.BoxGeometry(1,1,1),cone=new THREE.ConeGeometry(1,1,7);
   let seed=4307;
@@ -47,7 +56,7 @@ const scenicRoads=(()=>{
     box(x,.22*h,z,.28,h*.44,.28,0x49392c);
     trees.push([x,h*.58,z,h*.255,h*.92,h*.255,[0x0c2418,0x0c2b1b,0x182f13][Math.floor(rand()*3)]]);
    };
-   route.build({i,group,box,lit,fir,sign,low,rand,spin,cars,cube,batch,solid,unlit});
+   route.build({i,shared,group,box,lit,fir,sign,low,rand,spin,cars,cube,batch,solid,unlit});
    batch(group,cube,solid,boxes);batch(group,cube,unlit,lights);batch(group,cone,solid,trees);
    group.position.z=-i*len;root.add(group);parts.push(group);
   }
